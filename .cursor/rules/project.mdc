@@ -1,0 +1,18 @@
+---
+description: open-tabboz project-wide rules (summary of AGENTS.md)
+alwaysApply: true
+---
+
+Follow `AGENTS.md` at the repository root; it is the source of truth.
+Key points:
+
+- One implementation of game logic: the Rust crate `tabboz-core`. The CLI,
+  WASM, PyO3 bindings, Python Gymnasium env, and web frontend are thin adapters
+  with no game rules.
+- English only for code, identifiers, comments, docs, commits. Italian is
+  allowed only in player-facing strings inside scenario JSON files.
+- No `TODO`, `todo!()`, `unimplemented!()`, or stub placeholders in merged code.
+- Conventional Commits with scope (`feat(core): ...`), one logical change per
+  PR, `Closes #N` in the PR body. Issue titles use phase prefixes
+  (`[P2 Engine] ...`).
+- Run the quality gates (AGENTS.md §6) for every area you touched.

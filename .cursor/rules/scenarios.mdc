@@ -1,0 +1,17 @@
+---
+description: Rules for scenario JSON content files
+globs: scenarios/**/*.json
+alwaysApply: false
+---
+
+You are editing a scenario file. Follow the full workflow in
+`.agents/skills/scenario-validator/SKILL.md`.
+
+- Keys and ids are English `snake_case`; only player-facing strings
+  (`label`, `description`, `text`) may use the scenario `locale`.
+- All content must be original, not copied from the 1997 game.
+- Every stat reference in effects, requirements, conditions, termination, and
+  reward must resolve to a declared stat id.
+- `min <= initial <= max` for every stat; probabilities lie in `[0, 1]`.
+- 2-space indentation, UTF-8, keys in schema order, trailing newline.
+- After editing, run the validator and seeded balance rollouts described in the skill.

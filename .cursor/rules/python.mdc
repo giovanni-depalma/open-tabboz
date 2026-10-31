@@ -1,0 +1,25 @@
+---
+description: Rules for the Python package and Gymnasium environment
+globs: python/**/*.py, python/**/*.pyi, tests/**/*.py
+alwaysApply: false
+---
+
+- Python >= 3.10, full type hints, `mypy --strict` clean. The native module
+  `open_tabboz._core` is typed through `_core.pyi`; keep the stub in sync with
+  `crates/tabboz-py`.
+- Google-style docstrings on every public module, class, function, and method.
+- `ruff format` + `ruff check`, line length 100.
+- No game rules in Python: call the native engine for step, events,
+  termination, and reward.
+- `TabbozEnv(gymnasium.Env)`:
+  - `observation_space = spaces.Box(0.0, 1.0, shape=(n_observable_stats,), dtype=np.float32)`,
+    with min-max normalized stats that always lie inside the space.
+  - `action_space = spaces.Discrete(n_actions)`.
+  - `reset(seed=None, options=None)` calls `super().reset(seed=seed)` and seeds
+    the engine deterministically, then returns `(obs, info)`.
+  - `step(action)` returns `(obs, reward, terminated, truncated, info)`.
+    `terminated` means victory or failure; `truncated` means the `max_steps`
+    limit was reached.
+  - `action_masks()` returns a `bool` `np.ndarray` of shape `(n_actions,)`
+    (compatible with sb3-contrib `MaskablePPO`).
+  - It must pass `gymnasium.utils.env_checker.check_env`.
