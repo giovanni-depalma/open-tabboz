@@ -217,7 +217,8 @@ into `.claude/skills/`):
 | Skill | Use it to |
 |-------|-----------|
 | `issue-breakdown` | Analyze an issue or epic before coding: readiness, acceptance checks, boundary-aware design, sizing, sub-issue proposals, implementation plan. |
-| `issue-implementation` | Execute a ready issue: tests first, implementation, gates, self-review, commits, PR on request. |
+| `issue-implementation` | Execute a ready issue: tests first, implementation, gates, one `change-review` round with fixes, commits, PR on request. |
+| `change-review` | Review a PR, branch, or commit range: boundaries, determinism, correctness, tests, docs; findings and verdict. |
 | `scenario-validator` | Validate, balance, and format a scenario file. |
 
 Non-trivial work goes through `issue-breakdown` first, then

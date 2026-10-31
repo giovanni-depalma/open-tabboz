@@ -1,6 +1,6 @@
 ---
 name: issue-implementation
-description: Implement an open-tabboz GitHub issue end to end — branch, tests first, minimal code that respects the core/adapter boundaries, docs, quality gates, self-review, Conventional Commits, push, and (only when asked) a PR from the repository template. Use when asked to implement, fix, work on, or resolve an issue, or to execute a breakdown produced by the issue-breakdown skill.
+description: Implement an open-tabboz GitHub issue end to end — branch, tests first, minimal code that respects the core/adapter boundaries, docs, quality gates, a single independent review round with fixes, Conventional Commits, push, and (only when asked) a PR from the repository template. Use when asked to implement, fix, work on, or resolve an issue, or to execute a breakdown produced by the issue-breakdown skill.
 ---
 
 # Issue Implementation
@@ -157,22 +157,13 @@ the third is justified in the report.
 If a gate cannot run (missing toolchain, the area doesn't exist yet), say so
 explicitly. Never report a gate as passing without running it.
 
-## Step 5 — Self-review
+## Step 5 — Self-check
 
-Review your own diff (`git diff <default-branch>...HEAD`) in the order of
-`AGENTS.md` §7 *PR review expectations*:
+A quick pass on your own diff before asking for review: diff size (< 400
+lines excluding data/generated files), no stray files, no debug output, no
+unrelated refactors, every acceptance check has evidence.
 
-1. Boundaries — purity, content-agnosticism, no rules in adapters.
-2. Determinism — golden files unchanged, or changed on purpose and explained.
-3. Tests — every acceptance check has a test or proof; gates are green.
-4. Docs — public items documented; spec + schema together; ADR if needed.
-5. Scenario changes — validator report present.
-6. Language policy.
-
-Also check: diff size (< 400 lines excluding data/generated files), no stray
-files, no debug output, no unrelated refactors.
-
-## Step 6 — Commit and push
+## Step 6 — Commit locally
 
 - Conventional Commits with scope (`feat(core): …`, `fix(wasm): …`,
   `test(py): …`, `docs(adr): …`, `ci: …`), imperative mood, subject ≤ 72
@@ -181,9 +172,34 @@ files, no debug output, no unrelated refactors.
   change.
 - End every commit message with the attribution trailers required by the
   session.
-- Push with `git push -u origin <branch>`; retry only on network errors.
+- Don't push yet.
 
-## Step 7 — Pull request (only when asked)
+## Step 7 — Review (exactly one round)
+
+Run the `change-review` skill on `origin/<default-branch>...HEAD` in a
+**subagent with a fresh context**, passing only the issue number, the refs,
+and the implementation report draft (acceptance evidence and gate output).
+
+There is **one** review round. Do not run `change-review` again after the
+fixes.
+
+## Step 8 — Address findings and re-run the gates
+
+- Fix every **Blocker** and **Major**. If you disagree with one, don't fix
+  it silently or ignore it: record the reason in the report.
+- Fix **Minor** findings when cheap and in scope; otherwise list them as
+  follow-ups. Nits are optional.
+- A finding that needs out-of-scope work becomes a proposed issue.
+- Fixes go in new commits (`fix(<scope>): address review …` or folded into
+  a more specific message); don't rewrite already-reviewed history.
+- Re-run **all** the gates of Step 4 for the touched areas, including the
+  boundary self-check, and update the report with the new output.
+
+## Step 9 — Push
+
+Push with `git push -u origin <branch>`; retry only on network errors.
+
+## Step 10 — Pull request (only when asked)
 
 Open a PR only on explicit request. Fill `.github/pull_request_template.md`:
 `Closes #N` in the summary, tick only the checklist items that are actually
@@ -213,6 +229,11 @@ review comments and CI.
 ### Determinism
 Golden files: unchanged | regenerated in <commit> because …
 
+### Review
+- Verdict: <verdict from change-review>
+- Fixed: <finding> → <commit>
+- Not fixed: <finding> — <reason> | follow-up
+
 ### Follow-ups
 - Proposed issue: <title> — <why it is out of scope>
 ```
@@ -220,5 +241,8 @@ Golden files: unchanged | regenerated in <commit> because …
 ## Done when
 
 - Every acceptance check has evidence in the report.
-- All relevant gates were run and pass, or the gaps are stated.
+- One `change-review` round ran; every Blocker and Major is fixed or its
+  rejection is justified.
+- All relevant gates were re-run after the fixes and pass, or the gaps are
+  stated.
 - The branch is pushed and the working tree is clean.
