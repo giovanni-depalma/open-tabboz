@@ -15,12 +15,12 @@ Closes #
 
 ## Checklist
 
-- [ ] `ruff format --check .` and `ruff check .` pass
-- [ ] `mypy --strict src tests` passes
-- [ ] `pytest` passes
-- [ ] `core/` imports only the standard library and contains no scenario identifiers or balance constants
+- [ ] Quality gates (AGENTS.md §6) pass for every area touched (Rust / Python / Web)
+- [ ] `tabboz-core` stays pure: only `serde`/`serde_json`, no I/O, no scenario identifiers or balance constants
+- [ ] Adapters (CLI, WASM, PyO3, Python env, web) contain no game rules
+- [ ] Golden trajectories unchanged, or regenerated on purpose and explained below
 - [ ] New behavior is covered by tests
-- [ ] Public APIs have Google-style docstrings
+- [ ] Public items are documented (rustdoc / Google-style docstrings)
 - [ ] Code, comments, and docs are in English
 
 ## Scenario validation report

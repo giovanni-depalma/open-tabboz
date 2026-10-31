@@ -8,20 +8,24 @@ The imported `AGENTS.md` above is the source of truth. The notes below only add
 Claude-specific workflow.
 
 - **Before editing**, read the issue you are working on and restate its
-  acceptance criteria. If there is no issue for non-trivial work, ask for one
-  or propose its text.
-- **Boundary self-check** before finishing any change touching `core/`:
+  acceptance criteria. If non-trivial work has no issue, propose the issue
+  text using the phase prefixes from AGENTS.md §7.
+- **Boundary self-check** before finishing any change touching
+  `crates/tabboz-core`:
   ```bash
-  grep -rnE "^\s*(import|from)\s+(numpy|gymnasium|torch|stable_baselines3)" src/open_tabboz/core && echo "VIOLATION"
-  grep -rniE "zarria|\"cash\"|\"study\"|\"day\"" src/open_tabboz/core && echo "VIOLATION"
+  cargo tree -p tabboz-core --edges normal --depth 1   # only serde, serde_json
+  grep -rniE "zarria|\"cash\"|\"study\"|\"day\"" crates/tabboz-core/src && echo "VIOLATION"
+  grep -rnE "std::(fs|net|time|thread)|println!|HashMap" crates/tabboz-core/src && echo "REVIEW"
   ```
-  Both commands must print nothing.
-- **Run the full quality gates** (`ruff format --check .`, `ruff check .`,
-  `mypy --strict src tests`, `pytest`) and report their real output. Never
-  claim that a check passed if you didn't run it.
-- **Scenario work:** invoke the `scenario-validator` skill
+  The first must list only the allowed crates; the second must print nothing;
+  anything flagged by the third must be justified (for example, `HashMap`
+  used for lookup only, never iterated to make decisions).
+- **Run the quality gates** for every area you touched and report their real
+  output. Never claim that a check passed if you didn't run it.
+- **Scenario work:** use the `scenario-validator` skill
   (`.claude/skills/scenario-validator/`) and paste its report into the PR.
-- **Never** weaken a test, add `# type: ignore` without a code and reason, or
-  skip a quality gate to get green.
+- **Never** weaken or skip a test, regenerate golden files to make a test
+  pass without explaining the behavior change, or add `#[allow(...)]` /
+  `# type: ignore` without a reason.
 - Commit and push only on the designated branch. Open PRs only when asked, and
   use `.github/pull_request_template.md`.

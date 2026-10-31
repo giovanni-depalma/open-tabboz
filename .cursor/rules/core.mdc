@@ -1,0 +1,24 @@
+---
+description: Hard architectural boundaries for the pure Rust simulation core
+globs: crates/tabboz-core/**
+alwaysApply: false
+---
+
+You are editing `tabboz-core`, the pure, content-agnostic simulation engine.
+
+MUST:
+- Depend only on `serde` and `serde_json`. Adding a dependency requires an ADR.
+- Stay pure: no `std::fs`, `std::net`, `std::time`, threads, `println!`, or
+  `unsafe` (`#![forbid(unsafe_code)]`).
+- Never name scenario identifiers (`zarria`, `cash`, `study`, `day`, ...) or
+  balance numbers. If a feature seems to need a constant, add a field to the
+  scenario format (docs/scenario-format.md + schemas/scenario.schema.json).
+- Draw all randomness from the project's own PRNG. No `rand` crate, no
+  `HashMap` iteration in decisions, no transcendental float functions in game
+  logic. Stats are integers.
+- Return `Result<_, ScenarioError>` with the JSON path of the bad field; never
+  panic on bad input.
+- `#![deny(missing_docs)]`: `///` docs on every public item, with `# Errors`
+  sections on fallible functions.
+- `cargo fmt`, `cargo clippy -- -D warnings`, `cargo test` must pass, and so must
+  the golden trajectory tests.

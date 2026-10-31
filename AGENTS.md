@@ -7,170 +7,231 @@ if they ever disagree, **this file wins**.
 ## 1. What this project is
 
 `open-tabboz` is a data-driven, discrete, turn-based life-simulation text RPG
-engine, plus a [Gymnasium](https://gymnasium.farama.org/) environment that
-exposes it to reinforcement-learning agents. It is inspired by the 1997 Italian
-cult game *Tabboz Simulator*, but contains no code, text, or assets from it:
-all scenario content must be original writing.
+engine. It ships as:
+
+- a **web game** (the engine compiled to WebAssembly, plus a TypeScript frontend),
+- a **command-line tool** for playing, validating, and balancing scenarios,
+- a **Python package** exposing a [Gymnasium](https://gymnasium.farama.org/)
+  environment for reinforcement learning.
+
+It is inspired by the 1997 Italian cult game *Tabboz Simulator*, but contains
+no code, text, or assets from it: all scenario content must be original writing.
 
 License: GNU AGPL-3.0-only (see `LICENSE`). Every contribution is accepted
-under this license.
+under this license. Because the web game is served over a network, the web UI
+must always link to its corresponding source code (AGPL §13).
 
 ## 2. Architecture and hard boundaries
 
+There is **one implementation of the game logic**: the Rust crate
+`tabboz-core`. Every other component is a thin adapter around it.
+
 ```
-src/open_tabboz/
-├── core/            # Pure simulation. Python standard library ONLY.
-│   ├── models.py    # Typed dataclasses + from_dict() factories/validation
-│   └── engine.py    # SimulationEngine: load, step, events, termination
-├── envs/            # Gymnasium adapter. May import gymnasium + numpy.
-│   └── tabboz_env.py  # TabbozEnv(gymnasium.Env)
-└── schemas/
-    └── scenario.schema.json  # JSON Schema for scenario files
-scenarios/           # Content: scenario JSON files (the only place for game data)
-tests/               # pytest suite
+crates/
+├── tabboz-core/   # Pure simulation engine (Rust library)
+├── tabboz-cli/    # `tabboz` binary: play, validate, fmt, balance
+├── tabboz-wasm/   # wasm-bindgen bindings for the web game
+└── tabboz-py/     # PyO3 bindings, built with maturin
+python/open_tabboz/
+├── _core.pyi      # Type stubs for the native module
+└── envs/          # TabbozEnv(gymnasium.Env)
+web/               # Frontend (technology chosen by ADR, see docs/adr/)
+schemas/
+└── scenario.schema.json   # JSON Schema for scenario files
+scenarios/         # Content: scenario JSON files (the only place for game data)
+tests/golden/      # Reference trajectories shared by all adapters
+docs/
+├── adr/           # Architecture Decision Records
+└── scenario-format.md
 ```
 
 Dependency direction is strictly one-way:
 
 ```
-scenarios/*.json  ──(loaded by)──▶  core  ◀──(wrapped by)──  envs
+scenarios/*.json ──▶ tabboz-core ◀── tabboz-cli
+                          ▲  ▲
+               tabboz-wasm   tabboz-py ◀── python/open_tabboz/envs
+                    ▲
+                  web/
 ```
 
-Rules (enforced by review and by tests):
+Rules (enforced by review, CI, and tests):
 
-1. **`core/` imports only the standard library** (`json`, `dataclasses`,
-   `random`, `math`, `typing`, `enum`, `pathlib`, `collections`, ...).
-   No `numpy`, no `gymnasium`, no third-party packages, ever.
-2. **`core/` is content-agnostic.** It never names a concrete stat, action,
-   item, or event (`"zarria"`, `"cash"`, `"study"`, `"day"`, ...). No magic
-   numbers that encode game balance. Everything game-specific comes from the
-   scenario JSON. A grep for scenario identifiers inside `core/` must be empty.
-3. **`envs/` never contains game rules.** It translates between engine state
-   and Gymnasium spaces (normalization, masking, reward plumbing) and nothing
-   else.
-4. **`core/` never imports from `envs/`.**
-5. **Determinism.** All randomness flows through a single `random.Random`
-   instance owned by the engine and seeded explicitly. Never use the global
-   `random` module functions, `time`, or iteration over unordered collections
-   to make decisions. Same scenario + same seed + same action sequence ⇒
-   identical trajectory, bit for bit.
-6. **Immutability where cheap.** Scenario definition models (`Stat`, `Action`,
-   `Item`, `RandomEvent`) are `frozen=True` dataclasses. Only `GameState` is
-   mutable, and only the engine mutates it.
-7. **Validate at the boundary.** Every `from_dict()` factory validates its input
-   and raises `ScenarioError` (a `ValueError` subclass) with a message that
-   includes the JSON path of the offending field (e.g.
-   `actions[2].effects.cash: unknown stat "money"`). Internals may then trust
-   the data.
+1. **`tabboz-core` is pure.** Its only allowed dependencies are `serde`
+   and `serde_json` (any addition needs an ADR). No I/O (no filesystem, no
+   network, no stdout), no clock, no threads, no `unsafe`
+   (`#![forbid(unsafe_code)]`). It receives scenario JSON as a string or a
+   parsed value and returns plain data.
+2. **`tabboz-core` is content-agnostic.** It never names a concrete stat,
+   action, item, or event (`zarria`, `cash`, `study`, `day`, ...) and contains
+   no balance numbers. Everything game-specific comes from the scenario JSON.
+   A grep for scenario identifiers inside `crates/tabboz-core/src` must be
+   empty.
+3. **Adapters contain no game rules.** `tabboz-cli`, `tabboz-wasm`,
+   `tabboz-py`, `python/open_tabboz`, and `web/` translate data and present
+   it. They don't apply deltas, roll events, or decide termination.
+   Observation normalization and Gymnasium space construction belong in the
+   Python env. The reward formula itself is part of the scenario and is
+   evaluated by the core.
+4. **Determinism is a contract.** All randomness comes from the project's own
+   PRNG implemented in `tabboz-core` (specified in `docs/scenario-format.md`,
+   with published test vectors). Don't use the `rand` crate, `HashMap`
+   iteration order, the clock, or platform-dependent float functions
+   (`sin`, `exp`, `powf`, ...) in game logic. Stats are integers. Same scenario
+   + same seed + same action sequence ⇒ identical trajectory on native, WASM,
+   and Python. `tests/golden/` enforces this across all adapters.
+5. **Validate at the boundary.** Loading a scenario performs schema-level and
+   semantic validation and returns a `ScenarioError` whose message includes the
+   JSON path of the offending field (e.g.
+   `actions[2].effects.cash: unknown stat "money"`). Code after loading may
+   trust the data. Don't panic on bad input: return `Result`.
 
 ## 3. Language policy
 
-- **English only** for code, identifiers, docstrings, comments, commit
-  messages, issues, PRs, docs, and agent configuration.
-- **Exception:** player-facing strings inside scenario files (e.g. `label`,
-  `description`, `text` fields in `scenarios/tabboz_1997.json`) may be in the
-  scenario's declared `locale` (Italian for `tabboz_1997`). Scenario *keys and
-  ids* are always English `snake_case`.
+- **English only** for code, identifiers, doc comments, docstrings, comments,
+  commit messages, issues, PRs, docs, and agent configuration.
+- **Exception:** player-facing strings inside scenario files (`name`, `label`,
+  `description`, `text`) may use the scenario's declared `locale` (Italian for
+  `tabboz_1997`). Scenario *keys and ids* are always English `snake_case`.
 
 ## 4. Coding standards
 
-- Python **>= 3.10**. Use modern syntax: `X | None`, `list[int]`,
-  `match` where it clarifies.
-- **Full type hints** on every function, method, and module-level constant.
-  The code must pass `mypy --strict` with zero errors. No `Any` unless
-  justified in a comment; no bare `# type: ignore` (always use a code, e.g.
-  `# type: ignore[import-untyped]`, plus a reason).
-- **Docstrings:** Google style, on every public module, class, function, and
-  method. Include `Args:`, `Returns:`, `Raises:` sections where applicable.
-  The first line is a one-sentence imperative summary ending with a period.
-- **Formatting and linting:** `ruff format` and `ruff check` (config in
-  `pyproject.toml`). Line length 100.
-- **Errors:** raise specific exceptions (`ScenarioError`, `InvalidActionError`,
-  `ValueError`); never `assert` for runtime validation; never swallow
-  exceptions silently.
-- **No placeholders:** no `# TODO`, `pass`-only bodies, or
-  `NotImplementedError` stubs in merged code. Open an issue instead.
-- **Small, pure functions** in `core/` where possible; side effects are
-  confined to the engine's `step()` / `reset()`.
-- **Public API** is what is re-exported from `open_tabboz/__init__.py`,
-  `open_tabboz/core/__init__.py`, and `open_tabboz/envs/__init__.py`. Anything
-  else is internal and may change.
+### Rust (`crates/`)
+- Stable toolchain pinned in `rust-toolchain.toml`; edition 2021 or later.
+- `cargo fmt` clean; `cargo clippy --all-targets --all-features -- -D warnings`
+  clean (with `clippy::pedantic` warnings reviewed in `tabboz-core`).
+- `#![deny(missing_docs)]` in library crates: every public item has a `///`
+  doc comment. Public functions that can fail have an `# Errors` section;
+  ones that can panic have a `# Panics` section (prefer not panicking).
+- Error types are explicit enums implementing `std::error::Error`. No
+  `unwrap()`/`expect()` outside tests, except on invariants documented in an
+  adjacent comment.
+- Public API types derive `Debug`, `Clone`, `PartialEq`, and, where they cross
+  the JSON boundary, `serde::{Serialize, Deserialize}`.
+
+### Python (`python/`)
+- Python >= 3.10, full type hints, `mypy --strict` clean (the native module
+  is typed through `_core.pyi`).
+- Google-style docstrings on every public module, class, function, and method
+  (`Args:`, `Returns:`, `Raises:`).
+- `ruff format` + `ruff check`, line length 100.
+
+### TypeScript (`web/`)
+- `strict: true` in `tsconfig.json`; no `any` without a justifying comment.
+- Lint and format with the tools fixed by the frontend ADR.
+
+### All languages
+- **No placeholders:** no `TODO`, `todo!()`, `unimplemented!()`, `pass`-only
+  bodies, or `NotImplementedError` stubs in merged code. Open an issue instead.
+- Prefer small, pure functions. Keep side effects at the edges.
 
 ## 5. Environment setup
 
 ```bash
+# Rust engine, CLI, WASM
+rustup show                                  # installs the pinned toolchain
+cargo build --workspace
+rustup target add wasm32-unknown-unknown && cargo install wasm-pack
+
+# Python package (native module + Gymnasium env)
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"        # engine + gym env + test/lint tooling
-pip install -e ".[dev,rl]"     # also stable-baselines3 + sb3-contrib (pulls PyTorch)
+pip install maturin
+maturin develop -m crates/tabboz-py/Cargo.toml --extras dev        # gymnasium, numpy, pytest, mypy, ruff
+maturin develop -m crates/tabboz-py/Cargo.toml --extras dev,rl     # + stable-baselines3, sb3-contrib (PyTorch)
 ```
 
-Optional dependency groups (defined in `pyproject.toml`):
+Python extras (defined in `pyproject.toml`):
 
-| Extra  | Contents                                             |
-|--------|------------------------------------------------------|
-| (base) | `gymnasium>=0.29.0`, `numpy>=1.24.0`                 |
-| `rl`   | `stable-baselines3>=2.0.0`, `sb3-contrib>=2.0.0`     |
-| `dev`  | `pytest>=7.4.0`, `pytest-cov`, `mypy`, `ruff`, `jsonschema` |
+| Extra  | Contents                                                |
+|--------|---------------------------------------------------------|
+| (base) | `gymnasium>=0.29.0`, `numpy>=1.24.0`                    |
+| `rl`   | `stable-baselines3>=2.0.0`, `sb3-contrib>=2.0.0`        |
+| `dev`  | `pytest>=7.4.0`, `pytest-cov`, `mypy`, `ruff`           |
 
 ## 6. Quality gates (run before every commit)
 
+Run the gates for every area you touched:
+
 ```bash
-ruff format --check .
-ruff check .
-mypy --strict src tests
-pytest                      # configured with --strict-markers, -W error
+# Rust
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace
+
+# Python
+ruff format --check python tests && ruff check python tests
+mypy --strict python tests
+pytest
+
+# Web (exact commands fixed by the frontend ADR)
 ```
 
-All four must pass. CI runs the same commands; a red CI blocks merge.
+CI runs all of them; a red CI blocks merge.
 
 ### Testing rules
 
 - Every behavior change ships with tests. Bug fixes start with a failing test.
-- Engine tests use small **inline fixture scenarios** built in the test, so they
-  don't break when `tabboz_1997.json` is rebalanced. Only a few smoke tests
-  load real files from `scenarios/`.
-- Every file in `scenarios/` is automatically loaded and validated by a
-  parametrized test.
-- Determinism tests: run the same seed twice and compare full trajectories.
-- Gym tests use `gymnasium.utils.env_checker.check_env` plus explicit checks
-  of observation bounds, dtype, and the `action_masks()` contract.
+- Core unit tests use small **inline fixture scenarios**, so they don't break
+  when `tabboz_1997.json` is rebalanced. Only smoke tests load `scenarios/`.
+- Every file in `scenarios/` is loaded and validated by a test.
+- **Golden trajectories** (`tests/golden/*.json`: scenario, seed, action
+  sequence, expected states) are checked by the core tests, the WASM tests,
+  and the Python tests. Regenerate them only on purpose, in a dedicated
+  commit, explaining why the trajectory changed.
+- The Gymnasium env must pass `gymnasium.utils.env_checker.check_env`.
 - Tests must not depend on wall-clock time, network, or global RNG state.
 
 ## 7. Git, issues, and PR workflow
 
-- Work is tracked in **GitHub issues grouped by milestones**. Every PR links
-  the issue it resolves (`Closes #N`). Don't start non-trivial work without an
-  issue.
+- Work is tracked in **GitHub issues**. There are no milestones; phases are
+  encoded in the issue title prefix:
+
+  | Prefix | Phase |
+  |--------|-------|
+  | `[P0 Tooling]`  | Repository, toolchains, CI, ADRs |
+  | `[P1 Format]`   | Scenario format spec, JSON Schema, PRNG |
+  | `[P2 Engine]`   | `tabboz-core` simulation engine |
+  | `[P3 CLI]`      | `tabboz-cli` and the baseline `tabboz_1997` scenario |
+  | `[P4 Web]`      | WASM bindings and the web game |
+  | `[P5 Gym]`      | PyO3 bindings and the Gymnasium environment |
+  | `[P6 RL]`       | RL baselines, training examples, user docs |
+
+  Each phase has one **epic** issue (`[Px ...] Epic: ...`) whose sub-issues
+  are the tasks. Phases are ordered, but a task may start as soon as the tasks
+  it lists under *Depends on* are closed.
+- Every PR links the issue it resolves (`Closes #N`). Don't start non-trivial
+  work without an issue.
 - Branch names: `<type>/<issue-number>-<short-slug>`, e.g.
   `feat/12-engine-step`.
-- Commits follow **Conventional Commits**: `feat:`, `fix:`, `docs:`, `test:`,
-  `refactor:`, `chore:`, `ci:`, with an optional scope:
-  `feat(core): add stat clamping`. Imperative mood, ≤ 72-char subject.
-- One logical change per PR. Keep PRs reviewable (target < 400 changed lines
-  excluding scenario data).
+- Commits follow **Conventional Commits** with a scope: `feat(core): ...`,
+  `fix(wasm): ...`, `docs(adr): ...`, `test(py): ...`, `ci: ...`. Imperative
+  mood, ≤ 72-character subject.
+- One logical change per PR; aim for < 400 changed lines excluding scenario
+  data and generated files.
 
 ### PR review expectations
 
 A reviewer (human or agent) checks, in this order:
 
-1. **Boundaries:** no third-party imports in `core/`; no scenario identifiers or
-   balance constants in `core/`; no game rules in `envs/`.
-2. **Correctness and determinism:** seeded behavior is reproducible; clamping
-   and termination edge cases are covered.
-3. **Tests:** new behavior is tested; the quality gates pass.
-4. **Typing and docs:** `mypy --strict` clean; Google-style docstrings present
-   and accurate.
-5. **Scenario changes:** were validated with the `scenario-validator` skill
-   (`.agents/skills/scenario-validator/SKILL.md`), and the PR description
-   includes its report.
+1. **Boundaries:** `tabboz-core` dependencies, purity, and content-agnosticism;
+   no game rules in adapters.
+2. **Determinism:** golden trajectories unchanged, or changed on purpose and
+   explained.
+3. **Tests:** new behavior is tested; all relevant quality gates pass.
+4. **Docs:** public items documented; `docs/scenario-format.md` and the JSON
+   Schema updated together when the format changes; an ADR for any
+   architectural decision.
+5. **Scenario changes:** validated with the `scenario-validator` skill
+   (`.agents/skills/scenario-validator/SKILL.md`), with its report in the PR.
 6. **Language policy** respected.
 
 ## 8. Scenario files
 
 Scenarios are the only place where game content lives. Before adding or
-changing one, follow the `scenario-validator` skill. Short version:
+changing one, follow the `scenario-validator` skill. In short:
 
-- Must validate against `src/open_tabboz/schemas/scenario.schema.json` and load
-  through `SimulationEngine` without errors.
-- All ids unique and `snake_case`; all stat references resolve.
-- Balance is checked with seeded random-policy rollouts, not by guessing.
+- Must validate against `schemas/scenario.schema.json` and load through
+  `tabboz-core` without errors (`tabboz validate <file>`).
+- All ids are unique and `snake_case`; all stat references resolve.
+- Balance is checked with seeded rollouts (`tabboz balance <file>`), not by
+  guessing.

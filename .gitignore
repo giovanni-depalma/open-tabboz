@@ -10,3 +10,9 @@ dist/
 .coverage
 htmlcov/
 .claude/settings.local.json
+target/
+*.so
+*.pyd
+node_modules/
+web/dist/
+pkg/

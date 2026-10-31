@@ -15,9 +15,9 @@ schema) unless the issue explicitly asks for an engine or schema change.
 ## Inputs
 
 - Path to the scenario file, e.g. `scenarios/tabboz_1997.json`.
-- The authoritative schema: `src/open_tabboz/schemas/scenario.schema.json`.
-  If it disagrees with the reference below, the schema file wins. Update this
-  skill in the same PR that changes the schema.
+- The authoritative format: `docs/scenario-format.md` and
+  `schemas/scenario.schema.json`. If they disagree with the reference below,
+  they win. Update this skill in the same PR that changes the format.
 
 ## Scenario format reference (schema_version "1")
 
@@ -82,6 +82,10 @@ schema) unless the issue explicitly asks for an engine or schema change.
 
 Allowed `op` values: `"<"`, `"<="`, `"=="`, `"!="`, `">="`, `">"`.
 
+All stat values, bounds, deltas, prices, and condition values are **integers**.
+Only `probability` and the `reward` numbers are floats. Event rolls use the
+project PRNG defined in `docs/scenario-format.md`, never a language's built-in RNG.
+
 The engine's step order is fixed (and is the order validators reason about):
 1. Check `requires` for the chosen action (invalid ⇒ `InvalidActionError`).
 2. Apply action `effects`, then `per_step_effects`, then item `passive_effects`.
@@ -92,18 +96,16 @@ The engine's step order is fixed (and is the order validators reason about):
 
 ## Phase 1 — Structural validation
 
-Run (once the tooling exists; see the project milestones):
-
 ```bash
-python -m open_tabboz.tools.validate_scenario scenarios/<file>.json
+cargo run -p tabboz-cli -- validate scenarios/<file>.json
 ```
 
 The command validates the file against the JSON Schema and then loads it
-through `SimulationEngine`. Both must succeed. If the CLI isn't available yet,
-run the equivalent manually:
+through `tabboz-core`. Both must succeed. If the CLI doesn't exist yet
+(phase P3), run at least the schema check:
 
 ```bash
-python -c "import json, jsonschema; jsonschema.validate(json.load(open('scenarios/<file>.json', encoding='utf-8')), json.load(open('src/open_tabboz/schemas/scenario.schema.json', encoding='utf-8')))"
+python -c "import json, jsonschema; jsonschema.validate(json.load(open('scenarios/<file>.json', encoding='utf-8')), json.load(open('schemas/scenario.schema.json', encoding='utf-8')))"
 ```
 
 ## Phase 2 — Semantic checks
@@ -134,7 +136,7 @@ actions, and one "greedy" policy per action (always pick action *k* if legal,
 otherwise random legal). Use fixed seeds `0..999` so results are reproducible.
 
 ```bash
-python -m open_tabboz.tools.balance_report scenarios/<file>.json --episodes 1000 --seed 0
+cargo run --release -p tabboz-cli -- balance scenarios/<file>.json --episodes 1000 --seed 0
 ```
 
 Report, per policy: mean/median episode length, win rate, loss rate,
@@ -159,7 +161,8 @@ initial values) and rerun. Change one knob at a time and note it in the report.
 - UTF-8, 2-space indentation, trailing newline, no trailing whitespace.
 - Top-level keys in the order of the reference above; collections keep
   their declaration order (it is semantically meaningful for event rolls).
-- Normalize with:
+- Normalize with `cargo run -p tabboz-cli -- fmt scenarios/<file>.json`.
+  Before the CLI exists:
   ```bash
   python -c "import json,sys; p=sys.argv[1]; d=json.load(open(p, encoding='utf-8')); open(p,'w',encoding='utf-8').write(json.dumps(d, ensure_ascii=False, indent=2)+'\n')" scenarios/<file>.json
   ```
@@ -167,10 +170,13 @@ initial values) and rerun. Change one knob at a time and note it in the report.
 
 ## Phase 5 — Tests
 
-- `pytest tests/` passes. The parametrized scenario-loading test picks up new
-  files automatically; if it doesn't, fix the test discovery, don't bypass it.
-- If the scenario introduces a new mechanic, add a focused engine test using an
-  inline fixture scenario (not the real file).
+- `cargo test --workspace` passes. The scenario-loading test picks up every
+  file in `scenarios/` automatically; if it doesn't, fix the test discovery,
+  don't bypass it.
+- If the scenario introduces a new mechanic, add a focused `tabboz-core` test
+  using an inline fixture scenario (not the real file).
+- Golden trajectories built from a real scenario must be regenerated in a
+  dedicated commit that explains the change.
 
 ## Output: validation report
 
