@@ -209,6 +209,20 @@ CI runs all of them; a red CI blocks merge.
 - One logical change per PR; aim for < 400 changed lines excluding scenario
   data and generated files.
 
+### Agent skills
+
+Reusable agent workflows live in `.agents/skills/<name>/SKILL.md` (symlinked
+into `.claude/skills/`):
+
+| Skill | Use it to |
+|-------|-----------|
+| `issue-breakdown` | Analyze an issue or epic before coding: readiness, acceptance checks, boundary-aware design, sizing, sub-issue proposals, implementation plan. |
+| `issue-implementation` | Execute a ready issue: tests first, implementation, gates, self-review, commits, PR on request. |
+| `scenario-validator` | Validate, balance, and format a scenario file. |
+
+Non-trivial work goes through `issue-breakdown` first, then
+`issue-implementation`.
+
 ### PR review expectations
 
 A reviewer (human or agent) checks, in this order:

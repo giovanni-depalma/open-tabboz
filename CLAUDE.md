@@ -22,6 +22,8 @@ Claude-specific workflow.
   used for lookup only, never iterated to make decisions).
 - **Run the quality gates** for every area you touched and report their real
   output. Never claim that a check passed if you didn't run it.
+- **Issue work:** analyze with the `issue-breakdown` skill, then implement
+  with the `issue-implementation` skill (`.claude/skills/`).
 - **Scenario work:** use the `scenario-validator` skill
   (`.claude/skills/scenario-validator/`) and paste its report into the PR.
 - **Never** weaken or skip a test, regenerate golden files to make a test
