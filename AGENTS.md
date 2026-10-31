@@ -24,7 +24,9 @@ must always link to its corresponding source code (AGPL §13).
 ## 2. Architecture and hard boundaries
 
 There is **one implementation of the game logic**: the Rust crate
-`tabboz-core`. Every other component is a thin adapter around it.
+`tabboz-core`. Every other component is a thin adapter around it. The
+rationale is recorded in
+[ADR-0001](docs/adr/0001-rust-core-wasm-pyo3.md).
 
 ```
 crates/
@@ -41,7 +43,7 @@ schemas/
 scenarios/         # Content: scenario JSON files (the only place for game data)
 tests/golden/      # Reference trajectories shared by all adapters
 docs/
-├── adr/           # Architecture Decision Records
+├── adr/           # Architecture Decision Records (process: docs/adr/README.md)
 └── scenario-format.md
 ```
 
