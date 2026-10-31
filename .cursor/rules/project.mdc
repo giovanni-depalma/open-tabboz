@@ -1,0 +1,18 @@
+---
+description: open-tabboz project-wide rules (summary of AGENTS.md)
+alwaysApply: true
+---
+
+Follow `AGENTS.md` at the repository root; it is the source of truth.
+Key points:
+
+- English only for code, identifiers, docstrings, comments, commits, and docs.
+  Italian is allowed only in player-facing strings inside scenario JSON files.
+- Python >= 3.10, full type hints, `mypy --strict` must be clean.
+- Google-style docstrings on every public module, class, function, and method,
+  with `Args:` / `Returns:` / `Raises:` sections when applicable.
+- `ruff format` + `ruff check`, line length 100.
+- No `# TODO`, stub bodies, or `NotImplementedError` placeholders in merged code.
+- Conventional Commits (`feat(core): ...`), one logical change per PR,
+  `Closes #N` in the PR body.
+- Quality gates before finishing: `ruff format --check . && ruff check . && mypy --strict src tests && pytest`.
