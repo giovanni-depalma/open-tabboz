@@ -221,7 +221,9 @@ into `.claude/skills/`):
 | `scenario-validator` | Validate, balance, and format a scenario file. |
 
 Non-trivial work goes through `issue-breakdown` first, then
-`issue-implementation`.
+`issue-implementation`. Both take an optional issue number: without one,
+`issue-breakdown` picks the highest-priority issue still to analyze and
+`issue-implementation` picks the highest-priority ready issue.
 
 ### PR review expectations
 

@@ -14,16 +14,41 @@ requested).
 
 ## Inputs
 
-- An issue number (e.g. `#12`).
+- An issue number (e.g. `#12`), optional.
+  - **Given:** work on that issue. If it is not ready (Step 0), stop and
+    report why; don't switch to another issue.
+  - **Not given:** select a ready one with *Issue selection* below.
 - A breakdown report for it, from the conversation or an issue comment.
   **If none exists, run the `issue-breakdown` skill first.** For a trivial
   change (typo, one-line fix) a short inline restatement of the acceptance
   criteria is enough.
 
+## Issue selection (only when no issue is given)
+
+List the open issues (`list_issues`, state `OPEN`) and keep only the
+**ready** ones:
+
+- open and not an `epic`;
+- every issue under *Depends on* is closed;
+- no open PR references it, and it is not assigned to someone other than
+  the current user;
+- its latest breakdown report, if any, does not say *Blocked* or *Needs
+  clarification* (unless a later comment resolves the open questions).
+
+Sort them with the **priority order** defined in the `issue-breakdown`
+skill (Phase 0) and take the first. Announce it in one line with the reason
+and the next two candidates, then continue without asking.
+
+If the selected issue has no breakdown, run `issue-breakdown` on it. If the
+breakdown is not *Ready*, report it and move to the next candidate; after
+three non-ready candidates in a row, stop and report all of them. If no
+issue is ready, say so, list what blocks the top candidates, and stop.
+
 ## Step 0 — Preconditions
 
 - The breakdown status is **Ready**. If it is *Blocked* or *Needs
-  clarification*, stop and ask the user; don't implement on assumptions that
+  clarification*, stop and ask the user (or, when the issue was
+  auto-selected, move on as described in *Issue selection*); don't implement on assumptions that
   change the public API, the scenario format, or trajectories.
 - The issue is a single logical change of reasonable size. If the breakdown
   recommends a split, implement one sub-issue at a time.

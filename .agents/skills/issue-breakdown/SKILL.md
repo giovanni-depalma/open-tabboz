@@ -14,9 +14,33 @@ write production code.
 
 ## Inputs
 
-- An issue number (e.g. `#12`). The repository is
+- An issue number (e.g. `#12`), optional. The repository is
   `giovanni-depalma/open-tabboz`.
+  - **Given:** work on that issue (task or epic), whatever its priority.
+  - **Not given:** select one with *Phase 0* below.
 - Optional: the user's constraints (time box, "only plan the core part", ...).
+
+## Phase 0 — Issue selection (only when no issue is given)
+
+List the open issues (`list_issues`, state `OPEN`) and pick the
+highest-priority one that still needs analysis.
+
+**Candidates:** open, not an `epic`, no open PR that references it, not
+assigned to someone other than the current user, and without a breakdown
+comment (`## Breakdown — #N`) posted after the issue's last update.
+
+**Priority order** (shared with `issue-implementation`; first difference wins):
+
+1. **Unblocked first:** every *Depends on* issue is closed.
+2. **Earlier phase first:** `[P0 …]` before `[P1 …]` … before `[P6 …]`.
+3. **Unblocks more work first:** more open issues list it under
+   *Depends on*.
+4. **Lower issue number first.**
+
+Announce the choice in one line with the reason and the next two
+candidates, e.g. *"Selected #3 (P0, unblocked, 3 dependents); next: #2,
+#4"*, then continue with Phase 1 without asking. If there are no candidates,
+say so and stop.
 
 ## Phase 1 — Gather context
 
