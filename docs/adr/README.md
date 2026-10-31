@@ -33,10 +33,14 @@ unless the change is architectural (for example replacing JSON).
 
 | Status | Meaning |
 |--------|---------|
-| `Proposed` | Under discussion in an open PR. |
-| `Accepted` | Merged and in force. |
+| `Proposed` | Written down for discussion; not yet in force. |
+| `Accepted` | Decided and in force once merged. |
 | `Superseded by NNNN` | Replaced by a later ADR, which links back to this one. |
 | `Deprecated` | No longer applies, and nothing replaces it. |
+
+An ADR whose PR records a decision that is already settled is written
+directly as `Accepted`, dated the day it is written. `Proposed` is for ADRs
+merged so the decision can be discussed before it is made.
 
 Once an ADR is `Accepted`, its content is not edited, except to fix typos or
 broken links and to change its status. To change a decision, write a new ADR
