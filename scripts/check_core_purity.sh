@@ -10,7 +10,10 @@
 #      a printing macro (`print!`, `println!`, `eprint!`, `eprintln!`, `dbg!`),
 #      or `unsafe`, or drop `#![forbid(unsafe_code)]` (comments are ignored);
 #   3. its sources (comments included) mention, as a whole word and ignoring
-#      case, any `id` value found in `scenarios/*.json`.
+#      case, any identifier found in `scenarios/*.json`: `id` values,
+#      references (`stat`, `item`, `acquires`), and keys of id-keyed maps
+#      (`effects`, `per_step_effects`, `passive_effects`, `price`,
+#      `stat_weights`).
 # Every violation is reported before exiting. Requires `cargo` and `jq`.
 set -euo pipefail
 
@@ -119,7 +122,15 @@ else
         printf 'core-purity: FAIL: jq is required to read scenarios/*.json\n' >&2
         exit 1
     fi
-    ids="$(jq -r '.. | objects | .id? | strings' "${scenarios[@]}" | sort -u)"
+    # Declared ids, references to them (condition `stat` / `item`, action
+    # `acquires`), and the keys of every map keyed by an id. The loader makes
+    # references resolve, but this check may run on a file it rejects.
+    ids="$(jq -r '
+        .. | objects
+        | (.id?, .stat?, .item?, .acquires? | strings),
+          (.effects?, .per_step_effects?, .passive_effects?, .price?, .stat_weights?
+           | objects | keys[])
+    ' "${scenarios[@]}" | sort -u)"
     while IFS= read -r id; do
         [[ -z "$id" ]] && continue
         if hits="$(grep -rnwiF --include='*.rs' -- "$id" "$core_src")"; then

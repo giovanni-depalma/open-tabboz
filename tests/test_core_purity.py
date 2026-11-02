@@ -203,3 +203,33 @@ def test_scenario_identifier_part_of_word_passes(workspace: Path) -> None:
     append_to_core(workspace, "// glitter_free code.\n")
     result = run_check(workspace)
     assert result.returncode == 0, result.stderr
+
+
+def test_scenario_map_key_and_reference_fail(workspace: Path) -> None:
+    """Identifiers used only as map keys or references are rejected too, not just ``id``s."""
+    scenarios = workspace / "scenarios"
+    scenarios.mkdir()
+    (scenarios / "fixture.json").write_text(
+        '{"per_step_effects": {"glitter_points": -1},'
+        ' "items": [{"price": {"gold_coins": 3}, "passive_effects": {"mood_level": 1}}],'
+        ' "actions": [{"acquires": "shiny_hat", "effects": {"hat_count": 1},'
+        ' "requires": [{"item": "old_boot", "op": "==", "value": 0}]}],'
+        ' "events": [{"conditions": [{"stat": "rain_level", "op": ">", "value": 1}]}],'
+        ' "reward": {"stat_weights": {"fame_score": 0.5}}}\n',
+        encoding="utf-8",
+    )
+    names = [
+        "glitter_points",
+        "gold_coins",
+        "mood_level",
+        "shiny_hat",
+        "hat_count",
+        "old_boot",
+        "rain_level",
+        "fame_score",
+    ]
+    append_to_core(workspace, "".join(f"// {name}\n" for name in names))
+    result = run_check(workspace)
+    assert result.returncode == 1
+    for name in names:
+        assert f'scenario identifier "{name}"' in result.stderr
