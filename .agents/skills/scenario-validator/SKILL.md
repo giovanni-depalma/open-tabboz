@@ -39,7 +39,7 @@ reminder. `schemas/examples/full.json` shows every field.
   `acquires` (an item id: the only way to obtain items; masked unless
   affordable and below `max_owned`).
 - Items: `id`, `label`, optional `description`, `price` (positive ints),
-  `passive_effects` (applied `owned` times per step), `max_owned` (default 1),
+  `passive_effects` (each delta applied once per step, multiplied by the owned count), `max_owned` (default 1),
   `observable` (default `true`).
 - Events: `id`, `label`, optional `text`, `probability` in `[0, 1]`, optional
   `conditions`, non-empty `effects`.
@@ -77,6 +77,12 @@ Verify each item and record pass/fail in the report:
 - [ ] Every stat referenced in `effects`, `requires`, `conditions`,
       `per_step_effects`, `price`, `passive_effects`, `termination`, and
       `reward.stat_weights` is declared in `stats`.
+- [ ] Every item referenced in `acquires` and in condition `item` fields is
+      declared in `items`.
+- [ ] No JSON object has duplicate keys (the loader rejects them; the Phase 4
+      Python fallback formatter would silently keep the last one, so check
+      before formatting).
+- [ ] At least one stat or item is observable.
 - [ ] For every stat, `min < max` and `min <= initial <= max`.
 - [ ] Every event `probability` lies in `[0, 1]` and every event has a
       non-empty `effects` object (both enforced by the schema).
