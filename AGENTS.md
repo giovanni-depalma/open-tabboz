@@ -142,6 +142,12 @@ maturin develop -m crates/tabboz-py/Cargo.toml --extras dev        # gymnasium, 
 maturin develop -m crates/tabboz-py/Cargo.toml --extras dev,rl     # + stable-baselines3, sb3-contrib (PyTorch)
 ```
 
+`tabboz-py` is left out of the workspace's `default-members`, so a bare
+`cargo build` / `cargo test` from the root works without Python. Building
+`--workspace` (as the quality gates in §6 and CI do) needs Python >= 3.10 with
+its development headers, because PyO3's build script configures itself from
+the interpreter.
+
 Python extras (defined in `pyproject.toml`):
 
 | Extra  | Contents                                                |
