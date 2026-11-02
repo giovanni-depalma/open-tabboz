@@ -1,0 +1,23 @@
+[package]
+name = "tabboz-py"
+description = "PyO3 bindings exposing tabboz-core as the open_tabboz._core Python module."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+# An extension module must not link libpython, so it cannot run as a native
+# test binary. The Python import is tested from pytest (issue #4).
+test = false
+doctest = false
+
+[dependencies]
+pyo3 = "0.30"
+tabboz-core.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,19 @@
+[package]
+name = "tabboz-cli"
+description = "Command-line tool to play, validate, format, and balance open-tabboz scenarios."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "tabboz"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+tabboz-core.workspace = true
+
+[lints]
+workspace = true
