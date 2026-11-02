@@ -1,0 +1,66 @@
+[build-system]
+# maturin >= 1.16 is verified to set PYO3_BUILD_EXTENSION_MODULE, so the
+# deprecated `pyo3/extension-module` feature is not needed.
+requires = ["maturin>=1.16,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "open-tabboz"
+description = "Data-driven life-simulation text RPG engine with a Gymnasium environment."
+readme = { text = "See https://github.com/giovanni-depalma/open-tabboz", content-type = "text/plain" }
+requires-python = ">=3.10"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+# The version comes from the `tabboz-py` crate, which inherits it from the
+# Cargo workspace, so Python and Rust can never disagree.
+dynamic = ["version"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Typing :: Typed",
+]
+dependencies = [
+    "gymnasium>=0.29.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+rl = [
+    "stable-baselines3>=2.0.0",
+    "sb3-contrib>=2.0.0",
+]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov",
+    "mypy",
+    "ruff",
+]
+
+[project.urls]
+Repository = "https://github.com/giovanni-depalma/open-tabboz"
+
+[tool.maturin]
+manifest-path = "crates/tabboz-py/Cargo.toml"
+python-source = "python"
+module-name = "open_tabboz._core"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["python", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "D", "ANN", "UP", "B"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["python", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config -ra"
+filterwarnings = ["error"]
