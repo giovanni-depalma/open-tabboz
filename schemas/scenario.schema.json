@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/giovanni-depalma/open-tabboz/schemas/scenario.schema.json",
+  "$id": "https://raw.githubusercontent.com/giovanni-depalma/open-tabboz/main/schemas/scenario.schema.json",
   "title": "open-tabboz scenario",
   "description": "Scenario file, format version 1. Normative specification: docs/scenario-format.md. Rules this schema cannot express (references, bounds, duplicate keys) are enforced by the tabboz-core loader.",
   "type": "object",
@@ -24,7 +24,7 @@
       "minItems": 1,
       "items": { "$ref": "#/$defs/stat" }
     },
-    "per_step_effects": { "$ref": "#/$defs/effects" },
+    "per_step_effects": { "$ref": "#/$defs/effects", "default": {} },
     "actions": {
       "type": "array",
       "minItems": 1,
@@ -32,14 +32,16 @@
     },
     "items": {
       "type": "array",
-      "items": { "$ref": "#/$defs/item" }
+      "items": { "$ref": "#/$defs/item" },
+      "default": []
     },
     "events": {
       "type": "array",
-      "items": { "$ref": "#/$defs/event" }
+      "items": { "$ref": "#/$defs/event" },
+      "default": []
     },
-    "termination": { "$ref": "#/$defs/termination" },
-    "reward": { "$ref": "#/$defs/reward" }
+    "termination": { "$ref": "#/$defs/termination", "default": {} },
+    "reward": { "$ref": "#/$defs/reward", "default": {} }
   },
   "$defs": {
     "id": {
@@ -61,6 +63,12 @@
     "int": {
       "description": "Integer in [-(2^53-1), 2^53-1], exactly representable in JavaScript.",
       "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "bounded_number": {
+      "description": "Finite number in [-(2^53-1), 2^53-1], so the reward is always finite.",
+      "type": "number",
       "minimum": -9007199254740991,
       "maximum": 9007199254740991
     },
@@ -113,9 +121,9 @@
         "id": { "$ref": "#/$defs/id" },
         "label": { "$ref": "#/$defs/text" },
         "description": { "$ref": "#/$defs/text" },
-        "requires": { "$ref": "#/$defs/conditions" },
+        "requires": { "$ref": "#/$defs/conditions", "default": [] },
         "acquires": { "$ref": "#/$defs/id" },
-        "effects": { "$ref": "#/$defs/effects" }
+        "effects": { "$ref": "#/$defs/effects", "default": {} }
       }
     },
     "item": {
@@ -130,9 +138,10 @@
           "description": "Map from stat id to the positive amount paid on acquisition.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/id" },
-          "additionalProperties": { "$ref": "#/$defs/positive_int" }
+          "additionalProperties": { "$ref": "#/$defs/positive_int" },
+          "default": {}
         },
-        "passive_effects": { "$ref": "#/$defs/effects" },
+        "passive_effects": { "$ref": "#/$defs/effects", "default": {} },
         "max_owned": { "$ref": "#/$defs/positive_int", "default": 1 },
         "observable": { "type": "boolean", "default": true }
       }
@@ -146,7 +155,7 @@
         "label": { "$ref": "#/$defs/text" },
         "text": { "$ref": "#/$defs/text" },
         "probability": { "type": "number", "minimum": 0, "maximum": 1 },
-        "conditions": { "$ref": "#/$defs/conditions" },
+        "conditions": { "$ref": "#/$defs/conditions", "default": [] },
         "effects": { "$ref": "#/$defs/effects", "minProperties": 1 }
       }
     },
@@ -154,8 +163,8 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "failure": { "$ref": "#/$defs/conditions" },
-        "victory": { "$ref": "#/$defs/conditions" }
+        "failure": { "$ref": "#/$defs/conditions", "default": [] },
+        "victory": { "$ref": "#/$defs/conditions", "default": [] }
       }
     },
     "reward": {
@@ -166,10 +175,11 @@
           "description": "Map from stat id to the weight of its per-step change.",
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/id" },
-          "additionalProperties": { "type": "number" }
+          "additionalProperties": { "$ref": "#/$defs/bounded_number" },
+          "default": {}
         },
-        "victory_bonus": { "type": "number", "default": 0 },
-        "failure_penalty": { "type": "number", "default": 0 }
+        "victory_bonus": { "$ref": "#/$defs/bounded_number", "default": 0 },
+        "failure_penalty": { "$ref": "#/$defs/bounded_number", "default": 0 }
       }
     }
   }

@@ -60,7 +60,7 @@ defines version `"1"`, the only version.
 | *text* | Non-empty player-facing string, written in the scenario `locale`. |
 | *int* | JSON integer in `[-(2^53-1), 2^53-1]` (`±9007199254740991`), so every value is exact in JavaScript. |
 | *positive int* | *int* `>= 1`. |
-| *number* | JSON number (floating point). Used only for `probability` and the `reward` fields. |
+| *number* | Finite JSON number (floating point). Used only for `probability` and the `reward` fields. |
 | *effects* | Object mapping a stat *id* to an *int* delta. |
 | *conditions* | Array of [conditions](#conditions-and-operators). |
 
@@ -226,21 +226,28 @@ every step:
 4. **truncated** when the step counter has reached `max_steps`.
 
 Failure wins ties with victory. `terminated` and `truncated` are never both
-true. `max_steps` is required, so every episode ends.
+true. Because the dead-end check comes first, a step that reaches
+`max_steps` in a state with no legal action ends as a failure (with
+`failure_penalty`), not as a truncation. `max_steps` is required, so every episode ends.
 
 ## Reward
 
 | Field | Type | Required | Default | Constraint |
 |-------|------|----------|---------|------------|
-| `stat_weights` | object: stat *id* → *number* | no | `{}` | Weight of each stat's change. |
-| `victory_bonus` | *number* | no | `0` | Added on a step that ends in victory. |
-| `failure_penalty` | *number* | no | `0` | Added on a step that ends in failure. Usually negative. |
+| `stat_weights` | object: stat *id* → *bounded number* | no | `{}` | Weight of each stat's change. |
+| `victory_bonus` | *bounded number* | no | `0` | Added on a step that ends in victory. |
+| `failure_penalty` | *bounded number* | no | `0` | Added on a step that ends in failure. Usually negative. |
+
+A *bounded number* is a finite JSON number in `[-(2^53-1), 2^53-1]`. With
+`|Δs| <= 2^54` every term is below `2^107` in magnitude, so the reward is
+always finite (never `±inf` or `NaN`).
 
 The reward of a step is computed in IEEE 754 double precision as:
 
 1. `r = +0.0`;
 2. for each stat `s` **in stat declaration order** that has a weight `w`:
-   `r = r + w * Δs`, where `Δs` is the value of `s` at the end of the step
+   `r = r + w * Δs` (a separate multiply, then an add: no fused
+   multiply-add), where `Δs` is the value of `s` at the end of the step
    (after every clamp) minus its value at the start, converted to the
    nearest double, ties to even (as Rust's `as f64` does; the conversion is
    exact whenever `|Δs| <= 2^53`);
@@ -304,6 +311,11 @@ each stat touched by the source to `[min, max]`.
 14. **Return** the observation, the reward, `terminated`, `truncated`, the
     outcome, and the ids of the events fired in step 7, in order.
 
+The **outcome** is one of `"none"` (the episode goes on, or was truncated),
+`"victory"` (step 11), or `"failure"` (step 10 or 12). The two kinds of
+failure share one outcome; a failure with no `failure` condition holding is
+a dead end.
+
 The price step never needs clamping when the action was legal, because
 affordability is part of legality; the clamp is stated only so that every
 source is treated the same.
@@ -336,9 +348,10 @@ stats[1].initial: 120 is outside [0, 100]
 actions[2].effects.cash: unknown stat "cash"
 actions[3].acquires: unknown item "boat"
 events[0].conditions[1]: exactly one of "stat" and "item" is required
-items[0]: duplicate id "telescope" (first declared at items[2])
+items[2]: duplicate id "telescope" (first declared at items[0])
 termination.failure[0]: already true in the initial state
 actions: no action is legal in the initial state
+stats: no stat or item is observable
 reward.stat_weights.luck: unknown stat "luck"
 ```
 
@@ -358,7 +371,11 @@ Semantic rules (not expressible in the schema):
 6. **No instant ending:** no `failure` or `victory` condition holds in the
    initial state.
 7. **Playable start:** at least one action is legal in the initial state.
-8. **Version:** `schema_version` is a supported version.
+8. **Something to observe:** at least one stat or item is observable, so the
+   observation vector is never empty.
+9. **Version:** `schema_version` is a supported version.
+10. **Finite numbers:** `probability` and the reward numbers are finite
+    (JSON has no infinity, but some parsers read `1e999` as one).
 
 After a successful load, the rest of the engine **may** trust the data.
 
@@ -418,3 +435,8 @@ These decisions settle the open questions of version 1.
 Also, every integer (stat values, bounds, deltas, prices, counts, condition
 values, `max_steps`) is limited to `±(2^53-1)` so it stays exact in
 JavaScript.
+
+Two further rules were added while reviewing the specification: reward
+numbers are bounded to `±(2^53-1)` so the reward is always finite, and a
+scenario must observe at least one stat or item so the observation vector is
+never empty.
