@@ -165,6 +165,7 @@ Run the gates for every area you touched:
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
+scripts/check_core_purity.sh   # tabboz-core boundaries (§2 rules 1-2)
 
 # Python
 ruff format --check python tests && ruff check python tests
@@ -174,7 +175,8 @@ pytest
 # Web (exact commands fixed by the frontend ADR)
 ```
 
-CI runs all of them; a red CI blocks merge.
+CI (`.github/workflows/ci.yml`) runs all of them, plus a WASM build of
+`tabboz-wasm`; a red CI blocks merge.
 
 ### Testing rules
 
