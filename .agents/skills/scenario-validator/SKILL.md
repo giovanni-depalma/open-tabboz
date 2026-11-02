@@ -15,84 +15,44 @@ schema) unless the issue explicitly asks for an engine or schema change.
 ## Inputs
 
 - Path to the scenario file, e.g. `scenarios/tabboz_1997.json`.
-- The authoritative format: `docs/scenario-format.md` and
-  `schemas/scenario.schema.json`. If they disagree with the reference below,
-  they win. Update this skill in the same PR that changes the format.
+- The authoritative format: [`docs/scenario-format.md`](../../../docs/scenario-format.md)
+  and [`schemas/scenario.schema.json`](../../../schemas/scenario.schema.json).
+  If they disagree with the summary below, they win. Update this skill in the
+  same PR that changes the format.
 
-## Scenario format reference (schema_version "1")
+## Scenario format summary (schema_version "1")
 
-```jsonc
-{
-  "schema_version": "1",
-  "id": "tabboz_1997",                 // snake_case, equals the file stem
-  "name": "Tabboz 1997",               // player-facing, may use locale
-  "locale": "it",                      // BCP-47 language of player-facing strings
-  "max_steps": 90,                     // truncation limit (> 0)
+Read `docs/scenario-format.md` before editing a scenario; this is only a
+reminder. `schemas/examples/full.json` shows every field.
 
-  "stats": [
-    {
-      "id": "study", "label": "Studio",
-      "min": 0, "max": 100, "initial": 60,
-      "observable": true               // included in the observation vector (default true)
-    }
-  ],
+- Top level: `schema_version` (`"1"`), `id` (equals the file stem), `name`,
+  optional `description`, `locale`, `max_steps` (required, `>= 1`), `stats`,
+  optional `per_step_effects`, `actions`, optional `items`, `events`,
+  `termination` (`failure` / `victory` lists), `reward` (`stat_weights`,
+  `victory_bonus`, `failure_penalty`). Unknown fields are errors everywhere.
+- Stats: `id`, `label`, `min`, `max`, `initial`, optional `observable`
+  (default `true`; hidden stats stay usable in conditions).
+- Conditions: exactly one of `stat` / `item` (owned count), `op` in
+  `"<"`, `"<="`, `"=="`, `"!="`, `">="`, `">"`, and an integer `value`.
+  `requires` and event `conditions` are AND; `termination` lists are OR.
+- Actions: `id`, `label`, optional `description`, `requires`, `effects`, and
+  `acquires` (an item id: the only way to obtain items; masked unless
+  affordable and below `max_owned`).
+- Items: `id`, `label`, optional `description`, `price` (positive ints),
+  `passive_effects` (applied `owned` times per step), `max_owned` (default 1),
+  `observable` (default `true`).
+- Events: `id`, `label`, optional `text`, `probability` in `[0, 1]`, optional
+  `conditions`, non-empty `effects`.
+- All stat values, bounds, deltas, prices, and condition values are integers
+  within `±(2^53-1)`. Only `probability` and the `reward` numbers are floats.
 
-  "per_step_effects": { "day": 1 },    // passive deltas applied after every action
-
-  "actions": [
-    {
-      "id": "study", "label": "Studia",
-      "description": "...",
-      "requires": [ { "stat": "cash", "op": ">=", "value": 0 } ],   // masking preconditions
-      "effects": { "study": 6, "zarria": -2 }                       // deltas, clamped to [min, max]
-    }
-  ],
-
-  "items": [
-    {
-      "id": "scooter", "label": "Motorino",
-      "price": { "cash": 400 },        // stat costs paid on purchase
-      "passive_effects": { "zarria": 1 },  // applied each step while owned
-      "max_owned": 1
-    }
-  ],
-
-  "events": [
-    {
-      "id": "police_checkpoint", "label": "Posto di blocco",
-      "text": "...",
-      "probability": 0.08,             // per-step roll, in [0, 1]
-      "conditions": [ { "stat": "zarria", "op": ">=", "value": 30 } ],
-      "effects": { "cash": -50, "zarria": -5 }
-    }
-  ],
-
-  "termination": {
-    "failure": [ { "stat": "study", "op": "<=", "value": 0 } ],   // any → terminated, loss
-    "victory": [ { "stat": "day", "op": ">=", "value": 90 } ]     // any → terminated, win
-  },
-
-  "reward": {
-    "stat_weights": { "zarria": 0.01, "study": 0.005 },  // per-step reward = Σ w * Δstat
-    "victory_bonus": 10.0,
-    "failure_penalty": -10.0
-  }
-}
-```
-
-Allowed `op` values: `"<"`, `"<="`, `"=="`, `"!="`, `">="`, `">"`.
-
-All stat values, bounds, deltas, prices, and condition values are **integers**.
-Only `probability` and the `reward` numbers are floats. Event rolls use the
-project PRNG defined in `docs/scenario-format.md`, never a language's built-in RNG.
-
-The engine's step order is fixed (and is the order validators reason about):
-1. Check `requires` for the chosen action (invalid ⇒ `InvalidActionError`).
-2. Apply action `effects`, then `per_step_effects`, then item `passive_effects`.
-3. Roll `events` in declaration order with the engine RNG; apply those that
-   pass `conditions` and the probability roll.
-4. Clamp every stat to `[min, max]` after each application.
-5. Evaluate `failure`, then `victory`, then the `max_steps` truncation.
+The step order is normative (`docs/scenario-format.md`, "Step order"); in
+short: check legality → pay price → action `effects` → `per_step_effects` →
+item passives (declaration order) → events in declaration order (one PRNG
+draw each, always) → step counter + 1 → `failure` → `victory` → no legal
+action (failure) → `max_steps` truncation. Every stat is clamped to
+`[min, max]` after each source. Reward is `Σ w·Δstat` in stat declaration
+order, plus the bonus or penalty on termination only.
 
 ## Phase 1 — Structural validation
 
@@ -118,14 +78,15 @@ Verify each item and record pass/fail in the report:
       `per_step_effects`, `price`, `passive_effects`, `termination`, and
       `reward.stat_weights` is declared in `stats`.
 - [ ] For every stat, `min < max` and `min <= initial <= max`.
-- [ ] Every event `probability` lies in `[0, 1]`; no event has an empty
-      `effects` object.
+- [ ] Every event `probability` lies in `[0, 1]` and every event has a
+      non-empty `effects` object (both enforced by the schema).
 - [ ] No failure condition is already true in the initial state; no victory
       condition is already true in the initial state.
 - [ ] At least one action is legal in the initial state.
 - [ ] Every action is legal in *some* reachable state (no dead actions).
-- [ ] At least one failure condition and one victory condition or a
-      `max_steps` limit exist, so episodes always end.
+- [ ] At least one failure condition and one victory condition exist
+      (`max_steps` is required, so episodes always end, but a scenario that
+      can only be truncated is rarely intended).
 - [ ] Player-facing strings use the declared `locale`; keys and ids are
       English. Content is original (not copied from the 1997 game).
 
@@ -159,7 +120,8 @@ initial values) and rerun. Change one knob at a time and note it in the report.
 ## Phase 4 — Formatting
 
 - UTF-8, 2-space indentation, trailing newline, no trailing whitespace.
-- Top-level keys in the order of the reference above; collections keep
+- Top-level keys in the order of the "Top-level fields" table in
+  `docs/scenario-format.md`; collections keep
   their declaration order (it is semantically meaningful for event rolls).
 - Normalize with `cargo run -p tabboz-cli -- fmt scenarios/<file>.json`.
   Before the CLI exists:
