@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "id": "minimal",
+  "name": "Minimal example",
+  "locale": "en",
+  "max_steps": 10,
+  "stats": [
+    { "id": "energy", "label": "Energy", "min": 0, "max": 10, "initial": 5 }
+  ],
+  "actions": [
+    { "id": "wait", "label": "Wait" }
+  ]
+}

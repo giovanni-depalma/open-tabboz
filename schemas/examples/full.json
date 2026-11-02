@@ -1,0 +1,96 @@
+{
+  "schema_version": "1",
+  "id": "full",
+  "name": "The lighthouse keeper",
+  "description": "Keep the lamp burning through the winter and save enough coins to retire.",
+  "locale": "en",
+  "max_steps": 120,
+  "stats": [
+    { "id": "lamp_oil", "label": "Lamp oil", "min": 0, "max": 50, "initial": 30 },
+    { "id": "morale", "label": "Morale", "min": 0, "max": 100, "initial": 60 },
+    { "id": "coins", "label": "Coins", "min": 0, "max": 1000, "initial": 20 },
+    { "id": "sea_luck", "label": "Sea luck", "min": -10, "max": 10, "initial": 0, "observable": false }
+  ],
+  "per_step_effects": { "lamp_oil": -2, "morale": -1 },
+  "actions": [
+    {
+      "id": "refill_lamp",
+      "label": "Refill the lamp",
+      "description": "Spend coins on oil from the village store.",
+      "requires": [ { "stat": "coins", "op": ">=", "value": 5 } ],
+      "effects": { "lamp_oil": 10, "coins": -5 }
+    },
+    {
+      "id": "go_fishing",
+      "label": "Go fishing",
+      "description": "Sell the catch at the harbour.",
+      "requires": [ { "stat": "morale", "op": ">", "value": 10 } ],
+      "effects": { "coins": 8, "morale": -3, "sea_luck": 1 }
+    },
+    {
+      "id": "write_letters",
+      "label": "Write letters home",
+      "effects": { "morale": 6 }
+    },
+    {
+      "id": "buy_telescope",
+      "label": "Buy a telescope",
+      "description": "Watching the ships passes the time.",
+      "requires": [ { "item": "telescope", "op": "==", "value": 0 } ],
+      "acquires": "telescope"
+    },
+    {
+      "id": "buy_spare_lens",
+      "label": "Buy a spare lens",
+      "acquires": "spare_lens"
+    }
+  ],
+  "items": [
+    {
+      "id": "telescope",
+      "label": "Telescope",
+      "description": "A brass telescope, slightly dented.",
+      "price": { "coins": 60 },
+      "passive_effects": { "morale": 2 },
+      "max_owned": 1,
+      "observable": true
+    },
+    {
+      "id": "spare_lens",
+      "label": "Spare lens",
+      "price": { "coins": 15 },
+      "passive_effects": { "lamp_oil": 1 },
+      "max_owned": 3,
+      "observable": false
+    }
+  ],
+  "events": [
+    {
+      "id": "winter_storm",
+      "label": "Winter storm",
+      "text": "The wind howls all night and the lamp burns twice as fast.",
+      "probability": 0.1,
+      "conditions": [ { "stat": "sea_luck", "op": "<", "value": 5 } ],
+      "effects": { "lamp_oil": -6, "morale": -4 }
+    },
+    {
+      "id": "supply_boat",
+      "label": "Supply boat",
+      "text": "The supply boat leaves a parcel at the jetty.",
+      "probability": 0.05,
+      "effects": { "lamp_oil": 5, "morale": 3 }
+    }
+  ],
+  "termination": {
+    "failure": [
+      { "stat": "lamp_oil", "op": "<=", "value": 0 },
+      { "stat": "morale", "op": "<=", "value": 0 }
+    ],
+    "victory": [ { "stat": "coins", "op": ">=", "value": 500 } ]
+  },
+  "reward": {
+    "stat_weights": { "coins": 0.01, "morale": 0.005 },
+    "victory_bonus": 10.0,
+    "failure_penalty": -10.0
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/giovanni-depalma/open-tabboz/schemas/scenario.schema.json",
+  "title": "open-tabboz scenario",
+  "description": "Scenario file, format version 1. Normative specification: docs/scenario-format.md. Rules this schema cannot express (references, bounds, duplicate keys) are enforced by the tabboz-core loader.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "name", "locale", "max_steps", "stats", "actions"],
+  "properties": {
+    "schema_version": {
+      "description": "Format version. Only \"1\" exists.",
+      "const": "1"
+    },
+    "id": { "$ref": "#/$defs/id" },
+    "name": { "$ref": "#/$defs/text" },
+    "description": { "$ref": "#/$defs/text" },
+    "locale": { "$ref": "#/$defs/locale" },
+    "max_steps": {
+      "description": "Truncation limit: number of steps after which a non-terminated episode is truncated.",
+      "$ref": "#/$defs/positive_int"
+    },
+    "stats": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stat" }
+    },
+    "per_step_effects": { "$ref": "#/$defs/effects" },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/action" }
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    },
+    "termination": { "$ref": "#/$defs/termination" },
+    "reward": { "$ref": "#/$defs/reward" }
+  },
+  "$defs": {
+    "id": {
+      "description": "English snake_case identifier.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "text": {
+      "description": "Player-facing string in the scenario locale.",
+      "type": "string",
+      "minLength": 1
+    },
+    "locale": {
+      "description": "BCP 47 language tag of the player-facing strings, e.g. \"it\" or \"en-GB\".",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "int": {
+      "description": "Integer in [-(2^53-1), 2^53-1], exactly representable in JavaScript.",
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "positive_int": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "effects": {
+      "description": "Map from stat id to integer delta.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/int" }
+    },
+    "condition": {
+      "description": "Compares one stat value, or one item's owned count, with an integer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "value"],
+      "properties": {
+        "stat": { "$ref": "#/$defs/id" },
+        "item": { "$ref": "#/$defs/id" },
+        "op": { "enum": ["<", "<=", "==", "!=", ">=", ">"] },
+        "value": { "$ref": "#/$defs/int" }
+      },
+      "oneOf": [{ "required": ["stat"] }, { "required": ["item"] }]
+    },
+    "conditions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/condition" }
+    },
+    "stat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "min", "max", "initial"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "$ref": "#/$defs/text" },
+        "min": { "$ref": "#/$defs/int" },
+        "max": { "$ref": "#/$defs/int" },
+        "initial": { "$ref": "#/$defs/int" },
+        "observable": { "type": "boolean", "default": true }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "requires": { "$ref": "#/$defs/conditions" },
+        "acquires": { "$ref": "#/$defs/id" },
+        "effects": { "$ref": "#/$defs/effects" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "price": {
+          "description": "Map from stat id to the positive amount paid on acquisition.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/positive_int" }
+        },
+        "passive_effects": { "$ref": "#/$defs/effects" },
+        "max_owned": { "$ref": "#/$defs/positive_int", "default": 1 },
+        "observable": { "type": "boolean", "default": true }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "probability", "effects"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "$ref": "#/$defs/text" },
+        "text": { "$ref": "#/$defs/text" },
+        "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "conditions": { "$ref": "#/$defs/conditions" },
+        "effects": { "$ref": "#/$defs/effects", "minProperties": 1 }
+      }
+    },
+    "termination": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "failure": { "$ref": "#/$defs/conditions" },
+        "victory": { "$ref": "#/$defs/conditions" }
+      }
+    },
+    "reward": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stat_weights": {
+          "description": "Map from stat id to the weight of its per-step change.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "type": "number" }
+        },
+        "victory_bonus": { "type": "number", "default": 0 },
+        "failure_penalty": { "type": "number", "default": 0 }
+      }
+    }
+  }
+}
