@@ -30,8 +30,9 @@ fi
 
 # 1. Dependencies -------------------------------------------------------------
 # `cargo tree` prints the crate itself first, then its direct dependencies.
+# `--target all` includes `[target.'cfg(...)'.dependencies]` (e.g. wasm-only).
 tree="$(cargo tree --manifest-path "$root/Cargo.toml" -p tabboz-core \
-    --edges normal --depth 1 --prefix none --format '{p}')"
+    --edges normal --depth 1 --target all --prefix none --format '{p}')"
 while read -r name _; do
     case "$name" in
         serde | serde_json) ;;
@@ -40,27 +41,69 @@ while read -r name _; do
 done < <(tail -n +2 <<<"$tree" | sort -u)
 
 # 2. Forbidden APIs -----------------------------------------------------------
-# A match counts only in the code part of a line (before any `//`), so
-# comments may explain the rules. `[^A-Za-z0-9_]` stands in for a word
-# boundary because POSIX awk has no `\b`.
-not_word='[^A-Za-z0-9_]'
-forbidden_patterns=(
-    "std::(fs|net|time|thread)($not_word|\$)"
-    "std::[{][^}]*(^|$not_word)(fs|net|time|thread)($not_word|\$)"
-    "(^|$not_word)(print|println|eprint|eprintln|dbg)!"
-    "(^|$not_word)unsafe($not_word|\$)"
-)
+# Comments are stripped first (string literals are tracked, so `"http://x"`
+# is code, not a comment), so comments may explain the rules. Then:
+#   - every line is matched against the path, macro, and `unsafe` patterns;
+#   - every `use std::{...}` statement is matched as a whole, across lines and
+#     nested braces, for an `fs` / `net` / `time` / `thread` segment.
+# `[^A-Za-z0-9_]` stands in for a word boundary because POSIX awk has no `\b`.
+# Known limitations: raw strings containing `\"` and aliases such as
+# `use std as s;` are not understood. The check guards against accidents;
+# review remains the authority.
 mapfile -d '' rust_files < <(find "$core_src" -name '*.rs' -print0 | sort -z)
-for pattern in "${forbidden_patterns[@]}"; do
-    hits="$(awk -v re="$pattern" '{
-        code = $0
-        sub(/\/\/.*/, "", code)
-        if (code ~ re) printf "%s:%d: %s\n", FILENAME, FNR, $0
-    }' "${rust_files[@]}")"
-    if [[ -n "$hits" ]]; then
-        fail "forbidden API (/$pattern/):"$'\n'"$hits"
-    fi
-done
+# shellcheck disable=SC2016 # `$0` and friends are awk variables, not shell ones.
+forbidden_api_awk='
+function strip(line,    out, i, c, n) {
+    out = ""
+    n = length(line)
+    for (i = 1; i <= n; i++) {
+        c = substr(line, i, 1)
+        if (in_str) {
+            out = out c
+            if (c == "\\") { out = out substr(line, i + 1, 1); i++ }
+            else if (c == "\"") in_str = 0
+        } else if (c == "/" && substr(line, i + 1, 1) == "/") {
+            break
+        } else if (substr(line, i, 3) == "'"'"'\"'"'"'") {
+            out = out substr(line, i, 3); i += 2
+        } else {
+            out = out c
+            if (c == "\"") in_str = 1
+        }
+    }
+    return out
+}
+function flush_uses(    n, parts, i, stmt) {
+    n = split(buf, parts, ";")
+    for (i = 1; i <= n; i++) {
+        if (match(parts[i], "(^|" nw ")use[ \t\n]+(::)?std::[{]")) {
+            stmt = substr(parts[i], RSTART)
+            if (stmt ~ ("(^|" nw ")(fs|net|time|thread)(" nw "|$)")) {
+                gsub(/[ \t\n]+/, " ", stmt)
+                printf "%s: %s;  [use std::{fs|net|time|thread}]\n", file, stmt
+            }
+        }
+    }
+    buf = ""
+}
+BEGIN { nw = "[^A-Za-z0-9_]" }
+FNR == 1 { if (NR > 1) flush_uses(); file = FILENAME; in_str = 0 }
+{
+    code = strip($0)
+    buf = buf code "\n"
+    if (code ~ ("(^|" nw ")(::)?std::(fs|net|time|thread)(" nw "|$)"))
+        printf "%s:%d: %s  [std::{fs|net|time|thread}]\n", FILENAME, FNR, $0
+    if (code ~ ("(^|" nw ")(print|println|eprint|eprintln|dbg)!"))
+        printf "%s:%d: %s  [printing macro]\n", FILENAME, FNR, $0
+    if (code ~ ("(^|" nw ")unsafe(" nw "|$)"))
+        printf "%s:%d: %s  [unsafe]\n", FILENAME, FNR, $0
+}
+END { flush_uses() }
+'
+hits="$(awk "$forbidden_api_awk" "${rust_files[@]}")"
+if [[ -n "$hits" ]]; then
+    fail "forbidden API:"$'\n'"$hits"
+fi
 if ! grep -qF '#![forbid(unsafe_code)]' "$core_src/lib.rs"; then
     fail "$core_src/lib.rs must declare #![forbid(unsafe_code)]"
 fi
@@ -72,6 +115,10 @@ shopt -u nullglob
 if ((${#scenarios[@]} == 0)); then
     printf 'core-purity: no scenarios/*.json found; identifier check has nothing to match\n'
 else
+    if ! command -v jq >/dev/null; then
+        printf 'core-purity: FAIL: jq is required to read scenarios/*.json\n' >&2
+        exit 1
+    fi
     ids="$(jq -r '.. | objects | .id? | strings' "${scenarios[@]}" | sort -u)"
     while IFS= read -r id; do
         [[ -z "$id" ]] && continue

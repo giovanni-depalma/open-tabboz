@@ -84,8 +84,12 @@ def test_clean_copy_passes(workspace: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
-def test_extra_dependency_fails(workspace: Path) -> None:
-    """A dependency besides serde/serde_json is rejected."""
+@pytest.mark.parametrize(
+    "section",
+    ["[dependencies]", "[target.'cfg(target_arch = \"wasm32\")'.dependencies]"],
+)
+def test_extra_dependency_fails(workspace: Path, section: str) -> None:
+    """A dependency besides serde/serde_json is rejected, including target-specific ones."""
     extra = workspace / "crates" / "extra_dep"
     (extra / "src").mkdir(parents=True)
     (extra / "Cargo.toml").write_text(
@@ -94,12 +98,13 @@ def test_extra_dependency_fails(workspace: Path) -> None:
     )
     (extra / "src" / "lib.rs").write_text("//! Fixture.\n", encoding="utf-8")
     manifest = workspace / "crates" / "tabboz-core" / "Cargo.toml"
-    manifest.write_text(
-        manifest.read_text(encoding="utf-8").replace(
-            "[dependencies]\n", '[dependencies]\nextra_dep = { path = "../extra_dep" }\n'
-        ),
-        encoding="utf-8",
-    )
+    text = manifest.read_text(encoding="utf-8")
+    line = 'extra_dep = { path = "../extra_dep" }\n'
+    if f"{section}\n" in text:
+        text = text.replace(f"{section}\n", f"{section}\n{line}")
+    else:
+        text += f"\n{section}\n{line}"
+    manifest.write_text(text, encoding="utf-8")
     result = run_check(workspace)
     assert result.returncode == 1
     assert "forbidden dependency of tabboz-core: extra_dep" in result.stderr
@@ -115,6 +120,8 @@ def test_extra_dependency_fails(workspace: Path) -> None:
         'fn f() { println!("x"); }\n',
         "fn f() { dbg!(1); }\n",
         "fn f() { unsafe { } }\n",
+        'const U: &str = "http://x"; fn h() { let _ = std::fs::read("x"); }\n',
+        "use ::std::thread;\n",
     ],
 )
 def test_forbidden_api_fails(workspace: Path, code: str) -> None:
@@ -124,6 +131,33 @@ def test_forbidden_api_fails(workspace: Path, code: str) -> None:
     assert result.returncode == 1
     assert "forbidden API" in result.stderr
     assert code.strip() in result.stderr
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "use std::{\n    collections::BTreeMap,\n    fs,\n};\n",
+        "use std::{collections::{BTreeMap, BTreeSet}, net};\n",
+        "use ::std::{\n    sync::Arc,\n    time::{Duration, Instant},\n};\n",
+    ],
+)
+def test_forbidden_grouped_import_fails(workspace: Path, code: str) -> None:
+    """Grouped ``use std::{...}`` imports are checked across lines and nested braces."""
+    append_to_core(workspace, code)
+    result = run_check(workspace)
+    assert result.returncode == 1
+    assert "use std::{fs|net|time|thread}" in result.stderr
+
+
+def test_allowed_grouped_import_passes(workspace: Path) -> None:
+    """A grouped import of allowed modules passes, even after code mentioning ``time``."""
+    append_to_core(
+        workspace,
+        'const TIME_LABEL: &str = "time; fs";\n'
+        "use std::{\n    collections::BTreeMap,\n    fmt,\n};\n",
+    )
+    result = run_check(workspace)
+    assert result.returncode == 0, result.stderr
 
 
 def test_forbidden_api_in_comment_passes(workspace: Path) -> None:

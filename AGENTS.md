@@ -140,6 +140,8 @@ python -m venv .venv && source .venv/bin/activate
 pip install maturin
 maturin develop --extras dev        # gymnasium, numpy, pytest, mypy, ruff
 maturin develop --extras dev,rl     # + stable-baselines3, sb3-contrib (PyTorch)
+
+# Repository scripts (scripts/) need bash and jq
 ```
 
 `tabboz-py` is left out of the workspace's `default-members`, so a bare
