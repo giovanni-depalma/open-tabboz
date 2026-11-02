@@ -174,6 +174,11 @@ ruff format --check python tests && ruff check python tests
 mypy --strict python tests
 pytest
 
+# Scenario schema, examples, and scenarios (pip install check-jsonschema)
+check-jsonschema --check-metaschema schemas/scenario.schema.json
+check-jsonschema --schemafile schemas/scenario.schema.json schemas/examples/*.json scenarios/*.json
+scripts/check_schema_coverage.sh   # every schema field documented and in full.json
+
 # Web (exact commands fixed by the frontend ADR)
 ```
 
