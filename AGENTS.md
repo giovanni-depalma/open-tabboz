@@ -138,8 +138,8 @@ rustup target add wasm32-unknown-unknown && cargo install wasm-pack
 # Python package (native module + Gymnasium env)
 python -m venv .venv && source .venv/bin/activate
 pip install maturin
-maturin develop -m crates/tabboz-py/Cargo.toml --extras dev        # gymnasium, numpy, pytest, mypy, ruff
-maturin develop -m crates/tabboz-py/Cargo.toml --extras dev,rl     # + stable-baselines3, sb3-contrib (PyTorch)
+maturin develop --extras dev        # gymnasium, numpy, pytest, mypy, ruff
+maturin develop --extras dev,rl     # + stable-baselines3, sb3-contrib (PyTorch)
 ```
 
 `tabboz-py` is left out of the workspace's `default-members`, so a bare
