@@ -81,3 +81,21 @@ jobs:
       - uses: actions/checkout@v5
       - run: rustup toolchain install
       - run: scripts/check_core_purity.sh
+
+  schema:
+    name: Scenario schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - run: pip install "check-jsonschema>=0.39,<1.0"
+      - run: check-jsonschema --check-metaschema schemas/scenario.schema.json
+      # `nullglob` lets the step pass while `scenarios/` does not exist yet.
+      - name: Validate examples and scenarios
+        run: |
+          shopt -s nullglob
+          check-jsonschema --schemafile schemas/scenario.schema.json \
+            schemas/examples/*.json scenarios/*.json
+      - run: scripts/check_schema_coverage.sh
