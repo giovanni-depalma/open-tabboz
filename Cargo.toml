@@ -14,7 +14,7 @@ license = "AGPL-3.0-only"
 repository = "https://github.com/giovanni-depalma/open-tabboz"
 
 [workspace.dependencies]
-tabboz-core = { path = "crates/tabboz-core", version = "0.1.0" }
+tabboz-core = { path = "crates/tabboz-core" }
 
 [workspace.lints.rust]
 missing_docs = "deny"
