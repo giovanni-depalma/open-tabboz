@@ -9,7 +9,9 @@ repository.workspace = true
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# `float_roundtrip`: probabilities parse to the nearest double on every
+# platform (docs/scenario-format.md, design decision 13).
+serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [lints]
 workspace = true

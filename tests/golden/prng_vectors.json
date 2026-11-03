@@ -1,0 +1,334 @@
+{
+  "description": "Cross-language test vectors for the open-tabboz PRNG (PCG32, PCG-XSH-RR 64/32). See tests/golden/README.md and the Randomness section of docs/scenario-format.md.",
+  "algorithm": "pcg32",
+  "stream": 54,
+  "sequences": [
+    {
+      "seed": "0",
+      "outputs": [
+        1203932051,
+        3113183783,
+        2101201694,
+        4034269462,
+        2630041435,
+        3188618317,
+        1465042262,
+        1127649586,
+        389901447,
+        1526111049
+      ]
+    },
+    {
+      "seed": "1",
+      "outputs": [
+        2607537577,
+        204602440,
+        3466066159,
+        2183922644,
+        2487127282,
+        460709347,
+        2950590256,
+        3379858297,
+        598321076,
+        1996735865
+      ]
+    },
+    {
+      "seed": "42",
+      "outputs": [
+        2707161783,
+        2068313097,
+        3122475824,
+        2211639955,
+        3215226955,
+        3421331566,
+        3217466285,
+        2167406445,
+        3860803674,
+        4181216144
+      ]
+    },
+    {
+      "seed": "9007199254740991",
+      "outputs": [
+        2285046032,
+        1746973319,
+        2855516544,
+        1678796242,
+        2802109876,
+        2418701305,
+        2984021686,
+        15406399,
+        3728697343,
+        1334081119
+      ]
+    },
+    {
+      "seed": "18446744073709551615",
+      "outputs": [
+        290611831,
+        3872925298,
+        2937559226,
+        3497332769,
+        2805255608,
+        2907674464,
+        761182594,
+        1608777084,
+        3448184339,
+        1329362545
+      ]
+    }
+  ],
+  "thresholds": [
+    {
+      "probability": 0.0,
+      "threshold": 0
+    },
+    {
+      "probability": 5e-324,
+      "threshold": 0
+    },
+    {
+      "probability": 1e-10,
+      "threshold": 0
+    },
+    {
+      "probability": 0.1,
+      "threshold": 429496729
+    },
+    {
+      "probability": 0.25,
+      "threshold": 1073741824
+    },
+    {
+      "probability": 0.3333333333333333,
+      "threshold": 1431655765
+    },
+    {
+      "probability": 0.5,
+      "threshold": 2147483648
+    },
+    {
+      "probability": 0.9999999999,
+      "threshold": 4294967295
+    },
+    {
+      "probability": 1.0,
+      "threshold": 4294967296
+    }
+  ],
+  "rolls": [
+    {
+      "seed": "42",
+      "probability": 0.5,
+      "results": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "seed": "7",
+      "probability": 0.1,
+      "results": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "seed": "2024",
+      "probability": 0.9,
+      "results": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "seed": "99",
+      "probability": 0.0,
+      "results": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "seed": "99",
+      "probability": 1.0,
+      "results": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "bounded": [
+    {
+      "seed": "42",
+      "bound": 1,
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": "42",
+      "bound": 6,
+      "outputs": [
+        3,
+        3,
+        2,
+        1,
+        1,
+        4,
+        5,
+        3,
+        0,
+        2
+      ]
+    },
+    {
+      "seed": "5",
+      "bound": 1000,
+      "outputs": [
+        73,
+        919,
+        369,
+        172,
+        880,
+        296,
+        158,
+        832,
+        498,
+        411
+      ]
+    },
+    {
+      "seed": "11",
+      "bound": 2147483649,
+      "outputs": [
+        785724598,
+        789514636,
+        1343686904,
+        955577412,
+        736197863,
+        1578194214,
+        280345522,
+        186052898,
+        1405475109,
+        1626175365
+      ]
+    },
+    {
+      "seed": "13",
+      "bound": 4294967295,
+      "outputs": [
+        2020786863,
+        2327957129,
+        4131074625,
+        3811955196,
+        2557972710,
+        3898688269,
+        1731249542,
+        3356130565,
+        3669497170,
+        3587199603
+      ]
+    }
+  ]
+}

@@ -1,0 +1,342 @@
+//! The project PRNG: PCG32 (PCG-XSH-RR 64/32), as specified in the
+//! "Randomness" section of `docs/scenario-format.md`.
+//!
+//! Every source of randomness in the engine goes through [`Rng`]. The
+//! algorithm is fixed by the format specification and checked against the
+//! cross-language vectors in `tests/golden/prng_vectors.json`, so a seed
+//! produces the same draws on native, WASM, and Python.
+
+use std::fmt;
+use std::num::NonZeroU32;
+
+use serde::{Deserialize, Serialize};
+
+/// LCG multiplier of the PCG32 reference implementation.
+const MULTIPLIER: u64 = 6_364_136_223_846_793_005;
+
+/// Stream selector used by [`Rng::new`].
+///
+/// It is the stream of the PCG reference demo, so `Rng::new(42)` reproduces
+/// the reference output for `pcg32_srandom_r(&rng, 42, 54)`.
+pub const DEFAULT_STREAM: u64 = 54;
+
+/// `2^32` as a float: the scale of a [`Threshold`].
+const TWO_POW_32: f64 = 4_294_967_296.0;
+
+/// Deterministic pseudo-random number generator (PCG32).
+///
+/// The state is plain data: it serializes to
+/// `{"state": "<16 hex digits>", "inc": "<16 hex digits>"}` (strings, because
+/// JavaScript numbers can't hold every `u64`), so a game can be saved and
+/// restored mid-episode.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "RngRepr", into = "RngRepr")]
+pub struct Rng {
+    state: u64,
+    /// LCG increment; always odd.
+    inc: u64,
+}
+
+impl Rng {
+    /// Creates a generator from a seed on the [`DEFAULT_STREAM`].
+    #[must_use]
+    pub fn new(seed: u64) -> Self {
+        Self::with_stream(seed, DEFAULT_STREAM)
+    }
+
+    /// Creates a generator from a seed and a stream selector, exactly like
+    /// `pcg32_srandom_r(&rng, seed, stream)` in the reference implementation.
+    ///
+    /// The top bit of `stream` is ignored, as in the reference.
+    #[must_use]
+    pub fn with_stream(seed: u64, stream: u64) -> Self {
+        let mut rng = Self {
+            state: 0,
+            inc: (stream << 1) | 1,
+        };
+        rng.advance();
+        rng.state = rng.state.wrapping_add(seed);
+        rng.advance();
+        rng
+    }
+
+    /// Returns the next 32-bit output and advances the generator by one draw.
+    pub fn next_u32(&mut self) -> u32 {
+        let old = self.state;
+        self.advance();
+        output(old)
+    }
+
+    /// Returns a uniform integer in `0..bound`, without modulo bias.
+    ///
+    /// Uses the rejection method of `pcg32_boundedrand_r`: draws below
+    /// `2^32 mod bound` are discarded, so this consumes one or more draws.
+    pub fn next_below(&mut self, bound: NonZeroU32) -> u32 {
+        let bound = bound.get();
+        let reject_below = bound.wrapping_neg() % bound;
+        loop {
+            let draw = self.next_u32();
+            if draw >= reject_below {
+                return draw % bound;
+            }
+        }
+    }
+
+    /// Consumes exactly one draw and returns whether it lies below
+    /// `threshold`, i.e. whether an event with that probability fires.
+    pub fn roll(&mut self, threshold: Threshold) -> bool {
+        u64::from(self.next_u32()) < threshold.get()
+    }
+
+    fn advance(&mut self) {
+        self.state = self.state.wrapping_mul(MULTIPLIER).wrapping_add(self.inc);
+    }
+}
+
+/// PCG XSH-RR output function applied to a pre-advance state.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "XSH-RR keeps the low 32 bits of the xorshift and the top 5 bits as the rotation, by definition"
+)]
+fn output(state: u64) -> u32 {
+    let xorshifted = (((state >> 18) ^ state) >> 27) as u32;
+    let rotation = (state >> 59) as u32;
+    xorshifted.rotate_right(rotation)
+}
+
+/// Integer form of a probability: `floor(p * 2^32)`, in `0..=2^32`.
+///
+/// A draw `d` (a `u32`) succeeds when `d < threshold`, so `0` never succeeds
+/// and `2^32` (probability `1`) always does. The conversion is done once, at
+/// load time; rolls compare integers only.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Threshold(u64);
+
+impl Threshold {
+    /// Threshold that never succeeds (probability `0`).
+    pub const NEVER: Self = Self(0);
+    /// Threshold that always succeeds (probability `1`).
+    pub const ALWAYS: Self = Self(1 << 32);
+
+    /// Converts a probability to its threshold, `floor(p * 2^32)`.
+    ///
+    /// The product is exact (multiplying by a power of two only changes the
+    /// exponent) and the conversion truncates toward zero, which is `floor`
+    /// for non-negative values, so every IEEE 754 platform agrees.
+    ///
+    /// Returns `None` when `p` is NaN or outside `[0, 1]`.
+    #[must_use]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "p is checked to be in [0, 1], so p * 2^32 is an exact value in [0, 2^32]"
+    )]
+    pub fn from_probability(p: f64) -> Option<Self> {
+        if (0.0..=1.0).contains(&p) {
+            Some(Self((p * TWO_POW_32) as u64))
+        } else {
+            None
+        }
+    }
+
+    /// Returns the threshold value, in `0..=2^32`.
+    #[must_use]
+    pub fn get(self) -> u64 {
+        self.0
+    }
+}
+
+/// Serialized form of [`Rng`]: fixed-width lowercase hex strings.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RngRepr {
+    state: String,
+    inc: String,
+}
+
+impl From<Rng> for RngRepr {
+    fn from(rng: Rng) -> Self {
+        Self {
+            state: format!("{:016x}", rng.state),
+            inc: format!("{:016x}", rng.inc),
+        }
+    }
+}
+
+impl TryFrom<RngRepr> for Rng {
+    type Error = RngStateError;
+
+    fn try_from(repr: RngRepr) -> Result<Self, Self::Error> {
+        let state = parse_hex_u64("state", &repr.state)?;
+        let inc = parse_hex_u64("inc", &repr.inc)?;
+        if inc & 1 == 0 {
+            return Err(RngStateError::EvenIncrement);
+        }
+        Ok(Self { state, inc })
+    }
+}
+
+fn parse_hex_u64(field: &'static str, text: &str) -> Result<u64, RngStateError> {
+    let well_formed =
+        text.len() == 16 && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
+    if !well_formed {
+        return Err(RngStateError::InvalidHex { field });
+    }
+    u64::from_str_radix(text, 16).map_err(|_| RngStateError::InvalidHex { field })
+}
+
+/// Error returned when a serialized [`Rng`] state is malformed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RngStateError {
+    /// A field is not exactly 16 lowercase hexadecimal digits.
+    InvalidHex {
+        /// Name of the offending field (`state` or `inc`).
+        field: &'static str,
+    },
+    /// The increment is even, which PCG does not allow.
+    EvenIncrement,
+}
+
+impl fmt::Display for RngStateError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidHex { field } => {
+                write!(f, "{field}: expected 16 lowercase hexadecimal digits")
+            }
+            Self::EvenIncrement => write!(f, "inc: must be odd"),
+        }
+    }
+}
+
+impl std::error::Error for RngStateError {}
+
+#[cfg(test)]
+mod tests {
+    use super::{Rng, RngStateError, Threshold};
+    use std::num::NonZeroU32;
+
+    /// First outputs of the PCG reference demo (`pcg32-demo`, round 1) for
+    /// `pcg32_srandom_r(&rng, 42, 54)`.
+    const REFERENCE_42_54: [u32; 6] = [
+        0xa15c_02b7,
+        0x7b47_f409,
+        0xba1d_3330,
+        0x83d2_f293,
+        0xbfa4_784b,
+        0xcbed_606e,
+    ];
+
+    #[test]
+    fn matches_reference_outputs() {
+        let mut rng = Rng::with_stream(42, 54);
+        let outputs: Vec<u32> = (0..6).map(|_| rng.next_u32()).collect();
+        assert_eq!(outputs, REFERENCE_42_54);
+    }
+
+    #[test]
+    fn default_stream_is_the_reference_stream() {
+        assert_eq!(Rng::new(42), Rng::with_stream(42, 54));
+    }
+
+    #[test]
+    fn different_seeds_differ() {
+        assert_ne!(Rng::new(0), Rng::new(1));
+        assert_ne!(Rng::new(0).next_u32(), Rng::new(1).next_u32());
+    }
+
+    #[test]
+    fn threshold_edges() {
+        assert_eq!(Threshold::from_probability(0.0), Some(Threshold::NEVER));
+        assert_eq!(Threshold::from_probability(1.0), Some(Threshold::ALWAYS));
+        assert_eq!(
+            Threshold::from_probability(0.5).map(Threshold::get),
+            Some(1 << 31)
+        );
+        // 0.1 * 2^32 = 429496729.6 (for the double nearest to 0.1): floored.
+        assert_eq!(
+            Threshold::from_probability(0.1).map(Threshold::get),
+            Some(429_496_729)
+        );
+        assert_eq!(
+            Threshold::from_probability(f64::MIN_POSITIVE).map(Threshold::get),
+            Some(0)
+        );
+        for bad in [-0.1, 1.000_000_000_000_1, f64::NAN, f64::INFINITY] {
+            assert_eq!(Threshold::from_probability(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn rolls_at_edges_always_consume_one_draw() {
+        let mut never = Rng::new(7);
+        let mut always = Rng::new(7);
+        let mut plain = Rng::new(7);
+        for _ in 0..1000 {
+            assert!(!never.roll(Threshold::NEVER));
+            assert!(always.roll(Threshold::ALWAYS));
+            plain.next_u32();
+        }
+        assert_eq!(never, plain);
+        assert_eq!(always, plain);
+    }
+
+    #[test]
+    fn next_below_stays_in_range() {
+        let mut rng = Rng::new(3);
+        for bound in [1, 2, 6, 1_000, (1 << 31) + 1, u32::MAX] {
+            let nz = NonZeroU32::new(bound).expect("non-zero test bound");
+            for _ in 0..200 {
+                assert!(rng.next_below(nz) < bound);
+            }
+        }
+    }
+
+    #[test]
+    fn save_and_restore_continues_identically() {
+        let mut original = Rng::new(123);
+        for _ in 0..5 {
+            original.next_u32();
+        }
+        let saved = serde_json::to_string(&original).expect("serialize");
+        let mut restored: Rng = serde_json::from_str(&saved).expect("deserialize");
+        assert_eq!(restored, original);
+        for _ in 0..100 {
+            assert_eq!(restored.next_u32(), original.next_u32());
+        }
+    }
+
+    #[test]
+    fn serialized_form_is_hex_strings() {
+        let json = serde_json::to_value(Rng::with_stream(0, 0)).expect("serialize");
+        let state = json["state"].as_str().expect("state is a string");
+        assert_eq!(state.len(), 16);
+        assert_eq!(json["inc"], "0000000000000001");
+    }
+
+    #[test]
+    fn rejects_malformed_state() {
+        let cases = [
+            (
+                r#"{"state":"0","inc":"0000000000000001"}"#,
+                "state: expected 16",
+            ),
+            (
+                r#"{"state":"000000000000000G","inc":"0000000000000001"}"#,
+                "state: expected 16",
+            ),
+            (
+                r#"{"state":"0000000000000000","inc":"000000000000000A"}"#,
+                "inc: expected 16",
+            ),
+            (
+                r#"{"state":"0000000000000000","inc":"0000000000000002"}"#,
+                "inc: must be odd",
+            ),
+        ];
+        for (json, message) in cases {
+            let err = serde_json::from_str::<Rng>(json).expect_err(json);
+            assert!(err.to_string().starts_with(message), "{json}: {err}");
+        }
+        assert_eq!(RngStateError::EvenIncrement.to_string(), "inc: must be odd");
+    }
+}
