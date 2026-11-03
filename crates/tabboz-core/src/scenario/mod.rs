@@ -9,7 +9,7 @@
 //! problem found.
 
 mod decode;
-mod eval;
+pub(crate) mod eval;
 mod json;
 mod model;
 mod validate;

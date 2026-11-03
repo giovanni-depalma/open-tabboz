@@ -1,10 +1,14 @@
-//! Errors returned when a scenario fails to load.
+//! Errors returned by the engine.
 //!
-//! Every error carries the JSON path of the offending value, so a message
-//! reads like `actions[2].effects.hp: unknown stat "hp"`
-//! (`docs/scenario-format.md`, *Loader validation rules*).
+//! A [`ScenarioError`] is returned when a scenario fails to load. It carries
+//! the JSON path of the offending value, so a message reads like
+//! `actions[2].effects.hp: unknown stat "hp"` (`docs/scenario-format.md`,
+//! *Loader validation rules*). An [`InvalidActionError`] is returned when an
+//! action cannot be taken (*Step order*, step 1).
 
 use std::fmt;
+
+use crate::scenario::ActionId;
 
 /// One step of a [`JsonPath`]: an object member or an array element.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -272,6 +276,47 @@ impl fmt::Display for ScenarioErrorKind {
         }
     }
 }
+
+/// The reason an action cannot be taken in the current state
+/// (`docs/scenario-format.md`, *Step order*, step 1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum InvalidActionError {
+    /// The episode has ended; only a reset starts a new one.
+    EpisodeEnded,
+    /// The index does not name a declared action.
+    OutOfRange {
+        /// The requested index.
+        index: usize,
+        /// The number of declared actions.
+        count: usize,
+    },
+    /// The action is declared but not legal in the current state.
+    Illegal {
+        /// The requested index.
+        index: usize,
+        /// The id of the action at that index.
+        id: ActionId,
+    },
+}
+
+impl fmt::Display for InvalidActionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::EpisodeEnded => f.write_str("the episode has ended; reset to start a new one"),
+            Self::OutOfRange { index, count } => write!(
+                f,
+                "action index {index} is out of range (the scenario has {count} actions)"
+            ),
+            Self::Illegal { index, id } => write!(
+                f,
+                "action {index} ({:?}) is not legal in the current state",
+                id.as_str()
+            ),
+        }
+    }
+}
+
+impl std::error::Error for InvalidActionError {}
 
 #[cfg(test)]
 mod tests {
