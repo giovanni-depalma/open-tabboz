@@ -4,13 +4,14 @@
 //! [`GameState`]. It implements the parts of `docs/scenario-format.md`
 //! that read the state without changing it (*Game state, observation, and
 //! action mask*, and the check of *Step order* step 1); legality itself is
-//! decided by the same rules the loader uses.
+//! decided by the same rules the loader uses. A saved state is checked
+//! against the scenario before it replaces the current one.
 
 mod state;
 
 pub use state::{GameState, Status};
 
-use crate::error::InvalidActionError;
+use crate::error::{InvalidActionError, StateError};
 use crate::scenario::Scenario;
 use crate::scenario::eval;
 
@@ -51,6 +52,70 @@ impl SimulationEngine {
     pub fn reset(&mut self, seed: u64) -> &GameState {
         self.state = GameState::initial(&self.scenario, seed);
         &self.state
+    }
+
+    /// Replaces the current state with `state`, typically a saved state
+    /// deserialized from JSON, after checking it against the scenario.
+    ///
+    /// The checks are, in this order: one value per declared stat, one
+    /// owned count per declared item, every stat within its `[min, max]`,
+    /// every owned count at most the item's `max_owned`, and a step counter
+    /// at most `max_steps`. The PRNG form is checked when the state is
+    /// deserialized. A rejected state leaves the engine unchanged.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`StateError::StatCount`] or [`StateError::ItemCount`] when a
+    /// vector has the wrong length, [`StateError::StatOutOfRange`] for the
+    /// first stat outside its range, [`StateError::TooManyOwned`] for the
+    /// first item owned more than `max_owned` times, and
+    /// [`StateError::StepOutOfRange`] when the step counter is past
+    /// `max_steps`.
+    pub fn load_state(&mut self, saved: GameState) -> Result<(), StateError> {
+        let stats = self.scenario.stats();
+        if saved.stats.len() != stats.len() {
+            return Err(StateError::StatCount {
+                expected: stats.len(),
+                found: saved.stats.len(),
+            });
+        }
+        let items = self.scenario.items();
+        if saved.items.len() != items.len() {
+            return Err(StateError::ItemCount {
+                expected: items.len(),
+                found: saved.items.len(),
+            });
+        }
+        for (index, (stat, &value)) in stats.iter().zip(&saved.stats).enumerate() {
+            if value < stat.min() || value > stat.max() {
+                return Err(StateError::StatOutOfRange {
+                    index,
+                    id: stat.id().clone(),
+                    value,
+                    min: stat.min(),
+                    max: stat.max(),
+                });
+            }
+        }
+        for (index, (item, &count)) in items.iter().zip(&saved.items).enumerate() {
+            if count > item.max_owned() {
+                return Err(StateError::TooManyOwned {
+                    index,
+                    id: item.id().clone(),
+                    count,
+                    max_owned: item.max_owned(),
+                });
+            }
+        }
+        let max_steps = self.scenario.max_steps();
+        if saved.step > max_steps {
+            return Err(StateError::StepOutOfRange {
+                step: saved.step,
+                max_steps,
+            });
+        }
+        self.state = saved;
+        Ok(())
     }
 
     /// Returns the observation: the values of the observable stats in
@@ -140,8 +205,8 @@ impl SimulationEngine {
 mod tests {
     use serde_json::{Value, json};
 
-    use super::{SimulationEngine, Status};
-    use crate::{InvalidActionError, Rng, Scenario};
+    use super::{GameState, SimulationEngine, Status};
+    use crate::{InvalidActionError, ItemId, Rng, Scenario, StatId, StateError};
 
     fn load(document: &Value) -> Scenario {
         Scenario::from_json_str(&document.to_string()).expect("fixture loads")
@@ -398,6 +463,213 @@ mod tests {
         assert_eq!(
             names,
             ["\"running\"", "\"victory\"", "\"failure\"", "\"truncated\""]
+        );
+    }
+
+    /// Serializes the state to JSON text and parses it back.
+    fn roundtrip(state: &GameState) -> GameState {
+        let text = serde_json::to_string(state).expect("serializes");
+        serde_json::from_str(&text).expect("deserializes")
+    }
+
+    #[test]
+    fn save_load_roundtrip() {
+        let mut saved = engine();
+        saved.reset(7);
+        saved.state.stats = vec![9, 4, 0];
+        saved.state.items = vec![1, 1];
+        saved.state.step = 6;
+        // Advance the PRNG so the restored stream is not a fresh one.
+        for _ in 0..5 {
+            saved.state.rng.next_u32();
+        }
+        let restored_state = roundtrip(saved.state());
+        assert_eq!(&restored_state, saved.state());
+
+        let mut restored = engine();
+        assert_eq!(restored.load_state(restored_state), Ok(()));
+        assert_eq!(restored.state(), saved.state());
+        assert_eq!(restored.action_mask(), saved.action_mask());
+        assert_eq!(restored.observation(), saved.observation());
+        let mut a = saved.state.rng.clone();
+        let mut b = restored.state.rng.clone();
+        let draws_a: Vec<u32> = (0..8).map(|_| a.next_u32()).collect();
+        let draws_b: Vec<u32> = (0..8).map(|_| b.next_u32()).collect();
+        assert_eq!(draws_a, draws_b);
+    }
+
+    #[test]
+    fn save_load_roundtrip_every_status() {
+        for status in [
+            Status::Running,
+            Status::Victory,
+            Status::Failure,
+            Status::Truncated,
+        ] {
+            let mut saved = engine();
+            saved.state.status = status;
+            let mut restored = engine();
+            restored.reset(3);
+            assert_eq!(restored.load_state(roundtrip(saved.state())), Ok(()));
+            assert_eq!(restored.state(), saved.state(), "{status:?}");
+            assert_eq!(restored.action_mask(), saved.action_mask(), "{status:?}");
+        }
+    }
+
+    #[test]
+    fn load_accepts_the_bounds() {
+        let mut e = engine();
+        let mut state = e.state().clone();
+        state.stats = vec![10, -5, 0];
+        state.items = vec![2, 0];
+        state.step = 10;
+        assert_eq!(e.load_state(state.clone()), Ok(()));
+        assert_eq!(e.state(), &state);
+        state.stats = vec![0, 5, 3];
+        assert_eq!(e.load_state(state.clone()), Ok(()));
+        assert_eq!(e.state(), &state);
+    }
+
+    /// Loads `state` into an engine reset with seed 11 and checks that it
+    /// is rejected with `expected` and leaves the engine unchanged.
+    fn assert_rejected(state: GameState, expected: &StateError, message: &str) {
+        let mut e = engine();
+        e.reset(11);
+        let before = e.clone();
+        let error = e.load_state(state).expect_err("the state is invalid");
+        assert_eq!(&error, expected);
+        assert_eq!(error.to_string(), message);
+        assert_eq!(e, before, "a rejected state leaves the engine unchanged");
+    }
+
+    #[test]
+    fn load_rejects_wrong_stat_count() {
+        let mut state = engine().state().clone();
+        state.stats = vec![5, -2];
+        assert_rejected(
+            state,
+            &StateError::StatCount {
+                expected: 3,
+                found: 2,
+            },
+            "the state has 2 stat values, but the scenario declares 3 stats",
+        );
+        let mut state = engine().state().clone();
+        state.stats.push(0);
+        assert!(matches!(
+            engine().load_state(state),
+            Err(StateError::StatCount {
+                expected: 3,
+                found: 4
+            })
+        ));
+    }
+
+    #[test]
+    fn load_rejects_wrong_item_count() {
+        let mut state = engine().state().clone();
+        state.items = vec![0, 0, 0];
+        assert_rejected(
+            state,
+            &StateError::ItemCount {
+                expected: 2,
+                found: 3,
+            },
+            "the state has 3 item counts, but the scenario declares 2 items",
+        );
+    }
+
+    #[test]
+    fn load_rejects_stat_out_of_range() {
+        let base = engine().state().clone();
+        let mut above = base.clone();
+        above.stats[1] = 6;
+        assert_rejected(
+            above,
+            &StateError::StatOutOfRange {
+                index: 1,
+                id: StatId::new("beta".into()),
+                value: 6,
+                min: -5,
+                max: 5,
+            },
+            "stat 1 (\"beta\") is 6, outside [-5, 5]",
+        );
+        let mut below = base;
+        below.stats[0] = -1;
+        assert!(matches!(
+            engine().load_state(below),
+            Err(StateError::StatOutOfRange {
+                index: 0,
+                value: -1,
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn load_rejects_too_many_owned() {
+        let mut state = engine().state().clone();
+        state.items[0] = 3;
+        assert_rejected(
+            state,
+            &StateError::TooManyOwned {
+                index: 0,
+                id: ItemId::new("gadget".into()),
+                count: 3,
+                max_owned: 2,
+            },
+            "item 0 (\"gadget\") is owned 3 times, more than max_owned (2)",
+        );
+    }
+
+    #[test]
+    fn load_rejects_step_past_max_steps() {
+        let mut state = engine().state().clone();
+        state.step = 11;
+        assert_rejected(
+            state,
+            &StateError::StepOutOfRange {
+                step: 11,
+                max_steps: 10,
+            },
+            "step 11 is past max_steps (10)",
+        );
+    }
+
+    #[test]
+    fn deserialize_rejects_malformed_documents() {
+        let valid = serde_json::to_value(engine().state()).expect("serializes");
+        assert!(serde_json::from_value::<GameState>(valid.clone()).is_ok());
+        let mut extra = valid.clone();
+        extra["seed"] = json!(1);
+        assert!(
+            serde_json::from_value::<GameState>(extra).is_err(),
+            "unknown field"
+        );
+        let mut status = valid.clone();
+        status["status"] = json!("won");
+        assert!(
+            serde_json::from_value::<GameState>(status).is_err(),
+            "unknown status"
+        );
+        let mut negative = valid.clone();
+        negative["items"] = json!([-1, 0]);
+        assert!(
+            serde_json::from_value::<GameState>(negative).is_err(),
+            "negative count"
+        );
+        let mut rng = valid.clone();
+        rng["rng"]["inc"] = json!("0000000000000002");
+        assert!(
+            serde_json::from_value::<GameState>(rng).is_err(),
+            "even increment"
+        );
+        let mut missing = valid;
+        missing.as_object_mut().expect("object").remove("step");
+        assert!(
+            serde_json::from_value::<GameState>(missing).is_err(),
+            "missing field"
         );
     }
 }
