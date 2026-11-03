@@ -8,9 +8,9 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
-pub mod rng;
+mod rng;
 
-pub use rng::{Rng, RngStateError, Threshold};
+pub use rng::{DEFAULT_STREAM, Rng, RngStateError, Threshold};
 
 /// Returns the version of the engine, as declared in its `Cargo.toml`.
 ///
