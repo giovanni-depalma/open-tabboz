@@ -327,10 +327,60 @@ language or library RNG is ever used. This section fixes **when** draws
 happen: exactly one draw per declared event per step, in declaration order
 (step 7), and none anywhere else. Nothing else in version 1 is random.
 
-The generator, how it is seeded from a `u64`, and how one draw and a
-`probability` become a yes/no decision using integer comparison only are
-specified with the PRNG and its published test vectors (issue #8), and will
-be added to this section by that change.
+### Generator
+
+The PRNG is **PCG32** (PCG-XSH-RR with 64-bit state and 32-bit output) from
+M. E. O'Neill, *PCG: A Family of Simple Fast Space-Efficient Statistically
+Good Algorithms for Random Number Generation* (2014), exactly as in the
+reference `pcg32_random_r` / `pcg32_srandom_r` of `pcg-c-basic`. All
+arithmetic is on unsigned 64-bit integers, wrapping modulo `2^64`.
+
+- **State:** two `u64`: `state` and `inc` (always odd).
+- **Step:** `state = state * 6364136223846793005 + inc`.
+- **Output** (one *draw*, a `u32`): take `old = state`, step, then
+  `xorshifted = ((old >> 18) ^ old) >> 27` (low 32 bits) and
+  `rot = old >> 59`; the draw is `xorshifted` rotated right by `rot` bits.
+- **Seeding from a `u64` seed:** `pcg32_srandom_r(seed, 54)`, that is:
+  `inc = (54 << 1) | 1`, `state = 0`, step, `state = state + seed`, step.
+  Stream `54` is the one of the reference demo, so seed `42` reproduces its
+  published output (`0xa15c02b7`, `0x7b47f409`, `0xba1d3330`, ...).
+
+### Probability rolls
+
+A `probability` `p` becomes an integer **threshold** once, when the scenario
+is loaded: `threshold = floor(p * 2^32)`, in `0..=2^32`. The product is
+exact in binary floating point (it only changes the exponent) and the floor
+of a non-negative value is a truncation, so every IEEE 754 platform agrees.
+A roll takes exactly one draw `d` and succeeds when `d < threshold`, an
+integer comparison. Probability `0` never succeeds and `1` always does, and
+both still consume their draw.
+
+### Bounded integers
+
+A uniform integer in `0..bound` (`1 <= bound < 2^32`) uses the rejection
+method of the reference `pcg32_boundedrand_r`: let
+`reject_below = (2^32 - bound) mod bound`; draw until `d >= reject_below`,
+then return `d mod bound`. There is no modulo bias, and the number of draws
+consumed depends on the values drawn. Nothing in version 1 uses it; it is
+specified so that adapters (e.g. random policies in tooling) share one
+procedure.
+
+### Saved state
+
+The generator state is part of the game state. Serialized, it is
+`{"state": "<hex>", "inc": "<hex>"}`, each value exactly 16 lowercase
+hexadecimal digits (strings, because JavaScript numbers can't hold every
+`u64`). Loading rejects any other form and an even `inc`.
+
+### Test vectors
+
+`tests/golden/prng_vectors.json` publishes, for fixed seeds, the first raw
+draws, the threshold of sample probabilities, roll results, and bounded
+outputs. It is the cross-language contract: the core (native and
+`wasm32-unknown-unknown`) and an independent Python reference are tested
+against it. See `tests/golden/README.md`.
+
+### Probability parsing
 
 `probability` is a decimal JSON number. Parsing it **must** be correctly
 rounded to the nearest double (in `serde_json`, the `float_roundtrip`
@@ -399,8 +449,8 @@ These decisions settle the open questions of version 1.
    conditions see the effects of earlier events of the same step.
 4. **PRNG draws.** Every event consumes exactly one draw per step, whatever
    its conditions or probability, including `0` and `1`. Trajectories thus
-   stay aligned when a condition changes. The roll procedure belongs to the
-   PRNG specification (#8).
+   stay aligned when a condition changes. The roll procedure is in
+   [Probability rolls](#probability-rolls).
 5. **Reward.** Per-step reward is `Σ w[s]·Δs` over clamped end-of-step
    minus start-of-step values, summed in stat declaration order, plus
    `victory_bonus` / `failure_penalty` on termination only (truncation gets
@@ -430,7 +480,8 @@ These decisions settle the open questions of version 1.
     they can't drift from the format.
 13. **Probabilities.** Decimal numbers in `[0, 1]`, parsed with correct
     rounding (`serde_json` feature `float_roundtrip`, not a new crate); the
-    conversion to an integer threshold is part of the PRNG specification.
+    conversion to an integer threshold is in
+    [Probability rolls](#probability-rolls).
 
 Also, every integer (stat values, bounds, deltas, prices, counts, condition
 values, `max_steps`) is limited to `±(2^53-1)` so it stays exact in
