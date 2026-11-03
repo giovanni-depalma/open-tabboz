@@ -4,11 +4,12 @@
 //! the JSON path of the offending value, so a message reads like
 //! `actions[2].effects.hp: unknown stat "hp"` (`docs/scenario-format.md`,
 //! *Loader validation rules*). An [`InvalidActionError`] is returned when an
-//! action cannot be taken (*Step order*, step 1).
+//! action cannot be taken (*Step order*, step 1). A [`StateError`] is
+//! returned when a saved state does not fit the scenario it is loaded into.
 
 use std::fmt;
 
-use crate::scenario::ActionId;
+use crate::scenario::{ActionId, ItemId, StatId};
 
 /// One step of a [`JsonPath`]: an object member or an array element.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -317,6 +318,99 @@ impl fmt::Display for InvalidActionError {
 }
 
 impl std::error::Error for InvalidActionError {}
+
+/// The reason a saved state was rejected by
+/// [`SimulationEngine::load_state`](crate::SimulationEngine::load_state)
+/// (`docs/scenario-format.md`, *Saved game state*).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StateError {
+    /// The number of stat values differs from the number of declared stats.
+    StatCount {
+        /// The number of declared stats.
+        expected: usize,
+        /// The number of values in the state.
+        found: usize,
+    },
+    /// The number of owned counts differs from the number of declared items.
+    ItemCount {
+        /// The number of declared items.
+        expected: usize,
+        /// The number of counts in the state.
+        found: usize,
+    },
+    /// A stat value is outside the stat's `[min, max]`.
+    StatOutOfRange {
+        /// The stat's declaration index.
+        index: usize,
+        /// The stat's id.
+        id: StatId,
+        /// The value in the state.
+        value: i64,
+        /// The stat's `min`.
+        min: i64,
+        /// The stat's `max`.
+        max: i64,
+    },
+    /// An item is owned more times than its `max_owned`.
+    TooManyOwned {
+        /// The item's declaration index.
+        index: usize,
+        /// The item's id.
+        id: ItemId,
+        /// The owned count in the state.
+        count: u64,
+        /// The item's `max_owned`.
+        max_owned: u64,
+    },
+    /// The step counter is greater than the scenario's `max_steps`.
+    StepOutOfRange {
+        /// The step counter in the state.
+        step: u64,
+        /// The scenario's `max_steps`.
+        max_steps: u64,
+    },
+}
+
+impl fmt::Display for StateError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::StatCount { expected, found } => write!(
+                f,
+                "the state has {found} stat values, but the scenario declares {expected} stats"
+            ),
+            Self::ItemCount { expected, found } => write!(
+                f,
+                "the state has {found} item counts, but the scenario declares {expected} items"
+            ),
+            Self::StatOutOfRange {
+                index,
+                id,
+                value,
+                min,
+                max,
+            } => write!(
+                f,
+                "stat {index} ({:?}) is {value}, outside [{min}, {max}]",
+                id.as_str()
+            ),
+            Self::TooManyOwned {
+                index,
+                id,
+                count,
+                max_owned,
+            } => write!(
+                f,
+                "item {index} ({:?}) is owned {count} times, more than max_owned ({max_owned})",
+                id.as_str()
+            ),
+            Self::StepOutOfRange { step, max_steps } => {
+                write!(f, "step {step} is past max_steps ({max_steps})")
+            }
+        }
+    }
+}
+
+impl std::error::Error for StateError {}
 
 #[cfg(test)]
 mod tests {

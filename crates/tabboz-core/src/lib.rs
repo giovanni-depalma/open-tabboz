@@ -14,7 +14,9 @@ mod rng;
 mod scenario;
 
 pub use engine::{GameState, SimulationEngine, Status};
-pub use error::{InvalidActionError, JsonPath, PathSegment, ScenarioError, ScenarioErrorKind};
+pub use error::{
+    InvalidActionError, JsonPath, PathSegment, ScenarioError, ScenarioErrorKind, StateError,
+};
 pub use rng::{DEFAULT_STREAM, Rng, RngStateError, Threshold};
 pub use scenario::{
     Action, ActionId, Condition, Effects, EventId, Item, ItemId, ItemIndex, Op, RandomEvent,

@@ -1,6 +1,6 @@
 //! The game state: plain data describing one point of an episode.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::rng::Rng;
 use crate::scenario::eval::Values;
@@ -9,7 +9,7 @@ use crate::scenario::{Scenario, Stat};
 /// Whether an episode is still going and, if not, how it ended.
 ///
 /// Serialized as `"running"`, `"victory"`, `"failure"`, or `"truncated"`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Status {
     /// The episode goes on.
@@ -35,7 +35,13 @@ impl Status {
 ///
 /// Stats and items are indexed by declaration order in the scenario that
 /// produced the state.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+///
+/// A deserialized state is checked only for its shape (field names, types,
+/// and the PRNG form); it is checked against a scenario by
+/// [`SimulationEngine::load_state`](crate::SimulationEngine::load_state)
+/// before the engine reads it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct GameState {
     pub(crate) stats: Vec<i64>,
     pub(crate) items: Vec<u64>,

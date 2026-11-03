@@ -272,7 +272,8 @@ The episode **status** is one of `"running"`, `"victory"`, `"failure"`, or
 Resetting draws nothing from the PRNG, so two resets with the same seed give
 equal states, and resets with different seeds differ only in the PRNG state.
 
-The state is plain data and can be saved and restored, PRNG state included.
+The state is plain data and can be saved and restored, PRNG state included
+(see [Saved game state](#saved-game-state)).
 
 The **observation** is the integer vector of the values of the observable
 stats in declaration order, followed by the owned counts of the observable
@@ -284,6 +285,43 @@ order: `true` when the action is [legal](#actions). In an ended episode every
 entry is `false`. A running state with no legal action is never reached by a
 reset (loader rule 7) or a step (step 12 ends it as a dead end); if one is
 restored, its mask is all `false` too, and every action is rejected by step 1.
+
+### Saved game state
+
+A saved state is a JSON object with exactly these fields (no others):
+
+```json
+{
+  "stats": [5, -2, 3],
+  "items": [2, 0],
+  "step": 4,
+  "rng": { "state": "0123456789abcdef", "inc": "fedcba9876543211" },
+  "status": "running"
+}
+```
+
+- `stats`: one integer per declared stat, in stat declaration order.
+- `items`: one non-negative integer (owned count) per declared item, in item
+  declaration order.
+- `step`: the number of steps taken since the last reset, a non-negative
+  integer.
+- `rng`: the PRNG state, in the form given in [Saved state](#saved-state).
+- `status`: the episode status, as above.
+
+The state does not name its scenario: an adapter that saves states for
+several scenarios stores the scenario `id` next to them. Restoring a state
+checks it against the scenario it is loaded into, in this order, and rejects
+it (leaving the current state unchanged) when:
+
+1. `stats` does not have one value per declared stat;
+2. `items` does not have one count per declared item;
+3. a stat value is outside its `[min, max]`;
+4. an owned count is greater than the item's `max_owned`;
+5. `step` is greater than `max_steps`.
+
+These checks make the state safe to play from; they don't replay the episode,
+so a state that no sequence of steps could reach (a running state with no
+legal action, for example) may still be restored.
 
 ## Step order (normative)
 
