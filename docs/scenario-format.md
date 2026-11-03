@@ -318,6 +318,8 @@ it (leaving the current state unchanged) when:
 3. a stat value is outside its `[min, max]`;
 4. an owned count is greater than the item's `max_owned`;
 5. `step` is greater than `max_steps`.
+6. `status` is `"running"` and `step` equals `max_steps` (step 13 would
+   never truncate it).
 
 These checks make the state safe to play from; they don't replay the episode,
 so a state that no sequence of steps could reach (a running state with no

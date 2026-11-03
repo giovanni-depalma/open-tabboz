@@ -59,8 +59,9 @@ impl SimulationEngine {
     ///
     /// The checks are, in this order: one value per declared stat, one
     /// owned count per declared item, every stat within its `[min, max]`,
-    /// every owned count at most the item's `max_owned`, and a step counter
-    /// at most `max_steps`. The PRNG form is checked when the state is
+    /// every owned count at most the item's `max_owned`, a step counter at
+    /// most `max_steps`, and an ended episode when the step counter equals
+    /// `max_steps`. The PRNG form is checked when the state is
     /// deserialized. A rejected state leaves the engine unchanged.
     ///
     /// # Errors
@@ -70,7 +71,8 @@ impl SimulationEngine {
     /// first stat outside its range, [`StateError::TooManyOwned`] for the
     /// first item owned more than `max_owned` times, and
     /// [`StateError::StepOutOfRange`] when the step counter is past
-    /// `max_steps`.
+    /// `max_steps`, and [`StateError::RunningAtMaxSteps`] when a running
+    /// state has reached `max_steps`.
     pub fn load_state(&mut self, saved: GameState) -> Result<(), StateError> {
         let stats = self.scenario.stats();
         if saved.stats.len() != stats.len() {
@@ -113,6 +115,11 @@ impl SimulationEngine {
                 step: saved.step,
                 max_steps,
             });
+        }
+        // Step 13 truncates when the counter *equals* `max_steps`, so a
+        // running state already there would never be truncated.
+        if saved.step == max_steps && !saved.status.is_ended() {
+            return Err(StateError::RunningAtMaxSteps { max_steps });
         }
         self.state = saved;
         Ok(())
@@ -523,9 +530,12 @@ mod tests {
         state.stats = vec![10, -5, 0];
         state.items = vec![2, 0];
         state.step = 10;
+        state.status = Status::Truncated;
         assert_eq!(e.load_state(state.clone()), Ok(()));
         assert_eq!(e.state(), &state);
         state.stats = vec![0, 5, 3];
+        state.step = 9;
+        state.status = Status::Running;
         assert_eq!(e.load_state(state.clone()), Ok(()));
         assert_eq!(e.state(), &state);
     }
@@ -556,13 +566,14 @@ mod tests {
         );
         let mut state = engine().state().clone();
         state.stats.push(0);
-        assert!(matches!(
-            engine().load_state(state),
-            Err(StateError::StatCount {
+        assert_rejected(
+            state,
+            &StateError::StatCount {
                 expected: 3,
-                found: 4
-            })
-        ));
+                found: 4,
+            },
+            "the state has 4 stat values, but the scenario declares 3 stats",
+        );
     }
 
     #[test]
@@ -597,14 +608,17 @@ mod tests {
         );
         let mut below = base;
         below.stats[0] = -1;
-        assert!(matches!(
-            engine().load_state(below),
-            Err(StateError::StatOutOfRange {
+        assert_rejected(
+            below,
+            &StateError::StatOutOfRange {
                 index: 0,
+                id: StatId::new("alpha".into()),
                 value: -1,
-                ..
-            })
-        ));
+                min: 0,
+                max: 10,
+            },
+            "stat 0 (\"alpha\") is -1, outside [0, 10]",
+        );
     }
 
     #[test]
@@ -635,6 +649,71 @@ mod tests {
             },
             "step 11 is past max_steps (10)",
         );
+    }
+
+    #[test]
+    fn load_rejects_running_at_max_steps() {
+        let mut state = engine().state().clone();
+        state.step = 10;
+        assert_rejected(
+            state,
+            &StateError::RunningAtMaxSteps { max_steps: 10 },
+            "the episode is running at max_steps (10); it should have been truncated",
+        );
+    }
+
+    #[test]
+    fn load_reports_the_first_fault_in_check_order() {
+        // Every fault at once. Fixing each reported fault in turn walks the
+        // checks in their documented order.
+        let mut state = engine().state().clone();
+        state.stats = vec![11, -2];
+        state.items = vec![3];
+        state.step = 11;
+        let mut e = engine();
+        let mut kinds = Vec::new();
+        while let Err(error) = e.load_state(state.clone()) {
+            let kind = match error {
+                StateError::StatCount { .. } => {
+                    state.stats.push(3);
+                    "stat_count"
+                }
+                StateError::ItemCount { .. } => {
+                    state.items.push(0);
+                    "item_count"
+                }
+                StateError::StatOutOfRange { .. } => {
+                    state.stats[0] = 10;
+                    "stat_out_of_range"
+                }
+                StateError::TooManyOwned { .. } => {
+                    state.items[0] = 2;
+                    "too_many_owned"
+                }
+                StateError::StepOutOfRange { .. } => {
+                    state.step = 10;
+                    "step_out_of_range"
+                }
+                StateError::RunningAtMaxSteps { .. } => {
+                    state.status = Status::Truncated;
+                    "running_at_max_steps"
+                }
+            };
+            assert!(!kinds.contains(&kind), "{kind} reported twice");
+            kinds.push(kind);
+        }
+        assert_eq!(
+            kinds,
+            [
+                "stat_count",
+                "item_count",
+                "stat_out_of_range",
+                "too_many_owned",
+                "step_out_of_range",
+                "running_at_max_steps"
+            ]
+        );
+        assert_eq!(e.state(), &state);
     }
 
     #[test]

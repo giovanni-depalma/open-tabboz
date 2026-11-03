@@ -369,6 +369,12 @@ pub enum StateError {
         /// The scenario's `max_steps`.
         max_steps: u64,
     },
+    /// The episode is running although the step counter equals
+    /// `max_steps`: playing on from it would never truncate.
+    RunningAtMaxSteps {
+        /// The scenario's `max_steps`.
+        max_steps: u64,
+    },
 }
 
 impl fmt::Display for StateError {
@@ -406,6 +412,10 @@ impl fmt::Display for StateError {
             Self::StepOutOfRange { step, max_steps } => {
                 write!(f, "step {step} is past max_steps ({max_steps})")
             }
+            Self::RunningAtMaxSteps { max_steps } => write!(
+                f,
+                "the episode is running at max_steps ({max_steps}); it should have been truncated"
+            ),
         }
     }
 }
