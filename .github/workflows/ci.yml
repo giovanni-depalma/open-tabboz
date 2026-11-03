@@ -35,13 +35,27 @@ jobs:
       - run: cargo test --workspace
 
   wasm:
-    name: WASM build
+    name: WASM build and tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
       - run: cargo build -p tabboz-wasm --target wasm32-unknown-unknown
+      # The test runner must match the `wasm-bindgen` version in Cargo.lock.
+      - name: Read the wasm-bindgen version from Cargo.lock
+        run: |
+          version="$(cargo metadata --format-version 1 --locked \
+            | jq -r '.packages[] | select(.name == "wasm-bindgen") | .version')"
+          echo "WASM_BINDGEN_VERSION=$version" >> "$GITHUB_ENV"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ env.WASM_BINDGEN_VERSION }}
+      # Runs the wasm32 tests (e.g. the PRNG vectors) in Node.
+      - name: Test tabboz-wasm on wasm32-unknown-unknown
+        env:
+          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
+        run: cargo test -p tabboz-wasm --target wasm32-unknown-unknown
 
   python:
     name: Python ${{ matrix.python-version }}
