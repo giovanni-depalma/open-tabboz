@@ -492,6 +492,15 @@ fn boolean(value: &Json, path: &JsonPath) -> Result<bool> {
 fn int(value: &Json, path: &JsonPath) -> Result<i64> {
     match value {
         Json::Int(i) => Ok(*i),
+        // serde_json reads an integer literal too large for 64 bits as a
+        // float, so a whole float beyond the bounds is reported as out of
+        // range, not as a fraction.
+        Json::Float(f) if f.fract() == 0.0 && f.abs() > max_int_f64() => Err(out_of_range(
+            path,
+            format!("{f:.0}"),
+            &(-MAX_INT).to_string(),
+            &MAX_INT.to_string(),
+        )),
         Json::Float(f) => Err(fail(
             path,
             Kind::NotAnInteger {
@@ -532,13 +541,18 @@ fn number(value: &Json, path: &JsonPath) -> Result<f64> {
     }
 }
 
+/// `2^53-1` as a double.
 #[expect(
     clippy::cast_precision_loss,
     reason = "2^53-1 is exactly representable as a double"
 )]
+fn max_int_f64() -> f64 {
+    MAX_INT as f64
+}
+
 fn bounded_number(value: &Json, path: &JsonPath) -> Result<f64> {
     let n = number(value, path)?;
-    let max = MAX_INT as f64;
+    let max = max_int_f64();
     if (-max..=max).contains(&n) {
         Ok(n)
     } else {
