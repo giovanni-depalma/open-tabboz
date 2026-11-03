@@ -8,9 +8,16 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
+mod error;
 mod rng;
+mod scenario;
 
+pub use error::{JsonPath, PathSegment, ScenarioError, ScenarioErrorKind};
 pub use rng::{DEFAULT_STREAM, Rng, RngStateError, Threshold};
+pub use scenario::{
+    Action, ActionId, Condition, Effects, EventId, Item, ItemId, ItemIndex, Op, RandomEvent,
+    Reward, Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject, Termination,
+};
 
 /// Returns the version of the engine, as declared in its `Cargo.toml`.
 ///

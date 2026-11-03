@@ -1,0 +1,615 @@
+//! Typed, validated scenario definitions.
+//!
+//! The model is index-based: after loading, stats and items are referred to
+//! by their position in declaration order ([`StatIndex`], [`ItemIndex`]), so
+//! the engine never looks up a string at run time. Collections keep the
+//! declaration order of the file, and every stat-keyed map is stored in stat
+//! declaration order, never in JSON key order.
+//!
+//! Values are only created by [`Scenario::from_json_str`](crate::Scenario::from_json_str),
+//! which validates them: the types derive `Serialize` but not `Deserialize`,
+//! and their fields are private.
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use serde::Serialize;
+
+use crate::rng::Threshold;
+
+macro_rules! id_newtype {
+    ($(#[$doc:meta])* $name:ident) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+        #[serde(transparent)]
+        pub struct $name(String);
+
+        impl $name {
+            pub(crate) fn new(id: String) -> Self {
+                Self(id)
+            }
+
+            /// Returns the id as written in the scenario.
+            #[must_use]
+            pub fn as_str(&self) -> &str {
+                &self.0
+            }
+        }
+
+        impl fmt::Display for $name {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str(&self.0)
+            }
+        }
+    };
+}
+
+id_newtype!(
+    /// Id of a scenario.
+    ScenarioId
+);
+id_newtype!(
+    /// Id of a stat.
+    StatId
+);
+id_newtype!(
+    /// Id of an action.
+    ActionId
+);
+id_newtype!(
+    /// Id of an item.
+    ItemId
+);
+id_newtype!(
+    /// Id of a random event.
+    EventId
+);
+
+/// Position of a stat in [`Scenario::stats`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[serde(transparent)]
+pub struct StatIndex(usize);
+
+impl StatIndex {
+    /// Returns the 0-based position of the stat in declaration order.
+    #[must_use]
+    pub fn get(self) -> usize {
+        self.0
+    }
+}
+
+/// Position of an item in [`Scenario::items`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[serde(transparent)]
+pub struct ItemIndex(usize);
+
+impl ItemIndex {
+    /// Returns the 0-based position of the item in declaration order.
+    #[must_use]
+    pub fn get(self) -> usize {
+        self.0
+    }
+}
+
+pub(crate) fn stat_index(index: usize) -> StatIndex {
+    StatIndex(index)
+}
+
+pub(crate) fn item_index(index: usize) -> ItemIndex {
+    ItemIndex(index)
+}
+
+/// A map from stats to values, sorted by stat declaration order.
+///
+/// Each stat appears at most once.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(transparent)]
+pub struct StatMap<T>(Vec<(StatIndex, T)>);
+
+impl<T> StatMap<T> {
+    /// Builds a map from entries with distinct stats, sorting them by stat.
+    pub(crate) fn from_entries(mut entries: Vec<(StatIndex, T)>) -> Self {
+        entries.sort_by_key(|(stat, _)| *stat);
+        Self(entries)
+    }
+
+    /// Returns the entries in stat declaration order.
+    #[must_use]
+    pub fn entries(&self) -> &[(StatIndex, T)] {
+        &self.0
+    }
+
+    /// Returns the value for `stat`, if present.
+    #[must_use]
+    pub fn get(&self, stat: StatIndex) -> Option<&T> {
+        self.0
+            .binary_search_by_key(&stat, |(s, _)| *s)
+            .ok()
+            .map(|position| &self.0[position].1)
+    }
+
+    /// Returns the number of entries.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    /// Returns `true` when the map has no entries.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
+impl<T> Default for StatMap<T> {
+    fn default() -> Self {
+        Self(Vec::new())
+    }
+}
+
+/// Integer deltas applied to stats, in stat declaration order.
+pub type Effects = StatMap<i64>;
+
+/// A complete, validated scenario.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Scenario {
+    pub(crate) id: ScenarioId,
+    pub(crate) name: String,
+    pub(crate) description: Option<String>,
+    pub(crate) locale: String,
+    pub(crate) max_steps: u64,
+    pub(crate) stats: Vec<Stat>,
+    pub(crate) per_step_effects: Effects,
+    pub(crate) actions: Vec<Action>,
+    pub(crate) items: Vec<Item>,
+    pub(crate) events: Vec<RandomEvent>,
+    pub(crate) termination: Termination,
+    pub(crate) reward: Reward,
+    #[serde(skip)]
+    pub(crate) lookup: Lookup,
+}
+
+/// Id-to-index tables, built once at load time. When an id is declared more
+/// than once, the first declaration wins.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub(crate) struct Lookup {
+    pub(crate) stats: BTreeMap<String, StatIndex>,
+    pub(crate) actions: BTreeMap<String, usize>,
+    pub(crate) items: BTreeMap<String, ItemIndex>,
+    pub(crate) events: BTreeMap<String, usize>,
+}
+
+impl Scenario {
+    /// Returns the scenario id.
+    #[must_use]
+    pub fn id(&self) -> &ScenarioId {
+        &self.id
+    }
+
+    /// Returns the scenario title.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// Returns the short blurb shown before the game starts, if any.
+    #[must_use]
+    pub fn description(&self) -> Option<&str> {
+        self.description.as_deref()
+    }
+
+    /// Returns the BCP 47 tag of the player-facing strings.
+    #[must_use]
+    pub fn locale(&self) -> &str {
+        &self.locale
+    }
+
+    /// Returns the truncation limit, at least `1`.
+    #[must_use]
+    pub fn max_steps(&self) -> u64 {
+        self.max_steps
+    }
+
+    /// Returns the stats in declaration order.
+    #[must_use]
+    pub fn stats(&self) -> &[Stat] {
+        &self.stats
+    }
+
+    /// Returns the effects applied at every step, after the action.
+    #[must_use]
+    pub fn per_step_effects(&self) -> &Effects {
+        &self.per_step_effects
+    }
+
+    /// Returns the actions in declaration order: action `k` is element `k`.
+    #[must_use]
+    pub fn actions(&self) -> &[Action] {
+        &self.actions
+    }
+
+    /// Returns the items in declaration order.
+    #[must_use]
+    pub fn items(&self) -> &[Item] {
+        &self.items
+    }
+
+    /// Returns the random events in declaration order, which is the roll
+    /// order.
+    #[must_use]
+    pub fn events(&self) -> &[RandomEvent] {
+        &self.events
+    }
+
+    /// Returns the termination conditions.
+    #[must_use]
+    pub fn termination(&self) -> &Termination {
+        &self.termination
+    }
+
+    /// Returns the reward definition.
+    #[must_use]
+    pub fn reward(&self) -> &Reward {
+        &self.reward
+    }
+
+    /// Returns the index of the stat with this id.
+    #[must_use]
+    pub fn stat_index(&self, id: &str) -> Option<StatIndex> {
+        self.lookup.stats.get(id).copied()
+    }
+
+    /// Returns the index of the action with this id.
+    #[must_use]
+    pub fn action_index(&self, id: &str) -> Option<usize> {
+        self.lookup.actions.get(id).copied()
+    }
+
+    /// Returns the index of the item with this id.
+    #[must_use]
+    pub fn item_index(&self, id: &str) -> Option<ItemIndex> {
+        self.lookup.items.get(id).copied()
+    }
+
+    /// Returns the index of the random event with this id.
+    #[must_use]
+    pub fn event_index(&self, id: &str) -> Option<usize> {
+        self.lookup.events.get(id).copied()
+    }
+}
+
+/// An integer stat of the game state.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Stat {
+    pub(crate) id: StatId,
+    pub(crate) label: String,
+    pub(crate) min: i64,
+    pub(crate) max: i64,
+    pub(crate) initial: i64,
+    pub(crate) observable: bool,
+}
+
+impl Stat {
+    /// Returns the stat id.
+    #[must_use]
+    pub fn id(&self) -> &StatId {
+        &self.id
+    }
+
+    /// Returns the player-facing label.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+
+    /// Returns the smallest value of the stat.
+    #[must_use]
+    pub fn min(&self) -> i64 {
+        self.min
+    }
+
+    /// Returns the largest value of the stat.
+    #[must_use]
+    pub fn max(&self) -> i64 {
+        self.max
+    }
+
+    /// Returns the value of the stat at reset.
+    #[must_use]
+    pub fn initial(&self) -> i64 {
+        self.initial
+    }
+
+    /// Returns whether the stat is part of the observation vector.
+    #[must_use]
+    pub fn observable(&self) -> bool {
+        self.observable
+    }
+}
+
+/// A comparison operator of a [`Condition`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub enum Op {
+    /// `<`
+    #[serde(rename = "<")]
+    Lt,
+    /// `<=`
+    #[serde(rename = "<=")]
+    Le,
+    /// `==`
+    #[serde(rename = "==")]
+    Eq,
+    /// `!=`
+    #[serde(rename = "!=")]
+    Ne,
+    /// `>=`
+    #[serde(rename = ">=")]
+    Ge,
+    /// `>`
+    #[serde(rename = ">")]
+    Gt,
+}
+
+impl Op {
+    /// Parses an operator from its JSON spelling.
+    pub(crate) fn parse(text: &str) -> Option<Self> {
+        Some(match text {
+            "<" => Self::Lt,
+            "<=" => Self::Le,
+            "==" => Self::Eq,
+            "!=" => Self::Ne,
+            ">=" => Self::Ge,
+            ">" => Self::Gt,
+            _ => return None,
+        })
+    }
+}
+
+/// The value a [`Condition`] compares.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Subject {
+    /// The current value of a stat.
+    Stat(StatIndex),
+    /// The owned count of an item.
+    Item(ItemIndex),
+}
+
+/// Compares one stat value, or one item's owned count, with an integer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Condition {
+    pub(crate) subject: Subject,
+    pub(crate) op: Op,
+    pub(crate) value: i64,
+}
+
+impl Condition {
+    /// Returns what the condition compares.
+    #[must_use]
+    pub fn subject(&self) -> Subject {
+        self.subject
+    }
+
+    /// Returns the comparison operator.
+    #[must_use]
+    pub fn op(&self) -> Op {
+        self.op
+    }
+
+    /// Returns the right-hand side of the comparison.
+    #[must_use]
+    pub fn value(&self) -> i64 {
+        self.value
+    }
+}
+
+/// An action the player can take.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Action {
+    pub(crate) id: ActionId,
+    pub(crate) label: String,
+    pub(crate) description: Option<String>,
+    pub(crate) requires: Vec<Condition>,
+    pub(crate) acquires: Option<ItemIndex>,
+    pub(crate) effects: Effects,
+}
+
+impl Action {
+    /// Returns the action id.
+    #[must_use]
+    pub fn id(&self) -> &ActionId {
+        &self.id
+    }
+
+    /// Returns the player-facing label.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+
+    /// Returns the player-facing description, if any.
+    #[must_use]
+    pub fn description(&self) -> Option<&str> {
+        self.description.as_deref()
+    }
+
+    /// Returns the conditions that must all hold for the action to be legal.
+    #[must_use]
+    pub fn requires(&self) -> &[Condition] {
+        &self.requires
+    }
+
+    /// Returns the item bought by taking the action, if any.
+    #[must_use]
+    pub fn acquires(&self) -> Option<ItemIndex> {
+        self.acquires
+    }
+
+    /// Returns the effects applied when the action is taken.
+    #[must_use]
+    pub fn effects(&self) -> &Effects {
+        &self.effects
+    }
+}
+
+/// An item that actions can acquire.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Item {
+    pub(crate) id: ItemId,
+    pub(crate) label: String,
+    pub(crate) description: Option<String>,
+    pub(crate) price: StatMap<i64>,
+    pub(crate) passive_effects: Effects,
+    pub(crate) max_owned: u64,
+    pub(crate) observable: bool,
+}
+
+impl Item {
+    /// Returns the item id.
+    #[must_use]
+    pub fn id(&self) -> &ItemId {
+        &self.id
+    }
+
+    /// Returns the player-facing label.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+
+    /// Returns the player-facing description, if any.
+    #[must_use]
+    pub fn description(&self) -> Option<&str> {
+        self.description.as_deref()
+    }
+
+    /// Returns the positive amount subtracted from each stat on acquisition.
+    #[must_use]
+    pub fn price(&self) -> &StatMap<i64> {
+        &self.price
+    }
+
+    /// Returns the effects applied at every step, per owned unit.
+    #[must_use]
+    pub fn passive_effects(&self) -> &Effects {
+        &self.passive_effects
+    }
+
+    /// Returns the largest owned count, at least `1`.
+    #[must_use]
+    pub fn max_owned(&self) -> u64 {
+        self.max_owned
+    }
+
+    /// Returns whether the owned count is part of the observation vector.
+    #[must_use]
+    pub fn observable(&self) -> bool {
+        self.observable
+    }
+}
+
+/// A random event rolled at every step.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RandomEvent {
+    pub(crate) id: EventId,
+    pub(crate) label: String,
+    pub(crate) text: Option<String>,
+    pub(crate) probability: f64,
+    pub(crate) threshold: Threshold,
+    pub(crate) conditions: Vec<Condition>,
+    pub(crate) effects: Effects,
+}
+
+impl RandomEvent {
+    /// Returns the event id.
+    #[must_use]
+    pub fn id(&self) -> &EventId {
+        &self.id
+    }
+
+    /// Returns the player-facing label.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+
+    /// Returns the narrative shown when the event fires, if any.
+    #[must_use]
+    pub fn text(&self) -> Option<&str> {
+        self.text.as_deref()
+    }
+
+    /// Returns the probability as written in the scenario, in `[0, 1]`.
+    #[must_use]
+    pub fn probability(&self) -> f64 {
+        self.probability
+    }
+
+    /// Returns the roll threshold derived from the probability at load time.
+    #[must_use]
+    pub fn threshold(&self) -> Threshold {
+        self.threshold
+    }
+
+    /// Returns the conditions that must all hold for the event to fire.
+    #[must_use]
+    pub fn conditions(&self) -> &[Condition] {
+        &self.conditions
+    }
+
+    /// Returns the effects applied when the event fires; never empty.
+    #[must_use]
+    pub fn effects(&self) -> &Effects {
+        &self.effects
+    }
+}
+
+/// How an episode ends before truncation.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize)]
+pub struct Termination {
+    pub(crate) failure: Vec<Condition>,
+    pub(crate) victory: Vec<Condition>,
+}
+
+impl Termination {
+    /// Returns the conditions of which any one loses the episode.
+    #[must_use]
+    pub fn failure(&self) -> &[Condition] {
+        &self.failure
+    }
+
+    /// Returns the conditions of which any one wins the episode.
+    #[must_use]
+    pub fn victory(&self) -> &[Condition] {
+        &self.victory
+    }
+}
+
+/// How each step is rewarded.
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
+pub struct Reward {
+    pub(crate) stat_weights: StatMap<f64>,
+    pub(crate) victory_bonus: f64,
+    pub(crate) failure_penalty: f64,
+}
+
+impl Reward {
+    /// Returns the weight of each stat's change, in stat declaration order
+    /// (the order of the reward sum).
+    #[must_use]
+    pub fn stat_weights(&self) -> &StatMap<f64> {
+        &self.stat_weights
+    }
+
+    /// Returns the amount added on a step that ends in victory.
+    #[must_use]
+    pub fn victory_bonus(&self) -> f64 {
+        self.victory_bonus
+    }
+
+    /// Returns the amount added on a step that ends in failure.
+    #[must_use]
+    pub fn failure_penalty(&self) -> f64 {
+        self.failure_penalty
+    }
+}

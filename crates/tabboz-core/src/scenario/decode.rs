@@ -1,0 +1,589 @@
+//! Path-tracking decoder from a [`Json`] tree to the typed model.
+//!
+//! It enforces every constraint of `schemas/scenario.schema.json` and
+//! resolves stat and item references (spec rule 3), reporting the first
+//! violation with its JSON path. Fields are checked in a fixed order, so the
+//! reported error does not depend on JSON key order.
+
+use std::collections::BTreeMap;
+
+use super::json::{Json, MAX_INT};
+use super::model::{
+    Action, ActionId, Condition, EventId, Item, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward,
+    Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject, Termination, item_index,
+    stat_index,
+};
+use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
+use crate::rng::Threshold;
+
+type Result<T> = std::result::Result<T, ScenarioError>;
+
+const SUPPORTED_VERSION: &str = "1";
+const MAX_ID_LEN: usize = 64;
+
+const ROOT_FIELDS: &[&str] = &[
+    "schema_version",
+    "id",
+    "name",
+    "description",
+    "locale",
+    "max_steps",
+    "stats",
+    "per_step_effects",
+    "actions",
+    "items",
+    "events",
+    "termination",
+    "reward",
+];
+const STAT_FIELDS: &[&str] = &["id", "label", "min", "max", "initial", "observable"];
+const ACTION_FIELDS: &[&str] = &[
+    "id",
+    "label",
+    "description",
+    "requires",
+    "acquires",
+    "effects",
+];
+const ITEM_FIELDS: &[&str] = &[
+    "id",
+    "label",
+    "description",
+    "price",
+    "passive_effects",
+    "max_owned",
+    "observable",
+];
+const EVENT_FIELDS: &[&str] = &[
+    "id",
+    "label",
+    "text",
+    "probability",
+    "conditions",
+    "effects",
+];
+const CONDITION_FIELDS: &[&str] = &["stat", "item", "op", "value"];
+const TERMINATION_FIELDS: &[&str] = &["failure", "victory"];
+const REWARD_FIELDS: &[&str] = &["stat_weights", "victory_bonus", "failure_penalty"];
+
+/// Decodes a parsed scenario document.
+pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
+    let obj = Obj::new(root, JsonPath::root())?;
+    // The version comes first: a newer file may use fields this loader does
+    // not know, and "unsupported version" is the useful message then.
+    let (value, path) = obj.required("schema_version")?;
+    let version = string(value, &path)?;
+    if version != SUPPORTED_VERSION {
+        return Err(fail(
+            &path,
+            Kind::UnsupportedVersion {
+                version: version.to_owned(),
+            },
+        ));
+    }
+    obj.deny_unknown(ROOT_FIELDS)?;
+
+    let id = ScenarioId::new(obj.required_with("id", id_value)?);
+    let name = obj.required_with("name", text_value)?;
+    let description = obj.optional_with("description", text_value)?;
+    let locale = obj.required_with("locale", locale)?;
+    let max_steps = obj.required_with("max_steps", positive_int)?;
+
+    let mut lookup = Lookup::default();
+    let stats = obj.required_with("stats", |v, p| {
+        non_empty_array(v, p, |i, v, p| decode_stat(i, v, p, &mut lookup.stats))
+    })?;
+    let per_step_effects = obj
+        .optional_with("per_step_effects", |v, p| stat_map(v, p, &lookup, int))?
+        .unwrap_or_default();
+    let items = obj
+        .optional_with("items", |v, p| {
+            array(v, p, |i, v, p| decode_item(i, v, p, &mut lookup))
+        })?
+        .unwrap_or_default();
+    let actions = obj.required_with("actions", |v, p| {
+        non_empty_array(v, p, |i, v, p| decode_action(i, v, p, &mut lookup))
+    })?;
+    let events = obj
+        .optional_with("events", |v, p| {
+            array(v, p, |i, v, p| decode_event(i, v, p, &mut lookup))
+        })?
+        .unwrap_or_default();
+    let termination = obj
+        .optional_with("termination", |v, p| decode_termination(v, p, &lookup))?
+        .unwrap_or_default();
+    let reward = obj
+        .optional_with("reward", |v, p| decode_reward(v, p, &lookup))?
+        .unwrap_or_default();
+
+    Ok(Scenario {
+        id,
+        name,
+        description,
+        locale,
+        max_steps,
+        stats,
+        per_step_effects,
+        actions,
+        items,
+        events,
+        termination,
+        reward,
+        lookup,
+    })
+}
+
+fn decode_stat(
+    index: usize,
+    value: &Json,
+    path: &JsonPath,
+    lookup: &mut BTreeMap<String, StatIndex>,
+) -> Result<Stat> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(STAT_FIELDS)?;
+    let id = obj.required_with("id", id_value)?;
+    let stat = Stat {
+        label: obj.required_with("label", text_value)?,
+        min: obj.required_with("min", int)?,
+        max: obj.required_with("max", int)?,
+        initial: obj.required_with("initial", int)?,
+        observable: obj.optional_with("observable", boolean)?.unwrap_or(true),
+        id: StatId::new(id.clone()),
+    };
+    lookup.entry(id).or_insert(stat_index(index));
+    Ok(stat)
+}
+
+fn decode_item(index: usize, value: &Json, path: &JsonPath, lookup: &mut Lookup) -> Result<Item> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(ITEM_FIELDS)?;
+    let id = obj.required_with("id", id_value)?;
+    let item = Item {
+        label: obj.required_with("label", text_value)?,
+        description: obj.optional_with("description", text_value)?,
+        price: obj
+            .optional_with("price", |v, p| stat_map(v, p, lookup, positive_int_i64))?
+            .unwrap_or_default(),
+        passive_effects: obj
+            .optional_with("passive_effects", |v, p| stat_map(v, p, lookup, int))?
+            .unwrap_or_default(),
+        max_owned: obj.optional_with("max_owned", positive_int)?.unwrap_or(1),
+        observable: obj.optional_with("observable", boolean)?.unwrap_or(true),
+        id: ItemId::new(id.clone()),
+    };
+    lookup.items.entry(id).or_insert(item_index(index));
+    Ok(item)
+}
+
+fn decode_action(
+    index: usize,
+    value: &Json,
+    path: &JsonPath,
+    lookup: &mut Lookup,
+) -> Result<Action> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(ACTION_FIELDS)?;
+    let id = obj.required_with("id", id_value)?;
+    let action = Action {
+        label: obj.required_with("label", text_value)?,
+        description: obj.optional_with("description", text_value)?,
+        requires: obj
+            .optional_with("requires", |v, p| conditions(v, p, lookup))?
+            .unwrap_or_default(),
+        acquires: obj.optional_with("acquires", |v, p| item_ref(v, p, lookup))?,
+        effects: obj
+            .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
+            .unwrap_or_default(),
+        id: ActionId::new(id.clone()),
+    };
+    lookup.actions.entry(id).or_insert(index);
+    Ok(action)
+}
+
+fn decode_event(
+    index: usize,
+    value: &Json,
+    path: &JsonPath,
+    lookup: &mut Lookup,
+) -> Result<RandomEvent> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(EVENT_FIELDS)?;
+    let id = obj.required_with("id", id_value)?;
+    let label = obj.required_with("label", text_value)?;
+    let text = obj.optional_with("text", text_value)?;
+    let (probability, threshold) = obj.required_with("probability", probability)?;
+    let conditions = obj
+        .optional_with("conditions", |v, p| conditions(v, p, lookup))?
+        .unwrap_or_default();
+    let effects = obj.required_with("effects", |v, p| {
+        if matches!(v, Json::Object(members) if members.is_empty()) {
+            return Err(fail(p, Kind::EmptyObject));
+        }
+        stat_map(v, p, lookup, int)
+    })?;
+    lookup.events.entry(id.clone()).or_insert(index);
+    Ok(RandomEvent {
+        id: EventId::new(id),
+        label,
+        text,
+        probability,
+        threshold,
+        conditions,
+        effects,
+    })
+}
+
+fn decode_termination(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Termination> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(TERMINATION_FIELDS)?;
+    Ok(Termination {
+        failure: obj
+            .optional_with("failure", |v, p| conditions(v, p, lookup))?
+            .unwrap_or_default(),
+        victory: obj
+            .optional_with("victory", |v, p| conditions(v, p, lookup))?
+            .unwrap_or_default(),
+    })
+}
+
+fn decode_reward(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Reward> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(REWARD_FIELDS)?;
+    Ok(Reward {
+        stat_weights: obj
+            .optional_with("stat_weights", |v, p| {
+                stat_map(v, p, lookup, bounded_number)
+            })?
+            .unwrap_or_default(),
+        victory_bonus: obj
+            .optional_with("victory_bonus", bounded_number)?
+            .unwrap_or(0.0),
+        failure_penalty: obj
+            .optional_with("failure_penalty", bounded_number)?
+            .unwrap_or(0.0),
+    })
+}
+
+fn conditions(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Vec<Condition>> {
+    array(value, path, |_, v, p| condition(v, p, lookup))
+}
+
+fn condition(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Condition> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(CONDITION_FIELDS)?;
+    let subject = match (obj.optional("stat"), obj.optional("item")) {
+        (Some((v, p)), None) => Subject::Stat(stat_ref(v, &p, lookup)?),
+        (None, Some((v, p))) => Subject::Item(item_ref(v, &p, lookup)?),
+        _ => return Err(fail(path, Kind::StatXorItem)),
+    };
+    let op = obj.required_with("op", |v, p| {
+        let text = string(v, p)?;
+        Op::parse(text).ok_or_else(|| {
+            fail(
+                p,
+                Kind::UnknownOperator {
+                    op: text.to_owned(),
+                },
+            )
+        })
+    })?;
+    let value = obj.required_with("value", int)?;
+    Ok(Condition { subject, op, value })
+}
+
+fn stat_ref(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<StatIndex> {
+    let id = id_value(value, path)?;
+    resolve_stat(&id, path, lookup)
+}
+
+fn item_ref(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<ItemIndex> {
+    let id = id_value(value, path)?;
+    lookup
+        .items
+        .get(&id)
+        .copied()
+        .ok_or_else(|| fail(path, Kind::UnknownItem { id }))
+}
+
+fn resolve_stat(id: &str, path: &JsonPath, lookup: &Lookup) -> Result<StatIndex> {
+    lookup
+        .stats
+        .get(id)
+        .copied()
+        .ok_or_else(|| fail(path, Kind::UnknownStat { id: id.to_owned() }))
+}
+
+/// Decodes an object keyed by stat ids, sorted into stat declaration order.
+fn stat_map<T>(
+    value: &Json,
+    path: &JsonPath,
+    lookup: &Lookup,
+    decode_value: impl Fn(&Json, &JsonPath) -> Result<T>,
+) -> Result<StatMap<T>> {
+    let Json::Object(members) = value else {
+        return Err(wrong_type(value, path, "an object"));
+    };
+    let mut entries = Vec::with_capacity(members.len());
+    for (key, member) in members {
+        let member_path = path.key(key);
+        check_id(key, &member_path)?;
+        let decoded = decode_value(member, &member_path)?;
+        entries.push((resolve_stat(key, &member_path, lookup)?, decoded));
+    }
+    // Keys are unique (the reader rejects duplicates) and the first
+    // declaration of an id wins, so each stat appears at most once.
+    Ok(StatMap::from_entries(entries))
+}
+
+/// An object being decoded: unknown-field checks and field access by name.
+struct Obj<'a> {
+    members: &'a [(String, Json)],
+    path: JsonPath,
+}
+
+impl<'a> Obj<'a> {
+    fn new(value: &'a Json, path: JsonPath) -> Result<Self> {
+        match value {
+            Json::Object(members) => Ok(Self { members, path }),
+            other => Err(wrong_type(other, &path, "an object")),
+        }
+    }
+
+    /// Rejects the first member, in document order, not in `fields`.
+    fn deny_unknown(&self, fields: &'static [&'static str]) -> Result<()> {
+        match self
+            .members
+            .iter()
+            .find(|(k, _)| !fields.contains(&k.as_str()))
+        {
+            Some((key, _)) => Err(fail(
+                &self.path.key(key),
+                Kind::UnknownField { expected: fields },
+            )),
+            None => Ok(()),
+        }
+    }
+
+    fn optional(&self, name: &str) -> Option<(&'a Json, JsonPath)> {
+        self.members
+            .iter()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| (v, self.path.key(name)))
+    }
+
+    fn required(&self, name: &str) -> Result<(&'a Json, JsonPath)> {
+        self.optional(name)
+            .ok_or_else(|| fail(&self.path.key(name), Kind::MissingField))
+    }
+
+    fn optional_with<T>(
+        &self,
+        name: &str,
+        decode: impl FnOnce(&'a Json, &JsonPath) -> Result<T>,
+    ) -> Result<Option<T>> {
+        self.optional(name).map(|(v, p)| decode(v, &p)).transpose()
+    }
+
+    fn required_with<T>(
+        &self,
+        name: &str,
+        decode: impl FnOnce(&'a Json, &JsonPath) -> Result<T>,
+    ) -> Result<T> {
+        let (value, path) = self.required(name)?;
+        decode(value, &path)
+    }
+}
+
+fn array<T>(
+    value: &Json,
+    path: &JsonPath,
+    mut decode: impl FnMut(usize, &Json, &JsonPath) -> Result<T>,
+) -> Result<Vec<T>> {
+    let Json::Array(elements) = value else {
+        return Err(wrong_type(value, path, "an array"));
+    };
+    elements
+        .iter()
+        .enumerate()
+        .map(|(i, element)| decode(i, element, &path.index(i)))
+        .collect()
+}
+
+fn non_empty_array<T>(
+    value: &Json,
+    path: &JsonPath,
+    decode: impl FnMut(usize, &Json, &JsonPath) -> Result<T>,
+) -> Result<Vec<T>> {
+    let elements = array(value, path, decode)?;
+    if elements.is_empty() {
+        return Err(fail(path, Kind::EmptyArray));
+    }
+    Ok(elements)
+}
+
+fn string<'a>(value: &'a Json, path: &JsonPath) -> Result<&'a str> {
+    match value {
+        Json::String(s) => Ok(s),
+        other => Err(wrong_type(other, path, "a string")),
+    }
+}
+
+fn text_value(value: &Json, path: &JsonPath) -> Result<String> {
+    let s = string(value, path)?;
+    if s.is_empty() {
+        return Err(fail(path, Kind::EmptyText));
+    }
+    Ok(s.to_owned())
+}
+
+fn id_value(value: &Json, path: &JsonPath) -> Result<String> {
+    let s = string(value, path)?;
+    check_id(s, path)?;
+    Ok(s.to_owned())
+}
+
+/// Checks `^[a-z][a-z0-9]*(_[a-z0-9]+)*$` and the length limit.
+fn check_id(s: &str, path: &JsonPath) -> Result<()> {
+    let bytes = s.as_bytes();
+    let well_formed = s.len() <= MAX_ID_LEN
+        && bytes.first().is_some_and(u8::is_ascii_lowercase)
+        && bytes.last() != Some(&b'_')
+        && !s.contains("__")
+        && bytes
+            .iter()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || *b == b'_');
+    if well_formed {
+        Ok(())
+    } else {
+        Err(fail(path, Kind::InvalidId { id: s.to_owned() }))
+    }
+}
+
+/// Checks `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$`.
+fn locale(value: &Json, path: &JsonPath) -> Result<String> {
+    let s = string(value, path)?;
+    let mut parts = s.split('-');
+    let language = parts.next().unwrap_or_default();
+    let well_formed = (2..=3).contains(&language.len())
+        && language.bytes().all(|b| b.is_ascii_lowercase())
+        && parts.all(|part| {
+            (2..=8).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_alphanumeric())
+        });
+    if well_formed {
+        Ok(s.to_owned())
+    } else {
+        Err(fail(
+            path,
+            Kind::InvalidLocale {
+                locale: s.to_owned(),
+            },
+        ))
+    }
+}
+
+fn boolean(value: &Json, path: &JsonPath) -> Result<bool> {
+    match value {
+        Json::Bool(b) => Ok(*b),
+        other => Err(wrong_type(other, path, "a boolean")),
+    }
+}
+
+/// A format *int*. The reader has already bounded it to `±(2^53-1)`.
+fn int(value: &Json, path: &JsonPath) -> Result<i64> {
+    match value {
+        Json::Int(i) => Ok(*i),
+        Json::Float(f) => Err(fail(
+            path,
+            Kind::NotAnInteger {
+                found: format_number(*f),
+            },
+        )),
+        other => Err(wrong_type(other, path, "an integer")),
+    }
+}
+
+fn positive_int(value: &Json, path: &JsonPath) -> Result<u64> {
+    let i = int(value, path)?;
+    u64::try_from(i)
+        .ok()
+        .filter(|&u| u >= 1)
+        .ok_or_else(|| out_of_range(path, i.to_string(), "1", &MAX_INT.to_string()))
+}
+
+fn positive_int_i64(value: &Json, path: &JsonPath) -> Result<i64> {
+    let i = int(value, path)?;
+    if i >= 1 {
+        Ok(i)
+    } else {
+        Err(out_of_range(path, i.to_string(), "1", &MAX_INT.to_string()))
+    }
+}
+
+/// A finite JSON number, integer or not.
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "integers are bounded to ±(2^53-1) by the reader, so the conversion is exact"
+)]
+fn number(value: &Json, path: &JsonPath) -> Result<f64> {
+    match value {
+        Json::Int(i) => Ok(*i as f64),
+        Json::Float(f) => Ok(*f),
+        other => Err(wrong_type(other, path, "a number")),
+    }
+}
+
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "2^53-1 is exactly representable as a double"
+)]
+fn bounded_number(value: &Json, path: &JsonPath) -> Result<f64> {
+    let n = number(value, path)?;
+    let max = MAX_INT as f64;
+    if (-max..=max).contains(&n) {
+        Ok(n)
+    } else {
+        Err(out_of_range(
+            path,
+            format_number(n),
+            &(-MAX_INT).to_string(),
+            &MAX_INT.to_string(),
+        ))
+    }
+}
+
+fn probability(value: &Json, path: &JsonPath) -> Result<(f64, Threshold)> {
+    let p = number(value, path)?;
+    Threshold::from_probability(p)
+        .map(|threshold| (p, threshold))
+        .ok_or_else(|| out_of_range(path, format_number(p), "0", "1"))
+}
+
+/// Formats a parsed float for messages: `2.0`, `1.5`, `1e300`.
+fn format_number(n: f64) -> String {
+    format!("{n:?}")
+}
+
+fn fail(path: &JsonPath, kind: Kind) -> ScenarioError {
+    ScenarioError::new(path.clone(), kind)
+}
+
+fn wrong_type(value: &Json, path: &JsonPath, expected: &'static str) -> ScenarioError {
+    fail(
+        path,
+        Kind::WrongType {
+            expected,
+            found: value.type_name(),
+        },
+    )
+}
+
+fn out_of_range(path: &JsonPath, value: String, min: &str, max: &str) -> ScenarioError {
+    fail(
+        path,
+        Kind::OutOfRange {
+            value,
+            min: min.to_owned(),
+            max: max.to_owned(),
+        },
+    )
+}
