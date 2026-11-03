@@ -184,7 +184,11 @@ scripts/check_schema_coverage.sh   # every schema field documented and in full.j
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of them, plus a WASM build of
-`tabboz-wasm`; a red CI blocks merge.
+`tabboz-wasm` and its tests on `wasm32-unknown-unknown` in Node (locally:
+`cargo install wasm-bindgen-cli --version <wasm-bindgen version in Cargo.lock>`,
+then `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner
+cargo test -p tabboz-wasm --target wasm32-unknown-unknown`); a red CI blocks
+merge.
 
 ### Testing rules
 
