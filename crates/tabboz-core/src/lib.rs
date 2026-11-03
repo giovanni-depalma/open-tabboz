@@ -8,6 +8,10 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
+pub mod rng;
+
+pub use rng::{Rng, RngStateError, Threshold};
+
 /// Returns the version of the engine, as declared in its `Cargo.toml`.
 ///
 /// Adapters report this value so that a trajectory can be traced back to the
