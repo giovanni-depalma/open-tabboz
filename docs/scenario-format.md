@@ -403,7 +403,7 @@ termination.failure[0]: already true in the initial state
 actions: no action is legal in the initial state
 stats: no stat or item is observable
 reward.stat_weights.luck: unknown stat "luck"
-events[0].probability: invalid JSON: number out of range at line 41 column 29
+events[0].probability: invalid JSON: number out of range at line 3 column 30
 ```
 
 Paths use `.field` for object members and `[i]` (0-based) for array

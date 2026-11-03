@@ -221,6 +221,21 @@ fn duplicate_keys_are_rejected() {
 fn integers_are_exact_and_bounded() {
     check(&[
         (
+            "integer literal beyond 64 bits",
+            replace_text(r#""max":10"#, r#""max":100000000000000000000"#),
+            &format!("stats[0].max: 100000000000000000000 {UNIT}"),
+        ),
+        (
+            "negative integer literal beyond 64 bits",
+            replace_text(r#""min":-5"#, r#""min":-100000000000000000000"#),
+            &format!("stats[1].min: -100000000000000000000 {UNIT}"),
+        ),
+        (
+            "whole float beyond the bounds",
+            replace_text(r#""max":10"#, r#""max":1e20"#),
+            &format!("stats[0].max: 100000000000000000000 {UNIT}"),
+        ),
+        (
             "fraction where an integer is expected",
             replace_text(r#""max_steps":10"#, r#""max_steps":10.0"#),
             "max_steps: expected an integer without a fraction or exponent, found 10.0",
@@ -328,6 +343,52 @@ fn wrong_types_are_rejected() {
             "reward",
             set("/reward", json!(0)),
             "reward: expected an object, found integer",
+        ),
+    ]);
+}
+
+#[test]
+fn wrong_types_in_optional_fields_are_rejected() {
+    check(&[
+        (
+            "items",
+            set("/items", json!({})),
+            "items: expected an array, found object",
+        ),
+        (
+            "events",
+            set("/events", json!(null)),
+            "events: expected an array, found null",
+        ),
+        (
+            "price",
+            set("/items/0/price", json!([])),
+            "items[0].price: expected an object, found array",
+        ),
+        (
+            "passive effects",
+            set("/items/0/passive_effects", json!(1)),
+            "items[0].passive_effects: expected an object, found integer",
+        ),
+        (
+            "stat weights",
+            set("/reward/stat_weights", json!([])),
+            "reward.stat_weights: expected an object, found array",
+        ),
+        (
+            "acquires",
+            set("/actions/1/acquires", json!(0)),
+            "actions[1].acquires: expected a string, found integer",
+        ),
+        (
+            "condition element",
+            set("/termination/failure/0", json!("alpha")),
+            "termination.failure[0]: expected an object, found string",
+        ),
+        (
+            "float max_owned",
+            set("/items/0/max_owned", json!(2.5)),
+            "items[0].max_owned: expected an integer without a fraction or exponent, found 2.5",
         ),
     ]);
 }
@@ -740,36 +801,58 @@ fn references_resolve() {
 /// rejected by the loader too, so the two stay in step.
 #[test]
 fn schema_parity_invalid_variants() {
-    let cases = [
-        ("unknown key", set("/stats/0/colour", json!("red"))),
-        ("bad op", set("/actions/1/requires/0/op", json!("=>"))),
-        ("probability 1.5", set("/events/0/probability", json!(1.5))),
+    check(&[
         (
-            "fractional delta",
-            set("/per_step_effects/alpha", json!(1.5)),
+            "unknown key",
+            set("/stats/0/colour", json!("red")),
+            "stats[0].colour: unknown field (expected one of: id, label, min, max, initial, observable)",
         ),
-        ("missing stats", remove("/stats")),
+        (
+            "bad op",
+            set("/actions/1/requires/0/op", json!("=>")),
+            r#"actions[1].requires[0].op: unknown operator "=>" (expected one of: <, <=, ==, !=, >=, >)"#,
+        ),
+        (
+            "probability 1.5",
+            set("/events/0/probability", json!(1.5)),
+            "events[0].probability: 1.5 is outside [0, 1]",
+        ),
+        (
+            "1.5 as a delta",
+            set("/per_step_effects/alpha", json!(1.5)),
+            "per_step_effects.alpha: expected an integer without a fraction or exponent, found 1.5",
+        ),
+        (
+            "missing stats",
+            remove("/stats"),
+            "stats: missing required field",
+        ),
         (
             "2^53",
             set("/stats/0/max", json!(9_007_199_254_740_992_i64)),
+            &format!("stats[0].max: 9007199254740992 {UNIT}"),
         ),
         (
             "both stat and item",
             set("/events/0/conditions/0/stat", json!("alpha")),
+            r#"events[0].conditions[0]: exactly one of "stat" and "item" is required"#,
         ),
-        ("empty event effects", set("/events/0/effects", json!({}))),
-        ("schema_version \"2\"", set("/schema_version", json!("2"))),
+        (
+            "empty event effects",
+            set("/events/0/effects", json!({})),
+            "events[0].effects: must contain at least one entry",
+        ),
+        (
+            "schema_version \"2\"",
+            set("/schema_version", json!("2")),
+            r#"schema_version: unsupported version "2" (supported: "1")"#,
+        ),
         (
             "1e999",
             replace_text(r#""probability":0.25"#, r#""probability":1e999"#),
+            "events[0].probability: invalid JSON: number out of range at line 1 column 371",
         ),
-    ];
-    for (name, text) in cases {
-        assert!(
-            Scenario::from_json_str(&text).is_err(),
-            "{name}: the schema rejects it, the loader must too"
-        );
-    }
+    ]);
 }
 
 #[test]
