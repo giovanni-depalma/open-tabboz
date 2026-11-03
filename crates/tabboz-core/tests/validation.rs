@@ -1,6 +1,7 @@
-//! Structural validation and reference resolution: one failing inline
-//! fixture per constraint, each asserting the exact path and message
-//! (docs/scenario-format.md, *Loader validation rules* 1, 3, 5, 9, 10).
+//! Loader validation: one failing inline fixture per constraint and per
+//! semantic rule, each asserting the exact path and message
+//! (docs/scenario-format.md, *Loader validation rules* 1 to 10), plus the
+//! spec's example messages verbatim.
 //!
 //! Fixtures are built by editing a small valid base document, so each case
 //! breaks exactly one constraint.
@@ -70,15 +71,32 @@ fn base() -> Value {
 /// The base document with the value at `pointer` replaced (or inserted into
 /// its parent object).
 fn set(pointer: &str, value: Value) -> String {
+    set_all(&[(pointer, value)])
+}
+
+/// The base document with several values replaced, as with [`set`].
+fn set_all(changes: &[(&str, Value)]) -> String {
     let mut doc = base();
-    let (parent, key) = pointer.rsplit_once('/').expect("pointer has a parent");
-    match doc.pointer_mut(parent).expect("parent exists") {
-        Value::Object(map) => {
-            map.insert(key.to_owned(), value);
+    for (pointer, value) in changes {
+        let (parent, key) = pointer.rsplit_once('/').expect("pointer has a parent");
+        match doc.pointer_mut(parent).expect("parent exists") {
+            Value::Object(map) => {
+                map.insert(key.to_owned(), value.clone());
+            }
+            Value::Array(list) => list[key.parse::<usize>().expect("array index")] = value.clone(),
+            other => panic!("cannot set into {other}"),
         }
-        Value::Array(list) => list[key.parse::<usize>().expect("array index")] = value,
-        other => panic!("cannot set into {other}"),
     }
+    doc.to_string()
+}
+
+/// The base document with `value` appended to the array at `pointer`.
+fn push(pointer: &str, value: Value) -> String {
+    let mut doc = base();
+    doc.pointer_mut(pointer)
+        .and_then(Value::as_array_mut)
+        .expect("pointer is an array")
+        .push(value);
     doc.to_string()
 }
 
@@ -860,4 +878,301 @@ fn error_kind_is_exposed() {
     let error = load_error(&set("/stats", json!([]))).expect("rejected");
     assert_eq!(error.kind, ScenarioErrorKind::EmptyArray);
     assert_eq!(error.path.to_string(), "stats");
+}
+
+#[test]
+fn ids_are_unique_per_collection() {
+    check(&[
+        (
+            "stat",
+            set("/stats/1/id", json!("alpha")),
+            r#"stats[1]: duplicate id "alpha" (first declared at stats[0])"#,
+        ),
+        (
+            "action",
+            set("/actions/1/id", json!("wait")),
+            r#"actions[1]: duplicate id "wait" (first declared at actions[0])"#,
+        ),
+        (
+            "item, not adjacent",
+            {
+                let mut doc = base();
+                let gadget = doc["items"][0].clone();
+                let items = doc["items"].as_array_mut().expect("items");
+                items.push(json!({ "id": "spare", "label": "Spare" }));
+                items.push(gadget);
+                doc.to_string()
+            },
+            r#"items[2]: duplicate id "gadget" (first declared at items[0])"#,
+        ),
+        (
+            "event",
+            push(
+                "/events",
+                json!({ "id": "surprise", "label": "Again", "probability": 0, "effects": { "beta": 1 } }),
+            ),
+            r#"events[1]: duplicate id "surprise" (first declared at events[0])"#,
+        ),
+    ]);
+}
+
+#[test]
+fn ids_may_repeat_across_collections() {
+    // Each collection has its own namespace.
+    let text = push(
+        "/events",
+        json!({ "id": "alpha", "label": "Alpha", "probability": 0, "effects": { "beta": 1 } }),
+    );
+    let scenario = Scenario::from_json_str(&text).expect("ids are per collection");
+    assert_eq!(scenario.event_index("alpha"), Some(1));
+}
+
+#[test]
+fn stat_bounds() {
+    check(&[
+        (
+            "min equals max",
+            set("/stats/0/min", json!(10)),
+            "stats[0].max: 10 is not greater than min (10)",
+        ),
+        (
+            "min above max",
+            set("/stats/0/max", json!(-1)),
+            "stats[0].max: -1 is not greater than min (0)",
+        ),
+        (
+            "initial above max",
+            set("/stats/0/initial", json!(11)),
+            "stats[0].initial: 11 is outside [0, 10]",
+        ),
+        (
+            "initial below min",
+            set("/stats/1/initial", json!(-6)),
+            "stats[1].initial: -6 is outside [-5, 5]",
+        ),
+    ]);
+}
+
+#[test]
+fn stat_bounds_accept_edges() {
+    let ok = [
+        // initial == max, and a range of width one.
+        set_all(&[
+            ("/stats/1/min", json!(-1)),
+            ("/stats/1/max", json!(0)),
+            ("/stats/0/initial", json!(10)),
+        ]),
+        // initial == min.
+        set("/stats/1/initial", json!(-5)),
+    ];
+    for text in ok {
+        if let Err(error) = Scenario::from_json_str(&text) {
+            panic!("rejected a valid document: {error}\n{text}");
+        }
+    }
+}
+
+#[test]
+fn no_instant_ending() {
+    check(&[
+        (
+            "failure",
+            set("/stats/0/initial", json!(0)),
+            "termination.failure[0]: already true in the initial state",
+        ),
+        (
+            "victory",
+            set("/stats/1/initial", json!(5)),
+            "termination.victory[0]: already true in the initial state",
+        ),
+        (
+            "failure is checked before victory",
+            set_all(&[
+                ("/stats/0/initial", json!(0)),
+                ("/stats/1/initial", json!(5)),
+            ]),
+            "termination.failure[0]: already true in the initial state",
+        ),
+        (
+            "later condition of the list",
+            push(
+                "/termination/failure",
+                json!({ "stat": "beta", "op": "==", "value": 0 }),
+            ),
+            "termination.failure[1]: already true in the initial state",
+        ),
+        (
+            "item count starts at zero",
+            set(
+                "/termination/victory/0",
+                json!({ "item": "gadget", "op": "<", "value": 1 }),
+            ),
+            "termination.victory[0]: already true in the initial state",
+        ),
+    ]);
+}
+
+#[test]
+fn playable_start() {
+    let wait_blocked = json!([{ "stat": "alpha", "op": ">", "value": 5 }]);
+    check(&[
+        (
+            "requires fail and the price is unaffordable",
+            set_all(&[
+                ("/actions/0/requires", wait_blocked.clone()),
+                ("/items/0/price/alpha", json!(6)),
+            ]),
+            "actions: no action is legal in the initial state",
+        ),
+        (
+            "every requires fails",
+            set_all(&[
+                ("/actions/0/requires", wait_blocked.clone()),
+                ("/actions/1/requires/0/value", json!(6)),
+            ]),
+            "actions: no action is legal in the initial state",
+        ),
+    ]);
+    // The purchase alone keeps the start playable: 5 - 5 >= min (0).
+    let text = set_all(&[
+        ("/actions/0/requires", wait_blocked),
+        ("/items/0/price/alpha", json!(5)),
+    ]);
+    if let Err(error) = Scenario::from_json_str(&text) {
+        panic!("rejected a playable start: {error}");
+    }
+}
+
+#[test]
+fn something_to_observe() {
+    check(&[(
+        "every stat and item hidden",
+        set_all(&[
+            ("/stats/0/observable", json!(false)),
+            ("/items/0/observable", json!(false)),
+        ]),
+        "stats: no stat or item is observable",
+    )]);
+    let ok = [
+        // An observable item is enough.
+        set("/stats/0/observable", json!(false)),
+        // So is an observable stat.
+        set("/items/0/observable", json!(false)),
+    ];
+    for text in ok {
+        if let Err(error) = Scenario::from_json_str(&text) {
+            panic!("rejected an observable document: {error}");
+        }
+    }
+}
+
+/// The example messages of docs/scenario-format.md, *Loader validation
+/// rules*, reproduced verbatim. Their ids come from the spec, not from a
+/// scenario.
+#[test]
+fn spec_example_messages() {
+    let action = |id: &str| json!({ "id": id, "label": "Extra" });
+    check(&[
+        (
+            "version",
+            set("/schema_version", json!("2")),
+            r#"schema_version: unsupported version "2" (supported: "1")"#,
+        ),
+        (
+            "bounds",
+            set_all(&[
+                ("/stats/1/min", json!(0)),
+                ("/stats/1/max", json!(100)),
+                ("/stats/1/initial", json!(120)),
+            ]),
+            "stats[1].initial: 120 is outside [0, 100]",
+        ),
+        (
+            "unknown stat",
+            push(
+                "/actions",
+                json!({ "id": "earn", "label": "Earn", "effects": { "cash": 1 } }),
+            ),
+            r#"actions[2].effects.cash: unknown stat "cash""#,
+        ),
+        (
+            "unknown item",
+            {
+                let mut doc = base();
+                let actions = doc["actions"].as_array_mut().expect("actions");
+                actions.push(action("extra"));
+                actions.push(json!({ "id": "sail", "label": "Sail", "acquires": "boat" }));
+                doc.to_string()
+            },
+            r#"actions[3].acquires: unknown item "boat""#,
+        ),
+        (
+            "stat xor item",
+            push("/events/0/conditions", json!({ "op": "==", "value": 1 })),
+            r#"events[0].conditions[1]: exactly one of "stat" and "item" is required"#,
+        ),
+        (
+            "duplicate id",
+            {
+                let mut doc = base();
+                let telescope = json!({ "id": "telescope", "label": "Telescope" });
+                let items = doc["items"].as_array_mut().expect("items");
+                items.insert(0, telescope.clone());
+                items.push(telescope);
+                doc.to_string()
+            },
+            r#"items[2]: duplicate id "telescope" (first declared at items[0])"#,
+        ),
+        (
+            "instant ending",
+            set("/stats/0/initial", json!(0)),
+            "termination.failure[0]: already true in the initial state",
+        ),
+        (
+            "playable start",
+            set_all(&[
+                (
+                    "/actions/0/requires",
+                    json!([{ "stat": "beta", "op": ">", "value": 0 }]),
+                ),
+                ("/actions/1/requires/0/value", json!(6)),
+            ]),
+            "actions: no action is legal in the initial state",
+        ),
+        (
+            "something to observe",
+            set_all(&[
+                ("/stats/0/observable", json!(false)),
+                ("/items/0/observable", json!(false)),
+            ]),
+            "stats: no stat or item is observable",
+        ),
+        (
+            "stat weight",
+            set("/reward/stat_weights/luck", json!(1.0)),
+            r#"reward.stat_weights.luck: unknown stat "luck""#,
+        ),
+        (
+            "number out of range",
+            "{\n  \"events\": [\n        { \"probability\": 1e999 }\n  ]\n}".to_owned(),
+            "events[0].probability: invalid JSON: number out of range at line 3 column 30",
+        ),
+    ]);
+}
+
+#[test]
+fn semantic_error_kinds_are_exposed() {
+    let error = load_error(&set("/actions/1/id", json!("wait"))).expect("rejected");
+    assert_eq!(
+        error.kind,
+        ScenarioErrorKind::DuplicateId {
+            id: "wait".into(),
+            first: tabboz_core::JsonPath::from(vec![
+                tabboz_core::PathSegment::Key("actions".into()),
+                tabboz_core::PathSegment::Index(0),
+            ]),
+        }
+    );
+    let error = load_error(&set("/stats/0/initial", json!(0))).expect("rejected");
+    assert_eq!(error.kind, ScenarioErrorKind::AlreadyTrue);
 }

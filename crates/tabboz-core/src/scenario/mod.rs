@@ -2,13 +2,17 @@
 //!
 //! [`Scenario::from_json_str`] is the only way to build a [`Scenario`]: it
 //! reads the JSON strictly, enforces every constraint of
-//! `schemas/scenario.schema.json`, and resolves stat and item references,
-//! returning a [`ScenarioError`](crate::ScenarioError) with the JSON path of
-//! the first problem found.
+//! `schemas/scenario.schema.json`, resolves stat and item references, and
+//! applies the semantic rules of `docs/scenario-format.md` (unique ids,
+//! stat bounds, a valid initial state), returning a
+//! [`ScenarioError`](crate::ScenarioError) with the JSON path of the first
+//! problem found.
 
 mod decode;
+mod eval;
 mod json;
 mod model;
+mod validate;
 
 pub use model::{
     Action, ActionId, Condition, Effects, EventId, Item, ItemId, ItemIndex, Op, RandomEvent,
@@ -26,9 +30,14 @@ impl Scenario {
     /// found when the text is not valid JSON, has a duplicate key, breaks a
     /// constraint of the scenario JSON Schema (including integers written
     /// with a fraction or exponent, or outside `±(2^53-1)`), declares an
-    /// unsupported `schema_version`, or references an undeclared stat or
-    /// item.
+    /// unsupported `schema_version`, references an undeclared stat or item,
+    /// declares an id twice in the same collection, or breaks a semantic
+    /// rule: a stat with `min >= max` or `initial` outside `[min, max]`, a
+    /// `failure` or `victory` condition already true in the initial state,
+    /// no legal action in the initial state, or nothing observable.
     pub fn from_json_str(text: &str) -> Result<Self, ScenarioError> {
-        decode::scenario(&json::parse(text)?)
+        let scenario = decode::scenario(&json::parse(text)?)?;
+        validate::initial_state(&scenario)?;
+        Ok(scenario)
     }
 }
