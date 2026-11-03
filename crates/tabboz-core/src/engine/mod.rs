@@ -216,10 +216,11 @@ mod tests {
         let one = e.reset(1).clone();
         let two = e.reset(2).clone();
         assert_ne!(one.rng(), two.rng());
-        assert_eq!(one.stats(), two.stats());
-        assert_eq!(one.items(), two.items());
-        assert_eq!(one.step(), two.step());
-        assert_eq!(one.status(), two.status());
+        // Swapping in the other RNG makes the states equal, whatever fields
+        // GameState gains later.
+        let mut patched = one;
+        patched.rng = two.rng().clone();
+        assert_eq!(patched, two);
     }
 
     #[test]
@@ -274,8 +275,10 @@ mod tests {
     fn mask_each_operator() {
         let (document, expected) = operator_fixture();
         assert_eq!(expected.len(), 1 + 2 * 6 * 3);
-        // Every operator is both true and false somewhere in the table.
-        assert!(expected.contains(&true) && expected.contains(&false));
+        // Each (subject, operator) group of three is both true and false.
+        for group in expected[1..].chunks(3) {
+            assert!(group.contains(&true) && group.contains(&false), "{group:?}");
+        }
         let e = SimulationEngine::new(load(&document));
         assert_eq!(e.action_mask(), expected);
     }
@@ -360,6 +363,25 @@ mod tests {
             InvalidActionError::EpisodeEnded.to_string(),
             "the episode has ended; reset to start a new one"
         );
+    }
+
+    #[test]
+    fn state_serializes_to_the_documented_shape() {
+        let mut e = engine();
+        e.reset(42);
+        e.state.items = vec![2, 0];
+        let rng = serde_json::to_value(Rng::new(42)).expect("serializes");
+        assert_eq!(
+            serde_json::to_value(e.state()).expect("serializes"),
+            json!({
+                "stats": [5, -2, 3],
+                "items": [2, 0],
+                "step": 0,
+                "rng": rng,
+                "status": "running"
+            })
+        );
+        assert!(rng["state"].is_string() && rng["inc"].is_string());
     }
 
     #[test]
