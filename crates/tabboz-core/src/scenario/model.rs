@@ -169,8 +169,8 @@ pub struct Scenario {
     pub(crate) lookup: Lookup,
 }
 
-/// Id-to-index tables, built once at load time. When an id is declared more
-/// than once, the first declaration wins.
+/// Id-to-index tables, built once at load time. Ids are unique within each
+/// collection.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub(crate) struct Lookup {
     pub(crate) stats: BTreeMap<String, StatIndex>,

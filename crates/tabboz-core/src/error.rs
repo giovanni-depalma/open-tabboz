@@ -194,6 +194,29 @@ pub enum ScenarioErrorKind {
         /// The unresolved id.
         id: String,
     },
+    /// An id is declared twice in the same collection (spec rule 2). The
+    /// path names the later declaration.
+    DuplicateId {
+        /// The repeated id.
+        id: String,
+        /// Path of the first declaration.
+        first: JsonPath,
+    },
+    /// A stat's `max` is not greater than its `min` (spec rule 4). The path
+    /// names `max`.
+    EmptyRange {
+        /// The stat's `min`.
+        min: i64,
+        /// The stat's `max`.
+        max: i64,
+    },
+    /// A `failure` or `victory` condition holds in the initial state (spec
+    /// rule 6).
+    AlreadyTrue,
+    /// No action is legal in the initial state (spec rule 7).
+    NoLegalAction,
+    /// No stat and no item is observable (spec rule 8).
+    NothingObservable,
 }
 
 impl fmt::Display for ScenarioErrorKind {
@@ -237,6 +260,15 @@ impl fmt::Display for ScenarioErrorKind {
             }
             Self::UnknownStat { id } => write!(f, "unknown stat {id:?}"),
             Self::UnknownItem { id } => write!(f, "unknown item {id:?}"),
+            Self::DuplicateId { id, first } => {
+                write!(f, "duplicate id {id:?} (first declared at {first})")
+            }
+            Self::EmptyRange { min, max } => {
+                write!(f, "{max} is not greater than min ({min})")
+            }
+            Self::AlreadyTrue => f.write_str("already true in the initial state"),
+            Self::NoLegalAction => f.write_str("no action is legal in the initial state"),
+            Self::NothingObservable => f.write_str("no stat or item is observable"),
         }
     }
 }

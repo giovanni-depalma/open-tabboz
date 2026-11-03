@@ -1,8 +1,9 @@
 //! Path-tracking decoder from a [`Json`] tree to the typed model.
 //!
-//! It enforces every constraint of `schemas/scenario.schema.json` and
-//! resolves stat and item references (spec rule 3), reporting the first
-//! violation with its JSON path. Fields are checked in a fixed order, so the
+//! It enforces every constraint of `schemas/scenario.schema.json`, unique
+//! ids (spec rule 2), and stat bounds (spec rule 4), and resolves stat and
+//! item references (spec rule 3), reporting the first violation with its
+//! JSON path. Fields are checked in a fixed order, so the
 //! reported error does not depend on JSON key order.
 
 use std::collections::BTreeMap;
@@ -150,7 +151,8 @@ fn decode_stat(
         observable: obj.optional_with("observable", boolean)?.unwrap_or(true),
         id: StatId::new(id.clone()),
     };
-    lookup.entry(id).or_insert(stat_index(index));
+    check_bounds(&stat, path)?;
+    register(lookup, id, stat_index(index), path, "stats", StatIndex::get)?;
     Ok(stat)
 }
 
@@ -171,7 +173,14 @@ fn decode_item(index: usize, value: &Json, path: &JsonPath, lookup: &mut Lookup)
         observable: obj.optional_with("observable", boolean)?.unwrap_or(true),
         id: ItemId::new(id.clone()),
     };
-    lookup.items.entry(id).or_insert(item_index(index));
+    register(
+        &mut lookup.items,
+        id,
+        item_index(index),
+        path,
+        "items",
+        ItemIndex::get,
+    )?;
     Ok(item)
 }
 
@@ -196,7 +205,7 @@ fn decode_action(
             .unwrap_or_default(),
         id: ActionId::new(id.clone()),
     };
-    lookup.actions.entry(id).or_insert(index);
+    register(&mut lookup.actions, id, index, path, "actions", |i| i)?;
     Ok(action)
 }
 
@@ -221,7 +230,7 @@ fn decode_event(
         }
         stat_map(v, p, lookup, int)
     })?;
-    lookup.events.entry(id.clone()).or_insert(index);
+    register(&mut lookup.events, id.clone(), index, path, "events", |i| i)?;
     Ok(RandomEvent {
         id: EventId::new(id),
         label,
@@ -231,6 +240,52 @@ fn decode_event(
         conditions,
         effects,
     })
+}
+
+/// Spec rule 4: `min < max` and `min <= initial <= max`.
+fn check_bounds(stat: &Stat, path: &JsonPath) -> Result<()> {
+    if stat.min >= stat.max {
+        return Err(fail(
+            &path.key("max"),
+            Kind::EmptyRange {
+                min: stat.min,
+                max: stat.max,
+            },
+        ));
+    }
+    if !(stat.min..=stat.max).contains(&stat.initial) {
+        return Err(out_of_range(
+            &path.key("initial"),
+            stat.initial.to_string(),
+            &stat.min.to_string(),
+            &stat.max.to_string(),
+        ));
+    }
+    Ok(())
+}
+
+/// Adds `id` to a lookup table, rejecting a second declaration (spec rule
+/// 2). `path` is the element being declared, `collection` the top-level
+/// array holding it, and `position` maps an index back to its array position.
+fn register<I: Copy>(
+    table: &mut BTreeMap<String, I>,
+    id: String,
+    index: I,
+    path: &JsonPath,
+    collection: &str,
+    position: impl Fn(I) -> usize,
+) -> Result<()> {
+    if let Some(&first) = table.get(&id) {
+        return Err(fail(
+            path,
+            Kind::DuplicateId {
+                id,
+                first: JsonPath::root().key(collection).index(position(first)),
+            },
+        ));
+    }
+    table.insert(id, index);
+    Ok(())
 }
 
 fn decode_termination(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Termination> {
@@ -330,8 +385,8 @@ fn stat_map<T>(
         let decoded = decode_value(member, &member_path)?;
         entries.push((resolve_stat(key, &member_path, lookup)?, decoded));
     }
-    // Keys are unique (the reader rejects duplicates) and the first
-    // declaration of an id wins, so each stat appears at most once.
+    // Keys are unique (the reader rejects duplicates) and stat ids are
+    // unique, so each stat appears at most once.
     Ok(StatMap::from_entries(entries))
 }
 
