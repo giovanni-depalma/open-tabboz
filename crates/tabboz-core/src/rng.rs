@@ -108,8 +108,9 @@ fn output(state: u64) -> u32 {
 ///
 /// A draw `d` (a `u32`) succeeds when `d < threshold`, so `0` never succeeds
 /// and `2^32` (probability `1`) always does. The conversion is done once, at
-/// load time; rolls compare integers only.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+/// load time; rolls compare integers only. It serializes as that integer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[serde(transparent)]
 pub struct Threshold(u64);
 
 impl Threshold {

@@ -1,0 +1,299 @@
+//! Errors returned when a scenario fails to load.
+//!
+//! Every error carries the JSON path of the offending value, so a message
+//! reads like `actions[2].effects.hp: unknown stat "hp"`
+//! (`docs/scenario-format.md`, *Loader validation rules*).
+
+use std::fmt;
+
+/// One step of a [`JsonPath`]: an object member or an array element.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PathSegment {
+    /// An object member (also a key of an id-keyed map such as `effects`).
+    Key(String),
+    /// A 0-based array element.
+    Index(usize),
+}
+
+/// Location of a value inside a scenario document.
+///
+/// It displays as `.field` for object members and `[i]` for array elements,
+/// without a leading dot (`stats[1].initial`). The document root displays as
+/// `$`. A key that is not a plain identifier (`[A-Za-z_][A-Za-z0-9_]*`) is
+/// shown as a quoted index, e.g. `effects["Bad Key"]`, so paths stay
+/// unambiguous.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct JsonPath(Vec<PathSegment>);
+
+impl JsonPath {
+    /// Returns the path of the document root.
+    #[must_use]
+    pub fn root() -> Self {
+        Self(Vec::new())
+    }
+
+    /// Returns the segments of the path, from the root down.
+    #[must_use]
+    pub fn segments(&self) -> &[PathSegment] {
+        &self.0
+    }
+
+    /// Returns this path extended with an object member.
+    pub(crate) fn key(&self, key: &str) -> Self {
+        let mut segments = self.0.clone();
+        segments.push(PathSegment::Key(key.to_owned()));
+        Self(segments)
+    }
+
+    /// Returns this path extended with an array element.
+    pub(crate) fn index(&self, index: usize) -> Self {
+        let mut segments = self.0.clone();
+        segments.push(PathSegment::Index(index));
+        Self(segments)
+    }
+}
+
+impl From<Vec<PathSegment>> for JsonPath {
+    fn from(segments: Vec<PathSegment>) -> Self {
+        Self(segments)
+    }
+}
+
+impl fmt::Display for JsonPath {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.0.is_empty() {
+            return f.write_str("$");
+        }
+        for (position, segment) in self.0.iter().enumerate() {
+            match segment {
+                PathSegment::Key(key) if is_plain_key(key) => {
+                    if position > 0 {
+                        f.write_str(".")?;
+                    }
+                    f.write_str(key)?;
+                }
+                PathSegment::Key(key) => write!(f, "[{key:?}]")?,
+                PathSegment::Index(index) => write!(f, "[{index}]")?,
+            }
+        }
+        Ok(())
+    }
+}
+
+fn is_plain_key(key: &str) -> bool {
+    let mut bytes = key.bytes();
+    bytes
+        .next()
+        .is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
+        && bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+
+/// Error returned when a scenario cannot be loaded.
+///
+/// It displays as `<path>: <message>`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ScenarioError {
+    /// Location of the offending value.
+    pub path: JsonPath,
+    /// What is wrong with it.
+    pub kind: ScenarioErrorKind,
+}
+
+impl ScenarioError {
+    pub(crate) fn new(path: JsonPath, kind: ScenarioErrorKind) -> Self {
+        Self { path, kind }
+    }
+}
+
+impl fmt::Display for ScenarioError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: {}", self.path, self.kind)
+    }
+}
+
+impl std::error::Error for ScenarioError {}
+
+/// The reason a scenario was rejected. Its `Display` is the message part of a
+/// [`ScenarioError`].
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub enum ScenarioErrorKind {
+    /// The text is not valid JSON. The message ends with `line L column C`.
+    Syntax {
+        /// Parser message, including the position.
+        message: String,
+    },
+    /// An object has the same key twice (spec rule 1).
+    DuplicateKey {
+        /// The repeated key.
+        key: String,
+    },
+    /// The value has the wrong JSON type.
+    WrongType {
+        /// The expected type, e.g. `a string`.
+        expected: &'static str,
+        /// The type found, e.g. `integer`.
+        found: &'static str,
+    },
+    /// An integer was written with a fraction or an exponent (spec rule 5).
+    NotAnInteger {
+        /// The number as parsed.
+        found: String,
+    },
+    /// A number is outside its allowed range.
+    OutOfRange {
+        /// The offending value.
+        value: String,
+        /// Smallest allowed value.
+        min: String,
+        /// Largest allowed value.
+        max: String,
+    },
+    /// A required field is absent. The path names the missing field.
+    MissingField,
+    /// An object has a field the format does not define.
+    UnknownField {
+        /// The fields allowed in this object.
+        expected: &'static [&'static str],
+    },
+    /// A string is not a valid id (snake case, at most 64 characters).
+    InvalidId {
+        /// The offending string.
+        id: String,
+    },
+    /// The `locale` is not a BCP 47 tag of the accepted shape.
+    InvalidLocale {
+        /// The offending string.
+        locale: String,
+    },
+    /// A player-facing text is empty.
+    EmptyText,
+    /// An array that needs at least one element is empty.
+    EmptyArray,
+    /// An object that needs at least one entry is empty.
+    EmptyObject,
+    /// A condition `op` is not one of the six operators.
+    UnknownOperator {
+        /// The offending string.
+        op: String,
+    },
+    /// A condition names both or neither of `stat` and `item`.
+    StatXorItem,
+    /// The `schema_version` is not supported (spec rule 9).
+    UnsupportedVersion {
+        /// The version found.
+        version: String,
+    },
+    /// A stat reference does not name a declared stat (spec rule 3).
+    UnknownStat {
+        /// The unresolved id.
+        id: String,
+    },
+    /// An item reference does not name a declared item (spec rule 3).
+    UnknownItem {
+        /// The unresolved id.
+        id: String,
+    },
+}
+
+impl fmt::Display for ScenarioErrorKind {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Syntax { message } => write!(f, "invalid JSON: {message}"),
+            Self::DuplicateKey { key } => write!(f, "duplicate key {key:?}"),
+            Self::WrongType { expected, found } => write!(f, "expected {expected}, found {found}"),
+            Self::NotAnInteger { found } => write!(
+                f,
+                "expected an integer without a fraction or exponent, found {found}"
+            ),
+            Self::OutOfRange { value, min, max } => write!(f, "{value} is outside [{min}, {max}]"),
+            Self::MissingField => f.write_str("missing required field"),
+            Self::UnknownField { expected } => {
+                write!(
+                    f,
+                    "unknown field (expected one of: {})",
+                    expected.join(", ")
+                )
+            }
+            Self::InvalidId { id } => write!(
+                f,
+                "invalid id {id:?} (expected snake_case matching \
+                 ^[a-z][a-z0-9]*(_[a-z0-9]+)*$, at most 64 characters)"
+            ),
+            Self::InvalidLocale { locale } => write!(
+                f,
+                "invalid locale {locale:?} (expected a BCP 47 tag such as \"it\" or \"en-GB\")"
+            ),
+            Self::EmptyText => f.write_str("must not be empty"),
+            Self::EmptyArray => f.write_str("must contain at least one element"),
+            Self::EmptyObject => f.write_str("must contain at least one entry"),
+            Self::UnknownOperator { op } => write!(
+                f,
+                "unknown operator {op:?} (expected one of: <, <=, ==, !=, >=, >)"
+            ),
+            Self::StatXorItem => f.write_str("exactly one of \"stat\" and \"item\" is required"),
+            Self::UnsupportedVersion { version } => {
+                write!(f, "unsupported version {version:?} (supported: \"1\")")
+            }
+            Self::UnknownStat { id } => write!(f, "unknown stat {id:?}"),
+            Self::UnknownItem { id } => write!(f, "unknown item {id:?}"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{JsonPath, PathSegment, ScenarioError, ScenarioErrorKind};
+
+    #[test]
+    fn root_path_displays_as_dollar() {
+        assert_eq!(JsonPath::root().to_string(), "$");
+    }
+
+    #[test]
+    fn path_display_uses_dots_and_brackets() {
+        let path = JsonPath::root()
+            .key("actions")
+            .index(2)
+            .key("effects")
+            .key("hp");
+        assert_eq!(path.to_string(), "actions[2].effects.hp");
+        let nested = JsonPath::root().key("grid").index(0).index(3);
+        assert_eq!(nested.to_string(), "grid[0][3]");
+    }
+
+    #[test]
+    fn non_identifier_keys_are_quoted() {
+        let path = JsonPath::root().key("effects").key("Bad Key").key("x\"y");
+        assert_eq!(path.to_string(), r#"effects["Bad Key"]["x\"y"]"#);
+        assert_eq!(JsonPath::root().key("").to_string(), r#"[""]"#);
+        assert_eq!(JsonPath::root().key("9lives").to_string(), r#"["9lives"]"#);
+    }
+
+    #[test]
+    fn segments_expose_the_structure() {
+        let path = JsonPath::root().key("stats").index(1);
+        assert_eq!(
+            path.segments(),
+            &[PathSegment::Key("stats".into()), PathSegment::Index(1)]
+        );
+    }
+
+    #[test]
+    fn error_display_format() {
+        let error = ScenarioError::new(
+            JsonPath::root().key("stats").index(1).key("initial"),
+            ScenarioErrorKind::OutOfRange {
+                value: "120".into(),
+                min: "0".into(),
+                max: "100".into(),
+            },
+        );
+        assert_eq!(
+            error.to_string(),
+            "stats[1].initial: 120 is outside [0, 100]"
+        );
+        let boxed: Box<dyn std::error::Error> = Box::new(error.clone());
+        assert_eq!(boxed.to_string(), error.to_string());
+    }
+}

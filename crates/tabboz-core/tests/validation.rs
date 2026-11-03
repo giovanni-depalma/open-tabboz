@@ -1,0 +1,780 @@
+//! Structural validation and reference resolution: one failing inline
+//! fixture per constraint, each asserting the exact path and message
+//! (docs/scenario-format.md, *Loader validation rules* 1, 3, 5, 9, 10).
+//!
+//! Fixtures are built by editing a small valid base document, so each case
+//! breaks exactly one constraint.
+
+use serde_json::{Value, json};
+use tabboz_core::{Scenario, ScenarioError, ScenarioErrorKind};
+
+const UNIT: &str = "is outside [-9007199254740991, 9007199254740991]";
+
+fn base() -> Value {
+    json!({
+        "schema_version": "1",
+        "id": "fixture",
+        "name": "Fixture",
+        "description": "A neutral fixture.",
+        "locale": "en",
+        "max_steps": 10,
+        "stats": [
+            { "id": "alpha", "label": "Alpha", "min": 0, "max": 10, "initial": 5 },
+            { "id": "beta", "label": "Beta", "min": -5, "max": 5, "initial": 0, "observable": false }
+        ],
+        "per_step_effects": { "alpha": -1 },
+        "actions": [
+            { "id": "wait", "label": "Wait" },
+            {
+                "id": "buy_gadget",
+                "label": "Buy",
+                "description": "Buy a gadget.",
+                "requires": [ { "stat": "alpha", "op": ">=", "value": 1 } ],
+                "acquires": "gadget",
+                "effects": { "beta": 1 }
+            }
+        ],
+        "items": [
+            {
+                "id": "gadget",
+                "label": "Gadget",
+                "description": "A gadget.",
+                "price": { "alpha": 2 },
+                "passive_effects": { "beta": 1 },
+                "max_owned": 2,
+                "observable": true
+            }
+        ],
+        "events": [
+            {
+                "id": "surprise",
+                "label": "Surprise",
+                "text": "Something happens.",
+                "probability": 0.25,
+                "conditions": [ { "item": "gadget", "op": ">", "value": 0 } ],
+                "effects": { "alpha": 1 }
+            }
+        ],
+        "termination": {
+            "failure": [ { "stat": "alpha", "op": "<=", "value": 0 } ],
+            "victory": [ { "stat": "beta", "op": ">=", "value": 5 } ]
+        },
+        "reward": {
+            "stat_weights": { "beta": 1.0, "alpha": 0.5 },
+            "victory_bonus": 10,
+            "failure_penalty": -10.0
+        }
+    })
+}
+
+/// The base document with the value at `pointer` replaced (or inserted into
+/// its parent object).
+fn set(pointer: &str, value: Value) -> String {
+    let mut doc = base();
+    let (parent, key) = pointer.rsplit_once('/').expect("pointer has a parent");
+    match doc.pointer_mut(parent).expect("parent exists") {
+        Value::Object(map) => {
+            map.insert(key.to_owned(), value);
+        }
+        Value::Array(list) => list[key.parse::<usize>().expect("array index")] = value,
+        other => panic!("cannot set into {other}"),
+    }
+    doc.to_string()
+}
+
+/// The base document without the object member at `pointer`.
+fn remove(pointer: &str) -> String {
+    let mut doc = base();
+    let (parent, key) = pointer.rsplit_once('/').expect("pointer has a parent");
+    let map = doc
+        .pointer_mut(parent)
+        .and_then(Value::as_object_mut)
+        .expect("parent is an object");
+    assert!(map.remove(key).is_some(), "{pointer} exists in the base");
+    doc.to_string()
+}
+
+/// The base document with `from` replaced by `to` in its compact text, for
+/// cases a `Value` cannot represent (duplicate keys, `2.0`, `1e999`).
+fn replace_text(from: &str, to: &str) -> String {
+    let text = base().to_string();
+    assert_eq!(text.matches(from).count(), 1, "{from:?} occurs once");
+    text.replacen(from, to, 1)
+}
+
+fn load_error(text: &str) -> Result<ScenarioError, String> {
+    match Scenario::from_json_str(text) {
+        Ok(_) => Err("loaded successfully".to_owned()),
+        Err(error) => Ok(error),
+    }
+}
+
+/// Checks every case and reports all mismatches at once.
+fn check(cases: &[(&str, String, &str)]) {
+    let failures: Vec<String> = cases
+        .iter()
+        .filter_map(|(name, text, expected)| {
+            let actual = match load_error(text) {
+                Ok(error) => error.to_string(),
+                Err(message) => message,
+            };
+            (actual != *expected)
+                .then(|| format!("{name}:\n  expected: {expected}\n    actual: {actual}"))
+        })
+        .collect();
+    assert!(
+        failures.is_empty(),
+        "{} case(s) failed:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}
+
+#[test]
+fn base_fixture_loads() {
+    let scenario = Scenario::from_json_str(&base().to_string()).expect("base fixture is valid");
+    assert_eq!(scenario.stats().len(), 2);
+    assert_eq!(scenario.actions().len(), 2);
+}
+
+#[test]
+fn boundary_values_load() {
+    let ok = [
+        set("/stats/0/max", json!(9_007_199_254_740_991_i64)),
+        set("/stats/1/min", json!(-9_007_199_254_740_991_i64)),
+        set("/id", json!("a".repeat(64))),
+        set("/id", json!("a1_b2_c3")),
+        set("/locale", json!("en-GB")),
+        set("/locale", json!("sgn-BE-fr")),
+        set("/events/0/probability", json!(0)),
+        set("/events/0/probability", json!(1)),
+        set("/events/0/probability", json!(1.0)),
+        set("/reward/victory_bonus", json!(9_007_199_254_740_991_i64)),
+        set("/reward/failure_penalty", json!(-9.0e15)),
+        set("/actions/0/effects", json!({ "alpha": 0 })),
+        set("/max_steps", json!(1)),
+    ];
+    for text in ok {
+        if let Err(error) = Scenario::from_json_str(&text) {
+            panic!("rejected a valid document: {error}\n{text}");
+        }
+    }
+}
+
+#[test]
+fn syntax_errors() {
+    // Short literal documents, so the reported columns are easy to check.
+    check(&[
+        (
+            "empty input",
+            String::new(),
+            "$: invalid JSON: EOF while parsing a value at line 1 column 0",
+        ),
+        (
+            "truncated array",
+            r#"{"stats": ["#.to_owned(),
+            "stats[0]: invalid JSON: EOF while parsing a list at line 1 column 11",
+        ),
+        (
+            "bad token inside a stat",
+            r#"{"stats": [{"initial": five}]}"#.to_owned(),
+            "stats[0].initial: invalid JSON: expected ident at line 1 column 25",
+        ),
+        (
+            "missing comma, second line",
+            "{\"id\": \"x\"\n \"name\": \"y\"}".to_owned(),
+            "$: invalid JSON: expected `,` or `}` at line 2 column 2",
+        ),
+        (
+            "trailing characters",
+            "{} {}".to_owned(),
+            "$: invalid JSON: trailing characters at line 1 column 4",
+        ),
+        (
+            "overflowing number (rule 10)",
+            r#"{"events": [{"probability": 1e999}]}"#.to_owned(),
+            "events[0].probability: invalid JSON: number out of range at line 1 column 33",
+        ),
+    ]);
+}
+
+#[test]
+fn duplicate_keys_are_rejected() {
+    check(&[
+        (
+            "root",
+            replace_text(r#""id":"fixture""#, r#""id":"fixture","id":"fixture""#),
+            r#"id: duplicate key "id""#,
+        ),
+        (
+            "effects map",
+            replace_text(
+                r#""per_step_effects":{"alpha":-1}"#,
+                r#""per_step_effects":{"alpha":-1,"alpha":-1}"#,
+            ),
+            r#"per_step_effects.alpha: duplicate key "alpha""#,
+        ),
+    ]);
+}
+
+#[test]
+fn integers_are_exact_and_bounded() {
+    check(&[
+        (
+            "fraction where an integer is expected",
+            replace_text(r#""max_steps":10"#, r#""max_steps":10.0"#),
+            "max_steps: expected an integer without a fraction or exponent, found 10.0",
+        ),
+        (
+            "exponent where an integer is expected",
+            replace_text(
+                r#""per_step_effects":{"alpha":-1}"#,
+                r#""per_step_effects":{"alpha":-1e0}"#,
+            ),
+            "per_step_effects.alpha: expected an integer without a fraction or exponent, found -1.0",
+        ),
+        (
+            "fractional delta",
+            set("/actions/0/effects", json!({ "alpha": 1.5 })),
+            "actions[0].effects.alpha: expected an integer without a fraction or exponent, found 1.5",
+        ),
+        (
+            "2^53",
+            set("/stats/0/max", json!(9_007_199_254_740_992_i64)),
+            &format!("stats[0].max: 9007199254740992 {UNIT}"),
+        ),
+        (
+            "-2^53",
+            set("/stats/0/min", json!(-9_007_199_254_740_992_i64)),
+            &format!("stats[0].min: -9007199254740992 {UNIT}"),
+        ),
+        (
+            "2^53 in a number field",
+            set("/reward/victory_bonus", json!(9_007_199_254_740_992_i64)),
+            &format!("reward.victory_bonus: 9007199254740992 {UNIT}"),
+        ),
+    ]);
+}
+
+#[test]
+fn wrong_types_are_rejected() {
+    check(&[
+        (
+            "root",
+            "[]".to_owned(),
+            "$: expected an object, found array",
+        ),
+        (
+            "text",
+            set("/name", json!(5)),
+            "name: expected a string, found integer",
+        ),
+        (
+            "id",
+            set("/stats/0/id", json!(null)),
+            "stats[0].id: expected a string, found null",
+        ),
+        (
+            "int",
+            set("/stats/0/min", json!("0")),
+            "stats[0].min: expected an integer, found string",
+        ),
+        (
+            "boolean",
+            set("/stats/0/observable", json!(1)),
+            "stats[0].observable: expected a boolean, found integer",
+        ),
+        (
+            "array",
+            set("/stats", json!({})),
+            "stats: expected an array, found object",
+        ),
+        (
+            "array element",
+            set("/actions/0", json!("wait")),
+            "actions[0]: expected an object, found string",
+        ),
+        (
+            "effects",
+            set("/per_step_effects", json!([])),
+            "per_step_effects: expected an object, found array",
+        ),
+        (
+            "conditions",
+            set("/actions/1/requires", json!({})),
+            "actions[1].requires: expected an array, found object",
+        ),
+        (
+            "number",
+            set("/events/0/probability", json!("0.5")),
+            "events[0].probability: expected a number, found string",
+        ),
+        (
+            "reward number",
+            set("/reward/stat_weights/alpha", json!(true)),
+            "reward.stat_weights.alpha: expected a number, found boolean",
+        ),
+        (
+            "op",
+            set("/actions/1/requires/0/op", json!(1)),
+            "actions[1].requires[0].op: expected a string, found integer",
+        ),
+        (
+            "termination",
+            set("/termination", json!([])),
+            "termination: expected an object, found array",
+        ),
+        (
+            "reward",
+            set("/reward", json!(0)),
+            "reward: expected an object, found integer",
+        ),
+    ]);
+}
+
+#[test]
+fn required_fields_are_enforced() {
+    let cases: Vec<(&str, String, String)> = [
+        "/schema_version",
+        "/id",
+        "/name",
+        "/locale",
+        "/max_steps",
+        "/stats",
+        "/actions",
+        "/stats/0/id",
+        "/stats/0/label",
+        "/stats/0/min",
+        "/stats/0/max",
+        "/stats/0/initial",
+        "/actions/0/id",
+        "/actions/0/label",
+        "/items/0/id",
+        "/items/0/label",
+        "/events/0/id",
+        "/events/0/label",
+        "/events/0/probability",
+        "/events/0/effects",
+        "/actions/1/requires/0/op",
+        "/actions/1/requires/0/value",
+    ]
+    .iter()
+    .map(|pointer| {
+        let path = pointer_to_path(pointer);
+        (
+            *pointer,
+            remove(pointer),
+            format!("{path}: missing required field"),
+        )
+    })
+    .collect();
+    let cases: Vec<(&str, String, &str)> = cases
+        .iter()
+        .map(|(name, text, expected)| (*name, text.clone(), expected.as_str()))
+        .collect();
+    check(&cases);
+}
+
+/// `/stats/0/id` → `stats[0].id`.
+fn pointer_to_path(pointer: &str) -> String {
+    let mut path = String::new();
+    for part in pointer.split('/').skip(1) {
+        if part.bytes().all(|b| b.is_ascii_digit()) {
+            path.push('[');
+            path.push_str(part);
+            path.push(']');
+        } else {
+            if !path.is_empty() {
+                path.push('.');
+            }
+            path.push_str(part);
+        }
+    }
+    path
+}
+
+#[test]
+fn unknown_fields_are_rejected() {
+    let root = "schema_version, id, name, description, locale, max_steps, stats, \
+                per_step_effects, actions, items, events, termination, reward";
+    check(&[
+        (
+            "root",
+            set("/extra", json!(1)),
+            &format!("extra: unknown field (expected one of: {root})"),
+        ),
+        (
+            "stat",
+            set("/stats/0/colour", json!("red")),
+            "stats[0].colour: unknown field (expected one of: id, label, min, max, initial, observable)",
+        ),
+        (
+            "action",
+            set("/actions/0/cost", json!(1)),
+            "actions[0].cost: unknown field (expected one of: id, label, description, requires, acquires, effects)",
+        ),
+        (
+            "item",
+            set("/items/0/weight", json!(1)),
+            "items[0].weight: unknown field (expected one of: id, label, description, price, passive_effects, max_owned, observable)",
+        ),
+        (
+            "event",
+            set("/events/0/weight", json!(1)),
+            "events[0].weight: unknown field (expected one of: id, label, text, probability, conditions, effects)",
+        ),
+        (
+            "condition",
+            set("/termination/failure/0/note", json!("x")),
+            "termination.failure[0].note: unknown field (expected one of: stat, item, op, value)",
+        ),
+        (
+            "termination",
+            set("/termination/draw", json!([])),
+            "termination.draw: unknown field (expected one of: failure, victory)",
+        ),
+        (
+            "reward",
+            set("/reward/draw_bonus", json!(1)),
+            "reward.draw_bonus: unknown field (expected one of: stat_weights, victory_bonus, failure_penalty)",
+        ),
+    ]);
+}
+
+#[test]
+fn ids_follow_the_pattern() {
+    let message = |path: &str, id: &str| {
+        format!(
+            "{path}: invalid id {id:?} (expected snake_case matching \
+             ^[a-z][a-z0-9]*(_[a-z0-9]+)*$, at most 64 characters)"
+        )
+    };
+    let long = "a".repeat(65);
+    check(&[
+        (
+            "uppercase",
+            set("/id", json!("Fixture")),
+            &message("id", "Fixture"),
+        ),
+        (
+            "leading digit",
+            set("/stats/0/id", json!("1st")),
+            &message("stats[0].id", "1st"),
+        ),
+        (
+            "double underscore",
+            set("/actions/0/id", json!("a__b")),
+            &message("actions[0].id", "a__b"),
+        ),
+        (
+            "trailing underscore",
+            set("/items/0/id", json!("gadget_")),
+            &message("items[0].id", "gadget_"),
+        ),
+        (
+            "leading underscore",
+            set("/events/0/id", json!("_x")),
+            &message("events[0].id", "_x"),
+        ),
+        ("hyphen", set("/id", json!("a-b")), &message("id", "a-b")),
+        ("empty", set("/id", json!("")), &message("id", "")),
+        (
+            "65 characters",
+            set("/id", json!(long)),
+            &message("id", &long),
+        ),
+        (
+            "map key",
+            set("/per_step_effects", json!({ "Bad Key": 1 })),
+            &message(r#"per_step_effects["Bad Key"]"#, "Bad Key"),
+        ),
+        (
+            "condition stat",
+            set("/actions/1/requires/0/stat", json!("Alpha")),
+            &message("actions[1].requires[0].stat", "Alpha"),
+        ),
+        (
+            "acquires",
+            set("/actions/1/acquires", json!("Gadget")),
+            &message("actions[1].acquires", "Gadget"),
+        ),
+    ]);
+}
+
+#[test]
+fn locale_and_text_constraints() {
+    let locale = |l: &str| {
+        format!("locale: invalid locale {l:?} (expected a BCP 47 tag such as \"it\" or \"en-GB\")")
+    };
+    check(&[
+        (
+            "uppercase language",
+            set("/locale", json!("EN")),
+            &locale("EN"),
+        ),
+        ("one letter", set("/locale", json!("e")), &locale("e")),
+        (
+            "underscore",
+            set("/locale", json!("en_GB")),
+            &locale("en_GB"),
+        ),
+        (
+            "short subtag",
+            set("/locale", json!("en-G")),
+            &locale("en-G"),
+        ),
+        ("empty subtag", set("/locale", json!("en-")), &locale("en-")),
+        (
+            "empty name",
+            set("/name", json!("")),
+            "name: must not be empty",
+        ),
+        (
+            "empty description",
+            set("/description", json!("")),
+            "description: must not be empty",
+        ),
+        (
+            "empty label",
+            set("/stats/1/label", json!("")),
+            "stats[1].label: must not be empty",
+        ),
+        (
+            "empty event text",
+            set("/events/0/text", json!("")),
+            "events[0].text: must not be empty",
+        ),
+    ]);
+}
+
+#[test]
+fn numeric_ranges() {
+    check(&[
+        (
+            "max_steps 0",
+            set("/max_steps", json!(0)),
+            "max_steps: 0 is outside [1, 9007199254740991]",
+        ),
+        (
+            "max_steps -1",
+            set("/max_steps", json!(-1)),
+            "max_steps: -1 is outside [1, 9007199254740991]",
+        ),
+        (
+            "max_owned 0",
+            set("/items/0/max_owned", json!(0)),
+            "items[0].max_owned: 0 is outside [1, 9007199254740991]",
+        ),
+        (
+            "price 0",
+            set("/items/0/price", json!({ "alpha": 0 })),
+            "items[0].price.alpha: 0 is outside [1, 9007199254740991]",
+        ),
+        (
+            "probability -0.1",
+            set("/events/0/probability", json!(-0.1)),
+            "events[0].probability: -0.1 is outside [0, 1]",
+        ),
+        (
+            "probability 1.5",
+            set("/events/0/probability", json!(1.5)),
+            "events[0].probability: 1.5 is outside [0, 1]",
+        ),
+        (
+            "probability 2",
+            set("/events/0/probability", json!(2)),
+            "events[0].probability: 2.0 is outside [0, 1]",
+        ),
+        (
+            "victory bonus",
+            set("/reward/victory_bonus", json!(1e16)),
+            &format!("reward.victory_bonus: 1e16 {UNIT}"),
+        ),
+        (
+            "failure penalty",
+            set("/reward/failure_penalty", json!(-1e300)),
+            &format!("reward.failure_penalty: -1e300 {UNIT}"),
+        ),
+        (
+            "weight",
+            set("/reward/stat_weights/beta", json!(-1e16)),
+            &format!("reward.stat_weights.beta: -1e16 {UNIT}"),
+        ),
+    ]);
+}
+
+#[test]
+fn collection_sizes_and_conditions() {
+    check(&[
+        (
+            "no stats",
+            set("/stats", json!([])),
+            "stats: must contain at least one element",
+        ),
+        (
+            "no actions",
+            set("/actions", json!([])),
+            "actions: must contain at least one element",
+        ),
+        (
+            "empty event effects",
+            set("/events/0/effects", json!({})),
+            "events[0].effects: must contain at least one entry",
+        ),
+        (
+            "both stat and item",
+            set("/events/0/conditions/0/stat", json!("alpha")),
+            r#"events[0].conditions[0]: exactly one of "stat" and "item" is required"#,
+        ),
+        (
+            "neither stat nor item",
+            remove("/termination/victory/0/stat"),
+            r#"termination.victory[0]: exactly one of "stat" and "item" is required"#,
+        ),
+        (
+            "unknown operator",
+            set("/actions/1/requires/0/op", json!("=~")),
+            r#"actions[1].requires[0].op: unknown operator "=~" (expected one of: <, <=, ==, !=, >=, >)"#,
+        ),
+    ]);
+}
+
+#[test]
+fn schema_version_is_checked_first() {
+    check(&[
+        (
+            "version 2",
+            set("/schema_version", json!("2")),
+            r#"schema_version: unsupported version "2" (supported: "1")"#,
+        ),
+        (
+            "version as integer",
+            set("/schema_version", json!(1)),
+            "schema_version: expected a string, found integer",
+        ),
+        (
+            "version 1.0",
+            set("/schema_version", json!("1.0")),
+            r#"schema_version: unsupported version "1.0" (supported: "1")"#,
+        ),
+        (
+            "unknown field in a newer version",
+            {
+                let mut doc = base();
+                doc["schema_version"] = json!("2");
+                doc["new_field"] = json!(true);
+                doc.to_string()
+            },
+            r#"schema_version: unsupported version "2" (supported: "1")"#,
+        ),
+    ]);
+}
+
+#[test]
+fn references_resolve() {
+    check(&[
+        (
+            "per-step effect",
+            set("/per_step_effects", json!({ "gamma": 1 })),
+            r#"per_step_effects.gamma: unknown stat "gamma""#,
+        ),
+        (
+            "action effect",
+            set("/actions/1/effects", json!({ "beta": 1, "gamma": 1 })),
+            r#"actions[1].effects.gamma: unknown stat "gamma""#,
+        ),
+        (
+            "price",
+            set("/items/0/price", json!({ "gamma": 1 })),
+            r#"items[0].price.gamma: unknown stat "gamma""#,
+        ),
+        (
+            "passive effect",
+            set("/items/0/passive_effects", json!({ "gamma": 1 })),
+            r#"items[0].passive_effects.gamma: unknown stat "gamma""#,
+        ),
+        (
+            "event effect",
+            set("/events/0/effects", json!({ "gamma": 1 })),
+            r#"events[0].effects.gamma: unknown stat "gamma""#,
+        ),
+        (
+            "stat weight",
+            set("/reward/stat_weights/gamma", json!(1.0)),
+            r#"reward.stat_weights.gamma: unknown stat "gamma""#,
+        ),
+        (
+            "requires stat",
+            set("/actions/1/requires/0/stat", json!("gamma")),
+            r#"actions[1].requires[0].stat: unknown stat "gamma""#,
+        ),
+        (
+            "failure stat",
+            set("/termination/failure/0/stat", json!("gamma")),
+            r#"termination.failure[0].stat: unknown stat "gamma""#,
+        ),
+        (
+            "victory stat",
+            set("/termination/victory/0/stat", json!("gamma")),
+            r#"termination.victory[0].stat: unknown stat "gamma""#,
+        ),
+        (
+            "acquires",
+            set("/actions/1/acquires", json!("widget")),
+            r#"actions[1].acquires: unknown item "widget""#,
+        ),
+        (
+            "condition item",
+            set("/events/0/conditions/0/item", json!("widget")),
+            r#"events[0].conditions[0].item: unknown item "widget""#,
+        ),
+        (
+            "stat id used as item",
+            set("/events/0/conditions/0/item", json!("alpha")),
+            r#"events[0].conditions[0].item: unknown item "alpha""#,
+        ),
+    ]);
+}
+
+/// The invalid variants that PR #42 checked against the JSON Schema are
+/// rejected by the loader too, so the two stay in step.
+#[test]
+fn schema_parity_invalid_variants() {
+    let cases = [
+        ("unknown key", set("/stats/0/colour", json!("red"))),
+        ("bad op", set("/actions/1/requires/0/op", json!("=>"))),
+        ("probability 1.5", set("/events/0/probability", json!(1.5))),
+        (
+            "fractional delta",
+            set("/per_step_effects/alpha", json!(1.5)),
+        ),
+        ("missing stats", remove("/stats")),
+        (
+            "2^53",
+            set("/stats/0/max", json!(9_007_199_254_740_992_i64)),
+        ),
+        (
+            "both stat and item",
+            set("/events/0/conditions/0/stat", json!("alpha")),
+        ),
+        ("empty event effects", set("/events/0/effects", json!({}))),
+        ("schema_version \"2\"", set("/schema_version", json!("2"))),
+        (
+            "1e999",
+            replace_text(r#""probability":0.25"#, r#""probability":1e999"#),
+        ),
+    ];
+    for (name, text) in cases {
+        assert!(
+            Scenario::from_json_str(&text).is_err(),
+            "{name}: the schema rejects it, the loader must too"
+        );
+    }
+}
+
+#[test]
+fn error_kind_is_exposed() {
+    let error = load_error(&set("/stats", json!([]))).expect("rejected");
+    assert_eq!(error.kind, ScenarioErrorKind::EmptyArray);
+    assert_eq!(error.path.to_string(), "stats");
+}
