@@ -98,6 +98,16 @@ fn can_acquire(item: &Item, owned: u64, stats: &[Stat], values: Values<'_>) -> b
 /// episode has ended (the caller checks that): every `requires` condition
 /// holds and, if it acquires an item, that item can be acquired.
 pub(crate) fn is_legal(scenario: &Scenario, action: &Action, values: Values<'_>) -> bool {
+    debug_assert_eq!(
+        values.stats.len(),
+        scenario.stats.len(),
+        "one value per stat"
+    );
+    debug_assert_eq!(
+        values.items.len(),
+        scenario.items.len(),
+        "one count per item"
+    );
     all_hold(&action.requires, values)
         && action.acquires.is_none_or(|item| {
             let index = item.get();
