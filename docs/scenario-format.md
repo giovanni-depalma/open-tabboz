@@ -267,6 +267,11 @@ order is never used.
 - the PRNG seeded from the `u64` seed (see [Randomness](#randomness));
 - episode not ended.
 
+The episode **status** is one of `"running"`, `"victory"`, `"failure"`, or
+`"truncated"`; every status but `"running"` means the episode has ended.
+Resetting draws nothing from the PRNG, so two resets with the same seed give
+equal states, and resets with different seeds differ only in the PRNG state.
+
 The state is plain data and can be saved and restored, PRNG state included.
 
 The **observation** is the integer vector of the values of the observable
@@ -276,7 +281,9 @@ count by `max_owned`) belongs to the Python environment, not to the core.
 
 The **action mask** has one boolean per declared action, in declaration
 order: `true` when the action is [legal](#actions). In an ended episode every
-entry is `false`.
+entry is `false`. A running state with no legal action is never reached by a
+reset (loader rule 7) or a step (step 12 ends it as a dead end); if one is
+restored, its mask is all `false` too, and every action is rejected by step 1.
 
 ## Step order (normative)
 
