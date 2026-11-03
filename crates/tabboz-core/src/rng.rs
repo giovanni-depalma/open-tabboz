@@ -332,6 +332,11 @@ mod tests {
                 r#"{"state":"0000000000000000","inc":"0000000000000002"}"#,
                 "inc: must be odd",
             ),
+            (
+                r#"{"state":"0000000000000000","inc":"0000000000000001","x":"0"}"#,
+                "unknown field",
+            ),
+            (r#"{"inc":"0000000000000001"}"#, "missing field"),
         ];
         for (json, message) in cases {
             let err = serde_json::from_str::<Rng>(json).expect_err(json);

@@ -47,10 +47,7 @@ fn threshold_of(case: &Value) -> Threshold {
 
 /// The vectors use the stream that [`Rng::new`] uses.
 pub fn check_stream() {
-    assert_eq!(
-        as_u64(&vectors()["stream"]),
-        tabboz_core::rng::DEFAULT_STREAM
-    );
+    assert_eq!(as_u64(&vectors()["stream"]), tabboz_core::DEFAULT_STREAM);
 }
 
 /// Raw `next_u32` outputs for each seed.

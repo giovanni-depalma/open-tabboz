@@ -96,6 +96,7 @@ def threshold(probability: float) -> int:
     Returns:
         ``floor(probability * 2**32)``; the product is exact in binary floating point.
     """
+    assert 0.0 <= probability <= 1.0, probability
     return int(probability * 4294967296.0)
 
 
