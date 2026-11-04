@@ -177,7 +177,8 @@ pytest
 # Scenario schema, examples, and scenarios (pip install check-jsonschema)
 check-jsonschema --check-metaschema schemas/scenario.schema.json
 (shopt -s nullglob; check-jsonschema --schemafile schemas/scenario.schema.json \
-  schemas/examples/*.json scenarios/*.json)   # nullglob: scenarios/ may be empty
+  schemas/examples/*.json tests/golden/scenarios/*.json \
+  scenarios/*.json)   # nullglob: scenarios/ may be empty
 scripts/check_schema_coverage.sh   # every schema field documented and in full.json
 
 # Web (exact commands fixed by the frontend ADR)
