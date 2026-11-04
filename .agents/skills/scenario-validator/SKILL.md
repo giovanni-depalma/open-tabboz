@@ -109,6 +109,13 @@ cargo run --release -p tabboz-cli -- balance scenarios/<file>.json --episodes 10
 Report, per policy: mean/median episode length, win rate, loss rate,
 truncation rate, mean final value of each stat, and per-event trigger rate.
 
+`tabboz balance` prints all of this as Markdown (add `--json` for machine
+use), evaluates every threshold below, and prints PASS/FAIL per check.
+Episode `e` uses seed `seed + e`; policy choices use a separate PRNG stream,
+so they never shift the engine's event rolls. The event and pinned-stat
+checks are measured under the random policy; an event whose conditions never
+held under it fails its check.
+
 Acceptance thresholds (defaults; a scenario may justify deviations in its PR):
 
 | Check | Threshold |

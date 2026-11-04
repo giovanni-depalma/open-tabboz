@@ -39,6 +39,17 @@ jobs:
         run: |
           shopt -s nullglob
           cargo run -p tabboz-cli -- validate schemas/examples/*.json scenarios/*.json
+      # Issue #19: 1000 episodes of a 90-step scenario in under 1 s in
+      # release mode. The fixture has three policies, so this runs 3000.
+      - name: Time tabboz balance (release)
+        run: |
+          cargo build --release -p tabboz-cli
+          start=$(date +%s%N)
+          target/release/tabboz balance crates/tabboz-cli/tests/fixtures/balance_fixture.json \
+            --episodes 1000 --seed 0 > /dev/null
+          elapsed_ms=$(( ($(date +%s%N) - start) / 1000000 ))
+          echo "tabboz balance: ${elapsed_ms} ms"
+          test "$elapsed_ms" -lt 1000
 
   wasm:
     name: WASM build and tests

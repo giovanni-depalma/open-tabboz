@@ -1,0 +1,623 @@
+//! `tabboz balance`: seeded rollouts and the balance checks of the
+//! scenario-validator skill (`.agents/skills/scenario-validator/SKILL.md`,
+//! Phase 3).
+//!
+//! Each policy plays the same `episodes` episodes: episode `e` resets the
+//! engine with seed `seed + e` (wrapping). A policy's own choices draw from a
+//! separate PRNG, [`Rng::with_stream`] with the same seed and
+//! [`POLICY_STREAM`], so they never consume the engine's draws.
+//!
+//! The policies are `random` (uniform over the legal actions) and, for each
+//! action `k`, `greedy:<id of k>` (action `k` when legal, otherwise uniform
+//! over the legal actions). This module only chooses actions and counts what
+//! the engine reports; every rule is applied by `tabboz-core`.
+
+use std::fmt::Write as _;
+use std::num::{NonZeroU32, NonZeroU64};
+
+use serde_json::{Value, json};
+use tabboz_core::{Rng, Scenario, SimulationEngine, Status};
+
+/// Stream selector of the policy PRNG; the engine uses
+/// [`tabboz_core::DEFAULT_STREAM`].
+pub const POLICY_STREAM: u64 = 1;
+
+/// Random policy: a win rate at or above this fails `random_not_trivial`.
+const RANDOM_WIN_LIMIT: f64 = 0.5;
+/// A greedy win rate above this fails `no_dominant_action`.
+const GREEDY_WIN_LIMIT: f64 = 0.9;
+/// The random median length must be at least this share of `max_steps`.
+const MIN_MEDIAN_SHARE: f64 = 0.1;
+/// Allowed range of an event's trigger rate under the random policy.
+const EVENT_RATE_RANGE: (f64, f64) = (0.01, 0.4);
+/// A stat at its `min` or `max` on more than this share of the random
+/// policy's steps fails `stat_not_pinned`.
+const PINNED_LIMIT: f64 = 0.8;
+
+/// How a policy picks an action.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Policy {
+    /// Uniform over the legal actions.
+    Random,
+    /// The given action when legal, otherwise uniform over the legal ones.
+    Greedy(usize),
+}
+
+/// Counts for one stat over all the episodes of a policy.
+#[derive(Debug, Clone, Default, PartialEq)]
+struct StatTotals {
+    /// Sum of the final values.
+    final_sum: i128,
+    /// Steps after which the stat was at its `min`.
+    pinned_min: u64,
+    /// Steps after which the stat was at its `max`.
+    pinned_max: u64,
+}
+
+/// Counts for one event over all the episodes of a policy.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct EventTotals {
+    /// Steps where the event's conditions held when it was rolled.
+    eligible: u64,
+    /// Steps where it fired.
+    fired: u64,
+}
+
+/// The results of one policy.
+#[derive(Debug, Clone, PartialEq)]
+struct PolicyReport {
+    name: String,
+    policy: Policy,
+    wins: u64,
+    losses: u64,
+    truncations: u64,
+    /// Episode lengths, sorted.
+    lengths: Vec<u64>,
+    stats: Vec<StatTotals>,
+    events: Vec<EventTotals>,
+}
+
+impl PolicyReport {
+    fn episodes(&self) -> u64 {
+        self.wins + self.losses + self.truncations
+    }
+
+    fn steps(&self) -> u64 {
+        self.lengths.iter().sum()
+    }
+
+    fn mean_length(&self) -> f64 {
+        ratio(self.steps(), self.episodes())
+    }
+
+    /// The middle length, or the mean of the two middle ones.
+    ///
+    /// [`run`] plays at least one episode per policy, so `lengths` is never
+    /// empty and the indices are in bounds.
+    fn median_length(&self) -> f64 {
+        let n = self.lengths.len();
+        let upper = self.lengths[n / 2];
+        if n % 2 == 1 {
+            to_f64(upper)
+        } else {
+            f64::midpoint(to_f64(self.lengths[n / 2 - 1]), to_f64(upper))
+        }
+    }
+
+    fn mean_final(&self, stat: usize) -> f64 {
+        // Sums of `episodes` values within ±(2^53-1) fit in an i128; the
+        // mean is a report figure, so rounding to a double is fine.
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "report figure; rounding to the nearest double is intended"
+        )]
+        let sum = self.stats[stat].final_sum as f64;
+        sum / to_f64(self.episodes())
+    }
+}
+
+/// The balance report of a scenario.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Report {
+    scenario: String,
+    max_steps: u64,
+    stat_ids: Vec<String>,
+    event_ids: Vec<String>,
+    episodes: u64,
+    seed: u64,
+    policies: Vec<PolicyReport>,
+    checks: Vec<Check>,
+}
+
+/// One threshold of the skill, evaluated.
+#[derive(Debug, Clone, PartialEq)]
+struct Check {
+    id: String,
+    name: String,
+    threshold: String,
+    passed: bool,
+    detail: String,
+}
+
+/// `numerator / denominator` as a double; `0` when the denominator is `0`.
+fn ratio(numerator: u64, denominator: u64) -> f64 {
+    if denominator == 0 {
+        0.0
+    } else {
+        to_f64(numerator) / to_f64(denominator)
+    }
+}
+
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "step and episode counts stay far below 2^53"
+)]
+fn to_f64(value: u64) -> f64 {
+    value as f64
+}
+
+fn percent(rate: f64) -> String {
+    format!("{:.1}", rate * 100.0)
+}
+
+/// Runs every policy on `scenario` and evaluates the checks.
+///
+/// # Errors
+///
+/// Returns a message if the engine rejects an action the policy took from
+/// its legal actions, or if a running state has no legal action; neither
+/// happens with a scenario the core loaded.
+pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report, String> {
+    let episodes = episodes.get();
+    let policies: Vec<(String, Policy)> = std::iter::once(("random".to_owned(), Policy::Random))
+        .chain(
+            scenario
+                .actions()
+                .iter()
+                .enumerate()
+                .map(|(k, a)| (format!("greedy:{}", a.id().as_str()), Policy::Greedy(k))),
+        )
+        .collect();
+    let stat_ids = scenario
+        .stats()
+        .iter()
+        .map(|s| s.id().as_str().to_owned())
+        .collect();
+    let event_ids = scenario
+        .events()
+        .iter()
+        .map(|e| e.id().as_str().to_owned())
+        .collect();
+    let id = scenario.id().as_str().to_owned();
+    let max_steps = scenario.max_steps();
+    let mut engine = SimulationEngine::new(scenario);
+    let policies = policies
+        .into_iter()
+        .map(|(name, policy)| play(&mut engine, name, policy, episodes, seed))
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut report = Report {
+        scenario: id,
+        max_steps,
+        stat_ids,
+        event_ids,
+        episodes,
+        seed,
+        policies,
+        checks: Vec::new(),
+    };
+    report.checks = checks(&report);
+    Ok(report)
+}
+
+/// Plays `episodes` episodes with one policy.
+fn play(
+    engine: &mut SimulationEngine,
+    name: String,
+    policy: Policy,
+    episodes: u64,
+    seed: u64,
+) -> Result<PolicyReport, String> {
+    let scenario = engine.scenario().clone();
+    let mut report = PolicyReport {
+        name,
+        policy,
+        wins: 0,
+        losses: 0,
+        truncations: 0,
+        lengths: Vec::new(),
+        stats: vec![StatTotals::default(); scenario.stats().len()],
+        events: vec![EventTotals::default(); scenario.events().len()],
+    };
+    for episode in 0..episodes {
+        let episode_seed = seed.wrapping_add(episode);
+        engine.reset(episode_seed);
+        let mut rng = Rng::with_stream(episode_seed, POLICY_STREAM);
+        while !engine.state().is_ended() {
+            let action = choose(engine, policy, &mut rng)?;
+            let result = engine.step(action).map_err(|e| e.to_string())?;
+            for &event in result.eligible_events() {
+                report.events[event].eligible += 1;
+            }
+            for fired in result.events() {
+                report.events[fired.index()].fired += 1;
+            }
+            for ((totals, stat), &value) in report
+                .stats
+                .iter_mut()
+                .zip(scenario.stats())
+                .zip(engine.state().stats())
+            {
+                totals.pinned_min += u64::from(value == stat.min());
+                totals.pinned_max += u64::from(value == stat.max());
+            }
+        }
+        let state = engine.state();
+        match state.status() {
+            Status::Victory => report.wins += 1,
+            Status::Failure => report.losses += 1,
+            Status::Truncated => report.truncations += 1,
+            Status::Running => return Err("an ended episode reports Running".to_owned()),
+        }
+        report.lengths.push(state.step());
+        for (totals, &value) in report.stats.iter_mut().zip(state.stats()) {
+            totals.final_sum += i128::from(value);
+        }
+    }
+    report.lengths.sort_unstable();
+    Ok(report)
+}
+
+/// Picks the next action of `policy`.
+fn choose(engine: &SimulationEngine, policy: Policy, rng: &mut Rng) -> Result<usize, String> {
+    if let Policy::Greedy(k) = policy
+        && engine.check_action(k).is_ok()
+    {
+        return Ok(k);
+    }
+    let legal = engine.legal_actions();
+    let count = u32::try_from(legal.len())
+        .ok()
+        .and_then(NonZeroU32::new)
+        .ok_or("a running state has no legal action")?;
+    let pick = usize::try_from(rng.next_below(count)).map_err(|e| e.to_string())?;
+    Ok(legal[pick])
+}
+
+/// Evaluates the thresholds of the skill.
+fn checks(report: &Report) -> Vec<Check> {
+    let random = &report.policies[0];
+    let greedy = &report.policies[1..];
+    let win_rate = |p: &PolicyReport| ratio(p.wins, p.episodes());
+    let mut checks = Vec::new();
+    let mut push = |id: String, name: &str, threshold: String, passed, detail| {
+        checks.push(Check {
+            id,
+            name: name.to_owned(),
+            threshold,
+            passed,
+            detail,
+        });
+    };
+
+    let rate = win_rate(random);
+    push(
+        "random_not_trivial".to_owned(),
+        "Random policy does not trivially win",
+        format!("win rate < {} %", percent(RANDOM_WIN_LIMIT)),
+        rate < RANDOM_WIN_LIMIT,
+        format!("random: {} %", percent(rate)),
+    );
+
+    let best = report
+        .policies
+        .iter()
+        .max_by(|a, b| win_rate(a).total_cmp(&win_rate(b)))
+        .unwrap_or(random);
+    push(
+        "winnable".to_owned(),
+        "Game is winnable",
+        "some policy has win rate > 0 %".to_owned(),
+        best.wins > 0,
+        format!("best: {} {} %", best.name, percent(win_rate(best))),
+    );
+
+    let dominant: Vec<String> = greedy
+        .iter()
+        .filter(|p| win_rate(p) > GREEDY_WIN_LIMIT)
+        .map(|p| format!("{} {} %", p.name, percent(win_rate(p))))
+        .collect();
+    push(
+        "no_dominant_action".to_owned(),
+        "No single dominant action",
+        format!("no greedy win rate > {} %", percent(GREEDY_WIN_LIMIT)),
+        dominant.is_empty(),
+        if dominant.is_empty() {
+            "none".to_owned()
+        } else {
+            dominant.join(", ")
+        },
+    );
+
+    let median = random.median_length();
+    let minimum = to_f64(report.max_steps) * MIN_MEDIAN_SHARE;
+    push(
+        "not_instant".to_owned(),
+        "Episodes aren't instant",
+        format!(
+            "random median length >= {} % of max_steps ({minimum:.1})",
+            percent(MIN_MEDIAN_SHARE)
+        ),
+        median >= minimum,
+        format!("random: {median:.1}"),
+    );
+
+    checks.extend(event_checks(report));
+    checks.extend(stat_checks(report));
+    checks
+}
+
+/// One check per event: its trigger rate under the random policy.
+fn event_checks(report: &Report) -> Vec<Check> {
+    let random = &report.policies[0];
+    let mut checks = Vec::new();
+    let (low, high) = EVENT_RATE_RANGE;
+    for (id, totals) in report.event_ids.iter().zip(&random.events) {
+        let (passed, detail) = if totals.eligible == 0 {
+            (false, "conditions never held under random".to_owned())
+        } else {
+            let rate = ratio(totals.fired, totals.eligible);
+            (
+                (low..=high).contains(&rate),
+                format!(
+                    "random: {} % ({}/{})",
+                    percent(rate),
+                    totals.fired,
+                    totals.eligible
+                ),
+            )
+        };
+        checks.push(Check {
+            id: format!("event_rate:{id}"),
+            name: "Events matter but don't dominate".to_owned(),
+            threshold: format!(
+                "{}-{} % of steps where its conditions hold",
+                percent(low),
+                percent(high)
+            ),
+            passed,
+            detail,
+        });
+    }
+
+    checks
+}
+
+/// One check per stat: the share of random steps it spends at a bound.
+fn stat_checks(report: &Report) -> Vec<Check> {
+    let random = &report.policies[0];
+    let mut checks = Vec::new();
+    let steps = random.steps();
+    for (id, totals) in report.stat_ids.iter().zip(&random.stats) {
+        let share = ratio(totals.pinned_min + totals.pinned_max, steps);
+        checks.push(Check {
+            id: format!("stat_not_pinned:{id}"),
+            name: "Stats aren't pinned".to_owned(),
+            threshold: format!(
+                "at min or max on <= {} % of random steps",
+                percent(PINNED_LIMIT)
+            ),
+            passed: share <= PINNED_LIMIT,
+            detail: format!(
+                "random: min {} % / max {} %",
+                percent(ratio(totals.pinned_min, steps)),
+                percent(ratio(totals.pinned_max, steps))
+            ),
+        });
+    }
+    checks
+}
+
+impl Report {
+    /// The report as a JSON document. Seeds are decimal strings, as in the
+    /// golden files, because a `u64` doesn't fit in a JavaScript number.
+    #[must_use]
+    pub fn to_json(&self) -> Value {
+        let policies: Vec<Value> = self
+            .policies
+            .iter()
+            .map(|p| {
+                let stats: Vec<Value> = self
+                    .stat_ids
+                    .iter()
+                    .zip(&p.stats)
+                    .enumerate()
+                    .map(|(i, (id, totals))| {
+                        json!({
+                            "id": id,
+                            "mean_final": p.mean_final(i),
+                            "pinned_min_steps": totals.pinned_min,
+                            "pinned_max_steps": totals.pinned_max,
+                        })
+                    })
+                    .collect();
+                let events: Vec<Value> = self
+                    .event_ids
+                    .iter()
+                    .zip(&p.events)
+                    .map(|(id, totals)| {
+                        let rate =
+                            (totals.eligible > 0).then(|| ratio(totals.fired, totals.eligible));
+                        json!({
+                            "id": id,
+                            "eligible_steps": totals.eligible,
+                            "fired": totals.fired,
+                            "trigger_rate": rate,
+                        })
+                    })
+                    .collect();
+                let action = match p.policy {
+                    Policy::Random => None,
+                    Policy::Greedy(k) => Some(k),
+                };
+                json!({
+                    "name": p.name,
+                    "greedy_action": action,
+                    "wins": p.wins,
+                    "losses": p.losses,
+                    "truncations": p.truncations,
+                    "win_rate": ratio(p.wins, p.episodes()),
+                    "loss_rate": ratio(p.losses, p.episodes()),
+                    "truncation_rate": ratio(p.truncations, p.episodes()),
+                    "steps": p.steps(),
+                    "mean_length": p.mean_length(),
+                    "median_length": p.median_length(),
+                    "stats": stats,
+                    "events": events,
+                })
+            })
+            .collect();
+        let checks: Vec<Value> = self
+            .checks
+            .iter()
+            .map(|c| {
+                json!({
+                    "id": c.id,
+                    "name": c.name,
+                    "threshold": c.threshold,
+                    "passed": c.passed,
+                    "detail": c.detail,
+                })
+            })
+            .collect();
+        json!({
+            "scenario": self.scenario,
+            "max_steps": self.max_steps,
+            "episodes": self.episodes,
+            "seed": self.seed.to_string(),
+            "policy_stream": POLICY_STREAM,
+            "policies": policies,
+            "checks": checks,
+            "passed": self.checks.iter().all(|c| c.passed),
+        })
+    }
+
+    /// The report as Markdown, following the skill's report template.
+    #[must_use]
+    pub fn to_markdown(&self) -> String {
+        let mut out = String::new();
+        // Writing to a `String` cannot fail.
+        let _ = self.write_markdown(&mut out);
+        out
+    }
+
+    fn write_markdown(&self, out: &mut String) -> std::fmt::Result {
+        // `episodes` is at least 1 (see `run`).
+        let last = self.seed.wrapping_add(self.episodes - 1);
+        writeln!(out, "### Balance report — `{}`", self.scenario)?;
+        writeln!(
+            out,
+            "- Episodes per policy: {} (seeds {}..{last})",
+            self.episodes, self.seed
+        )?;
+        writeln!(
+            out,
+            "- Policy randomness: PRNG stream {POLICY_STREAM}, separate from the engine's"
+        )?;
+        writeln!(out)?;
+        writeln!(
+            out,
+            "| Policy | Win % | Loss % | Trunc % | Mean len | Median len |"
+        )?;
+        writeln!(
+            out,
+            "|--------|-------|--------|---------|----------|------------|"
+        )?;
+        for p in &self.policies {
+            let n = p.episodes();
+            writeln!(
+                out,
+                "| {} | {} | {} | {} | {:.1} | {:.1} |",
+                p.name,
+                percent(ratio(p.wins, n)),
+                percent(ratio(p.losses, n)),
+                percent(ratio(p.truncations, n)),
+                p.mean_length(),
+                p.median_length()
+            )?;
+        }
+
+        writeln!(out, "\nMean final stats:\n")?;
+        self.write_table(out, &self.stat_ids, |p, i| {
+            format!("{:.1}", p.mean_final(i))
+        })?;
+
+        if !self.event_ids.is_empty() {
+            writeln!(
+                out,
+                "\nEvent trigger rates (fired / steps where the conditions held):\n"
+            )?;
+            self.write_table(out, &self.event_ids, |p, i| {
+                let t = &p.events[i];
+                let rate = if t.eligible == 0 {
+                    "n/a".to_owned()
+                } else {
+                    format!("{} %", percent(ratio(t.fired, t.eligible)))
+                };
+                format!("{rate} ({}/{})", t.fired, t.eligible)
+            })?;
+        }
+
+        writeln!(out, "\nSteps with the stat at min / max (%):\n")?;
+        self.write_table(out, &self.stat_ids, |p, i| {
+            let steps = p.steps();
+            format!(
+                "{} / {}",
+                percent(ratio(p.stats[i].pinned_min, steps)),
+                percent(ratio(p.stats[i].pinned_max, steps))
+            )
+        })?;
+
+        writeln!(out, "\nChecks:\n")?;
+        writeln!(out, "| Check | Threshold | Result | Detail |")?;
+        writeln!(out, "|-------|-----------|--------|--------|")?;
+        for c in &self.checks {
+            let name = match c.id.split_once(':') {
+                Some((_, subject)) => format!("{} (`{subject}`)", c.name),
+                None => c.name.clone(),
+            };
+            let result = if c.passed { "PASS" } else { "FAIL" };
+            writeln!(
+                out,
+                "| {name} | {} | {result} | {} |",
+                c.threshold, c.detail
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Writes a table with one row per policy and one column per id.
+    fn write_table(
+        &self,
+        out: &mut String,
+        ids: &[String],
+        cell: impl Fn(&PolicyReport, usize) -> String,
+    ) -> std::fmt::Result {
+        write!(out, "| Policy |")?;
+        for id in ids {
+            write!(out, " {id} |")?;
+        }
+        write!(out, "\n|--------|")?;
+        for id in ids {
+            write!(out, "{}|", "-".repeat(id.len() + 2))?;
+        }
+        writeln!(out)?;
+        for p in &self.policies {
+            write!(out, "| {} |", p.name)?;
+            for i in 0..ids.len() {
+                write!(out, " {} |", cell(p, i))?;
+            }
+            writeln!(out)?;
+        }
+        Ok(())
+    }
+}
