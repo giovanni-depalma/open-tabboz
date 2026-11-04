@@ -33,6 +33,7 @@ pub enum ChangeSource {
 /// clamping turned into no-ops, so `after - before` can differ from
 /// `delta`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[non_exhaustive]
 pub struct StatChange {
     /// The source of the entry.
     pub source: ChangeSource,
@@ -217,6 +218,18 @@ mod tests {
         let mut e = engine(&fixture());
         let result = e.step(1).expect("buy is legal");
         assert_eq!(result.acquired(), Some(item_index(0)));
+        assert_eq!(
+            result.changes()[0],
+            change(
+                ChangeSource::Price {
+                    item: item_index(0)
+                },
+                1,
+                -5,
+                20,
+                15
+            )
+        );
         assert_eq!(e.state().items(), &[1]);
         assert_eq!(e.state().stats()[1], 15);
         assert_eq!(result.observation(), &[6, 15, 1]);
