@@ -23,7 +23,7 @@ pub enum Outcome {
 ///
 /// The signature, with the field taken by reference, is imposed by serde's
 /// `serialize_with`.
-#[allow(
+#[expect(
     clippy::ref_option,
     clippy::trivially_copy_pass_by_ref,
     reason = "serde's serialize_with passes the field by reference"
@@ -240,7 +240,7 @@ pub(crate) fn stat_reward(snapshot: &[i64], values: &[i64], weights: &StatMap<f6
         // Stat values are bounded by ±(2^53-1), so the difference cannot
         // overflow; saturating keeps it panic-free.
         let delta = values[index].saturating_sub(snapshot[index]);
-        #[allow(
+        #[expect(
             clippy::cast_precision_loss,
             reason = "the spec converts Δs to the nearest double, ties to even, as `as f64` does"
         )]
@@ -699,7 +699,14 @@ mod tests {
         document["stats"][1]["initial"] = json!(45);
         let mut e = engine(&document);
         let result = e.step(2).expect("boost is legal");
-        assert_eq!(result.outcome(), Some(Outcome::Victory));
+        // No `failure_penalty` on top of the bonus.
+        assert_ending(
+            &result,
+            -5.0 + 2.5 + 10.0,
+            true,
+            false,
+            Some(Outcome::Victory),
+        );
         assert_eq!(e.state().status(), Status::Victory);
     }
 
@@ -826,10 +833,9 @@ mod tests {
         assert_eq!(won["reward"], json!(7.5));
         assert_eq!(won["terminated"], json!(true));
         assert_eq!(won["truncated"], json!(false));
-        assert_eq!(
-            serde_json::to_value(Outcome::Failure).expect("ok"),
-            json!("failure")
-        );
+        let mut e = engine_at(&ending_fixture(), &[1, 20]);
+        let lost = serde_json::to_value(e.step(2).expect("legal")).expect("ok");
+        assert_eq!(lost["outcome"], json!("failure"));
     }
 
     /// Four counter stats `a`-`d`, the given events, and a single `rest`
