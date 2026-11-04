@@ -1,0 +1,447 @@
+{
+  "format": 1,
+  "scenario_path": "scenarios/storm.json",
+  "seed": "2026",
+  "actions": [0,1,0,0,1,0,0],
+  "initial": {
+    "action_mask": [
+      true,
+      true
+    ],
+    "state": {
+      "items": [],
+      "rng": {
+        "inc": "000000000000006d",
+        "state": "937b65c9b2c7a0b8"
+      },
+      "stats": [
+        6,
+        6
+      ],
+      "status": "running",
+      "step": 0
+    }
+  },
+  "expected": [
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 5,
+          "before": 6,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 8,
+          "before": 6,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 7,
+          "before": 8,
+          "delta": -1,
+          "source": {
+            "kind": "per_step"
+          },
+          "stat": 1
+        },
+        {
+          "after": 2,
+          "before": 5,
+          "delta": -3,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 0
+        }
+      ],
+      "events": [
+        {
+          "id": "storm",
+          "index": 0,
+          "text": "A storm hits the camp."
+        }
+      ],
+      "observation": [
+        2,
+        7
+      ],
+      "outcome": "none",
+      "reward": -1.875,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "ed648341b9bcc60e"
+        },
+        "stats": [
+          2,
+          7
+        ],
+        "status": "running",
+        "step": 1
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 3,
+          "before": 2,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 6,
+          "before": 7,
+          "delta": -1,
+          "source": {
+            "kind": "per_step"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        3,
+        6
+      ],
+      "outcome": "none",
+      "reward": 0.375,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "f9c3fab4ea20df54"
+        },
+        "stats": [
+          3,
+          6
+        ],
+        "status": "running",
+        "step": 2
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 2,
+          "before": 3,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 8,
+          "before": 6,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 7,
+          "before": 8,
+          "delta": -1,
+          "source": {
+            "kind": "per_step"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        2,
+        7
+      ],
+      "outcome": "none",
+      "reward": -0.375,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "cc3c848efe6a2e0a"
+        },
+        "stats": [
+          2,
+          7
+        ],
+        "status": "running",
+        "step": 3
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 1,
+          "before": 2,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 9,
+          "before": 7,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 8,
+          "before": 9,
+          "delta": -1,
+          "source": {
+            "kind": "per_step"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        1,
+        8
+      ],
+      "outcome": "none",
+      "reward": -0.375,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "2ea9d92eacfdcfb0"
+        },
+        "stats": [
+          1,
+          8
+        ],
+        "status": "running",
+        "step": 4
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 2,
+          "before": 1,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 7,
+          "before": 8,
+          "delta": -1,
+          "source": {
+            "kind": "per_step"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        2,
+        7
+      ],
+      "outcome": "none",
+      "reward": 0.375,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "193dbaa347531dc6"
+        },
+        "stats": [
+          2,
+          7
+        ],
+        "status": "running",
+        "step": 5
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 1,
+          "before": 2,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 9,
+          "before": 7,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 8,
+          "before": 9,
+          "delta": -1,
+          "source": {
+            "kind": "per_step"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        1,
+        8
+      ],
+      "outcome": "none",
+      "reward": -0.375,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "2870bef019060dcc"
+        },
+        "stats": [
+          1,
+          8
+        ],
+        "status": "running",
+        "step": 6
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        false,
+        false
+      ],
+      "changes": [
+        {
+          "after": 0,
+          "before": 1,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 10,
+          "before": 8,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 9,
+          "before": 10,
+          "delta": -1,
+          "source": {
+            "kind": "per_step"
+          },
+          "stat": 1
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "delta": -3,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 0
+        }
+      ],
+      "events": [
+        {
+          "id": "storm",
+          "index": 0,
+          "text": "A storm hits the camp."
+        }
+      ],
+      "observation": [
+        0,
+        9
+      ],
+      "outcome": "failure",
+      "reward": -2.875,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "9f7bdc40fa709142"
+        },
+        "stats": [
+          0,
+          9
+        ],
+        "status": "failure",
+        "step": 7
+      },
+      "terminated": true,
+      "truncated": false
+    }
+  ]
+}

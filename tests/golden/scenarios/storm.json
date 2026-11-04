@@ -1,0 +1,44 @@
+{
+  "schema_version": "1",
+  "id": "golden_storm",
+  "name": "Golden fixture: storm",
+  "description": "Test fixture for the golden trajectories: several conditional random events and a failure.",
+  "locale": "en",
+  "max_steps": 40,
+  "stats": [
+    { "id": "health", "label": "Health", "min": 0, "max": 10, "initial": 6 },
+    { "id": "supplies", "label": "Supplies", "min": 0, "max": 20, "initial": 6 }
+  ],
+  "per_step_effects": { "supplies": -1 },
+  "actions": [
+    { "id": "forage", "label": "Forage", "effects": { "supplies": 2, "health": -1 } },
+    { "id": "shelter", "label": "Shelter", "effects": { "health": 1 } }
+  ],
+  "events": [
+    {
+      "id": "storm",
+      "label": "Storm",
+      "text": "A storm hits the camp.",
+      "probability": 0.35,
+      "effects": { "health": -3 }
+    },
+    {
+      "id": "windfall",
+      "label": "Windfall",
+      "text": "You find a forgotten cache.",
+      "probability": 0.25,
+      "conditions": [ { "stat": "supplies", "op": "<", "value": 5 } ],
+      "effects": { "supplies": 4 }
+    }
+  ],
+  "termination": {
+    "failure": [
+      { "stat": "health", "op": "<=", "value": 0 },
+      { "stat": "supplies", "op": "<=", "value": 0 }
+    ]
+  },
+  "reward": {
+    "stat_weights": { "health": 0.5, "supplies": 0.125 },
+    "failure_penalty": -2.5
+  }
+}
