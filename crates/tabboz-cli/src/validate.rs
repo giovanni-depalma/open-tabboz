@@ -8,6 +8,8 @@
 //! 2. Syntax errors and duplicate keys, as reported by the core's strict
 //!    reader. They come first because `serde_json::Value`, which the schema
 //!    check works on, would silently keep the last of two duplicate keys.
+//!    Other errors of the strict reader (integers beyond `±(2^53-1)`) are
+//!    also schema violations, so the schema check reports them.
 //! 3. The embedded JSON Schema. All schema errors are reported, sorted by
 //!    path.
 //! 4. The rest of the core loader (`Scenario::from_json_str`).
@@ -58,6 +60,9 @@ impl fmt::Display for FileError {
 }
 
 /// Compiles the embedded scenario schema.
+///
+/// The error is a plain message rather than an error enum: this module is
+/// private to the binary, which only prints it.
 ///
 /// # Errors
 ///

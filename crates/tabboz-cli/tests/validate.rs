@@ -114,6 +114,47 @@ fn validate_reports_schema_error_with_path() {
 }
 
 #[test]
+fn validate_sorts_indices_numerically() {
+    let stats: Vec<String> = (0..11)
+        .map(|i| {
+            // Stats 2 and 10 have a non-integer `min`; stat 10 also lacks a
+            // `label` (two errors at the same index, sorted by path too).
+            let min = if i == 2 || i == 10 { r#""low""# } else { "0" };
+            let label = if i == 10 {
+                String::new()
+            } else {
+                format!(r#""label": "S{i}", "#)
+            };
+            format!(r#"{{ "id": "s{i}", {label}"min": {min}, "max": 10, "initial": 5 }}"#)
+        })
+        .collect();
+    let text = valid("indices").replace(
+        r#"{ "id": "energy", "label": "Energy", "min": 0, "max": 10, "initial": 5 }"#,
+        &stats.join(",\n    "),
+    );
+    let text = text.replace(r#"{ "energy": 1 }"#, r#"{ "s0": 1 }"#);
+    let files = write_files("indices", &[("indices.json", &text)]);
+    let output = validate(&files);
+    let err = stderr(&output);
+    assert_eq!(output.status.code(), Some(1), "stderr: {err}");
+    let prefix = format!("{}: ", files[0].display());
+    let paths: Vec<&str> = err
+        .lines()
+        .map(|line| {
+            let rest = line.strip_prefix(&prefix).expect("file name prefix");
+            rest.split(": ").next().expect("path")
+        })
+        .collect();
+    // `stats[2]` before `stats[10]` (numeric, not string, order), one line
+    // per error.
+    assert_eq!(
+        paths,
+        ["stats[2].min", "stats[10].label", "stats[10].min"],
+        "stderr: {err}"
+    );
+}
+
+#[test]
 fn validate_reports_syntax_error() {
     let files = write_files("syntax", &[("syntax.json", r#"{ "schema_version": "1", "#)]);
     let output = validate(&files);
