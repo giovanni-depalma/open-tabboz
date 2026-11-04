@@ -90,10 +90,6 @@ fn inputs(name: &str, doc: &Value) -> Result<Inputs, String> {
     Ok(Inputs { seed, actions })
 }
 
-fn to_value<T: serde::Serialize>(value: &T) -> Value {
-    serde_json::to_value(value).expect("engine output types serialize to JSON")
-}
-
 /// Runs the engine on the case's inputs and returns the recorded values, as
 /// `{"initial": ..., "expected": [...]}`.
 ///
@@ -109,7 +105,7 @@ pub fn record(case: &GoldenCase) -> Result<Value, String> {
     let mut engine = SimulationEngine::new(scenario);
     engine.reset(seed);
     let initial = json!({
-        "state": to_value(engine.state()),
+        "state": serde_json::to_value(engine.state()).map_err(|err| err.to_string())?,
         "action_mask": engine.action_mask(),
     });
     let mut expected = Vec::with_capacity(actions.len());
@@ -120,41 +116,38 @@ pub fn record(case: &GoldenCase) -> Result<Value, String> {
                 case.name
             )
         })?;
-        let Value::Object(mut entry) = to_value(&result) else {
+        let Value::Object(mut entry) =
+            serde_json::to_value(&result).map_err(|err| err.to_string())?
+        else {
             return Err(format!("{}: a step result is not a JSON object", case.name));
         };
-        entry.insert("state".to_owned(), to_value(engine.state()));
+        let state = serde_json::to_value(engine.state()).map_err(|err| err.to_string())?;
+        entry.insert("state".to_owned(), state);
         entry.insert("action_mask".to_owned(), json!(engine.action_mask()));
         expected.push(Value::Object(entry));
     }
     Ok(json!({ "initial": initial, "expected": expected }))
 }
 
-/// Replays the case and compares every recorded value with the golden file.
+/// Replays the case and compares every recorded value with `doc`, the golden
+/// file as returned by [`parse`].
 ///
 /// # Errors
 ///
 /// Returns the first difference, naming the file, the step, the action, the
 /// JSON path, and both values.
-pub fn check(case: &GoldenCase) -> Result<(), String> {
-    check_against(case, &parse(case)?)
-}
-
-/// Replays the case and compares every recorded value with `doc`, the parsed
-/// golden file (which a test may have altered).
-///
-/// # Errors
-///
-/// As [`check`].
-pub fn check_against(case: &GoldenCase, doc: &Value) -> Result<(), String> {
+pub fn check(case: &GoldenCase, doc: &Value) -> Result<(), String> {
     let Inputs { actions, .. } = inputs(case.name, doc)?;
     let actual = record(case)?;
     if let Some(diff) = first_diff("", &doc["initial"], &actual["initial"]) {
         return Err(format!("{}: initial: {diff}", case.name));
     }
-    let empty = Vec::new();
-    let want = doc["expected"].as_array().unwrap_or(&empty);
-    let got = actual["expected"].as_array().unwrap_or(&empty);
+    let want = doc["expected"]
+        .as_array()
+        .ok_or_else(|| format!("{}: expected: not an array", case.name))?;
+    let got = actual["expected"]
+        .as_array()
+        .ok_or_else(|| format!("{}: recorded expected is not an array", case.name))?;
     for (step, (action, (want, got))) in actions.iter().zip(want.iter().zip(got)).enumerate() {
         if let Some(diff) = first_diff("", want, got) {
             return Err(format!(
@@ -173,36 +166,6 @@ pub fn check_against(case: &GoldenCase, doc: &Value) -> Result<(), String> {
         ));
     }
     Ok(())
-}
-
-/// Returns the golden file rewritten with freshly recorded values: the
-/// header keys (`format`, `scenario_path`, `seed`, `actions`) are kept as
-/// written, and `initial` and `expected` are replaced.
-///
-/// # Errors
-///
-/// Returns the error of [`record`].
-pub fn bless(case: &GoldenCase) -> Result<String, String> {
-    let doc = parse(case)?;
-    let recorded = record(case)?;
-    let pretty = |value: &Value| {
-        serde_json::to_string_pretty(value)
-            .expect("JSON values serialize")
-            .replace('\n', "\n  ")
-    };
-    let fields = [
-        ("format", doc["format"].to_string()),
-        ("scenario_path", doc["scenario_path"].to_string()),
-        ("seed", doc["seed"].to_string()),
-        ("actions", doc["actions"].to_string()),
-        ("initial", pretty(&recorded["initial"])),
-        ("expected", pretty(&recorded["expected"])),
-    ];
-    let body: Vec<String> = fields
-        .iter()
-        .map(|(key, value)| format!("  \"{key}\": {value}"))
-        .collect();
-    Ok(format!("{{\n{}\n}}\n", body.join(",\n")))
 }
 
 fn join(path: &str, key: &str) -> String {

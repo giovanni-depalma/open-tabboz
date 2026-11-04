@@ -22,7 +22,11 @@ fn golden_dir() -> PathBuf {
 fn golden_trajectories_replay() {
     let failures: Vec<String> = GOLDEN
         .iter()
-        .filter_map(|case| golden::check(case).err())
+        .filter_map(|case| {
+            golden::parse(case)
+                .and_then(|doc| golden::check(case, &doc))
+                .err()
+        })
         .collect();
     assert!(
         failures.is_empty(),
@@ -66,16 +70,24 @@ fn golden_list_matches_directory() {
     );
 }
 
-/// Every recorded step of every golden file.
-fn all_steps() -> Vec<Value> {
+/// Every recorded step of every golden file, with whether its scenario
+/// declares any `failure` condition.
+fn all_steps() -> Vec<(bool, Value)> {
     GOLDEN
         .iter()
         .flat_map(|case| {
             let doc = golden::parse(case).unwrap_or_else(|err| panic!("{err}"));
+            let scenario: Value =
+                serde_json::from_str(case.scenario).expect("fixture scenario is JSON");
+            let has_failure = scenario["termination"]["failure"]
+                .as_array()
+                .is_some_and(|conditions| !conditions.is_empty());
             doc["expected"]
                 .as_array()
                 .unwrap_or_else(|| panic!("{}: expected is an array", case.name))
-                .clone()
+                .iter()
+                .map(|step| (has_failure, step.clone()))
+                .collect::<Vec<_>>()
         })
         .collect()
 }
@@ -87,7 +99,7 @@ fn changes(step: &Value) -> &[Value] {
 #[test]
 fn golden_set_covers_engine_features() {
     let steps = all_steps();
-    let any = |pred: &dyn Fn(&Value) -> bool| steps.iter().any(pred);
+    let any = |pred: &dyn Fn(&Value) -> bool| steps.iter().any(|(_, step)| pred(step));
     let any_change = |pred: &dyn Fn(&Value) -> bool| any(&|step| changes(step).iter().any(pred));
     let mut missing = Vec::new();
     let mut require = |feature: &str, covered: bool| {
@@ -122,13 +134,21 @@ fn golden_set_covers_engine_features() {
     );
     require("a victory", any(&|s| s["outcome"] == "victory"));
     require("a failure", any(&|s| s["outcome"] == "failure"));
+    // An ended episode always has an all-false mask, so a dead end is only
+    // certain when the scenario has no failure condition that could hold.
     require(
-        "a dead end (failure with no legal action)",
+        "a dead end (failure in a scenario without failure conditions)",
+        steps
+            .iter()
+            .any(|(has_failure, s)| !has_failure && s["outcome"] == "failure"),
+    );
+    require(
+        "an item owned more than once (passives scaled by count)",
         any(&|s| {
-            s["outcome"] == "failure"
-                && s["action_mask"]
-                    .as_array()
-                    .is_some_and(|mask| mask.iter().all(|legal| legal == false))
+            s["state"]["items"]
+                .as_array()
+                .is_some_and(|items| items.iter().any(|n| n.as_u64() > Some(1)))
+                && changes(s).iter().any(|c| c["source"]["kind"] == "passive")
         }),
     );
     require("a truncation", any(&|s| s["truncated"] == true));
@@ -198,13 +218,39 @@ fn check_reports_file_step_and_action() {
     *stat = json!(original + 100);
     let action = &doc["actions"][1];
     assert_eq!(
-        golden::check_against(case, &doc),
+        golden::check(case, &doc),
         Err(format!(
             "{}: step 1 (action {action}): state.stats[0]: expected {}, got {original}",
             case.name,
             original + 100
         ))
     );
+}
+
+/// Returns the golden file rewritten with freshly recorded values: the
+/// header keys (`format`, `scenario_path`, `seed`, `actions`) are kept as
+/// written, and `initial` and `expected` are replaced.
+fn blessed(case: &golden::GoldenCase) -> Result<String, String> {
+    let doc = golden::parse(case)?;
+    let recorded = golden::record(case)?;
+    let pretty = |value: &Value| {
+        serde_json::to_string_pretty(value)
+            .expect("JSON values serialize")
+            .replace('\n', "\n  ")
+    };
+    let fields = [
+        ("format", doc["format"].to_string()),
+        ("scenario_path", doc["scenario_path"].to_string()),
+        ("seed", doc["seed"].to_string()),
+        ("actions", doc["actions"].to_string()),
+        ("initial", pretty(&recorded["initial"])),
+        ("expected", pretty(&recorded["expected"])),
+    ];
+    let body: Vec<String> = fields
+        .iter()
+        .map(|(key, value)| format!("  \"{key}\": {value}"))
+        .collect();
+    Ok(format!("{{\n{}\n}}\n", body.join(",\n")))
 }
 
 /// Rewrites `initial` and `expected` in every golden file from the current
@@ -221,7 +267,7 @@ fn bless() {
         "set TABBOZ_BLESS=1 to rewrite the golden files"
     );
     for case in GOLDEN {
-        let text = golden::bless(case).unwrap_or_else(|err| panic!("{err}"));
+        let text = blessed(case).unwrap_or_else(|err| panic!("{err}"));
         let path = golden_dir().join(case.name);
         std::fs::write(&path, text)
             .unwrap_or_else(|err| panic!("cannot write {}: {err}", path.display()));
