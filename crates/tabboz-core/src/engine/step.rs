@@ -175,7 +175,9 @@ impl StepResult {
     ///
     /// This is a diagnostic for balance tooling (an event's trigger rate
     /// over the steps where it could fire). It is not part of the
-    /// serialized step result.
+    /// serialized step result. Computing it means every event's conditions
+    /// are evaluated on every step, even when the roll fails; that is a few
+    /// integer comparisons and draws nothing from the PRNG.
     #[must_use]
     pub fn eligible_events(&self) -> &[usize] {
         &self.eligible_events
