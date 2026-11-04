@@ -13,7 +13,7 @@ mod error;
 mod rng;
 mod scenario;
 
-pub use engine::{GameState, SimulationEngine, Status};
+pub use engine::{ChangeSource, GameState, SimulationEngine, StatChange, Status, StepResult};
 pub use error::{
     InvalidActionError, JsonPath, PathSegment, ScenarioError, ScenarioErrorKind, StateError,
 };

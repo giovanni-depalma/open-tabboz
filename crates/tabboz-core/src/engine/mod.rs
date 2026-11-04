@@ -1,19 +1,23 @@
 //! The simulation engine: one episode of one scenario.
 //!
 //! [`SimulationEngine`] owns a validated [`Scenario`] and the current
-//! [`GameState`]. It implements the parts of `docs/scenario-format.md`
-//! that read the state without changing it (*Game state, observation, and
-//! action mask*, and the check of *Step order* step 1); legality itself is
-//! decided by the same rules the loader uses. A saved state is checked
-//! against the scenario before it replaces the current one.
+//! [`GameState`]. It implements *Game state, observation, and action mask*
+//! of `docs/scenario-format.md` and the deterministic part of *Step order*:
+//! the check (step 1), the price, action, per-step, and passive effects
+//! (steps 3-6), the step counter (step 8), and truncation (step 13).
+//! Legality is decided by the same rules the loader uses. A saved state is
+//! checked against the scenario before it replaces the current one.
 
 mod state;
+mod step;
 
 pub use state::{GameState, Status};
+pub use step::{ChangeSource, StatChange, StepResult};
 
 use crate::error::{InvalidActionError, StateError};
 use crate::scenario::Scenario;
 use crate::scenario::eval;
+use crate::scenario::item_index;
 
 /// Runs episodes of a scenario.
 ///
@@ -205,6 +209,73 @@ impl SimulationEngine {
                 id: action.id().clone(),
             })
         }
+    }
+
+    /// Takes action `index` (*Step order* in `docs/scenario-format.md`):
+    /// checks it, pays the price and acquires the item if it has
+    /// `acquires`, then applies the action's `effects`, `per_step_effects`,
+    /// and the `passive_effects` of every owned item in declaration order
+    /// (each multiplied by its owned count), clamping after each source.
+    /// It then advances the step counter and truncates the episode when the
+    /// counter reaches `max_steps`.
+    ///
+    /// # Errors
+    ///
+    /// Returns the error of [`check_action`](Self::check_action) when the
+    /// action cannot be taken; the state is then unchanged.
+    pub fn step(&mut self, index: usize) -> Result<StepResult, InvalidActionError> {
+        self.check_action(index)?;
+        let scenario = &self.scenario;
+        let GameState {
+            stats: values,
+            items: owned,
+            step: counter,
+            status,
+            ..
+        } = &mut self.state;
+        let stats = scenario.stats();
+        let action = &scenario.actions()[index];
+        let mut changes = Vec::new();
+        let mut apply = |effects, scale, source| {
+            step::apply(stats, values, effects, scale, source, &mut changes);
+        };
+        let acquired = action.acquires();
+        if let Some(item) = acquired {
+            apply(
+                scenario.items()[item.get()].price(),
+                -1,
+                ChangeSource::Price { item },
+            );
+            // Legality keeps the count below `max_owned`, so it cannot
+            // overflow; saturating keeps it panic-free.
+            owned[item.get()] = owned[item.get()].saturating_add(1);
+        }
+        apply(action.effects(), 1, ChangeSource::Action);
+        apply(scenario.per_step_effects(), 1, ChangeSource::PerStep);
+        for (position, (declared, &count)) in scenario.items().iter().zip(owned.iter()).enumerate()
+        {
+            if count >= 1 {
+                // `max_owned` is bounded to 2^53-1, so the conversion is
+                // exact; saturating keeps it panic-free.
+                let scale = i64::try_from(count).unwrap_or(i64::MAX);
+                let item = item_index(position);
+                apply(
+                    declared.passive_effects(),
+                    scale,
+                    ChangeSource::Passive { item },
+                );
+            }
+        }
+        // A running state is below `max_steps`, so this cannot overflow.
+        *counter = counter.saturating_add(1);
+        if *counter == scenario.max_steps() {
+            *status = Status::Truncated;
+        }
+        Ok(StepResult {
+            observation: self.observation(),
+            acquired,
+            changes,
+        })
     }
 }
 
