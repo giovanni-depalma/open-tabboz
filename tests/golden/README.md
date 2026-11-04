@@ -36,3 +36,59 @@ Checked by:
 The reference demo output for seed `42`, stream `54` is also asserted
 directly in the Rust and Python tests, so the vectors are anchored to the
 published algorithm and not only to this project's implementation.
+
+## Trajectory files
+
+Every other `*.json` file in this directory is a **golden trajectory**: one
+episode of a fixture scenario, replayed step by step. The fixture scenarios
+live in [`scenarios/`](scenarios/). They are test data, not game content, so
+they are not in the top-level `scenarios/` directory. They are checked
+against the JSON Schema like every other scenario, but they are not
+balanced. Several golden files may share one fixture.
+
+| Key             | Content |
+|-----------------|---------|
+| `format`        | Always `1`. Readers reject any other value. |
+| `scenario_path` | The scenario to load, relative to this directory. |
+| `seed`          | The `reset` seed, as a decimal string. |
+| `actions`       | The action indices passed to `step`, in order. |
+| `initial`       | `state` (the serialized `GameState` after `reset`) and `action_mask`. |
+| `expected`      | One entry per action: the serialized `StepResult` (`observation`, `acquired`, `changes`, `events`, `reward`, `terminated`, `truncated`, `outcome`) plus the new `state` and `action_mask`. |
+
+The first four keys are the **inputs**, written by hand. `initial` and
+`expected` are **generated** from the engine. Every recorded value must be
+reproduced exactly; that includes `reward`, which is compared without any
+tolerance. The `state` includes the PRNG state (`rng`), so a difference in
+the number of draws is caught even on steps where no event fires.
+
+Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
+
+- replays every file (`golden_trajectories_replay`) and reports the first
+  difference, for example
+  `market_victory.json: step 8 (action 0): reward: expected 6.0, got 1.0`;
+- checks that the list of embedded files matches this directory
+  (`golden_list_matches_directory`);
+- checks that the set as a whole covers fired events, clamping, prices,
+  passive effects, victory, failure, a dead end, and truncation
+  (`golden_set_covers_engine_features`).
+
+The replay code is in `crates/tabboz-core/tests/support/golden.rs`. It
+embeds the files with `include_str!` and does no I/O, so other test targets
+can include it with `#[path]`.
+
+### Adding or regenerating a trajectory
+
+1. To add a trajectory, write a file that contains only the input keys,
+   then add it to the `GOLDEN` list in `support/golden.rs`.
+2. Regenerate `initial` and `expected`:
+
+   ```bash
+   TABBOZ_BLESS=1 cargo test -p tabboz-core --test golden -- --ignored bless
+   ```
+
+   Without `TABBOZ_BLESS=1` the command fails instead of writing anything.
+   A plain `cargo test` never writes files.
+3. Check the new values by hand against *Step order* in
+   [`docs/scenario-format.md`](../../docs/scenario-format.md).
+4. Commit the regenerated files in a dedicated commit. Its message must
+   explain why the trajectories changed.
