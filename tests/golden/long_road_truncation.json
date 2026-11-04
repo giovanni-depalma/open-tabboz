@@ -1,7 +1,7 @@
 {
   "format": 1,
   "scenario_path": "scenarios/long_road.json",
-  "seed": "42",
+  "seed": "2",
   "actions": [0,0,1,0,0,1,0,0],
   "initial": {
     "action_mask": [
@@ -12,7 +12,7 @@
       "items": [],
       "rng": {
         "inc": "000000000000006d",
-        "state": "185706b82c2e03f8"
+        "state": "4b88dfa434d224f0"
       },
       "stats": [
         0,
@@ -47,24 +47,55 @@
             "kind": "action"
           },
           "stat": 1
+        },
+        {
+          "after": 3,
+          "before": 1,
+          "delta": 2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 0
+        },
+        {
+          "after": 6,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "id": "shortcut",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "milestone",
+          "index": 1,
+          "text": "A milestone marks the halfway point."
+        }
+      ],
       "observation": [
-        1,
-        5
+        3,
+        6
       ],
       "outcome": "none",
-      "reward": 1.0,
+      "reward": 3.0,
       "state": {
         "items": [],
         "rng": {
           "inc": "000000000000006d",
-          "state": "2b47fed88766bb05"
+          "state": "d282aed743f0f506"
         },
         "stats": [
-          1,
-          5
+          3,
+          6
         ],
         "status": "running",
         "step": 1
@@ -80,8 +111,8 @@
       ],
       "changes": [
         {
-          "after": 2,
-          "before": 1,
+          "after": 4,
+          "before": 3,
           "delta": 1,
           "source": {
             "kind": "action"
@@ -89,8 +120,8 @@
           "stat": 0
         },
         {
-          "after": 4,
-          "before": 5,
+          "after": 5,
+          "before": 6,
           "delta": -1,
           "source": {
             "kind": "action"
@@ -98,14 +129,24 @@
           "stat": 1
         },
         {
-          "after": 4,
-          "before": 2,
+          "after": 5,
+          "before": 4,
           "delta": 2,
           "source": {
             "event": 0,
             "kind": "event"
           },
           "stat": 0
+        },
+        {
+          "after": 6,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
         }
       ],
       "events": [
@@ -113,23 +154,28 @@
           "id": "shortcut",
           "index": 0,
           "text": null
+        },
+        {
+          "id": "milestone",
+          "index": 1,
+          "text": "A milestone marks the halfway point."
         }
       ],
       "observation": [
-        4,
-        4
+        5,
+        6
       ],
       "outcome": "none",
-      "reward": 3.0,
+      "reward": 2.0,
       "state": {
         "items": [],
         "rng": {
           "inc": "000000000000006d",
-          "state": "8b33296d19bf5b4e"
+          "state": "72b1147a2be5370c"
         },
         "stats": [
-          4,
-          4
+          5,
+          6
         ],
         "status": "running",
         "step": 2
@@ -146,17 +192,48 @@
       "changes": [
         {
           "after": 6,
-          "before": 4,
+          "before": 6,
           "delta": 3,
           "source": {
             "kind": "action"
           },
           "stat": 1
+        },
+        {
+          "after": 5,
+          "before": 5,
+          "delta": 2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 0
+        },
+        {
+          "after": 6,
+          "before": 6,
+          "delta": 1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "id": "shortcut",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "milestone",
+          "index": 1,
+          "text": "A milestone marks the halfway point."
+        }
+      ],
       "observation": [
-        4,
+        5,
         6
       ],
       "outcome": "none",
@@ -165,10 +242,10 @@
         "items": [],
         "rng": {
           "inc": "000000000000006d",
-          "state": "f7079824c154bf23"
+          "state": "c08189fe412d5c82"
         },
         "stats": [
-          4,
+          5,
           6
         ],
         "status": "running",
@@ -186,7 +263,7 @@
       "changes": [
         {
           "after": 5,
-          "before": 4,
+          "before": 5,
           "delta": 1,
           "source": {
             "kind": "action"
@@ -201,24 +278,55 @@
             "kind": "action"
           },
           "stat": 1
+        },
+        {
+          "after": 5,
+          "before": 5,
+          "delta": 2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 0
+        },
+        {
+          "after": 6,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "id": "shortcut",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "milestone",
+          "index": 1,
+          "text": "A milestone marks the halfway point."
+        }
+      ],
       "observation": [
         5,
-        5
+        6
       ],
       "outcome": "none",
-      "reward": 1.0,
+      "reward": 0.0,
       "state": {
         "items": [],
         "rng": {
           "inc": "000000000000006d",
-          "state": "ebbf9e97aa16f694"
+          "state": "c033b1b5c41232e8"
         },
         "stats": [
           5,
-          5
+          6
         ],
         "status": "running",
         "step": 4
@@ -243,19 +351,50 @@
           "stat": 0
         },
         {
-          "after": 4,
-          "before": 5,
+          "after": 5,
+          "before": 6,
           "delta": -1,
           "source": {
             "kind": "action"
           },
           "stat": 1
+        },
+        {
+          "after": 5,
+          "before": 5,
+          "delta": 2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 0
+        },
+        {
+          "after": 6,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "id": "shortcut",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "milestone",
+          "index": 1,
+          "text": "A milestone marks the halfway point."
+        }
+      ],
       "observation": [
         5,
-        4
+        6
       ],
       "outcome": "none",
       "reward": 0.0,
@@ -263,11 +402,11 @@
         "items": [],
         "rng": {
           "inc": "000000000000006d",
-          "state": "8303569fbe80c471"
+          "state": "792c1a66b43643be"
         },
         "stats": [
           5,
-          4
+          6
         ],
         "status": "running",
         "step": 5
@@ -284,15 +423,46 @@
       "changes": [
         {
           "after": 6,
-          "before": 4,
+          "before": 6,
           "delta": 3,
           "source": {
             "kind": "action"
           },
           "stat": 1
+        },
+        {
+          "after": 5,
+          "before": 5,
+          "delta": 2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 0
+        },
+        {
+          "after": 6,
+          "before": 6,
+          "delta": 1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "id": "shortcut",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "milestone",
+          "index": 1,
+          "text": "A milestone marks the halfway point."
+        }
+      ],
       "observation": [
         5,
         6
@@ -303,7 +473,7 @@
         "items": [],
         "rng": {
           "inc": "000000000000006d",
-          "state": "beb6d0b73fdb974a"
+          "state": "6e04f55be1f43484"
         },
         "stats": [
           5,
@@ -339,12 +509,28 @@
             "kind": "action"
           },
           "stat": 1
+        },
+        {
+          "after": 6,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "id": "milestone",
+          "index": 1,
+          "text": "A milestone marks the halfway point."
+        }
+      ],
       "observation": [
         5,
-        5
+        6
       ],
       "outcome": "none",
       "reward": 0.0,
@@ -352,11 +538,11 @@
         "items": [],
         "rng": {
           "inc": "000000000000006d",
-          "state": "ed81149f2fb94e6f"
+          "state": "9a2026c2242426ba"
         },
         "stats": [
           5,
-          5
+          6
         ],
         "status": "running",
         "step": 7
@@ -381,19 +567,50 @@
           "stat": 0
         },
         {
-          "after": 4,
-          "before": 5,
+          "after": 5,
+          "before": 6,
           "delta": -1,
           "source": {
             "kind": "action"
           },
           "stat": 1
+        },
+        {
+          "after": 5,
+          "before": 5,
+          "delta": 2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 0
+        },
+        {
+          "after": 6,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "id": "shortcut",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "milestone",
+          "index": 1,
+          "text": "A milestone marks the halfway point."
+        }
+      ],
       "observation": [
         5,
-        4
+        6
       ],
       "outcome": "none",
       "reward": 0.0,
@@ -401,11 +618,11 @@
         "items": [],
         "rng": {
           "inc": "000000000000006d",
-          "state": "0730f84eec16daf0"
+          "state": "49d4b6754aa017e0"
         },
         "stats": [
           5,
-          4
+          6
         ],
         "status": "truncated",
         "step": 8

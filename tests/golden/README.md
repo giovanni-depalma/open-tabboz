@@ -65,12 +65,12 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
 
 - replays every file (`golden_trajectories_replay`) and reports the first
   difference, for example
-  `market_victory.json: step 8 (action 0): reward: expected 6.0, got 1.0`;
+  `market_victory.json: step 11 (action 0): reward: expected 6.75, got 1.75`;
 - checks that the list of embedded files matches this directory
   (`golden_list_matches_directory`);
 - checks that the set as a whole covers fired events, clamping, prices,
-  passive effects, victory, failure, a dead end, and truncation
-  (`golden_set_covers_engine_features`).
+  passive effects scaled by an owned count above one, victory, failure, a
+  dead end, and truncation (`golden_set_covers_engine_features`).
 
 The replay code is in `crates/tabboz-core/tests/support/golden.rs`. It
 embeds the files with `include_str!` and does no I/O, so other test targets
