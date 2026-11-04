@@ -4,8 +4,9 @@
 //! [`GameState`]. It implements *Game state, observation, and action mask*
 //! of `docs/scenario-format.md` and these parts of *Step order*: the check
 //! (step 1), the price, action, per-step, and passive effects (steps 3-6),
-//! the random events (step 7), the step counter (step 8), and truncation
-//! (step 13).
+//! the random events (step 7), the step counter (step 8), the reward
+//! (step 9), termination by failure, victory, or dead end (steps 10-12), and
+//! truncation (step 13).
 //! Legality is decided by the same rules the loader uses. A saved state is
 //! checked against the scenario before it replaces the current one.
 
@@ -13,7 +14,7 @@ mod state;
 mod step;
 
 pub use state::{GameState, Status};
-pub use step::{ChangeSource, FiredEvent, StatChange, StepResult};
+pub use step::{ChangeSource, FiredEvent, Outcome, StatChange, StepResult};
 
 use crate::error::{InvalidActionError, StateError};
 use crate::scenario::Scenario;
@@ -159,10 +160,9 @@ impl SimulationEngine {
     /// when the action is legal in the current state.
     ///
     /// Every entry is `false` when the episode has ended. A running state
-    /// with no legal action is never produced by `reset`; once dead ends
-    /// (*Step order* step 12) are detected, a step will end the episode
-    /// instead of producing one. Until then, or if one is restored, the mask
-    /// is all `false` as well.
+    /// with no legal action is never produced by `reset` or `step` (a step
+    /// that leads to one ends the episode as a dead end, *Step order* step
+    /// 12); if one is restored, the mask is all `false` as well.
     #[must_use]
     pub fn action_mask(&self) -> Vec<bool> {
         self.scenario
@@ -222,9 +222,12 @@ impl SimulationEngine {
     /// exactly once from the PRNG per event, and applies the effects of each
     /// event whose roll succeeds and whose `conditions` hold on the state at
     /// that moment (clamped, like any source). Finally it advances the step
-    /// counter and truncates the episode when the counter reaches
-    /// `max_steps`. Reward and termination (*Step order* steps 9-12) are not
-    /// applied yet.
+    /// counter, computes the reward from the change of each weighted stat
+    /// since the start of the step, and ends the episode, checking in this
+    /// order: any `failure` condition (failure, adds `failure_penalty`), any
+    /// `victory` condition (victory, adds `victory_bonus`), no legal action
+    /// (dead end: failure, adds `failure_penalty`), and the counter reaching
+    /// `max_steps` (truncation).
     ///
     /// # Errors
     ///
@@ -242,6 +245,8 @@ impl SimulationEngine {
         } = &mut self.state;
         let stats = scenario.stats();
         let action = &scenario.actions()[index];
+        // Step 2: the reward measures every change from here on.
+        let snapshot = values.clone();
         let mut changes = Vec::new();
         let mut apply = |effects, scale, source| {
             step::apply(stats, values, effects, scale, source, &mut changes);
@@ -300,15 +305,56 @@ impl SimulationEngine {
         }
         // A running state is below `max_steps`, so this cannot overflow.
         *counter = counter.saturating_add(1);
-        if *counter == scenario.max_steps() {
-            *status = Status::Truncated;
+        let rewards = scenario.reward();
+        let mut reward = step::stat_reward(&snapshot, values, rewards.stat_weights());
+        let current = eval::Values {
+            stats: values,
+            items: owned,
+        };
+        let outcome = termination(scenario, current);
+        let truncated = outcome.is_none() && *counter == scenario.max_steps();
+        match outcome {
+            Some(Outcome::Failure) => {
+                reward += rewards.failure_penalty();
+                *status = Status::Failure;
+            }
+            Some(Outcome::Victory) => {
+                reward += rewards.victory_bonus();
+                *status = Status::Victory;
+            }
+            None if truncated => *status = Status::Truncated,
+            None => {}
         }
         Ok(StepResult {
             observation: self.observation(),
             acquired,
             changes,
             events,
+            reward,
+            terminated: outcome.is_some(),
+            truncated,
+            outcome,
         })
+    }
+}
+
+/// Decides whether the state reached by a step terminates the episode
+/// (*Step order* steps 10-12): a `failure` condition, then a `victory`
+/// condition, then a dead end (no legal action), in that order.
+fn termination(scenario: &Scenario, current: eval::Values<'_>) -> Option<Outcome> {
+    let rules = scenario.termination();
+    if eval::first_holding(rules.failure(), current).is_some() {
+        Some(Outcome::Failure)
+    } else if eval::first_holding(rules.victory(), current).is_some() {
+        Some(Outcome::Victory)
+    } else if scenario
+        .actions()
+        .iter()
+        .any(|action| eval::is_legal(scenario, action, current))
+    {
+        None
+    } else {
+        Some(Outcome::Failure)
     }
 }
 

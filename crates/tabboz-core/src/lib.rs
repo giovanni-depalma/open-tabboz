@@ -14,7 +14,7 @@ mod rng;
 mod scenario;
 
 pub use engine::{
-    ChangeSource, FiredEvent, GameState, SimulationEngine, StatChange, Status, StepResult,
+    ChangeSource, FiredEvent, GameState, Outcome, SimulationEngine, StatChange, Status, StepResult,
 };
 pub use error::{
     InvalidActionError, JsonPath, PathSegment, ScenarioError, ScenarioErrorKind, StateError,
