@@ -281,13 +281,18 @@ impl SimulationEngine {
         // Every event draws exactly once, whether or not it can fire, and
         // its conditions see the effects of the earlier events.
         let mut events = Vec::new();
+        let mut eligible_events = Vec::new();
         for (index, event) in scenario.events().iter().enumerate() {
             let rolled = rng.roll(event.threshold());
             let current = eval::Values {
                 stats: values,
                 items: owned,
             };
-            if rolled && eval::all_hold(event.conditions(), current) {
+            let eligible = eval::all_hold(event.conditions(), current);
+            if eligible {
+                eligible_events.push(index);
+            }
+            if rolled && eligible {
                 step::apply(
                     stats,
                     values,
@@ -330,6 +335,7 @@ impl SimulationEngine {
             acquired,
             changes,
             events,
+            eligible_events,
             reward,
             terminated: outcome.is_some(),
             truncated,

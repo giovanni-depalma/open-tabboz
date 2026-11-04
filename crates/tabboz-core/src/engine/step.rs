@@ -128,6 +128,11 @@ pub struct StepResult {
     pub(crate) acquired: Option<ItemIndex>,
     pub(crate) changes: Vec<StatChange>,
     pub(crate) events: Vec<FiredEvent>,
+    /// Diagnostic for balance tooling; not part of the step result of the
+    /// format spec (*Step order* step 14), so it is not serialized and the
+    /// golden trajectories don't record it.
+    #[serde(skip)]
+    pub(crate) eligible_events: Vec<usize>,
     pub(crate) reward: f64,
     pub(crate) terminated: bool,
     pub(crate) truncated: bool,
@@ -161,6 +166,19 @@ impl StepResult {
     #[must_use]
     pub fn events(&self) -> &[FiredEvent] {
         &self.events
+    }
+
+    /// Returns the positions in [`Scenario::events`](crate::Scenario::events)
+    /// of the events whose `conditions` held when they were rolled (*Step
+    /// order* step 7), in declaration order, whether or not the roll
+    /// succeeded. Every fired event is eligible.
+    ///
+    /// This is a diagnostic for balance tooling (an event's trigger rate
+    /// over the steps where it could fire). It is not part of the
+    /// serialized step result.
+    #[must_use]
+    pub fn eligible_events(&self) -> &[usize] {
+        &self.eligible_events
     }
 
     /// Returns the reward of the step (*Reward* in the format spec): the
@@ -958,6 +976,53 @@ mod tests {
         assert_eq!(e.state().stats(), &[1, 1, 1, 0]);
         let fired: Vec<usize> = result.events().iter().map(FiredEvent::index).collect();
         assert_eq!(fired, vec![0, 1]);
+    }
+
+    #[test]
+    fn eligible_events_ignore_the_roll_and_see_state_at_roll_time() {
+        // `never` is eligible but its roll always fails; `needs_b` becomes
+        // eligible only after `sets_b` fired earlier in the same step;
+        // `forbids_b` is then no longer eligible.
+        let document = event_fixture(
+            5,
+            &json!([
+                { "id": "never", "label": "N", "probability": 0.0, "effects": { "a": 1 } },
+                { "id": "sets_b", "label": "S", "probability": 1.0,
+                  "conditions": [ { "stat": "b", "op": "==", "value": 0 } ],
+                  "effects": { "b": 1 } },
+                { "id": "needs_b", "label": "B", "probability": 1.0,
+                  "conditions": [ { "stat": "b", "op": "==", "value": 1 } ],
+                  "effects": { "c": 1 } },
+                { "id": "forbids_b", "label": "F", "probability": 1.0,
+                  "conditions": [ { "stat": "b", "op": "==", "value": 0 } ],
+                  "effects": { "d": 1 } }
+            ]),
+        );
+        let mut e = engine(&document);
+        let first = e.step(0).expect("rest is legal");
+        assert_eq!(first.eligible_events(), &[0, 1, 2]);
+        let fired: Vec<usize> = first.events().iter().map(FiredEvent::index).collect();
+        assert_eq!(fired, vec![1, 2]);
+        let second = e.step(0).expect("rest is legal");
+        assert_eq!(second.eligible_events(), &[0, 2]);
+    }
+
+    #[test]
+    fn eligible_events_are_not_serialized() {
+        let document = event_fixture(
+            5,
+            &json!([ { "id": "x", "label": "X", "probability": 1.0, "effects": { "a": 1 } } ]),
+        );
+        let result = engine(&document).step(0).expect("rest is legal");
+        assert_eq!(result.eligible_events(), &[0]);
+        let value = serde_json::to_value(&result).expect("serializes");
+        let keys: Vec<&str> = value
+            .as_object()
+            .expect("an object")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert!(!keys.contains(&"eligible_events"), "keys: {keys:?}");
     }
 
     #[test]
