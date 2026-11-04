@@ -1,0 +1,26 @@
+{
+  "schema_version": "1",
+  "id": "golden_dead_end",
+  "name": "Golden fixture: dead end",
+  "description": "Test fixture for the golden trajectories: the episode fails because no action is legal any more.",
+  "locale": "en",
+  "max_steps": 10,
+  "stats": [
+    { "id": "energy", "label": "Energy", "min": 0, "max": 5, "initial": 3 }
+  ],
+  "actions": [
+    {
+      "id": "run",
+      "label": "Run",
+      "requires": [ { "stat": "energy", "op": ">=", "value": 2 } ],
+      "effects": { "energy": -2 }
+    },
+    {
+      "id": "jog",
+      "label": "Jog",
+      "requires": [ { "stat": "energy", "op": ">=", "value": 1 } ],
+      "effects": { "energy": -1 }
+    }
+  ],
+  "reward": { "stat_weights": { "energy": 0.5 }, "failure_penalty": -1.0 }
+}

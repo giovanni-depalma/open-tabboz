@@ -1,0 +1,25 @@
+{
+  "schema_version": "1",
+  "id": "golden_long_road",
+  "name": "Golden fixture: long road",
+  "description": "Test fixture for the golden trajectories: an episode that only ends by reaching max_steps.",
+  "locale": "en",
+  "max_steps": 8,
+  "stats": [
+    { "id": "distance", "label": "Distance", "min": 0, "max": 5, "initial": 0 },
+    { "id": "stamina", "label": "Stamina", "min": 0, "max": 6, "initial": 6 }
+  ],
+  "actions": [
+    { "id": "walk", "label": "Walk", "effects": { "distance": 1, "stamina": -1 } },
+    { "id": "sit", "label": "Sit", "effects": { "stamina": 3 } }
+  ],
+  "events": [
+    {
+      "id": "shortcut",
+      "label": "Shortcut",
+      "probability": 0.5,
+      "effects": { "distance": 2 }
+    }
+  ],
+  "reward": { "stat_weights": { "distance": 1.0 } }
+}

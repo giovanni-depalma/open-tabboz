@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "scenario_path": "scenarios/dead_end.json",
+  "seed": "7",
+  "actions": [0,1],
+  "initial": {
+    "action_mask": [
+      true,
+      true
+    ],
+    "state": {
+      "items": [],
+      "rng": {
+        "inc": "000000000000006d",
+        "state": "0522a486b3bda0d1"
+      },
+      "stats": [
+        3
+      ],
+      "status": "running",
+      "step": 0
+    }
+  },
+  "expected": [
+    {
+      "acquired": null,
+      "action_mask": [
+        false,
+        true
+      ],
+      "changes": [
+        {
+          "after": 1,
+          "before": 3,
+          "delta": -2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        }
+      ],
+      "events": [],
+      "observation": [
+        1
+      ],
+      "outcome": "none",
+      "reward": -1.0,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "0522a486b3bda0d1"
+        },
+        "stats": [
+          1
+        ],
+        "status": "running",
+        "step": 1
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        false,
+        false
+      ],
+      "changes": [
+        {
+          "after": 0,
+          "before": 1,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        }
+      ],
+      "events": [],
+      "observation": [
+        0
+      ],
+      "outcome": "failure",
+      "reward": -1.5,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "0522a486b3bda0d1"
+        },
+        "stats": [
+          0
+        ],
+        "status": "failure",
+        "step": 2
+      },
+      "terminated": true,
+      "truncated": false
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": "1",
+  "id": "golden_market",
+  "name": "Golden fixture: market",
+  "description": "Test fixture for the golden trajectories: prices, passive effects, clamping, victory, and failure taking precedence over victory.",
+  "locale": "en",
+  "max_steps": 30,
+  "stats": [
+    { "id": "coins", "label": "Coins", "min": 0, "max": 100, "initial": 20 },
+    { "id": "comfort", "label": "Comfort", "min": 0, "max": 10, "initial": 8 },
+    { "id": "luck", "label": "Luck", "min": -5, "max": 5, "initial": 0, "observable": false }
+  ],
+  "per_step_effects": { "comfort": -1 },
+  "actions": [
+    { "id": "work", "label": "Work", "effects": { "coins": 15, "comfort": -2 } },
+    { "id": "rest", "label": "Rest", "effects": { "comfort": 4, "luck": 1 } },
+    {
+      "id": "buy_chair",
+      "label": "Buy a chair",
+      "requires": [ { "stat": "coins", "op": ">=", "value": 25 } ],
+      "acquires": "chair"
+    },
+    {
+      "id": "gamble",
+      "label": "Gamble everything",
+      "effects": { "coins": 60, "comfort": -10 }
+    }
+  ],
+  "items": [
+    {
+      "id": "chair",
+      "label": "Chair",
+      "price": { "coins": 25 },
+      "passive_effects": { "comfort": 1 },
+      "max_owned": 2
+    }
+  ],
+  "events": [
+    {
+      "id": "tip",
+      "label": "Tip",
+      "text": "A customer leaves a tip.",
+      "probability": 0.5,
+      "conditions": [ { "stat": "luck", "op": ">=", "value": 0 } ],
+      "effects": { "coins": 5 }
+    }
+  ],
+  "termination": {
+    "failure": [ { "stat": "comfort", "op": "<=", "value": 0 } ],
+    "victory": [ { "stat": "coins", "op": ">=", "value": 70 } ]
+  },
+  "reward": {
+    "stat_weights": { "coins": 0.1, "comfort": 0.25 },
+    "victory_bonus": 5.0,
+    "failure_penalty": -5.0
+  }
+}

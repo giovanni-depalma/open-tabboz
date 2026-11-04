@@ -1,0 +1,417 @@
+{
+  "format": 1,
+  "scenario_path": "scenarios/long_road.json",
+  "seed": "42",
+  "actions": [0,0,1,0,0,1,0,0],
+  "initial": {
+    "action_mask": [
+      true,
+      true
+    ],
+    "state": {
+      "items": [],
+      "rng": {
+        "inc": "000000000000006d",
+        "state": "185706b82c2e03f8"
+      },
+      "stats": [
+        0,
+        6
+      ],
+      "status": "running",
+      "step": 0
+    }
+  },
+  "expected": [
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 1,
+          "before": 0,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 5,
+          "before": 6,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        1,
+        5
+      ],
+      "outcome": "none",
+      "reward": 1.0,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "2b47fed88766bb05"
+        },
+        "stats": [
+          1,
+          5
+        ],
+        "status": "running",
+        "step": 1
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 2,
+          "before": 1,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 4,
+          "before": 5,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 4,
+          "before": 2,
+          "delta": 2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 0
+        }
+      ],
+      "events": [
+        {
+          "id": "shortcut",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "observation": [
+        4,
+        4
+      ],
+      "outcome": "none",
+      "reward": 3.0,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "8b33296d19bf5b4e"
+        },
+        "stats": [
+          4,
+          4
+        ],
+        "status": "running",
+        "step": 2
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 6,
+          "before": 4,
+          "delta": 3,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        4,
+        6
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "f7079824c154bf23"
+        },
+        "stats": [
+          4,
+          6
+        ],
+        "status": "running",
+        "step": 3
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 5,
+          "before": 4,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 5,
+          "before": 6,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        5,
+        5
+      ],
+      "outcome": "none",
+      "reward": 1.0,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "ebbf9e97aa16f694"
+        },
+        "stats": [
+          5,
+          5
+        ],
+        "status": "running",
+        "step": 4
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 5,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 4,
+          "before": 5,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        5,
+        4
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "8303569fbe80c471"
+        },
+        "stats": [
+          5,
+          4
+        ],
+        "status": "running",
+        "step": 5
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 6,
+          "before": 4,
+          "delta": 3,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        5,
+        6
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "beb6d0b73fdb974a"
+        },
+        "stats": [
+          5,
+          6
+        ],
+        "status": "running",
+        "step": 6
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 5,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 5,
+          "before": 6,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        5,
+        5
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "ed81149f2fb94e6f"
+        },
+        "stats": [
+          5,
+          5
+        ],
+        "status": "running",
+        "step": 7
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        false,
+        false
+      ],
+      "changes": [
+        {
+          "after": 5,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 4,
+          "before": 5,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        5,
+        4
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "0730f84eec16daf0"
+        },
+        "stats": [
+          5,
+          4
+        ],
+        "status": "truncated",
+        "step": 8
+      },
+      "terminated": false,
+      "truncated": true
+    }
+  ]
+}
