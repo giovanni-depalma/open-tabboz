@@ -158,9 +158,10 @@ impl SimulationEngine {
     /// when the action is legal in the current state.
     ///
     /// Every entry is `false` when the episode has ended. A running state
-    /// with no legal action is never produced by `reset` or a step (it ends
-    /// the episode as a dead end); if one is restored, the mask is all
-    /// `false` as well.
+    /// with no legal action is never produced by `reset`; once dead ends
+    /// (*Step order* step 12) are detected, a step will end the episode
+    /// instead of producing one. Until then, or if one is restored, the mask
+    /// is all `false` as well.
     #[must_use]
     pub fn action_mask(&self) -> Vec<bool> {
         self.scenario
@@ -217,7 +218,8 @@ impl SimulationEngine {
     /// and the `passive_effects` of every owned item in declaration order
     /// (each multiplied by its owned count), clamping after each source.
     /// It then advances the step counter and truncates the episode when the
-    /// counter reaches `max_steps`.
+    /// counter reaches `max_steps`. Events, reward, and termination
+    /// (*Step order* steps 7 and 9-12) are not applied yet.
     ///
     /// # Errors
     ///
