@@ -175,6 +175,10 @@ fn checks_cover_every_threshold() {
     let random_wins = policy(&report, "random")["wins"].as_u64().expect("count");
     assert_eq!(check(&report, "winnable")["passed"], random_wins > 0);
     assert_eq!(check(&report, "no_dominant_action")["passed"], true);
+    // The random policy loses fast on this fixture: a median of 7 steps is
+    // below 10 % of 90.
+    assert_eq!(check(&report, "not_instant")["passed"], false);
+    assert_eq!(report["passed"], false);
     let theft = check(&report, "event_rate:theft");
     assert_eq!(theft["passed"], true, "{theft}");
 }

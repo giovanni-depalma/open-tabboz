@@ -420,6 +420,8 @@ fn stat_checks(report: &Report) -> Vec<Check> {
 impl Report {
     /// The report as a JSON document. Seeds are decimal strings, as in the
     /// golden files, because a `u64` doesn't fit in a JavaScript number.
+    /// Counts stay plain numbers: they are far below 2^53 in any run that
+    /// finishes.
     #[must_use]
     pub fn to_json(&self) -> Value {
         let policies: Vec<Value> = self
@@ -514,9 +516,14 @@ impl Report {
         // `episodes` is at least 1 (see `run`).
         let last = self.seed.wrapping_add(self.episodes - 1);
         writeln!(out, "### Balance report — `{}`", self.scenario)?;
+        let wrap = if last < self.seed {
+            ", wrapping at 2^64"
+        } else {
+            ""
+        };
         writeln!(
             out,
-            "- Episodes per policy: {} (seeds {}..{last})",
+            "- Episodes per policy: {} (seeds {}..{last}{wrap})",
             self.episodes, self.seed
         )?;
         writeln!(
@@ -619,5 +626,113 @@ impl Report {
             writeln!(out)?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Check, EventTotals, Policy, PolicyReport, Report, StatTotals, checks};
+
+    /// A policy with the given outcomes; every episode lasts `length` steps.
+    fn policy(name: &str, wins: u64, losses: u64, length: u64) -> PolicyReport {
+        PolicyReport {
+            name: name.to_owned(),
+            policy: if name == "random" {
+                Policy::Random
+            } else {
+                Policy::Greedy(0)
+            },
+            wins,
+            losses,
+            truncations: 0,
+            lengths: vec![length; usize::try_from(wins + losses).expect("small")],
+            stats: vec![StatTotals::default()],
+            events: vec![EventTotals::default()],
+        }
+    }
+
+    /// A report on a 10-step scenario with one stat `s` and one event `e`.
+    fn report(random: PolicyReport, greedy: PolicyReport) -> Report {
+        Report {
+            scenario: "fixture".to_owned(),
+            max_steps: 10,
+            stat_ids: vec!["s".to_owned()],
+            event_ids: vec!["e".to_owned()],
+            episodes: random.episodes(),
+            seed: 0,
+            policies: vec![random, greedy],
+            checks: Vec::new(),
+        }
+    }
+
+    fn passed(report: &Report, id: &str) -> bool {
+        checks(report)
+            .into_iter()
+            .find(|c: &Check| c.id == id)
+            .unwrap_or_else(|| panic!("no check {id}"))
+            .passed
+    }
+
+    #[test]
+    fn random_win_rate_must_stay_below_half() {
+        let at_limit = report(policy("random", 1, 1, 5), policy("greedy:a", 0, 2, 5));
+        assert!(!passed(&at_limit, "random_not_trivial"));
+        let below = report(policy("random", 4, 5, 5), policy("greedy:a", 0, 9, 5));
+        assert!(passed(&below, "random_not_trivial"));
+    }
+
+    #[test]
+    fn winnable_needs_one_win_somewhere() {
+        let none = report(policy("random", 0, 2, 5), policy("greedy:a", 0, 2, 5));
+        assert!(!passed(&none, "winnable"));
+        let greedy_only = report(policy("random", 0, 2, 5), policy("greedy:a", 1, 1, 5));
+        assert!(passed(&greedy_only, "winnable"));
+    }
+
+    #[test]
+    fn greedy_win_rate_may_reach_but_not_exceed_ninety_percent() {
+        let at_limit = report(policy("random", 0, 10, 5), policy("greedy:a", 9, 1, 5));
+        assert!(passed(&at_limit, "no_dominant_action"));
+        let above = report(policy("random", 0, 10, 5), policy("greedy:a", 10, 0, 5));
+        assert!(!passed(&above, "no_dominant_action"));
+    }
+
+    #[test]
+    fn random_median_must_reach_a_tenth_of_max_steps() {
+        let at_limit = report(policy("random", 0, 2, 1), policy("greedy:a", 0, 2, 1));
+        assert!(passed(&at_limit, "not_instant"));
+        let mut below = at_limit.clone();
+        below.policies[0].lengths = vec![0, 1];
+        assert!(!passed(&below, "not_instant"), "median 0.5 < 1.0");
+    }
+
+    #[test]
+    fn event_rate_range_is_inclusive_and_needs_eligible_steps() {
+        let mut r = report(policy("random", 0, 2, 5), policy("greedy:a", 0, 2, 5));
+        let cases = [
+            (0, 0, false),
+            (0, 100, false),
+            (1, 100, true),
+            (2, 5, true),
+            (41, 100, false),
+        ];
+        for (fired, eligible, expected) in cases {
+            r.policies[0].events[0] = EventTotals { eligible, fired };
+            assert_eq!(passed(&r, "event_rate:e"), expected, "{fired}/{eligible}");
+        }
+    }
+
+    #[test]
+    fn stat_may_be_pinned_on_at_most_eighty_percent_of_steps() {
+        // 2 episodes of 5 steps: 10 random steps.
+        let mut r = report(policy("random", 0, 2, 5), policy("greedy:a", 0, 2, 5));
+        r.policies[0].stats[0] = StatTotals {
+            final_sum: 0,
+            pinned_min: 5,
+            pinned_max: 3,
+        };
+        assert!(passed(&r, "stat_not_pinned:s"), "8 of 10 steps");
+        r.policies[0].stats[0].pinned_max = 4;
+        assert!(!passed(&r, "stat_not_pinned:s"), "9 of 10 steps");
     }
 }
