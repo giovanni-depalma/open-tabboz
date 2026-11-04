@@ -1,8 +1,42 @@
 //! The result of a step and the helper that applies one effect source.
 
-use serde::Serialize;
+use serde::{Serialize, Serializer};
 
 use crate::scenario::{EventId, ItemIndex, Stat, StatIndex, StatMap};
+
+/// How a terminated episode ended (*Step order* steps 10-12 in
+/// `docs/scenario-format.md`).
+///
+/// A failure condition and a dead end share [`Outcome::Failure`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Outcome {
+    /// A `victory` condition held (step 11).
+    Victory,
+    /// A `failure` condition held (step 10), or no action was legal in the
+    /// new state (step 12).
+    Failure,
+}
+
+/// Serializes an optional outcome as the spec's `"none"`, `"victory"`, or
+/// `"failure"`.
+///
+/// The signature, with the field taken by reference, is imposed by serde's
+/// `serialize_with`.
+#[allow(
+    clippy::ref_option,
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde's serialize_with passes the field by reference"
+)]
+fn serialize_outcome<S: Serializer>(
+    outcome: &Option<Outcome>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    match outcome {
+        Some(outcome) => outcome.serialize(serializer),
+        None => serializer.serialize_str("none"),
+    }
+}
 
 /// Where a [`StatChange`] comes from, following *Step order* in
 /// `docs/scenario-format.md`.
@@ -88,12 +122,17 @@ pub struct StatChange {
 /// What a successful [`SimulationEngine::step`](crate::SimulationEngine::step)
 /// returns. The new state itself is read through
 /// [`SimulationEngine::state`](crate::SimulationEngine::state).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct StepResult {
     pub(crate) observation: Vec<i64>,
     pub(crate) acquired: Option<ItemIndex>,
     pub(crate) changes: Vec<StatChange>,
     pub(crate) events: Vec<FiredEvent>,
+    pub(crate) reward: f64,
+    pub(crate) terminated: bool,
+    pub(crate) truncated: bool,
+    #[serde(serialize_with = "serialize_outcome")]
+    pub(crate) outcome: Option<Outcome>,
 }
 
 impl StepResult {
@@ -122,6 +161,35 @@ impl StepResult {
     #[must_use]
     pub fn events(&self) -> &[FiredEvent] {
         &self.events
+    }
+
+    /// Returns the reward of the step (*Reward* in the format spec): the
+    /// weighted stat changes plus `victory_bonus` or `failure_penalty` when
+    /// the step terminates the episode.
+    #[must_use]
+    pub fn reward(&self) -> f64 {
+        self.reward
+    }
+
+    /// Returns `true` when the step ended the episode in victory or failure.
+    /// Never `true` together with [`truncated`](Self::truncated).
+    #[must_use]
+    pub fn terminated(&self) -> bool {
+        self.terminated
+    }
+
+    /// Returns `true` when the step reached `max_steps` without terminating
+    /// the episode.
+    #[must_use]
+    pub fn truncated(&self) -> bool {
+        self.truncated
+    }
+
+    /// Returns how the episode ended, or `None` when it goes on or was
+    /// truncated. Serialized as `"none"`, `"victory"`, or `"failure"`.
+    #[must_use]
+    pub fn outcome(&self) -> Option<Outcome> {
+        self.outcome
     }
 }
 
@@ -158,11 +226,35 @@ pub(crate) fn apply(
     }
 }
 
+/// Returns the stat part of the reward (*Reward* steps 1-2 in the format
+/// spec): starting from `+0.0`, adds `weight * Δs` for each weighted stat in
+/// stat declaration order, where `Δs` is its value in `values` minus its
+/// value in `snapshot`.
+///
+/// Each term is a separate multiply and add: Rust never contracts them into
+/// a fused multiply-add, so native and WASM results are bit-identical.
+pub(crate) fn stat_reward(snapshot: &[i64], values: &[i64], weights: &StatMap<f64>) -> f64 {
+    let mut reward = 0.0;
+    for &(stat, weight) in weights.entries() {
+        let index = stat.get();
+        // Stat values are bounded by ±(2^53-1), so the difference cannot
+        // overflow; saturating keeps it panic-free.
+        let delta = values[index].saturating_sub(snapshot[index]);
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "the spec converts Δs to the nearest double, ties to even, as `as f64` does"
+        )]
+        let delta = delta as f64;
+        reward += weight * delta;
+    }
+    reward
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::{Value, json};
 
-    use super::{ChangeSource, FiredEvent, StatChange};
+    use super::{ChangeSource, FiredEvent, Outcome, StatChange, StepResult};
     use crate::scenario::{item_index, stat_index};
     use crate::{GameState, InvalidActionError, Scenario, SimulationEngine, Status};
 
@@ -499,9 +591,11 @@ mod tests {
         let mut document = fixture();
         document["max_steps"] = json!(2);
         let mut e = engine(&document);
-        e.step(0).expect("first step");
+        let first = e.step(0).expect("first step");
         assert_eq!(e.state().status(), Status::Running);
-        e.step(0).expect("second step");
+        assert!(!first.truncated());
+        let second = e.step(0).expect("second step");
+        assert_ending(&second, 0.0, false, true, None);
         assert_eq!(e.state().step(), 2);
         assert_eq!(e.state().status(), Status::Truncated);
         assert_eq!(e.action_mask(), vec![false; 4]);
@@ -519,6 +613,223 @@ mod tests {
         let before = e.clone();
         assert_eq!(e.step(0), Err(InvalidActionError::EpisodeEnded));
         assert_eq!(e, before);
+    }
+
+    /// [`fixture`] with termination and reward: failure when `hp <= 0`,
+    /// victory when `gold >= 50`, and `boost` changing `hp` by -5 and `gold`
+    /// by +5.
+    fn ending_fixture() -> Value {
+        let mut document = fixture();
+        document["max_steps"] = json!(10);
+        document["actions"][2]["effects"] = json!({ "hp": -5, "gold": 5 });
+        document["termination"] = json!({
+            "failure": [ { "stat": "hp", "op": "<=", "value": 0 } ],
+            "victory": [ { "stat": "gold", "op": ">=", "value": 50 } ]
+        });
+        document["reward"] = json!({
+            "stat_weights": { "hp": 1.0, "gold": 0.5 },
+            "victory_bonus": 10.0,
+            "failure_penalty": -20.0
+        });
+        document
+    }
+
+    /// Asserts the end-of-step flags and the reward, bit for bit.
+    fn assert_ending(
+        result: &StepResult,
+        reward: f64,
+        terminated: bool,
+        truncated: bool,
+        outcome: Option<Outcome>,
+    ) {
+        assert_eq!(result.reward().to_bits(), reward.to_bits(), "{result:?}");
+        assert_eq!(result.terminated(), terminated, "terminated");
+        assert_eq!(result.truncated(), truncated, "truncated");
+        assert_eq!(result.outcome(), outcome, "outcome");
+    }
+
+    #[test]
+    fn running_step_has_no_ending() {
+        let mut e = engine(&ending_fixture());
+        let result = e.step(0).expect("rest is legal");
+        assert_ending(&result, 0.0, false, false, None);
+        assert_eq!(e.state().status(), Status::Running);
+    }
+
+    #[test]
+    fn failure_wins_over_victory() {
+        // hp 1 -> 0 (clamped, Δ -1) and gold 49 -> 54 (Δ +5): both hold.
+        let mut e = engine_at(&ending_fixture(), &[1, 49]);
+        let result = e.step(2).expect("boost is legal");
+        assert_ending(
+            &result,
+            -1.0 + 2.5 - 20.0,
+            true,
+            false,
+            Some(Outcome::Failure),
+        );
+        assert_eq!(e.state().status(), Status::Failure);
+        assert_eq!(e.action_mask(), vec![false; 4]);
+    }
+
+    #[test]
+    fn victory_terminates_with_bonus() {
+        let mut e = engine_at(&ending_fixture(), &[9, 45]);
+        let result = e.step(2).expect("boost is legal");
+        assert_ending(
+            &result,
+            -5.0 + 2.5 + 10.0,
+            true,
+            false,
+            Some(Outcome::Victory),
+        );
+        assert_eq!(e.state().status(), Status::Victory);
+        assert_eq!(e.action_mask(), vec![false; 4]);
+    }
+
+    #[test]
+    fn victory_wins_over_dead_end() {
+        // Every action needs hp >= 6; boost leaves 4 but reaches gold 50.
+        let mut document = ending_fixture();
+        for action in document["actions"].as_array_mut().expect("array") {
+            action["requires"] = json!([ { "stat": "hp", "op": ">=", "value": 6 } ]);
+        }
+        // Loader rule 7: the initial state must have a legal action.
+        document["stats"][0]["initial"] = json!(9);
+        document["stats"][1]["initial"] = json!(45);
+        let mut e = engine(&document);
+        let result = e.step(2).expect("boost is legal");
+        assert_eq!(result.outcome(), Some(Outcome::Victory));
+        assert_eq!(e.state().status(), Status::Victory);
+    }
+
+    /// A single `rest` action that needs `hp > 0`, with `hp` dropping by
+    /// one each step from 2: the second step is a dead end.
+    fn dead_end_fixture(max_steps: u64) -> Value {
+        json!({
+            "schema_version": "1", "id": "dead_end", "name": "Dead end", "locale": "en",
+            "max_steps": max_steps,
+            "stats": [ { "id": "hp", "label": "Hp", "min": 0, "max": 10, "initial": 2 } ],
+            "actions": [ { "id": "rest", "label": "Rest",
+                           "requires": [ { "stat": "hp", "op": ">", "value": 0 } ] } ],
+            "per_step_effects": { "hp": -1 },
+            "reward": { "stat_weights": { "hp": 2.0 }, "victory_bonus": 100.0,
+                        "failure_penalty": -7.0 }
+        })
+    }
+
+    #[test]
+    fn dead_end_is_failure() {
+        let mut e = engine(&dead_end_fixture(10));
+        let first = e.step(0).expect("rest is legal");
+        assert_ending(&first, -2.0, false, false, None);
+        let second = e.step(0).expect("rest is still legal");
+        assert_ending(&second, -2.0 - 7.0, true, false, Some(Outcome::Failure));
+        assert_eq!(e.state().status(), Status::Failure);
+    }
+
+    #[test]
+    fn dead_end_at_max_steps_is_failure_not_truncation() {
+        let mut e = engine(&dead_end_fixture(2));
+        e.step(0).expect("rest is legal");
+        let result = e.step(0).expect("rest is still legal");
+        assert_eq!(e.state().step(), 2);
+        assert_ending(&result, -2.0 - 7.0, true, false, Some(Outcome::Failure));
+        assert_eq!(e.state().status(), Status::Failure);
+    }
+
+    #[test]
+    fn termination_wins_over_truncation() {
+        let mut document = ending_fixture();
+        document["max_steps"] = json!(1);
+        let mut e = engine_at(&document, &[9, 45]);
+        let result = e.step(2).expect("boost is legal");
+        assert_eq!(e.state().step(), 1);
+        assert_ending(
+            &result,
+            -5.0 + 2.5 + 10.0,
+            true,
+            false,
+            Some(Outcome::Victory),
+        );
+        assert_eq!(e.state().status(), Status::Victory);
+    }
+
+    #[test]
+    fn truncation_adds_stat_reward_only() {
+        let mut document = ending_fixture();
+        document["max_steps"] = json!(2);
+        document["per_step_effects"] = json!({ "gold": 2 });
+        let mut e = engine(&document);
+        let first = e.step(0).expect("rest is legal");
+        assert_ending(&first, 1.0, false, false, None);
+        let second = e.step(0).expect("rest is legal");
+        assert_ending(&second, 1.0, false, true, None);
+        assert_eq!(e.state().status(), Status::Truncated);
+    }
+
+    #[test]
+    fn reward_uses_clamped_deltas_including_price() {
+        // Buy: gold 20 -> 15 (price), hp 10 stays 10 (passive clamped).
+        let mut document = ending_fixture();
+        document["reward"]["stat_weights"] = json!({ "hp": 3.0, "gold": -0.1 });
+        let mut e = engine_at(&document, &[10, 20]);
+        let result = e.step(1).expect("buy is legal");
+        assert_eq!(e.state().stats(), &[10, 15]);
+        assert_ending(&result, 0.0 + 3.0 * 0.0 + -0.1 * -5.0, false, false, None);
+    }
+
+    #[test]
+    fn reward_sums_in_stat_declaration_order() {
+        // (0.1 + 0.2) + 0.3 differs from (0.3 + 0.2) + 0.1 in the last bit,
+        // so only declaration order gives this value; `d` has no weight.
+        let mut document = event_fixture(5, &json!([]));
+        document["per_step_effects"] = json!({ "a": 1, "b": 1, "c": 1, "d": 1 });
+        document["reward"] = json!({ "stat_weights": { "c": 0.3, "b": 0.2, "a": 0.1 } });
+        let mut e = engine(&document);
+        let result = e.step(0).expect("rest is legal");
+        let expected = 0.1_f64 + 0.2 + 0.3;
+        assert_ne!(expected.to_bits(), (0.3 + 0.2 + 0.1_f64).to_bits());
+        assert_ending(&result, expected, false, false, None);
+    }
+
+    #[test]
+    fn reward_is_positive_zero() {
+        // -1.0 * 0.0 is -0.0, but the sum starts at +0.0.
+        let mut document = ending_fixture();
+        document["reward"]["stat_weights"] = json!({ "hp": -1.0 });
+        let mut e = engine(&document);
+        let result = e.step(0).expect("rest is legal");
+        assert_eq!(result.reward().to_bits(), 0.0_f64.to_bits());
+    }
+
+    #[test]
+    fn step_after_termination_errors() {
+        for (start, status) in [([1, 20], Status::Failure), ([9, 45], Status::Victory)] {
+            let mut e = engine_at(&ending_fixture(), &start);
+            e.step(2).expect("boost is legal");
+            assert_eq!(e.state().status(), status);
+            let before = e.clone();
+            assert_eq!(e.step(0), Err(InvalidActionError::EpisodeEnded));
+            assert_eq!(e, before);
+        }
+    }
+
+    #[test]
+    fn outcome_serializes_as_documented() {
+        let mut e = engine_at(&ending_fixture(), &[9, 45]);
+        let running = serde_json::to_value(e.clone().step(0).expect("legal")).expect("ok");
+        assert_eq!(running["outcome"], json!("none"));
+        assert_eq!(running["terminated"], json!(false));
+        let won = serde_json::to_value(e.step(2).expect("legal")).expect("ok");
+        assert_eq!(won["outcome"], json!("victory"));
+        assert_eq!(won["reward"], json!(7.5));
+        assert_eq!(won["terminated"], json!(true));
+        assert_eq!(won["truncated"], json!(false));
+        assert_eq!(
+            serde_json::to_value(Outcome::Failure).expect("ok"),
+            json!("failure")
+        );
     }
 
     /// Four counter stats `a`-`d`, the given events, and a single `rest`
