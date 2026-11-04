@@ -107,9 +107,9 @@ jobs:
       - run: pip install "check-jsonschema>=0.39,<1.0"
       - run: check-jsonschema --check-metaschema schemas/scenario.schema.json
       # `nullglob` lets the step pass while `scenarios/` does not exist yet.
-      - name: Validate examples and scenarios
+      - name: Validate examples, golden fixtures, and scenarios
         run: |
           shopt -s nullglob
           check-jsonschema --schemafile schemas/scenario.schema.json \
-            schemas/examples/*.json scenarios/*.json
+            schemas/examples/*.json tests/golden/scenarios/*.json scenarios/*.json
       - run: scripts/check_schema_coverage.sh
