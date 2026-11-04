@@ -14,6 +14,9 @@ mod json;
 mod model;
 mod validate;
 
+pub(crate) use model::item_index;
+#[cfg(test)]
+pub(crate) use model::stat_index;
 pub use model::{
     Action, ActionId, Condition, Effects, EventId, Item, ItemId, ItemIndex, Op, RandomEvent,
     Reward, Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject, Termination,
