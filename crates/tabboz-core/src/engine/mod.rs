@@ -2,9 +2,10 @@
 //!
 //! [`SimulationEngine`] owns a validated [`Scenario`] and the current
 //! [`GameState`]. It implements *Game state, observation, and action mask*
-//! of `docs/scenario-format.md` and the deterministic part of *Step order*:
-//! the check (step 1), the price, action, per-step, and passive effects
-//! (steps 3-6), the step counter (step 8), and truncation (step 13).
+//! of `docs/scenario-format.md` and these parts of *Step order*: the check
+//! (step 1), the price, action, per-step, and passive effects (steps 3-6),
+//! the random events (step 7), the step counter (step 8), and truncation
+//! (step 13).
 //! Legality is decided by the same rules the loader uses. A saved state is
 //! checked against the scenario before it replaces the current one.
 
@@ -12,7 +13,7 @@ mod state;
 mod step;
 
 pub use state::{GameState, Status};
-pub use step::{ChangeSource, StatChange, StepResult};
+pub use step::{ChangeSource, FiredEvent, StatChange, StepResult};
 
 use crate::error::{InvalidActionError, StateError};
 use crate::scenario::Scenario;
@@ -217,9 +218,13 @@ impl SimulationEngine {
     /// `acquires`, then applies the action's `effects`, `per_step_effects`,
     /// and the `passive_effects` of every owned item in declaration order
     /// (each multiplied by its owned count), clamping after each source.
-    /// It then advances the step counter and truncates the episode when the
-    /// counter reaches `max_steps`. Events, reward, and termination
-    /// (*Step order* steps 7 and 9-12) are not applied yet.
+    /// It then rolls every random event in declaration order, drawing
+    /// exactly once from the PRNG per event, and applies the effects of each
+    /// event whose roll succeeds and whose `conditions` hold on the state at
+    /// that moment (clamped, like any source). Finally it advances the step
+    /// counter and truncates the episode when the counter reaches
+    /// `max_steps`. Reward and termination (*Step order* steps 9-12) are not
+    /// applied yet.
     ///
     /// # Errors
     ///
@@ -233,7 +238,7 @@ impl SimulationEngine {
             items: owned,
             step: counter,
             status,
-            ..
+            rng,
         } = &mut self.state;
         let stats = scenario.stats();
         let action = &scenario.actions()[index];
@@ -268,6 +273,31 @@ impl SimulationEngine {
                 );
             }
         }
+        // Every event draws exactly once, whether or not it can fire, and
+        // its conditions see the effects of the earlier events.
+        let mut events = Vec::new();
+        for (index, event) in scenario.events().iter().enumerate() {
+            let rolled = rng.roll(event.threshold());
+            let current = eval::Values {
+                stats: values,
+                items: owned,
+            };
+            if rolled && eval::all_hold(event.conditions(), current) {
+                step::apply(
+                    stats,
+                    values,
+                    event.effects(),
+                    1,
+                    ChangeSource::Event { event: index },
+                    &mut changes,
+                );
+                events.push(FiredEvent {
+                    index,
+                    id: event.id().clone(),
+                    text: event.text().map(str::to_owned),
+                });
+            }
+        }
         // A running state is below `max_steps`, so this cannot overflow.
         *counter = counter.saturating_add(1);
         if *counter == scenario.max_steps() {
@@ -277,6 +307,7 @@ impl SimulationEngine {
             observation: self.observation(),
             acquired,
             changes,
+            events,
         })
     }
 }

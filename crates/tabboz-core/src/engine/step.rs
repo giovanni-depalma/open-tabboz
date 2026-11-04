@@ -2,7 +2,7 @@
 
 use serde::Serialize;
 
-use crate::scenario::{ItemIndex, Stat, StatIndex, StatMap};
+use crate::scenario::{EventId, ItemIndex, Stat, StatIndex, StatMap};
 
 /// Where a [`StatChange`] comes from, following *Step order* in
 /// `docs/scenario-format.md`.
@@ -25,6 +25,42 @@ pub enum ChangeSource {
         /// The owned item.
         item: ItemIndex,
     },
+    /// The `effects` of a random event that fired (step 7).
+    Event {
+        /// The position of the event in
+        /// [`Scenario::events`](crate::Scenario::events).
+        event: usize,
+    },
+}
+
+/// A random event that fired during a step (*Step order*, step 7).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct FiredEvent {
+    pub(crate) index: usize,
+    pub(crate) id: EventId,
+    pub(crate) text: Option<String>,
+}
+
+impl FiredEvent {
+    /// Returns the position of the event in
+    /// [`Scenario::events`](crate::Scenario::events).
+    #[must_use]
+    pub fn index(&self) -> usize {
+        self.index
+    }
+
+    /// Returns the event id.
+    #[must_use]
+    pub fn id(&self) -> &EventId {
+        &self.id
+    }
+
+    /// Returns the narrative shown when the event fires, if the scenario
+    /// declares one.
+    #[must_use]
+    pub fn text(&self) -> Option<&str> {
+        self.text.as_deref()
+    }
 }
 
 /// One effect entry applied to one stat during a step.
@@ -57,6 +93,7 @@ pub struct StepResult {
     pub(crate) observation: Vec<i64>,
     pub(crate) acquired: Option<ItemIndex>,
     pub(crate) changes: Vec<StatChange>,
+    pub(crate) events: Vec<FiredEvent>,
 }
 
 impl StepResult {
@@ -79,6 +116,12 @@ impl StepResult {
     #[must_use]
     pub fn changes(&self) -> &[StatChange] {
         &self.changes
+    }
+
+    /// Returns the random events that fired, in declaration order.
+    #[must_use]
+    pub fn events(&self) -> &[FiredEvent] {
+        &self.events
     }
 }
 
@@ -119,7 +162,7 @@ pub(crate) fn apply(
 mod tests {
     use serde_json::{Value, json};
 
-    use super::{ChangeSource, StatChange};
+    use super::{ChangeSource, FiredEvent, StatChange};
     use crate::scenario::{item_index, stat_index};
     use crate::{GameState, InvalidActionError, Scenario, SimulationEngine, Status};
 
@@ -476,6 +519,168 @@ mod tests {
         let before = e.clone();
         assert_eq!(e.step(0), Err(InvalidActionError::EpisodeEnded));
         assert_eq!(e, before);
+    }
+
+    /// A counter stat, a flag stat, and the given events; `rest` only.
+    fn event_fixture(max_steps: u64, events: &Value) -> Value {
+        json!({
+            "schema_version": "1", "id": "events", "name": "Events", "locale": "en",
+            "max_steps": max_steps,
+            "stats": [
+                { "id": "a", "label": "A", "min": 0, "max": 1_000_000, "initial": 0 },
+                { "id": "b", "label": "B", "min": 0, "max": 1_000_000, "initial": 0 },
+                { "id": "c", "label": "C", "min": 0, "max": 1_000_000, "initial": 0 },
+                { "id": "d", "label": "D", "min": 0, "max": 1_000_000, "initial": 0 }
+            ],
+            "actions": [ { "id": "rest", "label": "Rest" } ],
+            "events": events
+        })
+    }
+
+    #[test]
+    fn probability_edges() {
+        let document = event_fixture(
+            200,
+            &json!([
+                { "id": "never", "label": "Never", "probability": 0.0, "effects": { "a": 1 } },
+                { "id": "always", "label": "Always", "probability": 1.0, "effects": { "b": 1 } },
+                { "id": "blocked", "label": "Blocked", "probability": 1.0,
+                  "conditions": [ { "stat": "a", "op": ">", "value": 0 } ],
+                  "effects": { "c": 1 } }
+            ]),
+        );
+        let mut e = engine(&document);
+        e.reset(5);
+        for _ in 0..200 {
+            let result = e.step(0).expect("rest is legal");
+            assert_eq!(result.events().len(), 1);
+            assert_eq!(result.events()[0].index(), 1);
+        }
+        assert_eq!(e.state().stats(), &[0, 200, 0, 0]);
+    }
+
+    #[test]
+    fn every_event_draws_once_per_step() {
+        let document = event_fixture(
+            10,
+            &json!([
+                { "id": "zero", "label": "Zero", "probability": 0.0, "effects": { "a": 1 } },
+                { "id": "one", "label": "One", "probability": 1.0, "effects": { "a": 1 } },
+                { "id": "blocked", "label": "Blocked", "probability": 0.5,
+                  "conditions": [ { "item": "none", "op": ">", "value": 0 } ],
+                  "effects": { "a": 1 } }
+            ]),
+        );
+        let mut document = document;
+        document["items"] = json!([ { "id": "none", "label": "None" } ]);
+        let mut e = engine(&document);
+        e.reset(11);
+        let mut expected = crate::Rng::new(11);
+        for _ in 0..4 {
+            e.step(0).expect("rest is legal");
+            for _ in 0..3 {
+                expected.next_u32();
+            }
+            assert_eq!(e.state().rng(), &expected);
+        }
+    }
+
+    #[test]
+    fn empirical_rate_matches_probability() {
+        const ROLLS: u64 = 100_000;
+        let probabilities = [0.1, 0.25, 0.5, 0.9];
+        let events: Vec<Value> = ["a", "b", "c", "d"]
+            .iter()
+            .zip(probabilities)
+            .map(|(stat, p)| {
+                json!({ "id": format!("e_{stat}"), "label": "E", "probability": p,
+                        "effects": { *stat: 1 } })
+            })
+            .collect();
+        let mut e = engine(&event_fixture(ROLLS, &Value::from(events)));
+        e.reset(2026);
+        for _ in 0..ROLLS {
+            e.step(0).expect("rest is legal");
+        }
+        assert_eq!(e.state().status(), Status::Truncated);
+        for (&count, p) in e.state().stats().iter().zip(probabilities) {
+            let count = f64::from(u32::try_from(count).expect("at most ROLLS"));
+            let rate = count / f64::from(u32::try_from(ROLLS).expect("small"));
+            assert!((rate - p).abs() <= 0.01, "rate {rate} for probability {p}");
+        }
+    }
+
+    #[test]
+    fn conditions_see_state_at_roll_time() {
+        // Per-step effects run before events; the first event sets `b`,
+        // which the second requires and the third forbids.
+        let mut document = event_fixture(
+            5,
+            &json!([
+                { "id": "after_per_step", "label": "P", "probability": 1.0,
+                  "conditions": [ { "stat": "a", "op": "==", "value": 1 } ],
+                  "effects": { "b": 1 } },
+                { "id": "needs_b", "label": "N", "probability": 1.0,
+                  "conditions": [ { "stat": "b", "op": "==", "value": 1 } ],
+                  "effects": { "c": 1 } },
+                { "id": "forbids_b", "label": "F", "probability": 1.0,
+                  "conditions": [ { "stat": "b", "op": "==", "value": 0 } ],
+                  "effects": { "d": 1 } }
+            ]),
+        );
+        document["per_step_effects"] = json!({ "a": 1 });
+        let mut e = engine(&document);
+        let result = e.step(0).expect("rest is legal");
+        assert_eq!(e.state().stats(), &[1, 1, 1, 0]);
+        let fired: Vec<usize> = result.events().iter().map(FiredEvent::index).collect();
+        assert_eq!(fired, vec![0, 1]);
+    }
+
+    #[test]
+    fn event_effects_clamp_and_are_recorded() {
+        let mut document = event_fixture(
+            5,
+            &json!([
+                { "id": "jackpot", "label": "Jackpot", "text": "Lucky!", "probability": 1.0,
+                  "effects": { "a": 2_000_000, "b": -3 } }
+            ]),
+        );
+        document["stats"][1]["initial"] = json!(1);
+        let mut e = engine(&document);
+        let result = e.step(0).expect("rest is legal");
+        assert_eq!(e.state().stats(), &[1_000_000, 0, 0, 0]);
+        let source = ChangeSource::Event { event: 0 };
+        assert_eq!(
+            result.changes(),
+            &[
+                change(source, 0, 2_000_000, 0, 1_000_000),
+                change(source, 1, -3, 1, 0),
+            ]
+        );
+        let fired = &result.events()[0];
+        assert_eq!(fired.index(), 0);
+        assert_eq!(fired.id().as_str(), "jackpot");
+        assert_eq!(fired.text(), Some("Lucky!"));
+    }
+
+    #[test]
+    fn same_seed_same_events() {
+        let document = event_fixture(
+            50,
+            &json!([
+                { "id": "x", "label": "X", "probability": 0.3, "effects": { "a": 1 } },
+                { "id": "y", "label": "Y", "probability": 0.6, "effects": { "b": 1 } }
+            ]),
+        );
+        let run = |seed| {
+            let mut e = engine(&document);
+            e.reset(seed);
+            (0..50)
+                .map(|_| e.step(0).expect("rest is legal").events().to_vec())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(run(99), run(99));
+        assert_ne!(run(99), run(100), "different seeds give different events");
     }
 
     #[test]
