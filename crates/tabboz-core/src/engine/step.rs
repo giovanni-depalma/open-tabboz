@@ -521,7 +521,8 @@ mod tests {
         assert_eq!(e, before);
     }
 
-    /// A counter stat, a flag stat, and the given events; `rest` only.
+    /// Four counter stats `a`-`d`, the given events, and a single `rest`
+    /// action.
     fn event_fixture(max_steps: u64, events: &Value) -> Value {
         json!({
             "schema_version": "1", "id": "events", "name": "Events", "locale": "en",
@@ -555,6 +556,7 @@ mod tests {
             let result = e.step(0).expect("rest is legal");
             assert_eq!(result.events().len(), 1);
             assert_eq!(result.events()[0].index(), 1);
+            assert_eq!(result.events()[0].text(), None, "no `text` declared");
         }
         assert_eq!(e.state().stats(), &[0, 200, 0, 0]);
     }
@@ -606,7 +608,12 @@ mod tests {
         for (&count, p) in e.state().stats().iter().zip(probabilities) {
             let count = f64::from(u32::try_from(count).expect("at most ROLLS"));
             let rate = count / f64::from(u32::try_from(ROLLS).expect("small"));
-            assert!((rate - p).abs() <= 0.01, "rate {rate} for probability {p}");
+            // Within 1 % of `p` (relative), which is stricter than ±0.01
+            // absolute; deterministic because the seed is fixed.
+            assert!(
+                (rate - p).abs() <= 0.01 * p,
+                "rate {rate} for probability {p}"
+            );
         }
     }
 
