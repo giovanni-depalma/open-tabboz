@@ -1,0 +1,32 @@
+{
+  "schema_version": "1",
+  "id": "balance_fixture",
+  "name": "Balance fixture",
+  "description": "Test data for tabboz balance: 90 steps, two actions, one conditional event.",
+  "locale": "en",
+  "max_steps": 90,
+  "stats": [
+    { "id": "clock", "label": "Clock", "min": 0, "max": 90, "initial": 0 },
+    { "id": "health", "label": "Health", "min": 0, "max": 10, "initial": 5 },
+    { "id": "gold", "label": "Gold", "min": 0, "max": 100, "initial": 0 }
+  ],
+  "per_step_effects": { "clock": 1 },
+  "actions": [
+    { "id": "rest", "label": "Rest", "effects": { "health": 1 } },
+    { "id": "work", "label": "Work", "effects": { "health": -2, "gold": 10 } }
+  ],
+  "events": [
+    {
+      "id": "theft",
+      "label": "Theft",
+      "probability": 0.2,
+      "conditions": [ { "stat": "gold", "op": ">=", "value": 10 } ],
+      "effects": { "gold": -10 }
+    }
+  ],
+  "termination": {
+    "failure": [ { "stat": "health", "op": "==", "value": 0 } ],
+    "victory": [ { "stat": "gold", "op": ">=", "value": 100 } ]
+  },
+  "reward": { "stat_weights": { "gold": 0.1 }, "victory_bonus": 10.0, "failure_penalty": -10.0 }
+}
