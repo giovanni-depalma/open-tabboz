@@ -162,10 +162,10 @@ Paste this into the PR description:
 - Schema validation: PASS/FAIL
 - Engine load: PASS/FAIL
 - Semantic checks: N/N passed (list failures)
-- Balance (1000 episodes, seeds 0..999):
-  | Policy | Win % | Loss % | Trunc % | Median len |
-  |--------|-------|--------|---------|------------|
-- Event trigger rates: ...
+- Balance: paste the `tabboz balance` Markdown report below this list
+  (`### Balance report — <id>`: episodes and seeds, the
+  `| Policy | Win % | Loss % | Trunc % | Mean len | Median len |` table,
+  mean final stats, event trigger rates, pinned shares, and the checks)
 - Threshold deviations and justification: ...
 - Balance changes made in this PR: ...
 ```
