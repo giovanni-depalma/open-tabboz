@@ -2,7 +2,7 @@
   "schema_version": "1",
   "id": "golden_long_road",
   "name": "Golden fixture: long road",
-  "description": "Test fixture for the golden trajectories: an episode that only ends by reaching max_steps.",
+  "description": "Test fixture for the golden trajectories: an episode that only ends by reaching max_steps, and an event whose condition sees the effect of an earlier event.",
   "locale": "en",
   "max_steps": 8,
   "stats": [
@@ -19,6 +19,14 @@
       "label": "Shortcut",
       "probability": 0.5,
       "effects": { "distance": 2 }
+    },
+    {
+      "id": "milestone",
+      "label": "Milestone",
+      "text": "A milestone marks the halfway point.",
+      "probability": 1,
+      "conditions": [ { "stat": "distance", "op": ">=", "value": 3 } ],
+      "effects": { "stamina": 1 }
     }
   ],
   "reward": { "stat_weights": { "distance": 1.0 } }
