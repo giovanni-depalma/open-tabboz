@@ -1,0 +1,190 @@
+//! Integration tests for `tabboz validate`.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+/// A valid scenario whose `id` is `{id}`. Tests derive broken variants from it.
+const VALID: &str = r#"{
+  "schema_version": "1",
+  "id": "{id}",
+  "name": "Fixture",
+  "locale": "en",
+  "max_steps": 10,
+  "stats": [
+    { "id": "energy", "label": "Energy", "min": 0, "max": 10, "initial": 5 }
+  ],
+  "actions": [
+    { "id": "wait", "label": "Wait", "effects": { "energy": 1 } }
+  ]
+}"#;
+
+fn valid(id: &str) -> String {
+    VALID.replace("{id}", id)
+}
+
+/// Writes `files` (name, contents) into a fresh directory named after the test
+/// and returns their paths.
+fn write_files(test: &str, files: &[(&str, &str)]) -> Vec<PathBuf> {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("validate")
+        .join(test);
+    if dir.exists() {
+        fs::remove_dir_all(&dir).expect("the previous fixture directory can be removed");
+    }
+    fs::create_dir_all(&dir).expect("the fixture directory can be created");
+    files
+        .iter()
+        .map(|(name, contents)| {
+            let path = dir.join(name);
+            fs::write(&path, contents).expect("the fixture file can be written");
+            path
+        })
+        .collect()
+}
+
+fn validate<P: AsRef<Path>>(files: &[P]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_tabboz"))
+        .arg("validate")
+        .args(files.iter().map(AsRef::as_ref))
+        .output()
+        .expect("the tabboz binary built by cargo must be runnable")
+}
+
+fn stderr(output: &Output) -> String {
+    String::from_utf8(output.stderr.clone()).expect("stderr is UTF-8")
+}
+
+fn stdout(output: &Output) -> String {
+    String::from_utf8(output.stdout.clone()).expect("stdout is UTF-8")
+}
+
+/// Asserts that the command failed with exit code 1 and printed exactly
+/// `expected` (one `<file>: <path>: <message>` line each) on stderr.
+fn assert_errors(output: &Output, file: &Path, expected: &[&str]) {
+    assert_eq!(output.status.code(), Some(1), "stderr: {}", stderr(output));
+    let lines: Vec<String> = expected
+        .iter()
+        .map(|line| format!("{}: {line}", file.display()))
+        .collect();
+    assert_eq!(stderr(output).lines().collect::<Vec<_>>(), lines);
+}
+
+#[test]
+fn validate_accepts_valid_file() {
+    let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/examples");
+    let files = [examples.join("minimal.json"), examples.join("full.json")];
+    let output = validate(&files);
+    assert_eq!(output.status.code(), Some(0), "stderr: {}", stderr(&output));
+    assert_eq!(stderr(&output), "");
+    for file in &files {
+        assert!(
+            stdout(&output).contains(&format!("{}: OK", file.display())),
+            "stdout: {}",
+            stdout(&output)
+        );
+    }
+}
+
+#[test]
+fn validate_reports_schema_error_with_path() {
+    let text = valid("broken")
+        .replace(r#""min": 0"#, r#""min": "zero""#)
+        .replace(r#""label": "Wait", "#, "")
+        .replace(r#""locale": "en""#, r#""locale": 7"#);
+    let files = write_files("schema_error", &[("broken.json", &text)]);
+    let output = validate(&files);
+    let err = stderr(&output);
+    assert_eq!(output.status.code(), Some(1), "stderr: {err}");
+    let paths: Vec<&str> = err
+        .lines()
+        .map(|line| {
+            let rest = line
+                .strip_prefix(&format!("{}: ", files[0].display()))
+                .expect("every line starts with the file name");
+            rest.split(": ").next().expect("every line has a path")
+        })
+        .collect();
+    // Sorted by path, core style (not JSON pointers), one line per error.
+    assert_eq!(paths, ["actions[0].label", "locale", "stats[0].min"]);
+    assert!(
+        err.contains("actions[0].label: missing required field"),
+        "required errors use the child path and the core's message: {err}"
+    );
+}
+
+#[test]
+fn validate_reports_syntax_error() {
+    let files = write_files("syntax", &[("syntax.json", r#"{ "schema_version": "1", "#)]);
+    let output = validate(&files);
+    let err = stderr(&output);
+    assert_eq!(output.status.code(), Some(1), "stderr: {err}");
+    assert_eq!(err.lines().count(), 1, "stderr: {err}");
+    assert!(err.contains(": invalid JSON: "), "stderr: {err}");
+}
+
+#[test]
+fn validate_reports_duplicate_key() {
+    let text = valid("dup").replace(
+        r#""name": "Fixture","#,
+        r#""name": "Fixture", "name": "Again","#,
+    );
+    let files = write_files("duplicate_key", &[("dup.json", &text)]);
+    let output = validate(&files);
+    assert_errors(&output, &files[0], &[r#"name: duplicate key "name""#]);
+}
+
+#[test]
+fn validate_reports_semantic_error() {
+    let text = valid("semantic").replace(r#"{ "energy": 1 }"#, r#"{ "hp": 1 }"#);
+    let files = write_files("semantic", &[("semantic.json", &text)]);
+    let output = validate(&files);
+    assert_errors(
+        &output,
+        &files[0],
+        &[r#"actions[0].effects.hp: unknown stat "hp""#],
+    );
+}
+
+#[test]
+fn validate_rejects_id_not_matching_stem() {
+    let files = write_files("stem", &[("other.json", &valid("fixture"))]);
+    let output = validate(&files);
+    assert_errors(
+        &output,
+        &files[0],
+        &[r#"id: "fixture" does not match the file name "other.json""#],
+    );
+}
+
+#[test]
+fn validate_checks_all_files() {
+    let bad = valid("bad").replace(r#""max_steps": 10"#, r#""max_steps": 0"#);
+    let files = write_files(
+        "all_files",
+        &[("bad.json", &bad), ("good.json", &valid("good"))],
+    );
+    let missing = files[0].with_file_name("missing.json");
+    let output = validate(&[files[0].clone(), missing.clone(), files[1].clone()]);
+    let err = stderr(&output);
+    assert_eq!(output.status.code(), Some(1), "stderr: {err}");
+    assert!(
+        err.contains(&format!("{}: max_steps: ", files[0].display())),
+        "stderr: {err}"
+    );
+    assert!(
+        err.contains(&format!("{}: cannot read file: ", missing.display())),
+        "unreadable files fail too: {err}"
+    );
+    assert!(
+        stdout(&output).contains(&format!("{}: OK", files[1].display())),
+        "files after a failure are still checked: {}",
+        stdout(&output)
+    );
+}
+
+#[test]
+fn validate_without_files_is_a_usage_error() {
+    let output = validate::<&Path>(&[]);
+    assert_eq!(output.status.code(), Some(2), "stderr: {}", stderr(&output));
+}
