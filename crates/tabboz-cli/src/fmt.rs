@@ -1,0 +1,436 @@
+//! `tabboz fmt`: the canonical layout of a scenario file.
+//!
+//! The canonical form is:
+//!
+//! - 2-space indentation and a trailing newline;
+//! - the keys of every schema object in the order of the schema's
+//!   `properties` (the order of the field tables in
+//!   `docs/scenario-format.md`);
+//! - the keys of stat-keyed maps (`per_step_effects`, `effects`, `price`,
+//!   `passive_effects`, `stat_weights`) in stat declaration order;
+//! - strings in UTF-8, escaping only what JSON requires;
+//! - every non-empty object and array expanded, one member per line; empty
+//!   ones written as `{}` and `[]`;
+//! - numbers as `serde_json` writes them: integers unchanged, floats in their
+//!   shortest round-trip form (`0.050` becomes `0.05`, same value).
+//!
+//! Formatting changes layout, never content: arrays keep their order (it is
+//! meaningful for event rolls and action indices), and optional fields are
+//! neither added nor removed.
+//!
+//! `serde_json` is used without `preserve_order` (enabling it would also
+//! change `tabboz-core`'s build through feature unification), so its maps are
+//! sorted alphabetically. The key orders are therefore listed here; a test
+//! checks them against the embedded schema.
+
+use serde_json::{Map, Value};
+
+/// Which kind of value a JSON value is in the scenario schema, so the order
+/// of its keys is known.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Shape {
+    /// The scenario document.
+    Root,
+    /// An element of `stats`.
+    Stat,
+    /// An element of `actions`.
+    Action,
+    /// An element of `items`.
+    Item,
+    /// An element of `events`.
+    Event,
+    /// An element of `requires`, `conditions`, `failure`, or `victory`.
+    Condition,
+    /// The `termination` object.
+    Termination,
+    /// The `reward` object.
+    Reward,
+    /// A map keyed by stat id.
+    StatMap,
+    /// Anything else: no key order is defined.
+    Scalar,
+}
+
+const ROOT_KEYS: &[&str] = &[
+    "schema_version",
+    "id",
+    "name",
+    "description",
+    "locale",
+    "max_steps",
+    "stats",
+    "per_step_effects",
+    "actions",
+    "items",
+    "events",
+    "termination",
+    "reward",
+];
+const STAT_KEYS: &[&str] = &["id", "label", "min", "max", "initial", "observable"];
+const ACTION_KEYS: &[&str] = &[
+    "id",
+    "label",
+    "description",
+    "requires",
+    "acquires",
+    "effects",
+];
+const ITEM_KEYS: &[&str] = &[
+    "id",
+    "label",
+    "description",
+    "price",
+    "passive_effects",
+    "max_owned",
+    "observable",
+];
+const EVENT_KEYS: &[&str] = &[
+    "id",
+    "label",
+    "text",
+    "probability",
+    "conditions",
+    "effects",
+];
+const CONDITION_KEYS: &[&str] = &["stat", "item", "op", "value"];
+const TERMINATION_KEYS: &[&str] = &["failure", "victory"];
+const REWARD_KEYS: &[&str] = &["stat_weights", "victory_bonus", "failure_penalty"];
+
+impl Shape {
+    /// The key order of an object of this shape. Empty for `StatMap` (whose
+    /// order comes from the document) and `Scalar`.
+    fn keys(self) -> &'static [&'static str] {
+        match self {
+            Self::Root => ROOT_KEYS,
+            Self::Stat => STAT_KEYS,
+            Self::Action => ACTION_KEYS,
+            Self::Item => ITEM_KEYS,
+            Self::Event => EVENT_KEYS,
+            Self::Condition => CONDITION_KEYS,
+            Self::Termination => TERMINATION_KEYS,
+            Self::Reward => REWARD_KEYS,
+            Self::StatMap | Self::Scalar => &[],
+        }
+    }
+
+    /// The shape of the value under `key` in an object of this shape. For an
+    /// array, it is the shape of its elements.
+    fn child(self, key: &str) -> Self {
+        match (self, key) {
+            (Self::Root, "stats") => Self::Stat,
+            (Self::Root, "actions") => Self::Action,
+            (Self::Root, "items") => Self::Item,
+            (Self::Root, "events") => Self::Event,
+            (Self::Root, "termination") => Self::Termination,
+            (Self::Root, "reward") => Self::Reward,
+            (Self::Root, "per_step_effects")
+            | (Self::Action | Self::Event, "effects")
+            | (Self::Item, "price" | "passive_effects")
+            | (Self::Reward, "stat_weights") => Self::StatMap,
+            (Self::Action, "requires")
+            | (Self::Event, "conditions")
+            | (Self::Termination, "failure" | "victory") => Self::Condition,
+            _ => Self::Scalar,
+        }
+    }
+}
+
+/// Returns the canonical text of a scenario document.
+///
+/// Meant for documents that passed `validate::load_file`; on any other JSON
+/// value it still returns an equivalent document, with unknown keys sorted
+/// alphabetically after the known ones.
+pub fn canonical(document: &Value) -> String {
+    let stat_ids: Vec<&str> = document
+        .get("stats")
+        .and_then(Value::as_array)
+        .map(|stats| {
+            stats
+                .iter()
+                .filter_map(|stat| stat.get("id").and_then(Value::as_str))
+                .collect()
+        })
+        .unwrap_or_default();
+    let mut writer = Writer {
+        out: String::new(),
+        stat_ids: &stat_ids,
+    };
+    writer.value(document, Shape::Root, 0);
+    writer.out.push('\n');
+    writer.out
+}
+
+struct Writer<'a> {
+    out: String,
+    /// Stat ids in declaration order: the key order of a `StatMap`.
+    stat_ids: &'a [&'a str],
+}
+
+impl Writer<'_> {
+    fn value(&mut self, value: &Value, shape: Shape, depth: usize) {
+        match value {
+            Value::Object(members) if !members.is_empty() => {
+                let keys = self.ordered_keys(members, shape);
+                self.out.push_str("{\n");
+                for (index, key) in keys.iter().enumerate() {
+                    self.indent(depth + 1);
+                    self.out.push_str(&Value::from(*key).to_string());
+                    self.out.push_str(": ");
+                    if let Some(member) = members.get(*key) {
+                        self.value(member, shape.child(key), depth + 1);
+                    }
+                    self.separator(index, keys.len());
+                }
+                self.indent(depth);
+                self.out.push('}');
+            }
+            Value::Array(elements) if !elements.is_empty() => {
+                self.out.push_str("[\n");
+                for (index, element) in elements.iter().enumerate() {
+                    self.indent(depth + 1);
+                    self.value(element, shape, depth + 1);
+                    self.separator(index, elements.len());
+                }
+                self.indent(depth);
+                self.out.push(']');
+            }
+            // Scalars and empty containers. `Value`'s `Display` is compact
+            // JSON and does not escape non-ASCII characters.
+            _ => self.out.push_str(&value.to_string()),
+        }
+    }
+
+    /// The keys of `members`: the known ones of `shape` first, in order, then
+    /// any other key. After validation there are no other keys (the schema
+    /// forbids unknown fields and stat-map keys must be declared stats); they
+    /// are still written rather than dropped, so formatting never loses data.
+    fn ordered_keys<'m>(&self, members: &'m Map<String, Value>, shape: Shape) -> Vec<&'m str> {
+        let known: &[&str] = if shape == Shape::StatMap {
+            self.stat_ids
+        } else {
+            shape.keys()
+        };
+        let mut keys: Vec<&str> = known
+            .iter()
+            .filter_map(|key| members.get_key_value(*key).map(|(key, _)| key.as_str()))
+            .collect();
+        keys.extend(
+            members
+                .keys()
+                .map(String::as_str)
+                .filter(|key| !known.contains(key)),
+        );
+        keys
+    }
+
+    fn separator(&mut self, index: usize, len: usize) {
+        if index + 1 < len {
+            self.out.push(',');
+        }
+        self.out.push('\n');
+    }
+
+    fn indent(&mut self, depth: usize) {
+        for _ in 0..depth {
+            self.out.push_str("  ");
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fmt;
+
+    use serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
+    use serde_json::Value;
+
+    use super::{Shape, canonical};
+    use crate::validate::SCHEMA;
+
+    /// Every object shape and the JSON pointer of its `properties` in the
+    /// schema.
+    const OBJECT_SHAPES: &[(Shape, &str)] = &[
+        (Shape::Root, "/properties"),
+        (Shape::Stat, "/$defs/stat/properties"),
+        (Shape::Action, "/$defs/action/properties"),
+        (Shape::Item, "/$defs/item/properties"),
+        (Shape::Event, "/$defs/event/properties"),
+        (Shape::Condition, "/$defs/condition/properties"),
+        (Shape::Termination, "/$defs/termination/properties"),
+        (Shape::Reward, "/$defs/reward/properties"),
+    ];
+
+    /// A JSON value that keeps object keys in document order.
+    enum Ordered {
+        Object(Vec<(String, Ordered)>),
+        Array,
+        Scalar,
+    }
+
+    impl Ordered {
+        fn pointer(&self, pointer: &str) -> Option<&Self> {
+            pointer
+                .split('/')
+                .skip(1)
+                .try_fold(self, |node, key| match node {
+                    Self::Object(members) => members
+                        .iter()
+                        .find(|(name, _)| name == key)
+                        .map(|(_, value)| value),
+                    Self::Array | Self::Scalar => None,
+                })
+        }
+
+        fn keys(&self) -> Vec<&str> {
+            match self {
+                Self::Object(members) => members.iter().map(|(key, _)| key.as_str()).collect(),
+                Self::Array | Self::Scalar => Vec::new(),
+            }
+        }
+    }
+
+    struct OrderedVisitor;
+
+    impl<'de> Visitor<'de> for OrderedVisitor {
+        type Value = Ordered;
+
+        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.write_str("a JSON value")
+        }
+
+        fn visit_bool<E>(self, _: bool) -> Result<Ordered, E> {
+            Ok(Ordered::Scalar)
+        }
+
+        fn visit_i64<E>(self, _: i64) -> Result<Ordered, E> {
+            Ok(Ordered::Scalar)
+        }
+
+        fn visit_u64<E>(self, _: u64) -> Result<Ordered, E> {
+            Ok(Ordered::Scalar)
+        }
+
+        fn visit_f64<E>(self, _: f64) -> Result<Ordered, E> {
+            Ok(Ordered::Scalar)
+        }
+
+        fn visit_str<E>(self, _: &str) -> Result<Ordered, E> {
+            Ok(Ordered::Scalar)
+        }
+
+        fn visit_unit<E>(self) -> Result<Ordered, E> {
+            Ok(Ordered::Scalar)
+        }
+
+        fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Ordered, A::Error> {
+            while seq.next_element::<Ordered>()?.is_some() {}
+            Ok(Ordered::Array)
+        }
+
+        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Ordered, A::Error> {
+            let mut members = Vec::new();
+            while let Some(entry) = map.next_entry::<String, Ordered>()? {
+                members.push(entry);
+            }
+            Ok(Ordered::Object(members))
+        }
+    }
+
+    impl<'de> Deserialize<'de> for Ordered {
+        fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            deserializer.deserialize_any(OrderedVisitor)
+        }
+    }
+
+    fn schema() -> (Value, Ordered) {
+        (
+            serde_json::from_str(SCHEMA).expect("the embedded schema is valid JSON"),
+            serde_json::from_str(SCHEMA).expect("the embedded schema is valid JSON"),
+        )
+    }
+
+    /// The shape the schema gives to a value described by `property`.
+    fn schema_shape(schema: &Value, property: &Value) -> Shape {
+        if let Some(reference) = property.get("$ref").and_then(Value::as_str) {
+            let pointer = reference
+                .strip_prefix('#')
+                .expect("schema references are local");
+            if let Some((shape, _)) = OBJECT_SHAPES
+                .iter()
+                .find(|(_, properties)| *properties == format!("{pointer}/properties"))
+            {
+                return *shape;
+            }
+            let target = schema.pointer(pointer).expect("schema references resolve");
+            return schema_shape(schema, target);
+        }
+        if let Some(items) = property.get("items") {
+            return schema_shape(schema, items);
+        }
+        if property
+            .get("additionalProperties")
+            .is_some_and(Value::is_object)
+        {
+            return Shape::StatMap;
+        }
+        Shape::Scalar
+    }
+
+    #[test]
+    fn every_schema_object_has_a_shape() {
+        let (schema, _) = schema();
+        let mut pointers: Vec<String> = schema["$defs"]
+            .as_object()
+            .expect("the schema has $defs")
+            .iter()
+            .filter(|(_, definition)| definition.get("properties").is_some())
+            .map(|(name, _)| format!("/$defs/{name}/properties"))
+            .collect();
+        pointers.push("/properties".to_owned());
+        pointers.sort();
+        let mut covered: Vec<String> = OBJECT_SHAPES
+            .iter()
+            .map(|(_, pointer)| (*pointer).to_owned())
+            .collect();
+        covered.sort();
+        assert_eq!(covered, pointers);
+    }
+
+    #[test]
+    fn key_orders_match_schema() {
+        let (_, ordered) = schema();
+        for (shape, pointer) in OBJECT_SHAPES {
+            let properties = ordered
+                .pointer(pointer)
+                .unwrap_or_else(|| panic!("{pointer} exists in the schema"));
+            assert_eq!(shape.keys(), properties.keys(), "{shape:?} ({pointer})");
+        }
+    }
+
+    #[test]
+    fn child_shapes_match_schema() {
+        let (schema, _) = schema();
+        for (shape, pointer) in OBJECT_SHAPES {
+            let properties = schema
+                .pointer(pointer)
+                .and_then(Value::as_object)
+                .unwrap_or_else(|| panic!("{pointer} is an object in the schema"));
+            for (key, property) in properties {
+                assert_eq!(
+                    shape.child(key),
+                    schema_shape(&schema, property),
+                    "{shape:?}.{key}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn unknown_keys_are_kept_after_known_ones() {
+        let document = serde_json::json!({ "zeta": 1, "id": "x", "alpha": { "b": 2, "a": 1 } });
+        assert_eq!(
+            canonical(&document),
+            "{\n  \"id\": \"x\",\n  \"alpha\": {\n    \"a\": 1,\n    \"b\": 2\n  },\n  \"zeta\": 1\n}\n"
+        );
+    }
+}

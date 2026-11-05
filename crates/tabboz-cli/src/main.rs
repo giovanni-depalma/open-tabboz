@@ -1,8 +1,10 @@
 //! `tabboz`: command-line adapter around `tabboz-core`.
 
 mod balance;
+mod fmt;
 mod validate;
 
+use std::fs;
 use std::num::NonZeroU64;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -27,6 +29,23 @@ enum Command {
         /// Scenario files to check.
         #[arg(required = true)]
         files: Vec<PathBuf>,
+    },
+    /// Rewrite scenario files in the canonical layout.
+    ///
+    /// Each file is validated like `tabboz validate` first; a file that fails
+    /// is reported and left untouched. Files whose layout changes are
+    /// rewritten and listed as `<file>: formatted`; files already canonical
+    /// are not written. With `--check`, nothing is written and each
+    /// non-canonical file is reported as `<file>: not formatted`. Exits with 1
+    /// if any file fails validation, cannot be written, or (with `--check`)
+    /// is not formatted.
+    Fmt {
+        /// Scenario files to format.
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+        /// Only check that the files are formatted.
+        #[arg(long)]
+        check: bool,
     },
     /// Run seeded rollouts and check the scenario-validator balance thresholds.
     ///
@@ -54,6 +73,7 @@ enum Command {
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Validate { files } => run_validate(&files),
+        Command::Fmt { files, check } => run_fmt(&files, check),
         Command::Balance {
             file,
             episodes,
@@ -89,6 +109,47 @@ fn run_balance(file: &Path, episodes: NonZeroU64, seed: u64, json: bool) -> Exit
         }
     }
     ExitCode::SUCCESS
+}
+
+fn run_fmt(files: &[PathBuf], check: bool) -> ExitCode {
+    let validator = match validate::schema_validator() {
+        Ok(validator) => validator,
+        Err(message) => {
+            eprintln!("tabboz: {message}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut failed = false;
+    for file in files {
+        let loaded = match validate::load_file(&validator, file) {
+            Ok(loaded) => loaded,
+            Err(errors) => {
+                failed = true;
+                for error in errors {
+                    eprintln!("{}: {error}", file.display());
+                }
+                continue;
+            }
+        };
+        let formatted = fmt::canonical(&loaded.document);
+        if formatted == loaded.text {
+            continue;
+        }
+        if check {
+            failed = true;
+            eprintln!("{}: not formatted", file.display());
+        } else if let Err(error) = fs::write(file, formatted) {
+            failed = true;
+            eprintln!("{}: cannot write file: {error}", file.display());
+        } else {
+            println!("{}: formatted", file.display());
+        }
+    }
+    if failed {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    }
 }
 
 fn run_validate(files: &[PathBuf]) -> ExitCode {
