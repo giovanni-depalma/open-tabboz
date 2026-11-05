@@ -216,8 +216,9 @@ conditions and sets the stat, and `termination` checks the stat.
 ```
 
 The text and the termination come from the same event, so the text always
-precedes the end screen. With cash at 0 but the bike still owned, or with no
-bike but some cash, the game goes on.
+precedes the end screen. With no bike but some cash, the game goes on. (Cash
+at 0 with the bike still owned can't happen in the fixture, because
+`bike_delivery`, declared earlier, pays a coin on every such step.)
 
 **Several endings.** A content scenario can route every ending through one
 stat holding a code: `0` while playing, `1` for victory, `2` and up for each

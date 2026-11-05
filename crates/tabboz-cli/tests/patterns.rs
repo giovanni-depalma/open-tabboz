@@ -1,8 +1,9 @@
 //! Plays `tests/fixtures/patterns_fixture.json` through `tabboz play` and
 //! checks every design pattern of `docs/scenario-patterns.md`: cycle, forced
 //! choice, narrative ending, compound ending, countdown, day-counted
-//! countdown, chance after an action, and replaceable possession. If a pattern in the fixture (or the engine
-//! behavior it relies on) changes, one of these tests fails.
+//! countdown, chance after an action, and replaceable possession. If a
+//! pattern in the fixture (or the engine behavior it relies on) changes, one
+//! of these tests fails.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -296,7 +297,7 @@ fn compound_ending_needs_both_conditions() {
 fn day_countdown_drops_once_per_cycle() {
     let out = play(
         SEED_MISS,
-        "night_shift\nrest\nwalk_past\nnight_shift\nrest\nrest\nwalk_past\nnight_shift\nq\n",
+        "night_shift\nnight_shift\nrest\nwalk_past\nnight_shift\nrest\nrest\nwalk_past\nnight_shift\nq\n",
     );
     assert!(step(&out, 1).contains("  Tired: 0 -> 2 (+2)\n"), "{out}");
     // Within a day the countdown keeps its value; it drops by 1 on each step
@@ -317,11 +318,14 @@ fn day_countdown_drops_once_per_cycle() {
             assert!(!text.contains("  Tired:"), "step {n}: {text}");
         }
     }
-    let blocked = step(&out, 4);
-    assert!(
-        blocked.contains("Night shift is not available: needs Tired == 0.\n"),
-        "{blocked}"
-    );
+    // Blocked at Tired 2 and at Tired 1.
+    for n in [2, 4] {
+        let blocked = step(&out, n);
+        assert!(
+            blocked.contains("Night shift is not available: needs Tired == 0.\n"),
+            "step {n}: {blocked}"
+        );
+    }
     // Two day boundaries later the shift is legal again.
     assert!(step(&out, 7).contains("You chose: Night shift\n"), "{out}");
 }
