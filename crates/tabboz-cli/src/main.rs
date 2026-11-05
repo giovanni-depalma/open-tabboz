@@ -2,16 +2,19 @@
 
 mod balance;
 mod fmt;
+mod play;
 mod validate;
 
 use std::fs;
+use std::io::{self, IsTerminal};
 use std::num::NonZeroU64;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use clap::{Parser, Subcommand};
 
-/// Play, validate, format, and balance open-tabboz scenarios.
+/// Play, replay, validate, format, and balance open-tabboz scenarios.
 #[derive(Debug, Parser)]
 #[command(name = "tabboz", version = tabboz_core::version())]
 struct Cli {
@@ -21,6 +24,34 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
+    /// Play a scenario in the terminal.
+    ///
+    /// Each turn shows the stats, the actions (unavailable ones with the
+    /// reason), and reads a choice: an action number, an action id, or `q`
+    /// to quit. The file is validated like `tabboz validate` first. Exits
+    /// with 1 if it fails, or if the input closes before the game ends.
+    Play {
+        /// Scenario file.
+        file: PathBuf,
+        /// Seed of the episode (default: derived from the clock, and printed).
+        #[arg(long)]
+        seed: Option<u64>,
+        /// Write the seed, the actions taken, and the final state to this
+        /// file when the game stops, for `tabboz replay`.
+        #[arg(long)]
+        record: Option<PathBuf>,
+    },
+    /// Replay a game recorded with `tabboz play --record`.
+    ///
+    /// Prints each step and the end screen, then checks that the final state
+    /// equals the recorded one. Exits with 1 if the scenario fails
+    /// validation, the record does not fit it, or the final state differs.
+    Replay {
+        /// Scenario file the game was recorded on.
+        file: PathBuf,
+        /// Record file written by `tabboz play --record`.
+        record: PathBuf,
+    },
     /// Check scenario files against the JSON Schema and the engine's loader.
     ///
     /// Every file is checked. Errors are printed as `<file>: <path>:
@@ -72,6 +103,8 @@ enum Command {
 
 fn main() -> ExitCode {
     match Cli::parse().command {
+        Command::Play { file, seed, record } => run_play(&file, seed, record.as_deref()),
+        Command::Replay { file, record } => run_replay(&file, &record),
         Command::Validate { files } => run_validate(&files),
         Command::Fmt { files, check } => run_fmt(&files, check),
         Command::Balance {
@@ -80,6 +113,95 @@ fn main() -> ExitCode {
             seed,
             json,
         } => run_balance(&file, episodes, seed, json),
+    }
+}
+
+/// Validates and loads `file` like `tabboz validate`, reporting errors.
+fn load_scenario(file: &Path) -> Option<tabboz_core::Scenario> {
+    let validator = match validate::schema_validator() {
+        Ok(validator) => validator,
+        Err(message) => {
+            eprintln!("tabboz: {message}");
+            return None;
+        }
+    };
+    match validate::load(&validator, file) {
+        Ok(scenario) => Some(scenario),
+        Err(errors) => {
+            for error in errors {
+                eprintln!("{}: {error}", file.display());
+            }
+            None
+        }
+    }
+}
+
+fn run_play(file: &Path, seed: Option<u64>, record: Option<&Path>) -> ExitCode {
+    let Some(scenario) = load_scenario(file) else {
+        return ExitCode::FAILURE;
+    };
+    // The clock only picks a default seed; the engine never reads it.
+    let seed = seed.unwrap_or_else(|| {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |elapsed| {
+                elapsed.as_secs() ^ u64::from(elapsed.subsec_nanos())
+            })
+    });
+    let mut game = play::Game::new(scenario, seed);
+    let style = play::Style {
+        color: io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none(),
+    };
+    let stop = game.play(&mut io::stdin().lock(), &mut io::stdout().lock(), style);
+    let mut failed = false;
+    if let Some(path) = record {
+        let text = format!("{:#}\n", game.record());
+        if let Err(error) = fs::write(path, text) {
+            failed = true;
+            eprintln!("{}: cannot write record: {error}", path.display());
+        }
+    }
+    match stop {
+        Ok(play::Stop::Ended | play::Stop::Quit) => {}
+        Ok(play::Stop::InputClosed) => {
+            failed = true;
+            eprintln!("tabboz: input closed before the game ended");
+        }
+        Err(error) => {
+            failed = true;
+            eprintln!("tabboz: {error}");
+        }
+    }
+    if failed {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    }
+}
+
+fn run_replay(file: &Path, record: &Path) -> ExitCode {
+    let Some(scenario) = load_scenario(file) else {
+        return ExitCode::FAILURE;
+    };
+    let parsed = fs::read_to_string(record)
+        .map_err(|error| format!("cannot read file: {error}"))
+        .and_then(|text| {
+            serde_json::from_str(&text).map_err(|error| format!("invalid JSON: {error}"))
+        });
+    let result = parsed.and_then(|value| play::replay(scenario, &value, &mut io::stdout().lock()));
+    match result {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => {
+            eprintln!(
+                "{}: final state differs from the recording",
+                record.display()
+            );
+            ExitCode::FAILURE
+        }
+        Err(message) => {
+            eprintln!("{}: {message}", record.display());
+            ExitCode::FAILURE
+        }
     }
 }
 
