@@ -187,9 +187,10 @@ fn checks_cover_every_threshold() {
     assert_eq!(theft["result"], "pass", "{theft}");
 }
 
-/// The patterns fixture of `docs/scenario-patterns.md`: eight
-/// `probability: 1` events, `jackpot` at 0.5, two `0..1` stats (`bike`,
-/// `ticket`), and wider ones, `pending` (`0..2`) included.
+/// The patterns fixture of `docs/scenario-patterns.md`: nine
+/// `probability: 1` events, `jackpot` at 0.5, three `0..1` stats (`bike`,
+/// `ticket`, `ending`), and wider ones, `pending` and `tired` (`0..2`)
+/// included.
 #[test]
 fn pattern_bookkeeping_is_not_applicable() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/patterns_fixture.json");
@@ -202,6 +203,7 @@ fn pattern_bookkeeping_is_not_applicable() {
         "musician",
         "neighbour",
         "collapse",
+        "stranded",
         "savings_goal",
         "time_up",
     ] {
@@ -212,14 +214,14 @@ fn pattern_bookkeeping_is_not_applicable() {
         );
     }
     assert_ne!(result("event_rate:jackpot"), "not_applicable");
-    for stat in ["bike", "ticket"] {
+    for stat in ["bike", "ticket", "ending"] {
         assert_eq!(
             result(&format!("stat_not_pinned:{stat}")),
             "not_applicable",
             "{stat}"
         );
     }
-    for stat in ["slot", "cash", "health", "ban", "pending", "turns"] {
+    for stat in ["slot", "cash", "health", "ban", "pending", "turns", "tired"] {
         assert_ne!(
             result(&format!("stat_not_pinned:{stat}")),
             "not_applicable",

@@ -13,7 +13,9 @@
     { "id": "ban", "label": "Busking ban", "min": 0, "max": 3, "initial": 0 },
     { "id": "pending", "label": "Pending encounter", "min": 0, "max": 2, "initial": 0, "observable": false },
     { "id": "ticket", "label": "Lottery ticket", "min": 0, "max": 1, "initial": 0, "observable": false },
-    { "id": "turns", "label": "Turns", "min": 0, "max": 11, "initial": 0, "observable": false }
+    { "id": "turns", "label": "Turns", "min": 0, "max": 11, "initial": 0, "observable": false },
+    { "id": "tired", "label": "Tired", "min": 0, "max": 2, "initial": 0 },
+    { "id": "ending", "label": "Ending", "min": 0, "max": 1, "initial": 0, "observable": false }
   ],
   "per_step_effects": { "slot": 1, "ban": -1, "turns": 1 },
   "actions": [
@@ -83,6 +85,24 @@
       "label": "Keep the bike",
       "requires": [ { "stat": "pending", "op": "==", "value": 2 } ],
       "effects": { "pending": -2 }
+    },
+    {
+      "id": "night_shift",
+      "label": "Night shift",
+      "requires": [
+        { "stat": "pending", "op": "==", "value": 0 },
+        { "stat": "tired", "op": "==", "value": 0 }
+      ],
+      "effects": { "cash": 4, "tired": 2 }
+    },
+    {
+      "id": "play_along",
+      "label": "Play along till dawn",
+      "requires": [
+        { "stat": "pending", "op": "==", "value": 1 },
+        { "stat": "tired", "op": "==", "value": 0 }
+      ],
+      "effects": { "cash": 2, "tired": 2, "pending": -1 }
     }
   ],
   "events": [
@@ -91,7 +111,7 @@
       "label": "A new day",
       "probability": 1,
       "conditions": [ { "stat": "slot", "op": ">=", "value": 3 } ],
-      "effects": { "slot": -3 }
+      "effects": { "slot": -3, "tired": -1 }
     },
     {
       "id": "bike_delivery",
@@ -157,6 +177,18 @@
       "effects": { "health": 0 }
     },
     {
+      "id": "stranded",
+      "label": "Stranded",
+      "text": "No coins and no bike: you walk home and give up the flat.",
+      "probability": 1,
+      "conditions": [
+        { "stat": "cash", "op": "==", "value": 0 },
+        { "stat": "bike", "op": "==", "value": 0 },
+        { "stat": "health", "op": ">=", "value": 1 }
+      ],
+      "effects": { "ending": 1 }
+    },
+    {
       "id": "savings_goal",
       "label": "Savings goal",
       "text": "Your jar is full: you can finally pay the rent.",
@@ -175,13 +207,17 @@
       "conditions": [
         { "stat": "turns", "op": ">=", "value": 11 },
         { "stat": "health", "op": ">=", "value": 1 },
-        { "stat": "cash", "op": "<=", "value": 19 }
+        { "stat": "cash", "op": "<=", "value": 19 },
+        { "stat": "ending", "op": "==", "value": 0 }
       ],
       "effects": { "health": 0 }
     }
   ],
   "termination": {
-    "failure": [ { "stat": "health", "op": "==", "value": 0 } ],
+    "failure": [
+      { "stat": "health", "op": "==", "value": 0 },
+      { "stat": "ending", "op": "==", "value": 1 }
+    ],
     "victory": [ { "stat": "cash", "op": ">=", "value": 20 } ]
   }
 }
