@@ -139,10 +139,7 @@ pub(crate) fn blockers(scenario: &Scenario, action: &Action, values: Values<'_>)
             found.push(Blocker::MaxOwned { item });
         }
         for (stat, price) in declared.price.entries() {
-            let index = stat.get();
-            // Stat values and prices are bounded by ±(2^53-1), so the
-            // subtraction cannot overflow; saturating keeps it panic-free.
-            if values.stats[index].saturating_sub(*price) < scenario.stats[index].min {
+            if !affordable(scenario, values, *stat, *price) {
                 found.push(Blocker::Price {
                     item,
                     stat: *stat,
@@ -154,11 +151,31 @@ pub(crate) fn blockers(scenario: &Scenario, action: &Action, values: Values<'_>)
     found
 }
 
+/// Returns whether paying `price` keeps `stat` at or above its `min`.
+fn affordable(scenario: &Scenario, values: Values<'_>, stat: StatIndex, price: i64) -> bool {
+    let index = stat.get();
+    // Stat values and prices are bounded by ±(2^53-1), so the subtraction
+    // cannot overflow; saturating keeps it panic-free.
+    values.stats[index].saturating_sub(price) >= scenario.stats[index].min
+}
+
 /// Returns whether `action` is legal for `values`, ignoring whether the
-/// episode has ended (the caller checks that): nothing
-/// [blocks](blockers) it. A legal action allocates nothing.
+/// episode has ended (the caller checks that): every `requires` condition
+/// holds and, if it acquires an item, its owned count is below `max_owned`
+/// and every price is [affordable]. It is the short-circuiting,
+/// allocation-free form of "[`blockers`] is empty" (a test checks that they
+/// agree), because the action mask calls it for every action on every step.
 pub(crate) fn is_legal(scenario: &Scenario, action: &Action, values: Values<'_>) -> bool {
-    blockers(scenario, action, values).is_empty()
+    all_hold(&action.requires, values)
+        && action.acquires.is_none_or(|item| {
+            let declared = &scenario.items[item.get()];
+            values.items[item.get()] < declared.max_owned
+                && declared
+                    .price
+                    .entries()
+                    .iter()
+                    .all(|(stat, price)| affordable(scenario, values, *stat, *price))
+        })
 }
 
 #[cfg(test)]
@@ -337,5 +354,24 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn blockers_serialize_with_a_kind_tag() {
+        let s = shop();
+        let shapes = blocked(&s, 1, &[2, 3], &[0])
+            .into_iter()
+            .chain(blocked(&s, 2, &[4, 0], &[2]))
+            .map(|blocker| serde_json::to_value(blocker).expect("serializes"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            shapes,
+            [
+                serde_json::json!({ "kind": "requirement", "subject": { "stat": 1 }, "op": "<", "value": 3 }),
+                serde_json::json!({ "kind": "requirement", "subject": { "stat": 0 }, "op": ">", "value": 2 }),
+                serde_json::json!({ "kind": "max_owned", "item": 0 }),
+                serde_json::json!({ "kind": "price", "item": 0, "stat": 0, "price": 4 }),
+            ]
+        );
     }
 }

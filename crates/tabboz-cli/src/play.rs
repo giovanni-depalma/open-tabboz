@@ -8,6 +8,13 @@
 //!
 //! Hidden stats and items (`observable: false`) are not shown while the game
 //! runs; the end screen reveals the hidden stats.
+//!
+//! A record (`--record`) is a JSON object: `format` (`1`), `scenario` (the
+//! scenario id, checked on replay), `seed` (a decimal string, like the
+//! golden files), `actions` (action ids, in order), and `final_state` (the
+//! saved game state, optional on replay). Golden trajectories
+//! (`tests/golden/`) store a scenario path and action indices instead; a
+//! record's ids map to indices through the scenario's `actions` order.
 
 use std::io::{self, BufRead, Write};
 
@@ -484,11 +491,15 @@ fn explain(scenario: &Scenario, blockers: &[Blocker]) -> String {
             }
             Blocker::MaxOwned { item } => {
                 let item = &scenario.items()[item.get()];
-                format!(
-                    "already own the maximum of {} ({})",
-                    item.label(),
-                    item.max_owned()
-                )
+                if item.observable() {
+                    format!(
+                        "already own the maximum of {} ({})",
+                        item.label(),
+                        item.max_owned()
+                    )
+                } else {
+                    "a hidden limit".to_owned()
+                }
             }
             Blocker::Price { stat, price, .. } => {
                 let stat = &scenario.stats()[stat.get()];
@@ -518,7 +529,78 @@ fn op_symbol(op: Op) -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use super::bar;
+    use tabboz_core::Scenario;
+
+    use super::{Game, Style, bar};
+
+    /// A visible and a hidden stat, a hidden item, and one action blocked by
+    /// each hidden rule once `grab` has been taken.
+    fn hidden_rules() -> Game {
+        let scenario = Scenario::from_json_str(
+            r#"{
+                "schema_version": "1", "id": "hidden_rules", "name": "Hidden rules",
+                "locale": "en", "max_steps": 5,
+                "stats": [
+                    { "id": "shown", "label": "Shown", "min": 0, "max": 9, "initial": 5 },
+                    { "id": "secret", "label": "Secret", "min": 0, "max": 9, "initial": 0,
+                      "observable": false }
+                ],
+                "actions": [
+                    { "id": "wait", "label": "Wait" },
+                    { "id": "grab", "label": "Grab", "acquires": "charm" },
+                    { "id": "peek", "label": "Peek",
+                      "requires": [ { "stat": "secret", "op": ">=", "value": 1 } ] },
+                    { "id": "pay", "label": "Pay", "acquires": "coin" }
+                ],
+                "items": [
+                    { "id": "charm", "label": "Charm", "observable": false },
+                    { "id": "coin", "label": "Coin", "price": { "secret": 1 } }
+                ]
+            }"#,
+        )
+        .expect("fixture loads");
+        Game::new(scenario, 0)
+    }
+
+    fn turn(game: &Game, color: bool) -> String {
+        let mut out = Vec::new();
+        game.write_turn(&mut out, Style { color })
+            .expect("writing to a Vec cannot fail");
+        String::from_utf8(out).expect("UTF-8")
+    }
+
+    #[test]
+    fn hidden_rules_are_not_revealed() {
+        let mut game = hidden_rules();
+        game.take(1, &mut Vec::new()).expect("grab is legal");
+        let text = turn(&game, false);
+        assert!(
+            text.contains("  2. Grab  (unavailable: a hidden limit)\n"),
+            "{text}"
+        );
+        assert!(
+            text.contains("  3. Peek  (unavailable: a hidden requirement)\n"),
+            "{text}"
+        );
+        assert!(
+            text.contains("  4. Pay  (unavailable: a hidden cost)\n"),
+            "{text}"
+        );
+        assert!(
+            !text.contains("Secret") && !text.contains("Charm"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn unavailable_actions_are_dimmed_in_color() {
+        let text = turn(&hidden_rules(), true);
+        assert!(text.contains("  1. Wait\n"), "{text}");
+        assert!(
+            text.contains("\u{1b}[2m  3. Peek  (unavailable: a hidden requirement)\u{1b}[0m\n"),
+            "{text}"
+        );
+    }
 
     #[test]
     fn bars_round_down_and_handle_extremes() {
