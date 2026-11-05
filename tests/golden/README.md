@@ -40,11 +40,17 @@ published algorithm and not only to this project's implementation.
 ## Trajectory files
 
 Every other `*.json` file in this directory is a **golden trajectory**: one
-episode of a fixture scenario, replayed step by step. The fixture scenarios
+episode of a scenario (usually a fixture), replayed step by step. The fixture scenarios
 live in [`scenarios/`](scenarios/). They are test data, not game content, so
 they are not in the top-level `scenarios/` directory. They are checked
 against the JSON Schema like every other scenario, but they are not
 balanced. Several golden files may share one fixture.
+
+A golden file may also replay a shipped scenario from the top-level
+`scenarios/` directory (`scenario_path` `../../scenarios/<id>.json`), as
+`tabboz_1997_study_failure.json` does. It pins the real game content across
+adapters, so any change to that scenario (a rebalance included) means
+regenerating the file in a dedicated commit.
 
 | Key             | Content |
 |-----------------|---------|
