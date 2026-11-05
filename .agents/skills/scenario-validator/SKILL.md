@@ -104,11 +104,13 @@ Report, per policy: mean/median episode length, win rate, loss rate,
 truncation rate, mean final value of each stat, and per-event trigger rate.
 
 `tabboz balance` prints all of this as Markdown (add `--json` for machine
-use), evaluates every threshold below, and prints PASS/FAIL per check.
+use), evaluates every threshold below, and prints PASS, FAIL, or N/A per
+check (`"result": "pass" | "fail" | "not_applicable"` in JSON; the top-level
+`"passed"` is `true` when no check fails).
 Episode `e` uses seed `seed + e`; policy choices use a separate PRNG stream,
 so they never shift the engine's event rolls. The event and pinned-stat
 checks are measured under the random policy; an event whose conditions never
-held under it fails its check.
+held under it fails its check, unless the check is N/A.
 
 Acceptance thresholds (defaults; a scenario may justify deviations in its PR):
 
@@ -118,13 +120,14 @@ Acceptance thresholds (defaults; a scenario may justify deviations in its PR):
 | Game is winnable | at least one policy has win rate > 0 % |
 | No single dominant action | no greedy policy has win rate > 90 % |
 | Episodes aren't instant | random-policy median length ≥ 10 % of `max_steps` |
-| Events matter but don't dominate | each event triggers in 1 %–40 % of steps where its conditions hold |
-| Stats aren't pinned | no stat sits at `min` or `max` for > 80 % of steps under random policy |
+| Events matter but don't dominate | each event triggers in 1 %–40 % of steps where its conditions hold; N/A for `probability` `0` or `1` |
+| Stats aren't pinned | no stat sits at `min` or `max` for > 80 % of steps under random policy; N/A for two-value stats (`max - min == 1`) |
 
-The event and pinned-stat checks fail by construction on pattern bookkeeping
-(`probability: 1` events and `0..1` stats); report those as expected
-deviations, as listed in `docs/scenario-patterns.md`
-(*Expected `tabboz balance` deviations*).
+The N/A cases are pattern bookkeeping (`probability: 1` events and `0..1`
+flags), where the threshold can't hold by construction; see
+`docs/scenario-patterns.md` (*`tabboz balance` and pattern bookkeeping*).
+They need no justification in the report. Wider bookkeeping stats (a `0..2`
+state) are still judged: report a FAIL on them as a deviation.
 
 If a threshold fails, adjust numbers in the scenario (deltas, probabilities,
 initial values) and rerun. Change one knob at a time and note it in the report.

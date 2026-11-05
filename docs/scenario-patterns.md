@@ -30,7 +30,7 @@ explain most of the pitfalls:
 5. [Chance after an action](#chance-after-an-action)
 6. [Replaceable possession](#replaceable-possession)
 7. [Hidden stats and the observation vector](#hidden-stats-and-the-observation-vector)
-8. [Expected `tabboz balance` deviations](#expected-tabboz-balance-deviations)
+8. [`tabboz balance` and pattern bookkeeping](#tabboz-balance-and-pattern-bookkeeping)
 
 ## Cycle
 
@@ -303,17 +303,19 @@ An RL agent can't see it at all.
   lasts less than one step (a chance flag that is cleared in the same step),
   or that only drives texts (a turn counter for the out-of-time ending).
 
-## Expected `tabboz balance` deviations
+## `tabboz balance` and pattern bookkeeping
 
-Two `tabboz balance` checks fail by construction on pattern bookkeeping:
+Two `tabboz balance` checks can't hold by construction on pattern
+bookkeeping, so the command reports them as N/A (`"result":
+"not_applicable"` in `--json`) instead of judging them:
 
-| Check | Fails on | Why |
-|-------|----------|-----|
-| Events matter but don't dominate | Every `probability: 1` event (cycle reset, encounter, clear, ending, passive) | It fires on 100 % of the steps where its conditions hold, above the 40 % limit. |
-| Stats aren't pinned | Every `0..1` stat (flags, possessions) | A two-value stat is always at `min` or `max`. |
+| Check | N/A on | Why |
+|-------|--------|-----|
+| Events matter but don't dominate | Every event with `probability` `0` or `1` (cycle reset, encounter, clear, ending, passive) | Its rate is fixed: it fires on none or all of the steps where its conditions hold. |
+| Stats aren't pinned | Every two-value stat, `max - min == 1` (flags, possessions) | It is always at `min` or `max`. |
 
-The fixture shows both: all of its `probability: 1` events and its `bike` and
-`ticket` stats fail. These are expected deviations: list them as such in the
-scenario's validation report, and judge the remaining checks as usual.
-`jackpot` (probability `0.5`) also fails, and that one is a real tuning
-question, not bookkeeping.
+The fixture shows both: its `probability: 1` events and its `bike` and
+`ticket` stats are N/A. Everything else is judged as usual. `jackpot`
+(probability `0.5`) fails, and that is a real tuning question. A wider
+bookkeeping stat such as `pending` (`0..2`) is judged too; if it fails,
+list it as a deviation in the scenario's validation report.
