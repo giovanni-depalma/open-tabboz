@@ -1,0 +1,1526 @@
+{
+  "schema_version": "1",
+  "id": "outrage_bubble",
+  "name": "La bolla dell'indignazione",
+  "description": "Novanta giorni da pensionato in prima linea su Urlami: scala la bolla a colpi di indignazione prima che cedano il cuore, il portafoglio o la famiglia. Ogni nome, marchio e prodotto è inventato.",
+  "locale": "it",
+  "max_steps": 270,
+  "stats": [
+    {
+      "id": "patriotic_fervor",
+      "label": "Fervore patriottico",
+      "min": 0,
+      "max": 100,
+      "initial": 30
+    },
+    {
+      "id": "coronary_resilience",
+      "label": "Tenuta coronarica",
+      "min": 0,
+      "max": 100,
+      "initial": 70
+    },
+    {
+      "id": "money",
+      "label": "Saldo ArgentoCard (euro)",
+      "min": 0,
+      "max": 5000,
+      "initial": 1000
+    },
+    {
+      "id": "followers",
+      "label": "Follower su Urlami (migliaia)",
+      "min": 0,
+      "max": 120,
+      "initial": 3
+    },
+    {
+      "id": "family_ties",
+      "label": "Legami familiari",
+      "min": 0,
+      "max": 20,
+      "initial": 10
+    },
+    {
+      "id": "rank",
+      "label": "Grado nella bolla",
+      "min": 0,
+      "max": 4,
+      "initial": 0
+    },
+    {
+      "id": "debunk_risk",
+      "label": "Rischio sbufalamento",
+      "min": 0,
+      "max": 10,
+      "initial": 0
+    },
+    {
+      "id": "slot",
+      "label": "Fascia oraria (0 mattina, 1 pomeriggio, 2 sera)",
+      "min": 0,
+      "max": 3,
+      "initial": 0
+    },
+    {
+      "id": "day_of_month",
+      "label": "Giorno del mese",
+      "min": 1,
+      "max": 31,
+      "initial": 1
+    },
+    {
+      "id": "ban",
+      "label": "Giorni di ban da Urlami",
+      "min": 0,
+      "max": 15,
+      "initial": 0
+    },
+    {
+      "id": "tax_notice",
+      "label": "Cartella del bollo auto",
+      "min": 0,
+      "max": 1,
+      "initial": 0
+    },
+    {
+      "id": "pending",
+      "label": "Incontro in corso",
+      "min": 0,
+      "max": 4,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "ending_code",
+      "label": "Finale",
+      "min": 0,
+      "max": 4,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "turns",
+      "label": "Turni giocati",
+      "min": 0,
+      "max": 270,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "parked_badly",
+      "label": "Parcheggiato male",
+      "min": 0,
+      "max": 2,
+      "initial": 0,
+      "observable": false
+    }
+  ],
+  "per_step_effects": {
+    "patriotic_fervor": -2,
+    "slot": 1,
+    "turns": 1,
+    "parked_badly": -1
+  },
+  "actions": [
+    {
+      "id": "watch_patriotic_tv",
+      "label": "Guardare TeleBalcone sul divano",
+      "description": "Il talk show della sera prima, in replica: urlano tutti, tu annuisci e ti appisoli. Il cuore ringrazia, il fervore tiene.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 1,
+        "coronary_resilience": 2
+      }
+    },
+    {
+      "id": "bar_press_review",
+      "label": "Rassegna stampa al bar sport",
+      "description": "Caffè ristretto da un euro e dieci e i titoli del Tamburo del Mattino letti ad alta voce al tavolo della briscola. I pensionati si infiammano, tu pure.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -1,
+        "money": -1
+      }
+    },
+    {
+      "id": "comment_trenches",
+      "label": "Trincea dei commenti",
+      "description": "Un pomeriggio intero sotto gli articoli online, TUTTO IN MAIUSCOLO, con tre punti esclamativi e nessuna virgola. Qualcuno ti segue, tua figlia ti silenzia.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "ban",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "family_ties": -1
+      }
+    },
+    {
+      "id": "share_fake_news",
+      "label": "Condividere la notizia bomba",
+      "description": "\"Lo dicono anche in Svizzera!\": un fotomontaggio sgranato, rilanciato senza leggere. Va fortissimo, ma qualcuno prima o poi controllerà.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "ban",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2
+      }
+    },
+    {
+      "id": "verify_source",
+      "label": "Verificare la fonte",
+      "description": "Mezz'ora a cercare l'articolo originale. Scopri che era satira, lo scrivi nel gruppo e prendi più insulti che like. Però il tuo profilo è un po' più pulito.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "ban",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -1,
+        "followers": 1,
+        "debunk_risk": -2
+      }
+    },
+    {
+      "id": "go_live",
+      "label": "Diretta dal balcone",
+      "description": "Sera, telefono in verticale, bandiera dietro le spalle: venti minuti contro Bruxelles e i monopattini. Le visualizzazioni salgono, la pressione anche.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "ban",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 2
+        },
+        {
+          "stat": "followers",
+          "op": ">=",
+          "value": 5
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -4,
+        "followers": 3,
+        "debunk_risk": 1
+      }
+    },
+    {
+      "id": "hazard_light_parking",
+      "label": "Parcheggio con le quattro frecce",
+      "description": "Sulle strisce, in doppia fila o sulla ciclabile: \"due minuti, prendo le sigarette\". Ti senti libero. Il vigile, forse, la pensa diversamente.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "item": "methane_hatchback",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -1,
+        "parked_badly": 2
+      }
+    },
+    {
+      "id": "sunday_lunch",
+      "label": "Pranzo dai parenti",
+      "description": "Lasagne, arrosto e la promessa solenne di non parlare di politica. Regge fino al caffè, più o meno.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": -1,
+        "family_ties": 3
+      }
+    },
+    {
+      "id": "teleshop_amulet",
+      "label": "Ordinare lo Scudo Anti-5G",
+      "description": "Televendite Aquila d'Oro: un magnete di plastica con un'aquila stampata, \"testato in laboratorio\". Non scherma niente, ma il venditore era così sicuro di sé.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 2
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 49
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "money": -49,
+        "family_ties": -1
+      }
+    },
+    {
+      "id": "teleshop_supplements",
+      "label": "Ordinare gli integratori Vigorosan",
+      "description": "Pastiglie \"per il cuore dei veri patrioti\": zucchero, colorante e un bugiardino stampato storto. Al cuore non fanno nulla, al conto sì.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 2
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 39
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 1,
+        "money": -39
+      }
+    },
+    {
+      "id": "antichemtrail_collection",
+      "label": "Donare alla colletta anti-scie chimiche",
+      "description": "Il Comitato Nuvole Libere raccoglie fondi per un \"drone filtrante\" che nessuno ha mai visto. L'IBAN cambia ogni settimana. Tu doni lo stesso, con orgoglio.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 6,
+        "money": -100,
+        "followers": 1
+      }
+    },
+    {
+      "id": "pay_car_tax",
+      "label": "Pagare il bollo arretrato",
+      "description": "Code alla ricevitoria, sbuffi e un \"ladri!\" sussurrato al tabaccaio. La cartella però sparisce.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 120
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "money": -120,
+        "tax_notice": -1
+      }
+    },
+    {
+      "id": "cardiologist",
+      "label": "Visita dal cardiologo",
+      "description": "Elettrocardiogramma, sessanta euro e una predica: meno telefono, meno sale, meno urla. Esci più calmo e un po' umiliato.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "<=",
+          "value": 1
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 60
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "coronary_resilience": 15,
+        "money": -60
+      }
+    },
+    {
+      "id": "buy_methane_hatchback",
+      "label": "Comprare la Rombax Puledra a metano",
+      "description": "Usata, dodicesimo proprietario, odore di cane bagnato. Ma è tua.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "acquires": "methane_hatchback",
+      "effects": {}
+    },
+    {
+      "id": "buy_turbodiesel_wagon",
+      "label": "Passare alla Rombax Carovana TD",
+      "description": "Station wagon turbodiesel rimappata, xeno accecanti e una nuvola nera a ogni semaforo. La Puledra resta in cortile, per le emergenze.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "item": "methane_hatchback",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "acquires": "turbodiesel_wagon",
+      "effects": {}
+    },
+    {
+      "id": "buy_chrome_suv",
+      "label": "Passare al Rombax Mastodonte 3.0",
+      "description": "SUV enorme, calandra cromata larga quanto un portone e clacson bitonale. Occupa due posti, o il marciapiede.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "item": "turbodiesel_wagon",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "acquires": "chrome_suv",
+      "effects": {}
+    },
+    {
+      "id": "buy_collar_up_polo",
+      "label": "Comprare la divisa d'ordinanza",
+      "description": "Polo col colletto alzato e felpa col nome della regione a caratteri cubitali, da alternare secondo il meteo.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "acquires": "collar_up_polo",
+      "effects": {}
+    },
+    {
+      "id": "buy_indoor_mirror_shades",
+      "label": "Comprare gli occhiali a specchio",
+      "description": "Avvolgenti, specchiati, da tenere al chiuso anche al bancone del bar.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "acquires": "indoor_mirror_shades",
+      "effects": {}
+    },
+    {
+      "id": "buy_receipt_phone_wallet",
+      "label": "Comprare il portafoglio porta-telefono",
+      "description": "Similpelle consunta, chiusura a strappo, già pieno di scontrini del 2018 e tessere fedeltà scadute regalate dal cognato.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "acquires": "receipt_phone_wallet",
+      "effects": {}
+    },
+    {
+      "id": "buy_tricolor_tie",
+      "label": "Ordinare la cravatta tricolore",
+      "description": "Televendite Aquila d'Oro: \"pura seta artigianale\" a 89 euro. Arriva in poliestere, cucita storta, e il tricolore stinge al primo lavaggio.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 2
+        }
+      ],
+      "acquires": "tricolor_tie",
+      "effects": {}
+    },
+    {
+      "id": "horn_blast",
+      "label": "Suonare il clacson bitonale",
+      "description": "Centoventi decibel in faccia al ciclista. Lui ti mostra un dito, tu ti senti un leone.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -3,
+        "followers": 1,
+        "pending": -1
+      }
+    },
+    {
+      "id": "rev_in_neutral",
+      "label": "Sgasare in folle",
+      "description": "Marmitta aperta e motore al limitatore, fermo al semaforo. Il ciclista tossisce e riparte. Tu bruci mezzo pieno.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -1,
+        "money": -10,
+        "pending": -1
+      }
+    },
+    {
+      "id": "milk_and_steak_speech",
+      "label": "Il discorso \"sei cresciuta a latte e bistecche\"",
+      "description": "Venti minuti di arringa sul salame di tre chili e sui nonni contadini. Applaude solo lo zio. Tua nipote se ne va prima del dolce.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 2
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "coronary_resilience": -4,
+        "family_ties": -3,
+        "pending": -2
+      }
+    },
+    {
+      "id": "fake_veggie_parmigiana",
+      "label": "Spacciare la parmigiana per vegetariana",
+      "description": "Strutto, polpette nascoste sotto la mozzarella e una faccia d'angelo. Tua nipote fa il bis; tua moglie ti guarda e tace. Per oggi si mangia in pace.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 2
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -1,
+        "coronary_resilience": -1,
+        "family_ties": 2,
+        "pending": -2
+      }
+    },
+    {
+      "id": "slam_the_door",
+      "label": "Sbattere la porta all'ispettore",
+      "description": "\"Questa casa l'ha costruita mio padre con le sue mani!\" La porta trema, il tablet registra tutto.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 3
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 6,
+        "coronary_resilience": -6,
+        "pending": -3
+      }
+    },
+    {
+      "id": "sign_heat_pump_loan",
+      "label": "Firmare il finanziamento della pompa di calore",
+      "description": "Novantamila euro in centoventi rate. Tuo figlio è contento, tu non dormi per una settimana.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 3
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 150
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -6,
+        "coronary_resilience": -3,
+        "money": -150,
+        "family_ties": 3,
+        "pending": -3
+      }
+    },
+    {
+      "id": "demand_robusta",
+      "label": "Pretendere il robusta bruciato",
+      "description": "\"Un caffè normale, da un euro e dieci, come Dio comanda!\" Te lo fa, con disprezzo. Lo bevi trionfante e un po' tachicardico.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 4
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2,
+        "money": -1,
+        "pending": -4
+      }
+    },
+    {
+      "id": "pay_for_filter",
+      "label": "Prendere il filtro monorigine",
+      "description": "Quattro euro e cinquanta per un caffè anaerobico senza zucchero che sa di tè ai frutti rossi. Qualcuno ti fotografa: la storia gira nel gruppo.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 4
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "money": -5,
+        "followers": -1,
+        "pending": -4
+      }
+    },
+    {
+      "id": "walk_out_of_bar",
+      "label": "Uscire dal bar indignato",
+      "description": "Senza caffè e senza dignità, ma con una storia da raccontare.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 4
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 1,
+        "coronary_resilience": -1,
+        "pending": -4
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "methane_hatchback",
+      "label": "Rombax Puledra a metano",
+      "description": "Utilitaria stanca a metano: ti porta ovunque, piano. Consuma poco, ma consuma.",
+      "price": {
+        "money": 250
+      },
+      "passive_effects": {
+        "money": -1
+      }
+    },
+    {
+      "id": "turbodiesel_wagon",
+      "label": "Rombax Carovana TD rimappata",
+      "description": "Station wagon turbodiesel con xeno accecanti e fumo nero. Rispetto alla Puledra dà un punto di fervore al turno, e ogni tanto un selfie.",
+      "price": {
+        "money": 500
+      },
+      "passive_effects": {
+        "patriotic_fervor": 1
+      }
+    },
+    {
+      "id": "chrome_suv",
+      "label": "Rombax Mastodonte 3.0",
+      "description": "SUV 3.0 con calandra cromata e clacson bitonale. Rispetto alla Carovana costa un euro in più al turno; in cambio fa notizia ovunque parcheggi.",
+      "price": {
+        "money": 900
+      },
+      "passive_effects": {
+        "money": -1
+      }
+    },
+    {
+      "id": "collar_up_polo",
+      "label": "Divisa d'ordinanza",
+      "description": "Polo col colletto alzato e felpa regionale: tengono il fervore a temperatura.",
+      "price": {
+        "money": 40
+      },
+      "passive_effects": {
+        "patriotic_fervor": 1
+      }
+    },
+    {
+      "id": "indoor_mirror_shades",
+      "label": "Occhiali a specchio da interni",
+      "description": "Al bancone del bar ti rendono un personaggio: qualcuno ti fotografa.",
+      "price": {
+        "money": 25
+      }
+    },
+    {
+      "id": "receipt_phone_wallet",
+      "label": "Portafoglio porta-telefono",
+      "description": "Pieno di scontrini del 2018. Davanti al fisco, la carta straccia sfinisce anche l'algoritmo.",
+      "price": {
+        "money": 15
+      }
+    },
+    {
+      "id": "tricolor_tie",
+      "label": "Cravatta tricolore in poliestere",
+      "description": "Venduta come seta a 89 euro. Fa lo stesso effetto della divisa da quaranta, ma almeno è tricolore.",
+      "price": {
+        "money": 89
+      },
+      "passive_effects": {
+        "patriotic_fervor": 1
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "new_day",
+      "label": "Un nuovo giorno",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "effects": {
+        "followers": -1,
+        "slot": -3,
+        "day_of_month": 1,
+        "ban": -1
+      }
+    },
+    {
+      "id": "pension_day",
+      "label": "Arriva la pensione",
+      "text": "La pensione atterra sulla ArgentoCard. Qualche follower, intanto, ti ha silenziato per sempre.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "day_of_month",
+          "op": ">=",
+          "value": 31
+        }
+      ],
+      "effects": {
+        "money": 900,
+        "followers": -2,
+        "day_of_month": -30
+      }
+    },
+    {
+      "id": "lycra_cyclist",
+      "label": "Il ciclista in lycra",
+      "text": "Un ciclista in tutina fluorescente bussa sul cofano: \"Sei sulla ciclabile!\"",
+      "probability": 0.04,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "item": "methane_hatchback",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "pending": 1
+      }
+    },
+    {
+      "id": "vegan_niece",
+      "label": "La nipote vegana",
+      "text": "A tavola tua nipote, fuorisede a Scienze Ambientali, chiede quanta acqua serve per un salame di tre chili. Tutti guardano te.",
+      "probability": 0.03,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "pending": 2
+      }
+    },
+    {
+      "id": "energy_inspector",
+      "label": "L'ispettore energetico",
+      "text": "Un ispettore con tablet e metro laser misura la villetta a schiera del '74: o una pompa di calore da novantamila euro, o la casa scende di classe.",
+      "probability": 0.01,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        }
+      ],
+      "effects": {
+        "pending": 3
+      }
+    },
+    {
+      "id": "third_wave_barista",
+      "label": "Il barista della terza ondata",
+      "text": "Il bar sotto casa ha cambiato gestione. Il nuovo barista, barba curata e grembiule di tela, si rifiuta di servirti il robusta: \"Le propongo un filtro monorigine\".",
+      "probability": 0.04,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "pending": 4
+      }
+    },
+    {
+      "id": "electric_car_crawl",
+      "label": "L'auto elettrica a 78 all'ora",
+      "text": "In autostrada, a luglio, dietro ai camion: un'auto elettrica a 78 all'ora, finestrini chiusi, aria spenta. Al casello il conducente ti spiega il risparmio al chilometro.",
+      "probability": 0.03,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "methane_hatchback",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -4
+      }
+    },
+    {
+      "id": "fifteen_minute_city",
+      "label": "La città dei quindici minuti",
+      "text": "L'urbanista del Comune ha sostituito quattordici parcheggi con panchine e begonie. Ci passi davanti tre volte, per protesta.",
+      "probability": 0.02,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -5
+      }
+    },
+    {
+      "id": "tethered_caps",
+      "label": "I tappi attaccati",
+      "text": "Al supermercato il tappo della minerale resta attaccato alla bottiglia. Ti bagni la camicia e maledici l'Europa.",
+      "probability": 0.03,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -2
+      }
+    },
+    {
+      "id": "cricket_crackers",
+      "label": "I cracker di farina di grillo",
+      "text": "Sullo scaffale, accanto ai grissini, cracker alla farina di grillo. Li fotografi e li posti con sei punti esclamativi.",
+      "probability": 0.03,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -2,
+        "followers": 1
+      }
+    },
+    {
+      "id": "eu_directive",
+      "label": "La nuova direttiva europea",
+      "text": "Il Tamburo del Mattino titola: \"Bruxelles vieta il ragù della domenica\". È falso, ma il cuore non lo sa.",
+      "probability": 0.03,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -4
+      }
+    },
+    {
+      "id": "tax_algorithm",
+      "label": "L'algoritmo del fisco",
+      "text": "L'algoritmo nota che dichiari dodicimila euro e che tua suocera ha due moto d'acqua. Arriva una sanzione.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "receipt_phone_wallet",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "coronary_resilience": -6,
+        "money": -250
+      }
+    },
+    {
+      "id": "tax_algorithm_receipts",
+      "label": "L'algoritmo del fisco e gli scontrini",
+      "text": "L'algoritmo ti convoca per le moto d'acqua della suocera. Rovesci sul tavolo gli scontrini del 2018: il funzionario, sfinito, riduce la sanzione.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "receipt_phone_wallet",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "coronary_resilience": -3,
+        "money": -60
+      }
+    },
+    {
+      "id": "car_tax_notice",
+      "label": "La cartella del bollo",
+      "text": "Nella cassetta della posta: il bollo mai pagato della vecchia station rottamata nel 2009, con sedici anni di interessi. Paga, o prima o poi ti pignorano.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "coronary_resilience": -2,
+        "tax_notice": 1
+      }
+    },
+    {
+      "id": "parking_fine",
+      "label": "La multa sul parabrezza",
+      "text": "Torni con le sigarette e trovi il foglietto sul parabrezza: quarantadue euro. Lo fotografi e lo posti come prova della dittatura.",
+      "probability": 0.3,
+      "conditions": [
+        {
+          "stat": "parked_badly",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -2,
+        "money": -42
+      }
+    },
+    {
+      "id": "debunk_minor",
+      "label": "Sbufalato nei commenti",
+      "text": "Un utente posta il link alla fonte originale sotto la tua notizia bomba. Venti risposte con la faccina che ride.",
+      "probability": 0.12,
+      "conditions": [
+        {
+          "stat": "debunk_risk",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": -2,
+        "followers": -3,
+        "debunk_risk": -2
+      }
+    },
+    {
+      "id": "debunk_major",
+      "label": "Sospeso da Urlami",
+      "text": "Una testata di verifica dedica un articolo alle tue condivisioni. Urlami ti sospende per 10 giorni: \"contenuti fuorvianti ripetuti\".",
+      "probability": 0.25,
+      "conditions": [
+        {
+          "stat": "debunk_risk",
+          "op": ">=",
+          "value": 6
+        }
+      ],
+      "effects": {
+        "coronary_resilience": -3,
+        "followers": -8,
+        "debunk_risk": -5,
+        "ban": 10
+      }
+    },
+    {
+      "id": "viral_rant",
+      "label": "Lo sfogo virale",
+      "text": "Un tuo vocale di quattro minuti contro i monopattini rimbalza in mille chat di condominio.",
+      "probability": 0.03,
+      "conditions": [
+        {
+          "stat": "ban",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "patriotic_fervor",
+          "op": ">=",
+          "value": 60
+        }
+      ],
+      "effects": {
+        "followers": 4
+      }
+    },
+    {
+      "id": "bar_counter_fame",
+      "label": "Il personaggio del bancone",
+      "text": "Occhiali a specchio al chiuso, gomito sul bancone: un ragazzo ti fotografa \"per ridere\". La foto gira, e qualcuno ti prende sul serio.",
+      "probability": 0.1,
+      "conditions": [
+        {
+          "item": "indoor_mirror_shades",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 1,
+        "followers": 1
+      }
+    },
+    {
+      "id": "xenon_selfie",
+      "label": "Il selfie con lo xeno",
+      "text": "La Carovana sgasa nel parcheggio del discount, xeno accesi a mezzogiorno. Selfie, trecento like.",
+      "probability": 0.08,
+      "conditions": [
+        {
+          "item": "turbodiesel_wagon",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "followers": 2
+      }
+    },
+    {
+      "id": "suv_roadshow",
+      "label": "Il Mastodonte sul marciapiede",
+      "text": "Parcheggi il Mastodonte di traverso sul marciapiede davanti al municipio. Un video indignato ti rende famoso a tutti gli effetti.",
+      "probability": 0.1,
+      "conditions": [
+        {
+          "item": "chrome_suv",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 3
+      }
+    },
+    {
+      "id": "promotion_group_admin",
+      "label": "Amministratore del gruppo",
+      "text": "Ti nominano amministratore di \"Orgoglio di Quartiere - Quelli Veri\". Ora puoi bannare anche tu.",
+      "probability": 0.2,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "followers",
+          "op": ">=",
+          "value": 10
+        },
+        {
+          "stat": "patriotic_fervor",
+          "op": ">=",
+          "value": 40
+        }
+      ],
+      "effects": {
+        "rank": 1
+      }
+    },
+    {
+      "id": "promotion_local_voice",
+      "label": "Voce del territorio",
+      "text": "La radio locale Radio Campanile ti invita a telefonare in diretta ogni lunedì.",
+      "probability": 0.2,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "followers",
+          "op": ">=",
+          "value": 30
+        },
+        {
+          "stat": "patriotic_fervor",
+          "op": ">=",
+          "value": 55
+        }
+      ],
+      "effects": {
+        "rank": 1
+      }
+    },
+    {
+      "id": "promotion_talk_guest",
+      "label": "Ospite dei talk",
+      "text": "TeleBalcone ti vuole in studio, terza fila a sinistra, a urlare al momento giusto.",
+      "probability": 0.2,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": "==",
+          "value": 2
+        },
+        {
+          "stat": "followers",
+          "op": ">=",
+          "value": 55
+        },
+        {
+          "stat": "patriotic_fervor",
+          "op": ">=",
+          "value": 70
+        }
+      ],
+      "effects": {
+        "rank": 1
+      }
+    },
+    {
+      "id": "promotion_candidate",
+      "label": "Candidato di bandiera",
+      "text": "La Lista Civica Orgoglio di Quartiere ti mette in lista per il consiglio di circoscrizione. Simbolicamente, s'intende.",
+      "probability": 0.2,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": "==",
+          "value": 3
+        },
+        {
+          "stat": "followers",
+          "op": ">=",
+          "value": 80
+        },
+        {
+          "stat": "patriotic_fervor",
+          "op": ">=",
+          "value": 80
+        }
+      ],
+      "effects": {
+        "rank": 1
+      }
+    },
+    {
+      "id": "coronary_collapse",
+      "label": "Il coccolone",
+      "text": "A metà di un commento in maiuscolo il braccio sinistro si fa pesante. Ti svegli in cardiologia, senza telefono. L'infermiera ha cambiato canale.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "ending_code": 2
+      }
+    },
+    {
+      "id": "bankruptcy",
+      "label": "La bancarotta",
+      "text": "La ArgentoCard è vuota: gli ultimi risparmi se ne sono andati tra multe, televendite e collette patriottiche, e ora arriva il pignoramento per il bollo. La bolla ti manda un cuoricino, ma non paga.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "money",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "ending_code": 3
+      }
+    },
+    {
+      "id": "isolation",
+      "label": "L'isolamento",
+      "text": "Bloccato da tutta la famiglia e sospeso da Urlami, tieni comizi da solo alla fermata del tram. Ti ascolta un piccione, e non sembra convinto.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "family_ties",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "ban",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "ending_code": 4
+      }
+    },
+    {
+      "id": "sovereign_victory",
+      "label": "La vittoria sovrana",
+      "text": "Centomila follower, la prima serata su TeleBalcone come \"vera voce del popolo\" e un santino elettorale col tuo faccione. Il consiglio di circoscrizione ti aspetta, simbolicamente.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "followers",
+          "op": ">=",
+          "value": 100
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 4
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "ending_code": 1
+      }
+    },
+    {
+      "id": "time_up",
+      "label": "Fine del trimestre",
+      "text": "Tre mesi di battaglie e la bolla gira come prima. Nessuno ti ha incoronato, ma domattina c'è la rassegna stampa al bar.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "turns",
+          "op": ">=",
+          "value": 270
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "turns": 0
+      }
+    }
+  ],
+  "termination": {
+    "failure": [
+      {
+        "stat": "ending_code",
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "victory": [
+      {
+        "stat": "ending_code",
+        "op": "==",
+        "value": 1
+      }
+    ]
+  },
+  "reward": {
+    "stat_weights": {
+      "patriotic_fervor": 0.01,
+      "followers": 0.05,
+      "rank": 1.0
+    },
+    "victory_bonus": 20.0,
+    "failure_penalty": -20.0
+  }
+}
