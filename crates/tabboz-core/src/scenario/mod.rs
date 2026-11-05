@@ -14,6 +14,7 @@ mod json;
 mod model;
 mod validate;
 
+pub use eval::Blocker;
 pub(crate) use model::item_index;
 #[cfg(test)]
 pub(crate) use model::stat_index;

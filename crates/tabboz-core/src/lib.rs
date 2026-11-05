@@ -21,8 +21,9 @@ pub use error::{
 };
 pub use rng::{DEFAULT_STREAM, Rng, RngStateError, Threshold};
 pub use scenario::{
-    Action, ActionId, Condition, Effects, EventId, Item, ItemId, ItemIndex, Op, RandomEvent,
-    Reward, Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject, Termination,
+    Action, ActionId, Blocker, Condition, Effects, EventId, Item, ItemId, ItemIndex, Op,
+    RandomEvent, Reward, Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject,
+    Termination,
 };
 
 /// Returns the version of the engine, as declared in its `Cargo.toml`.
