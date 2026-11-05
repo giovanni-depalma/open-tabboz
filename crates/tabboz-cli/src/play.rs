@@ -7,7 +7,10 @@
 //! come from the scenario, in its locale; the rest of the output is English.
 //!
 //! Hidden stats and items (`observable: false`) are not shown while the game
-//! runs; the end screen reveals the hidden stats.
+//! runs; the end screen reveals the hidden stats. An action blocked only by
+//! requirements on hidden stats or items is left out of the turn's menu;
+//! every action keeps its number (`1` for the first in the scenario), so the
+//! menu may skip numbers.
 //!
 //! A record (`--record`) is a JSON object: `format` (`1`), `scenario` (the
 //! scenario id, checked on replay), `seed` (a decimal string, like the
@@ -134,6 +137,13 @@ impl Game {
         for (index, action) in scenario.actions().iter().enumerate() {
             let mut line = format!("  {}. {}", index + 1, action.label());
             let blockers = self.engine.blockers(index).unwrap_or_default();
+            if !blockers.is_empty()
+                && blockers
+                    .iter()
+                    .all(|blocker| is_hidden_requirement(scenario, blocker))
+            {
+                continue;
+            }
             if blockers.is_empty() {
                 if let Some(description) = action.description() {
                     line.push_str(" - ");
@@ -463,31 +473,37 @@ fn write_end(out: &mut impl Write, engine: &SimulationEngine) -> io::Result<()> 
     write_items(out, scenario, state)
 }
 
+/// Whether `blocker` is a requirement on a hidden stat or item.
+fn is_hidden_requirement(scenario: &Scenario, blocker: &Blocker) -> bool {
+    match blocker {
+        Blocker::Requirement(condition) => !match condition.subject() {
+            Subject::Stat(stat) => scenario.stats()[stat.get()].observable(),
+            Subject::Item(item) => scenario.items()[item.get()].observable(),
+        },
+        _ => false,
+    }
+}
+
 /// Joins the explanations of `blockers` with `; `.
 fn explain(scenario: &Scenario, blockers: &[Blocker]) -> String {
     let parts: Vec<String> = blockers
         .iter()
         .map(|blocker| match blocker {
+            Blocker::Requirement(_) if is_hidden_requirement(scenario, blocker) => {
+                "a hidden requirement".to_owned()
+            }
             Blocker::Requirement(condition) => {
-                let (label, visible) = match condition.subject() {
-                    Subject::Stat(stat) => {
-                        let stat = &scenario.stats()[stat.get()];
-                        (stat.label().to_owned(), stat.observable())
-                    }
+                let label = match condition.subject() {
+                    Subject::Stat(stat) => scenario.stats()[stat.get()].label().to_owned(),
                     Subject::Item(item) => {
-                        let item = &scenario.items()[item.get()];
-                        (format!("{} owned", item.label()), item.observable())
+                        format!("{} owned", scenario.items()[item.get()].label())
                     }
                 };
-                if visible {
-                    format!(
-                        "needs {label} {} {}",
-                        op_symbol(condition.op()),
-                        condition.value()
-                    )
-                } else {
-                    "a hidden requirement".to_owned()
-                }
+                format!(
+                    "needs {label} {} {}",
+                    op_symbol(condition.op()),
+                    condition.value()
+                )
             }
             Blocker::MaxOwned { item } => {
                 let item = &scenario.items()[item.get()];
@@ -533,8 +549,9 @@ mod tests {
 
     use super::{Game, Style, bar};
 
-    /// A visible and a hidden stat, a hidden item, and one action blocked by
-    /// each hidden rule once `grab` has been taken.
+    /// A visible and a hidden stat, a hidden item, one action blocked by
+    /// each hidden rule once `grab` has been taken, and one action blocked
+    /// by a visible requirement.
     fn hidden_rules() -> Game {
         let scenario = Scenario::from_json_str(
             r#"{
@@ -550,7 +567,9 @@ mod tests {
                     { "id": "grab", "label": "Grab", "acquires": "charm" },
                     { "id": "peek", "label": "Peek",
                       "requires": [ { "stat": "secret", "op": ">=", "value": 1 } ] },
-                    { "id": "pay", "label": "Pay", "acquires": "coin" }
+                    { "id": "pay", "label": "Pay", "acquires": "coin" },
+                    { "id": "lift", "label": "Lift",
+                      "requires": [ { "stat": "shown", "op": ">=", "value": 9 } ] }
                 ],
                 "items": [
                     { "id": "charm", "label": "Charm", "observable": false },
@@ -578,10 +597,7 @@ mod tests {
             text.contains("  2. Grab  (unavailable: a hidden limit)\n"),
             "{text}"
         );
-        assert!(
-            text.contains("  3. Peek  (unavailable: a hidden requirement)\n"),
-            "{text}"
-        );
+        assert!(!text.contains("Peek"), "{text}");
         assert!(
             text.contains("  4. Pay  (unavailable: a hidden cost)\n"),
             "{text}"
@@ -597,7 +613,26 @@ mod tests {
         let text = turn(&hidden_rules(), true);
         assert!(text.contains("  1. Wait\n"), "{text}");
         assert!(
-            text.contains("\u{1b}[2m  3. Peek  (unavailable: a hidden requirement)\u{1b}[0m\n"),
+            text.contains("\u{1b}[2m  5. Lift  (unavailable: needs Shown >= 9)\u{1b}[0m\n"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn hidden_requirement_actions_are_left_out() {
+        let text = turn(&hidden_rules(), false);
+        // Blocked only by a hidden requirement: not listed at all.
+        assert!(!text.contains("Peek"), "{text}");
+        assert!(!text.contains("  3. "), "{text}");
+        // Blocked by a visible requirement: listed with its reason.
+        assert!(
+            text.contains("  5. Lift  (unavailable: needs Shown >= 9)\n"),
+            "{text}"
+        );
+        // Numbers stay stable: the gap is kept, later actions keep theirs.
+        assert!(text.contains("  2. Grab\n"), "{text}");
+        assert!(
+            text.contains("  4. Pay  (unavailable: a hidden cost)\n"),
             "{text}"
         );
     }
