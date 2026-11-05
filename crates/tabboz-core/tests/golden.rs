@@ -60,9 +60,19 @@ fn golden_list_matches_directory() {
         .into_iter()
         .map(|name| format!("scenarios/{name}"))
         .collect();
-    // Golden files may also replay a shipped scenario from the top-level
-    // `scenarios/` directory (`../../scenarios/...`); only the fixtures in
-    // `tests/golden/scenarios/` must each be replayed at least once.
+    // A golden file replays either a fixture (`scenarios/...`, relative to
+    // `tests/golden/`) or a shipped scenario from the top-level `scenarios/`
+    // directory (`../../scenarios/...`). Only the fixtures must each be
+    // replayed at least once.
+    let misplaced: Vec<&str> = GOLDEN
+        .iter()
+        .map(|case| case.scenario_path)
+        .filter(|path| !path.starts_with("scenarios/") && !path.starts_with("../../scenarios/"))
+        .collect();
+    assert!(
+        misplaced.is_empty(),
+        "scenario_path must start with `scenarios/` or `../../scenarios/`: {misplaced:?}"
+    );
     let used: BTreeSet<String> = GOLDEN
         .iter()
         .map(|case| case.scenario_path)
