@@ -44,7 +44,8 @@ scenarios/         # Content: scenario JSON files (the only place for game data)
 tests/golden/      # Reference trajectories shared by all adapters
 docs/
 ├── adr/           # Architecture Decision Records (process: docs/adr/README.md)
-└── scenario-format.md
+├── scenario-format.md
+└── scenario-patterns.md   # How to build common mechanics with format v1
 ```
 
 Dependency direction is strictly one-way:
@@ -220,6 +221,7 @@ merge.
   | `[P1 Format]`   | Scenario format spec, JSON Schema, PRNG |
   | `[P2 Engine]`   | `tabboz-core` simulation engine |
   | `[P3 CLI]`      | `tabboz-cli` and the baseline `tabboz_1997` scenario |
+  | `[P3 Scenarios]` | Original scenarios built with the finished CLI |
   | `[P4 Web]`      | WASM bindings and the web game |
   | `[P5 Gym]`      | PyO3 bindings and the Gymnasium environment |
   | `[P6 RL]`       | RL baselines, training examples, user docs |
