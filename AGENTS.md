@@ -215,16 +215,16 @@ merge.
 - Work is tracked in **GitHub issues**. There are no milestones; phases are
   encoded in the issue title prefix:
 
-  | Prefix | Phase |
-  |--------|-------|
-  | `[P0 Tooling]`  | Repository, toolchains, CI, ADRs |
-  | `[P1 Format]`   | Scenario format spec, JSON Schema, PRNG |
-  | `[P2 Engine]`   | `tabboz-core` simulation engine |
-  | `[P3 CLI]`      | `tabboz-cli` and the baseline `tabboz_1997` scenario |
+  | Prefix           | Phase |
+  |------------------|-------|
+  | `[P0 Tooling]`   | Repository, toolchains, CI, ADRs |
+  | `[P1 Format]`    | Scenario format spec, JSON Schema, PRNG |
+  | `[P2 Engine]`    | `tabboz-core` simulation engine |
+  | `[P3 CLI]`       | `tabboz-cli` and the baseline `tabboz_1997` scenario |
   | `[P3 Scenarios]` | Original scenarios built with the finished CLI |
-  | `[P4 Web]`      | WASM bindings and the web game |
-  | `[P5 Gym]`      | PyO3 bindings and the Gymnasium environment |
-  | `[P6 RL]`       | RL baselines, training examples, user docs |
+  | `[P4 Web]`       | WASM bindings and the web game |
+  | `[P5 Gym]`       | PyO3 bindings and the Gymnasium environment |
+  | `[P6 RL]`        | RL baselines, training examples, user docs |
 
   Each phase has one **epic** issue (`[Px ...] Epic: ...`) whose sub-issues
   are the tasks. Phases are ordered, but a task may start as soon as the tasks

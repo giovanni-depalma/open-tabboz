@@ -41,10 +41,10 @@ fn play(seed: &str, script: &str) -> String {
     String::from_utf8(output.stdout).expect("stdout is UTF-8")
 }
 
-/// The output of step `n` (1-based): from its `--- Step n/12 ---` header to
+/// The output of step `n` (1-based): from its `--- Step n/11 ---` header to
 /// the next header or the end screen.
 fn step(out: &str, n: u32) -> &str {
-    let header = format!("--- Step {n}/12 ---");
+    let header = format!("--- Step {n}/11 ---");
     let start = out
         .find(&header)
         .unwrap_or_else(|| panic!("no {header:?} in:\n{out}"));
@@ -99,7 +99,11 @@ fn cycle_wraps_and_announces_the_new_slot() {
     assert!(wrap.contains("  Time of day: 2 -> 0 (-2)\n"), "{wrap}");
     assert_eq!(events(wrap), ["A new day"]);
     // The last slot is reached, the value `max` never is.
-    assert!(!out.contains("3/3"), "{out}");
+    assert!(
+        !out.lines()
+            .any(|line| line.starts_with("Time of day ") && line.ends_with("3/3")),
+        "{out}"
+    );
 }
 
 #[test]
@@ -140,13 +144,23 @@ fn a_second_encounter_shares_the_pending_stat() {
 
 #[test]
 fn ending_text_precedes_the_failure_screen() {
-    let out = play(SEED_MISS, "work\nwork\nwalk_past\nwork\n");
-    assert!(
-        before_end(&out)
-            .starts_with("* Collapse\n  Your legs give way and you sleep for a week.\n"),
-        "{out}"
-    );
-    assert!(out.contains("=== Game over: failure ==="), "{out}");
+    // Health runs out on the musician's slot, then on the neighbour's slot
+    // with the bike owned: the guards keep the encounters and the bike's
+    // passive silent, so the ending text is the only event.
+    let musician_slot = "work\nwork\nwalk_past\nbusk\nwork\n";
+    let neighbour_slot = "buy_bike\nkeep_bike\nwalk_past\nwork\n".to_owned()
+        + "keep_bike\nwalk_past\nwork\nkeep_bike\nwalk_past\nwork\n";
+    for (script, last) in [(musician_slot, 5), (neighbour_slot.as_str(), 10)] {
+        let out = play(SEED_MISS, script);
+        assert!(out.contains("=== Game over: failure ==="), "{out}");
+        assert_eq!(events(step(&out, last)), ["Collapse"], "{out}");
+        assert!(
+            before_end(&out)
+                .starts_with("* Collapse\n  Your legs give way and you sleep for a week.\n"),
+            "{out}"
+        );
+    }
+    assert!(step(&play(SEED_MISS, musician_slot), 5).contains("  Time of day: 1 -> 2 (+1)\n"));
 }
 
 #[test]
@@ -169,7 +183,14 @@ fn ending_text_precedes_the_victory_screen() {
 
 #[test]
 fn ending_text_precedes_the_truncation_screen() {
-    let out = play(SEED_MISS, &"rest\nrest\nwalk_past\n".repeat(4));
+    let out = play(
+        SEED_MISS,
+        &("rest\nrest\nwalk_past\n".repeat(3) + "rest\nrest\n"),
+    );
+    let last = step(&out, 11);
+    // The last step reaches the musician's slot, but its guard keeps it silent.
+    assert!(last.contains("  Time of day: 1 -> 2 (+1)\n"), "{last}");
+    assert_eq!(events(last), ["Time is up"]);
     assert!(
         before_end(&out)
             .starts_with("* Time is up\n  The month is over and the jar is still not full.\n"),
