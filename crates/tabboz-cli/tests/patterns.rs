@@ -119,6 +119,8 @@ fn forced_choice_blocks_other_actions_until_answered() {
         choice.contains("Rest is not available: a hidden requirement.\n"),
         "{choice}"
     );
+    // The blocked actions are left out of the menu, numbers unchanged.
+    assert!(!choice.contains("  1. Work"), "{choice}");
     assert!(choice.contains("  6. Tip the musician\n"), "{choice}");
     assert!(choice.contains("  7. Walk past\n"), "{choice}");
     assert!(choice.contains("You chose: Walk past\n"), "{choice}");
