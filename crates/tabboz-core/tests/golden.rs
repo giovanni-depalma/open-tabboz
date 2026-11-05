@@ -94,8 +94,10 @@ fn golden_scenarios_id_matches_file_stem() {
         .filter_map(|case| {
             let doc: Value = serde_json::from_str(case.scenario)
                 .unwrap_or_else(|err| panic!("{}: invalid JSON: {err}", case.scenario_path));
-            let stem = Path::new(case.scenario_path).file_stem()?.to_str()?;
-            (doc["id"].as_str() != Some(stem))
+            let stem = Path::new(case.scenario_path)
+                .file_stem()
+                .and_then(|stem| stem.to_str());
+            (stem.is_none() || doc["id"].as_str() != stem)
                 .then(|| format!("{}: id {}", case.scenario_path, doc["id"]))
         })
         .collect();
