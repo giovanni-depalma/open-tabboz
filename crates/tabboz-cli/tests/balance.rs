@@ -28,7 +28,10 @@ fn stderr(output: &Output) -> String {
 }
 
 fn report(extra: &[&str]) -> Value {
-    let path = fixture();
+    report_of(&fixture(), extra)
+}
+
+fn report_of(path: &Path, extra: &[&str]) -> Value {
     let mut args = vec![path.to_str().expect("UTF-8 path"), "--json"];
     args.extend_from_slice(extra);
     let output = balance(&args);
@@ -173,14 +176,59 @@ fn checks_cover_every_threshold() {
     // Greedy `rest` never wins and greedy `work` always loses, so whether
     // the game is winnable depends on the random policy alone.
     let random_wins = policy(&report, "random")["wins"].as_u64().expect("count");
-    assert_eq!(check(&report, "winnable")["passed"], random_wins > 0);
-    assert_eq!(check(&report, "no_dominant_action")["passed"], true);
+    let winnable = if random_wins > 0 { "pass" } else { "fail" };
+    assert_eq!(check(&report, "winnable")["result"], winnable);
+    assert_eq!(check(&report, "no_dominant_action")["result"], "pass");
     // The random policy loses fast on this fixture: a median of 7 steps is
     // below 10 % of 90.
-    assert_eq!(check(&report, "not_instant")["passed"], false);
+    assert_eq!(check(&report, "not_instant")["result"], "fail");
     assert_eq!(report["passed"], false);
     let theft = check(&report, "event_rate:theft");
-    assert_eq!(theft["passed"], true, "{theft}");
+    assert_eq!(theft["result"], "pass", "{theft}");
+}
+
+/// The patterns fixture of `docs/scenario-patterns.md`: eight
+/// `probability: 1` events, `jackpot` at 0.5, two `0..1` stats (`bike`,
+/// `ticket`), and wider ones, `pending` (`0..2`) included.
+#[test]
+fn pattern_bookkeeping_is_not_applicable() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/patterns_fixture.json");
+    let report = report_of(&path, &["--episodes", "50"]);
+    let result = |id: &str| check(&report, id)["result"].as_str().expect("a result");
+    for event in [
+        "new_day",
+        "bike_delivery",
+        "ticket_discarded",
+        "musician",
+        "neighbour",
+        "collapse",
+        "savings_goal",
+        "time_up",
+    ] {
+        assert_eq!(
+            result(&format!("event_rate:{event}")),
+            "not_applicable",
+            "{event}"
+        );
+    }
+    assert_ne!(result("event_rate:jackpot"), "not_applicable");
+    for stat in ["bike", "ticket"] {
+        assert_eq!(
+            result(&format!("stat_not_pinned:{stat}")),
+            "not_applicable",
+            "{stat}"
+        );
+    }
+    for stat in ["slot", "cash", "health", "ban", "pending", "turns"] {
+        assert_ne!(
+            result(&format!("stat_not_pinned:{stat}")),
+            "not_applicable",
+            "{stat}"
+        );
+    }
+    for c in report["checks"].as_array().expect("an array") {
+        assert!(c.get("passed").is_none(), "per-check `passed` is gone: {c}");
+    }
 }
 
 #[test]
@@ -211,6 +259,15 @@ fn markdown_report_has_the_summary_table_and_checks() {
         "{text}"
     );
     assert!(text.ends_with('\n'));
+
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/patterns_fixture.json");
+    let output = balance(&[path.to_str().expect("UTF-8 path"), "--episodes", "10"]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let text = stdout(&output);
+    assert!(
+        text.contains("| Stats aren't pinned (`bike`) | at min or max on <= 80.0 % of random steps | N/A | two-value stat: always at min or max |\n"),
+        "{text}"
+    );
 }
 
 #[test]
