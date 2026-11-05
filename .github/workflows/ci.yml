@@ -39,6 +39,13 @@ jobs:
         run: |
           shopt -s nullglob
           cargo run -p tabboz-cli -- validate schemas/examples/*.json scenarios/*.json
+      # Canonical layout. `schemas/examples/` stays hand-formatted. `fmt`
+      # needs at least one file, so the step skips while `scenarios/` is empty.
+      - name: Check scenario formatting with tabboz fmt
+        run: |
+          shopt -s nullglob
+          files=(scenarios/*.json)
+          if ((${#files[@]})); then cargo run -p tabboz-cli -- fmt --check "${files[@]}"; fi
       # Issue #19: 1000 episodes of a 90-step scenario in under 1 s in
       # release mode. The fixture has three policies, so this runs 3000.
       - name: Time tabboz balance (release)
