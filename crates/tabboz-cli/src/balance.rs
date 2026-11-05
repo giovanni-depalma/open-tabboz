@@ -428,8 +428,10 @@ fn event_checks(report: &Report) -> Vec<Check> {
             (
                 Outcome::NotApplicable,
                 format!(
-                    "probability {p}: no rate to tune ({}/{})",
-                    totals.fired, totals.eligible
+                    "{} fires when its conditions hold ({}/{})",
+                    if *p == 1 { "always" } else { "never" },
+                    totals.fired,
+                    totals.eligible
                 ),
             )
         } else if totals.eligible == 0 {
