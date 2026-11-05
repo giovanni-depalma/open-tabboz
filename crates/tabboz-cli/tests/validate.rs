@@ -229,3 +229,35 @@ fn validate_without_files_is_a_usage_error() {
     let output = validate::<&Path>(&[]);
     assert_eq!(output.status.code(), Some(2), "stderr: {}", stderr(&output));
 }
+
+/// Every shipped scenario in `scenarios/` validates and is in canonical
+/// layout (`AGENTS.md` §6: every file in `scenarios/` is loaded by a test).
+#[test]
+fn every_shipped_scenario_validates_and_is_formatted() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios");
+    let mut files: Vec<PathBuf> = fs::read_dir(&dir)
+        .unwrap_or_else(|err| panic!("cannot read {}: {err}", dir.display()))
+        .map(|entry| entry.expect("directory entry").path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "json"))
+        .collect();
+    files.sort();
+    assert!(!files.is_empty(), "scenarios/ contains no scenario files");
+
+    let output = validate(&files);
+    assert!(
+        output.status.success(),
+        "tabboz validate failed:\n{}",
+        stderr(&output)
+    );
+
+    let output = Command::new(env!("CARGO_BIN_EXE_tabboz"))
+        .args(["fmt", "--check"])
+        .args(&files)
+        .output()
+        .expect("the tabboz binary built by cargo must be runnable");
+    assert!(
+        output.status.success(),
+        "tabboz fmt --check failed:\n{}",
+        stderr(&output)
+    );
+}
