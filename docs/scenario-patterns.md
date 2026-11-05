@@ -101,6 +101,9 @@ the answers to the encounter are legal. Each answer clears the stat.
 ]
 ```
 
+The fixture's `musician` also has the end-step guards described under
+[Narrative ending](#narrative-ending).
+
 **Several encounters.** Use one `pending` stat holding the encounter number
 (`max` = the number of encounters). Encounter `k` sets it to `k` and is
 guarded by `pending == 0`, and its answers require `pending == k` and subtract
@@ -149,14 +152,14 @@ hidden stat (`max` = `max_steps`) and fire on the last one:
 
 ```json
 "stats": [
-  { "id": "turns", "label": "Turns", "min": 0, "max": 12, "initial": 0, "observable": false }
+  { "id": "turns", "label": "Turns", "min": 0, "max": 11, "initial": 0, "observable": false }
 ],
 "per_step_effects": { "turns": 1 },
 "events": [
   { "id": "time_up", "label": "Time is up",
     "text": "The month is over and the jar is still not full.",
     "probability": 1,
-    "conditions": [ { "stat": "turns", "op": ">=", "value": 12 },
+    "conditions": [ { "stat": "turns", "op": ">=", "value": 11 },
                     { "stat": "health", "op": ">=", "value": 1 },
                     { "stat": "cash", "op": "<=", "value": 19 } ],
     "effects": { "health": 0 } }
@@ -171,9 +174,12 @@ hidden stat (`max` = `max_steps`) and fire on the last one:
 - Failure wins ties, so guard each victory text with the negation of every
   failure condition (`health >= 1` above), and guard the out-of-time text
   with both.
-- Guard other events so they don't fire on the ending step: the fixture's
-  encounters require `health >= 1`, `cash <= 19`, and `turns <= 11`.
-  Otherwise a new encounter can print just before the end screen.
+- Guard other events with text so they don't fire on the ending step: the
+  fixture's encounters require `health >= 1`, `cash <= 19`, and
+  `turns <= 10`, and its `bike_delivery` passive requires `health >= 1`.
+  Otherwise their text prints just before the ending text. An unguarded
+  event declared before the ending events can't cancel the ending, but its
+  text still shows.
 
 ## Countdown
 
@@ -279,7 +285,8 @@ instead of an item, because items can't be lost or sold in version 1.
   (`cash >= 4`), because only `acquires` checks affordability, and add the
   ownership limit (`bike == 0`) yourself.
 - A stat has no `passive_effects`. Use a conditional `probability: 1` event,
-  like `bike_delivery`.
+  like `bike_delivery` (its end-step guard, `health >= 1`, is left out
+  above).
 - `play` shows the possession as a stat bar, not in the `Items:` line.
 
 ## Hidden stats and the observation vector

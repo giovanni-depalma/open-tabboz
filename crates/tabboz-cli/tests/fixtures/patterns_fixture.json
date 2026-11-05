@@ -4,7 +4,7 @@
   "name": "Patterns fixture",
   "description": "Test data for docs/scenario-patterns.md: save 20 cash before your health runs out.",
   "locale": "en",
-  "max_steps": 12,
+  "max_steps": 11,
   "stats": [
     { "id": "slot", "label": "Time of day", "min": 0, "max": 3, "initial": 0 },
     { "id": "cash", "label": "Cash", "min": 0, "max": 30, "initial": 5 },
@@ -13,7 +13,7 @@
     { "id": "ban", "label": "Busking ban", "min": 0, "max": 3, "initial": 0 },
     { "id": "pending", "label": "Pending encounter", "min": 0, "max": 2, "initial": 0, "observable": false },
     { "id": "ticket", "label": "Lottery ticket", "min": 0, "max": 1, "initial": 0, "observable": false },
-    { "id": "turns", "label": "Turns", "min": 0, "max": 12, "initial": 0, "observable": false }
+    { "id": "turns", "label": "Turns", "min": 0, "max": 11, "initial": 0, "observable": false }
   ],
   "per_step_effects": { "slot": 1, "ban": -1, "turns": 1 },
   "actions": [
@@ -98,7 +98,10 @@
       "label": "Bike delivery",
       "text": "You deliver a parcel on the way and earn a coin.",
       "probability": 1,
-      "conditions": [ { "stat": "bike", "op": "==", "value": 1 } ],
+      "conditions": [
+        { "stat": "bike", "op": "==", "value": 1 },
+        { "stat": "health", "op": ">=", "value": 1 }
+      ],
       "effects": { "cash": 1 }
     },
     {
@@ -126,7 +129,7 @@
         { "stat": "slot", "op": "==", "value": 2 },
         { "stat": "health", "op": ">=", "value": 1 },
         { "stat": "cash", "op": "<=", "value": 19 },
-        { "stat": "turns", "op": "<=", "value": 11 }
+        { "stat": "turns", "op": "<=", "value": 10 }
       ],
       "effects": { "pending": 1 }
     },
@@ -141,7 +144,7 @@
         { "stat": "bike", "op": "==", "value": 1 },
         { "stat": "health", "op": ">=", "value": 1 },
         { "stat": "cash", "op": "<=", "value": 19 },
-        { "stat": "turns", "op": "<=", "value": 11 }
+        { "stat": "turns", "op": "<=", "value": 10 }
       ],
       "effects": { "pending": 2 }
     },
@@ -170,7 +173,7 @@
       "text": "The month is over and the jar is still not full.",
       "probability": 1,
       "conditions": [
-        { "stat": "turns", "op": ">=", "value": 12 },
+        { "stat": "turns", "op": ">=", "value": 11 },
         { "stat": "health", "op": ">=", "value": 1 },
         { "stat": "cash", "op": "<=", "value": 19 }
       ],
