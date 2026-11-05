@@ -29,8 +29,9 @@ enum Command {
     /// Each turn shows the stats, the actions (unavailable ones with the
     /// reason; ones blocked only by hidden requirements are left out, and
     /// every action keeps its number), and reads a choice: an action number,
-    /// an action id, or `q` to quit. The file is validated like `tabboz validate` first. Exits
-    /// with 1 if it fails, or if the input closes before the game ends.
+    /// an action id, or `q` to quit. The file is validated like `tabboz
+    /// validate` first. Exits with 1 if it fails, or if the input closes
+    /// before the game ends.
     Play {
         /// Scenario file.
         file: PathBuf,
