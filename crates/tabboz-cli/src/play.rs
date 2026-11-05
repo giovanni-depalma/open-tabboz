@@ -1,0 +1,541 @@
+//! `tabboz play` and `tabboz replay`: the text-mode game.
+//!
+//! This module only presents the engine: it renders the state and the step
+//! results returned by `tabboz-core` and turns typed choices into action
+//! indices. Every rule (legality, effects, events, termination) is applied
+//! by the engine. Player-facing strings (labels, descriptions, event texts)
+//! come from the scenario, in its locale; the rest of the output is English.
+//!
+//! Hidden stats and items (`observable: false`) are not shown while the game
+//! runs; the end screen reveals the hidden stats.
+
+use std::io::{self, BufRead, Write};
+
+use serde_json::{Map, Value, json};
+use tabboz_core::{
+    Blocker, GameState, InvalidActionError, Op, Scenario, SimulationEngine, Status, StepResult,
+    Subject,
+};
+
+/// Number of characters in a stat bar.
+const BAR_WIDTH: i128 = 20;
+
+/// Version of the record file layout written by `--record`.
+const RECORD_FORMAT: u64 = 1;
+
+/// How an interactive game stopped.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Stop {
+    /// The episode ended (victory, failure, or truncation).
+    Ended,
+    /// The player quit.
+    Quit,
+    /// The input closed before the episode ended.
+    InputClosed,
+}
+
+/// What the player typed at the prompt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Choice {
+    /// A legal action.
+    Action(usize),
+    /// `q` or `quit`.
+    Quit,
+    /// End of input.
+    Closed,
+}
+
+/// Output style.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Style {
+    /// Grey out unavailable actions with ANSI escape codes.
+    pub color: bool,
+}
+
+/// An interactive game: the engine and the indices of the actions taken.
+#[derive(Debug, Clone)]
+pub struct Game {
+    engine: SimulationEngine,
+    seed: u64,
+    taken: Vec<usize>,
+}
+
+impl Game {
+    /// Starts an episode of `scenario` with `seed`.
+    pub fn new(scenario: Scenario, seed: u64) -> Self {
+        let mut engine = SimulationEngine::new(scenario);
+        engine.reset(seed);
+        Self {
+            engine,
+            seed,
+            taken: Vec::new(),
+        }
+    }
+
+    /// Plays until the episode ends, the player quits, or `input` closes.
+    ///
+    /// # Errors
+    ///
+    /// Returns an I/O error from `input` or `out`.
+    pub fn play(
+        &mut self,
+        input: &mut impl BufRead,
+        out: &mut impl Write,
+        style: Style,
+    ) -> io::Result<Stop> {
+        write_header(out, self.engine.scenario(), self.seed)?;
+        while !self.engine.state().is_ended() {
+            self.write_turn(out, style)?;
+            match self.read_choice(input, out)? {
+                Choice::Action(index) => self.take(index, out)?,
+                Choice::Quit => return Ok(Stop::Quit),
+                Choice::Closed => return Ok(Stop::InputClosed),
+            }
+        }
+        write_end(out, &self.engine)?;
+        Ok(Stop::Ended)
+    }
+
+    /// Takes action `index`, which must be legal, and prints its result.
+    fn take(&mut self, index: usize, out: &mut impl Write) -> io::Result<()> {
+        let label = self.engine.scenario().actions()[index].label().to_owned();
+        let before = self.engine.state().clone();
+        match self.engine.step(index) {
+            Ok(result) => {
+                self.taken.push(index);
+                writeln!(out, "You chose: {label}")?;
+                write_result(out, self.engine.scenario(), &before, &result)
+            }
+            // `read_choice` only returns legal actions.
+            Err(error) => Err(io::Error::other(error.to_string())),
+        }
+    }
+
+    /// Prints the step header, the visible state, and the action menu.
+    fn write_turn(&self, out: &mut impl Write, style: Style) -> io::Result<()> {
+        let scenario = self.engine.scenario();
+        let state = self.engine.state();
+        writeln!(
+            out,
+            "\n--- Step {}/{} ---",
+            state.step() + 1,
+            scenario.max_steps()
+        )?;
+        write_stats(out, scenario, state, false)?;
+        write_items(out, scenario, state)?;
+        writeln!(out, "\nActions:")?;
+        for (index, action) in scenario.actions().iter().enumerate() {
+            let mut line = format!("  {}. {}", index + 1, action.label());
+            let blockers = self.engine.blockers(index).unwrap_or_default();
+            if blockers.is_empty() {
+                if let Some(description) = action.description() {
+                    line.push_str(" - ");
+                    line.push_str(description);
+                }
+                writeln!(out, "{line}")?;
+            } else {
+                line.push_str("  (unavailable: ");
+                line.push_str(&explain(scenario, &blockers));
+                line.push(')');
+                if style.color {
+                    writeln!(out, "\u{1b}[2m{line}\u{1b}[0m")?;
+                } else {
+                    writeln!(out, "{line}")?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Reads choices until one names a legal action, the player quits, or
+    /// the input closes.
+    fn read_choice(&self, input: &mut impl BufRead, out: &mut impl Write) -> io::Result<Choice> {
+        let scenario = self.engine.scenario();
+        loop {
+            write!(out, "Choose an action (number or id, q to quit)\n> ")?;
+            out.flush()?;
+            let mut line = String::new();
+            if input.read_line(&mut line)? == 0 {
+                writeln!(out)?;
+                return Ok(Choice::Closed);
+            }
+            let choice = line.trim();
+            if choice.is_empty() {
+                continue;
+            }
+            if choice == "q" || choice == "quit" {
+                return Ok(Choice::Quit);
+            }
+            let index = choice
+                .parse::<usize>()
+                .ok()
+                .and_then(|number| number.checked_sub(1))
+                .filter(|index| *index < scenario.actions().len())
+                .or_else(|| scenario.action_index(choice));
+            let Some(index) = index else {
+                writeln!(out, "Unknown choice {choice:?}.")?;
+                continue;
+            };
+            match self.engine.blockers(index) {
+                Ok(blockers) if blockers.is_empty() => return Ok(Choice::Action(index)),
+                Ok(blockers) => writeln!(
+                    out,
+                    "{} is not available: {}.",
+                    scenario.actions()[index].label(),
+                    explain(scenario, &blockers)
+                )?,
+                Err(error) => writeln!(out, "{error}.")?,
+            }
+        }
+    }
+
+    /// Returns the record of the game so far: scenario id, seed, action ids,
+    /// and the current state.
+    pub fn record(&self) -> Value {
+        let scenario = self.engine.scenario();
+        let actions: Vec<&str> = self
+            .taken
+            .iter()
+            .map(|index| scenario.actions()[*index].id().as_str())
+            .collect();
+        json!({
+            "format": RECORD_FORMAT,
+            "scenario": scenario.id().as_str(),
+            "seed": self.seed.to_string(),
+            "actions": actions,
+            "final_state": self.engine.state(),
+        })
+    }
+}
+
+/// Replays a record written by `--record` on `scenario`, printing each step
+/// and the end screen, and checks the recorded final state if there is one.
+///
+/// Returns `Ok(true)` when the final states match (or none was recorded).
+///
+/// # Errors
+///
+/// Returns a message, prefixed by the JSON path inside the record when there
+/// is one, when the record is malformed, was made for another scenario, or
+/// names an action that is unknown or not legal when replayed; or an I/O
+/// error message from `out`.
+pub fn replay(scenario: Scenario, record: &Value, out: &mut impl Write) -> Result<bool, String> {
+    let fields = record
+        .as_object()
+        .ok_or("expected a JSON object at the top level")?;
+    let parsed = parse_record(&scenario, fields)?;
+    let mut game = Game::new(scenario, parsed.seed);
+    let io = |error: io::Error| error.to_string();
+    write_header(out, game.engine.scenario(), parsed.seed).map_err(io)?;
+    for (position, index) in parsed.actions.into_iter().enumerate() {
+        game.engine
+            .check_action(index)
+            .map_err(|error: InvalidActionError| format!("actions[{position}]: {error}"))?;
+        let header = format!(
+            "\n--- Step {}/{} ---",
+            game.engine.state().step() + 1,
+            game.engine.scenario().max_steps()
+        );
+        writeln!(out, "{header}").map_err(io)?;
+        game.take(index, out).map_err(io)?;
+    }
+    if game.engine.state().is_ended() {
+        write_end(out, &game.engine).map_err(io)?;
+    } else {
+        writeln!(out, "\nThe recording stops before the game ends.").map_err(io)?;
+        let engine = &game.engine;
+        write_stats(out, engine.scenario(), engine.state(), false).map_err(io)?;
+        write_items(out, engine.scenario(), engine.state()).map_err(io)?;
+    }
+    match parsed.final_state {
+        None => {
+            writeln!(out, "\nNo final state recorded; nothing to compare.").map_err(io)?;
+            Ok(true)
+        }
+        Some(expected) if &expected == game.engine.state() => {
+            writeln!(out, "\nFinal state matches the recording.").map_err(io)?;
+            Ok(true)
+        }
+        Some(_) => Ok(false),
+    }
+}
+
+/// The fields of a record, checked against the scenario.
+struct Parsed {
+    seed: u64,
+    actions: Vec<usize>,
+    final_state: Option<GameState>,
+}
+
+fn parse_record(scenario: &Scenario, fields: &Map<String, Value>) -> Result<Parsed, String> {
+    for key in fields.keys() {
+        if !["format", "scenario", "seed", "actions", "final_state"].contains(&key.as_str()) {
+            return Err(format!("{key}: unknown field"));
+        }
+    }
+    let field = |key: &str| fields.get(key).ok_or(format!("missing field {key:?}"));
+    match field("format")?.as_u64() {
+        Some(RECORD_FORMAT) => {}
+        _ => {
+            return Err(format!(
+                "format: unsupported record format {}",
+                fields["format"]
+            ));
+        }
+    }
+    let id = field("scenario")?
+        .as_str()
+        .ok_or("scenario: expected a string")?;
+    if id != scenario.id().as_str() {
+        return Err(format!(
+            "recorded for scenario {id:?}, not {:?}",
+            scenario.id().as_str()
+        ));
+    }
+    let seed = field("seed")?
+        .as_str()
+        .and_then(|text| text.parse::<u64>().ok())
+        .ok_or("seed: expected a decimal string of an unsigned 64-bit integer")?;
+    let actions = field("actions")?
+        .as_array()
+        .ok_or("actions: expected an array of action ids")?
+        .iter()
+        .enumerate()
+        .map(|(position, value)| {
+            let id = value
+                .as_str()
+                .ok_or(format!("actions[{position}]: expected an action id"))?;
+            scenario
+                .action_index(id)
+                .ok_or(format!("actions[{position}]: unknown action {id:?}"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let final_state = match fields.get("final_state") {
+        None | Some(Value::Null) => None,
+        Some(value) => Some(
+            serde_json::from_value(value.clone())
+                .map_err(|error| format!("final_state: {error}"))?,
+        ),
+    };
+    Ok(Parsed {
+        seed,
+        actions,
+        final_state,
+    })
+}
+
+fn write_header(out: &mut impl Write, scenario: &Scenario, seed: u64) -> io::Result<()> {
+    writeln!(out, "{}", scenario.name())?;
+    if let Some(description) = scenario.description() {
+        writeln!(out, "{description}")?;
+    }
+    writeln!(out, "Seed: {seed}")
+}
+
+/// Prints one line per stat with a bar; hidden stats only with `reveal`.
+fn write_stats(
+    out: &mut impl Write,
+    scenario: &Scenario,
+    state: &GameState,
+    reveal: bool,
+) -> io::Result<()> {
+    let declared = scenario.stats();
+    let label_width = declared
+        .iter()
+        .map(|stat| stat.label().chars().count())
+        .max()
+        .unwrap_or(0);
+    let value_width = declared
+        .iter()
+        .flat_map(|stat| [stat.min(), stat.max()])
+        .map(|bound| bound.to_string().len())
+        .max()
+        .unwrap_or(0);
+    for (stat, value) in declared.iter().zip(state.stats()) {
+        if !stat.observable() && !reveal {
+            continue;
+        }
+        let hidden = if stat.observable() { "" } else { "  (hidden)" };
+        writeln!(
+            out,
+            "{:<label_width$}  {}  {value:>value_width$}/{}{hidden}",
+            stat.label(),
+            bar(*value, stat.min(), stat.max()),
+            stat.max()
+        )?;
+    }
+    Ok(())
+}
+
+/// A bar of [`BAR_WIDTH`] characters, `#` for the share of `[min, max]`
+/// reached by `value`, rounded down.
+fn bar(value: i64, min: i64, max: i64) -> String {
+    let span = i128::from(max) - i128::from(min);
+    let filled = if span == 0 {
+        BAR_WIDTH
+    } else {
+        (i128::from(value) - i128::from(min)) * BAR_WIDTH / span
+    };
+    let filled = usize::try_from(filled.clamp(0, BAR_WIDTH)).unwrap_or(0);
+    let empty = usize::try_from(BAR_WIDTH).unwrap_or(0) - filled;
+    format!("[{}{}]", "#".repeat(filled), "-".repeat(empty))
+}
+
+/// Prints the owned observable items, if any.
+fn write_items(out: &mut impl Write, scenario: &Scenario, state: &GameState) -> io::Result<()> {
+    let owned: Vec<String> = scenario
+        .items()
+        .iter()
+        .zip(state.items())
+        .filter(|(item, count)| item.observable() && **count > 0)
+        .map(|(item, count)| format!("{} x{count}", item.label()))
+        .collect();
+    if owned.is_empty() {
+        Ok(())
+    } else {
+        writeln!(out, "Items: {}", owned.join(", "))
+    }
+}
+
+/// Prints the acquired item, the net change of every visible stat, and the
+/// fired events.
+fn write_result(
+    out: &mut impl Write,
+    scenario: &Scenario,
+    before: &GameState,
+    result: &StepResult,
+) -> io::Result<()> {
+    if let Some(item) = result.acquired() {
+        let item = &scenario.items()[item.get()];
+        if item.observable() {
+            writeln!(out, "Acquired: {}", item.label())?;
+        }
+    }
+    let mut after = before.stats().to_vec();
+    for change in result.changes() {
+        after[change.stat.get()] = change.after;
+    }
+    let changed: Vec<String> = scenario
+        .stats()
+        .iter()
+        .zip(before.stats().iter().zip(&after))
+        .filter(|(stat, (old, new))| stat.observable() && old != new)
+        .map(|(stat, (old, new))| {
+            let delta = i128::from(*new) - i128::from(*old);
+            format!("  {}: {old} -> {new} ({delta:+})", stat.label())
+        })
+        .collect();
+    if !changed.is_empty() {
+        writeln!(out, "Changes:")?;
+        for line in changed {
+            writeln!(out, "{line}")?;
+        }
+    }
+    for event in result.events() {
+        writeln!(out, "* {}", scenario.events()[event.index()].label())?;
+        if let Some(text) = event.text() {
+            writeln!(out, "  {text}")?;
+        }
+    }
+    Ok(())
+}
+
+/// Prints the outcome, the step count, every stat, and the owned items.
+fn write_end(out: &mut impl Write, engine: &SimulationEngine) -> io::Result<()> {
+    let scenario = engine.scenario();
+    let state = engine.state();
+    let outcome = match state.status() {
+        Status::Victory => "victory",
+        Status::Failure => "failure",
+        Status::Truncated => "out of time",
+        Status::Running => "not finished",
+    };
+    writeln!(out, "\n=== Game over: {outcome} ===")?;
+    writeln!(out, "Steps: {}/{}", state.step(), scenario.max_steps())?;
+    write_stats(out, scenario, state, true)?;
+    write_items(out, scenario, state)
+}
+
+/// Joins the explanations of `blockers` with `; `.
+fn explain(scenario: &Scenario, blockers: &[Blocker]) -> String {
+    let parts: Vec<String> = blockers
+        .iter()
+        .map(|blocker| match blocker {
+            Blocker::Requirement(condition) => {
+                let (label, visible) = match condition.subject() {
+                    Subject::Stat(stat) => {
+                        let stat = &scenario.stats()[stat.get()];
+                        (stat.label().to_owned(), stat.observable())
+                    }
+                    Subject::Item(item) => {
+                        let item = &scenario.items()[item.get()];
+                        (format!("{} owned", item.label()), item.observable())
+                    }
+                };
+                if visible {
+                    format!(
+                        "needs {label} {} {}",
+                        op_symbol(condition.op()),
+                        condition.value()
+                    )
+                } else {
+                    "a hidden requirement".to_owned()
+                }
+            }
+            Blocker::MaxOwned { item } => {
+                let item = &scenario.items()[item.get()];
+                format!(
+                    "already own the maximum of {} ({})",
+                    item.label(),
+                    item.max_owned()
+                )
+            }
+            Blocker::Price { stat, price, .. } => {
+                let stat = &scenario.stats()[stat.get()];
+                if stat.observable() {
+                    format!("not enough {}: costs {price}", stat.label())
+                } else {
+                    "a hidden cost".to_owned()
+                }
+            }
+            // `Blocker` is non-exhaustive: a new rule still gets a reason.
+            _ => "not allowed now".to_owned(),
+        })
+        .collect();
+    parts.join("; ")
+}
+
+fn op_symbol(op: Op) -> &'static str {
+    match op {
+        Op::Lt => "<",
+        Op::Le => "<=",
+        Op::Eq => "==",
+        Op::Ne => "!=",
+        Op::Ge => ">=",
+        Op::Gt => ">",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::bar;
+
+    #[test]
+    fn bars_round_down_and_handle_extremes() {
+        assert_eq!(bar(0, 0, 5), format!("[{}]", "-".repeat(20)));
+        assert_eq!(bar(5, 0, 5), format!("[{}]", "#".repeat(20)));
+        assert_eq!(
+            bar(3, 0, 9),
+            format!("[{}{}]", "#".repeat(6), "-".repeat(14))
+        );
+        assert_eq!(
+            bar(-5, -10, 10),
+            format!("[{}{}]", "#".repeat(5), "-".repeat(15))
+        );
+        assert_eq!(bar(7, 7, 7), format!("[{}]", "#".repeat(20)));
+        assert_eq!(
+            bar(i64::MAX, i64::MIN, i64::MAX),
+            format!("[{}]", "#".repeat(20))
+        );
+    }
+}
