@@ -1,0 +1,110 @@
+{
+  "schema_version": "1",
+  "id": "messy",
+  "name": "Città",
+  "locale": "it",
+  "max_steps": 20,
+  "stats": [
+    {
+      "id": "energy",
+      "label": "Energía",
+      "min": 0,
+      "max": 10,
+      "initial": 5
+    },
+    {
+      "id": "gold",
+      "label": "Gold",
+      "min": 0,
+      "max": 100,
+      "initial": 0,
+      "observable": false
+    }
+  ],
+  "per_step_effects": {
+    "energy": -1,
+    "gold": 1
+  },
+  "actions": [
+    {
+      "id": "work",
+      "label": "Lavora",
+      "requires": [
+        {
+          "stat": "energy",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "energy": -2,
+        "gold": 2
+      }
+    },
+    {
+      "id": "buy_bike",
+      "label": "Bici",
+      "acquires": "bike",
+      "effects": {}
+    },
+    {
+      "id": "rest",
+      "label": "Riposa",
+      "requires": [],
+      "effects": {
+        "energy": 3
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "bike",
+      "label": "Bike",
+      "price": {
+        "gold": 10
+      },
+      "passive_effects": {
+        "energy": 1,
+        "gold": 0
+      },
+      "max_owned": 1,
+      "observable": true
+    }
+  ],
+  "events": [
+    {
+      "id": "pickpocket",
+      "label": "Pickpocket",
+      "text": "«Ehi!»",
+      "probability": 0.00001,
+      "conditions": [
+        {
+          "item": "bike",
+          "op": ">",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "gold": -1
+      }
+    }
+  ],
+  "termination": {
+    "failure": [],
+    "victory": [
+      {
+        "stat": "gold",
+        "op": ">=",
+        "value": 100
+      }
+    ]
+  },
+  "reward": {
+    "stat_weights": {
+      "energy": 1.0,
+      "gold": 0.05
+    },
+    "victory_bonus": 2.5,
+    "failure_penalty": 10
+  }
+}

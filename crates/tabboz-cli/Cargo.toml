@@ -17,5 +17,9 @@ jsonschema = { version = "0.60", default-features = false }
 serde_json = "1"
 tabboz-core.workspace = true
 
+[dev-dependencies]
+# Unit tests read the schema's key order with a custom `Deserialize` impl.
+serde = "1"
+
 [lints]
 workspace = true

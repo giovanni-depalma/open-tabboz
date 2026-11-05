@@ -29,7 +29,7 @@ use serde_json::Value;
 use tabboz_core::{JsonPath, PathSegment, Scenario, ScenarioErrorKind};
 
 /// The scenario JSON Schema, embedded so the binary works from any directory.
-const SCHEMA: &str = include_str!("../../../schemas/scenario.schema.json");
+pub const SCHEMA: &str = include_str!("../../../schemas/scenario.schema.json");
 
 /// One problem found in a file. It displays as `<path>: <message>`, or just
 /// `<message>` when the problem is not located inside the document.
@@ -76,6 +76,17 @@ pub fn schema_validator() -> Result<Validator, String> {
         .map_err(|error| format!("embedded scenario schema does not compile: {error}"))
 }
 
+/// A file that passed every check.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Loaded {
+    /// The file contents, as read.
+    pub text: String,
+    /// The contents parsed as a JSON value (keys sorted, no duplicates).
+    pub document: Value,
+    /// The scenario loaded by the core.
+    pub scenario: Scenario,
+}
+
 /// Runs every check on the file at `path` and returns the loaded scenario.
 ///
 /// # Errors
@@ -83,6 +94,16 @@ pub fn schema_validator() -> Result<Validator, String> {
 /// Returns every problem found by the first check that fails (see the module
 /// documentation), never an empty list.
 pub fn load(validator: &Validator, path: &Path) -> Result<Scenario, Vec<FileError>> {
+    load_file(validator, path).map(|loaded| loaded.scenario)
+}
+
+/// Like [`load`], but also returns the text and the parsed JSON value, so
+/// callers that need them read the file only once.
+///
+/// # Errors
+///
+/// Same as [`load`].
+pub fn load_file(validator: &Validator, path: &Path) -> Result<Loaded, Vec<FileError>> {
     let text = fs::read_to_string(path).map_err(|error| {
         vec![FileError {
             path: None,
@@ -114,7 +135,11 @@ pub fn load(validator: &Validator, path: &Path) -> Result<Scenario, Vec<FileErro
     let scenario =
         loaded.map_err(|error| vec![FileError::at(error.path, error.kind.to_string())])?;
     check_stem(&scenario, path).map_err(|error| vec![error])?;
-    Ok(scenario)
+    Ok(Loaded {
+        text,
+        document,
+        scenario,
+    })
 }
 
 /// Returns the schema errors of `document`, sorted by path then message,
