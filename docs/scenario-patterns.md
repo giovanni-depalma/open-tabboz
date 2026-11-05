@@ -26,11 +26,13 @@ explain most of the pitfalls:
 1. [Cycle](#cycle)
 2. [Forced choice](#forced-choice)
 3. [Narrative ending](#narrative-ending)
-4. [Countdown](#countdown)
-5. [Chance after an action](#chance-after-an-action)
-6. [Replaceable possession](#replaceable-possession)
-7. [Hidden stats and the observation vector](#hidden-stats-and-the-observation-vector)
-8. [`tabboz balance` and pattern bookkeeping](#tabboz-balance-and-pattern-bookkeeping)
+4. [Compound ending](#compound-ending)
+5. [Countdown](#countdown)
+6. [Day-counted countdown](#day-counted-countdown)
+7. [Chance after an action](#chance-after-an-action)
+8. [Replaceable possession](#replaceable-possession)
+9. [Hidden stats and the observation vector](#hidden-stats-and-the-observation-vector)
+10. [`tabboz balance` and pattern bookkeeping](#tabboz-balance-and-pattern-bookkeeping)
 
 ## Cycle
 
@@ -161,10 +163,14 @@ hidden stat (`max` = `max_steps`) and fire on the last one:
     "probability": 1,
     "conditions": [ { "stat": "turns", "op": ">=", "value": 11 },
                     { "stat": "health", "op": ">=", "value": 1 },
-                    { "stat": "cash", "op": "<=", "value": 19 } ],
+                    { "stat": "cash", "op": "<=", "value": 19 },
+                    { "stat": "ending", "op": "==", "value": 0 } ],
     "effects": { "health": 0 } }
 ]
 ```
+
+The `ending == 0` guard keeps it silent after a
+[compound ending](#compound-ending).
 
 **Pitfalls**
 
@@ -180,6 +186,62 @@ hidden stat (`max` = `max_steps`) and fire on the last one:
   Otherwise their text prints just before the ending text. An unguarded
   event declared before the ending events can't cancel the ending, but its
   text still shows.
+- An ending that needs several conditions at once can't be a `termination`
+  entry. See [Compound ending](#compound-ending).
+
+## Compound ending
+
+An ending that needs an AND of conditions, such as "broke **and** on foot".
+Each `termination` list is an OR of single conditions, so a hidden `ending`
+stat carries the AND: a `probability: 1` event declared last checks all the
+conditions and sets the stat, and `termination` checks the stat.
+
+```json
+"stats": [
+  { "id": "ending", "label": "Ending", "min": 0, "max": 1, "initial": 0, "observable": false }
+],
+"events": [
+  { "id": "stranded", "label": "Stranded",
+    "text": "No coins and no bike: you walk home and give up the flat.",
+    "probability": 1,
+    "conditions": [ { "stat": "cash", "op": "==", "value": 0 },
+                    { "stat": "bike", "op": "==", "value": 0 },
+                    { "stat": "health", "op": ">=", "value": 1 } ],
+    "effects": { "ending": 1 } }
+],
+"termination": {
+  "failure": [ { "stat": "health", "op": "==", "value": 0 },
+               { "stat": "ending", "op": "==", "value": 1 } ]
+}
+```
+
+The text and the termination come from the same event, so the text always
+precedes the end screen. With cash at 0 but the bike still owned, or with no
+bike but some cash, the game goes on.
+
+**Several endings.** A content scenario can route every ending through one
+stat holding a code: `0` while playing, `1` for victory, `2` and up for each
+kind of failure. Use `victory: [ending == 1]` and `failure: [ending >= 2]`,
+guard each ending event with `ending == 0`, and declare the failure events
+before the victory event, so failure wins ties as it does in `termination`.
+
+**Pitfalls**
+
+- Declare the ending event after every event that changes its conditions,
+  as with any [narrative ending](#narrative-ending).
+- Guard it against the other endings, and guard the other endings against it.
+  `stranded` requires `health >= 1`, so `collapse` keeps its text alone, and
+  `time_up`, declared after it, requires `ending == 0`.
+- Earlier events with text can't be guarded with the negation of an AND,
+  because that negation is an OR. In the fixture, buying a ticket with the
+  last coin on slot 1 prints the musician's text before `Stranded`. Guard them
+  with a single cheap condition where one exists, or accept the extra line.
+- The stat lives for less than one step (termination runs right after the
+  events), so keep it hidden and give it no reward weight. Reward the ending
+  through the victory or failure bonus instead.
+- `tabboz balance` reports a `0..1` ending stat as N/A. A wider code stat
+  (`0..N`) is judged, is almost always at `0`, and then fails the pinned-stat
+  check: list it as a deviation.
 
 ## Countdown
 
@@ -207,6 +269,50 @@ Bans, cooldowns, lost turns. A stat that an action or event raises and
 - If the countdown gates every action, the game ends as a dead-end failure.
   Keep one action legal.
 - Keep a countdown that the player or agent must plan around observable.
+- To count days instead of steps, see
+  [Day-counted countdown](#day-counted-countdown).
+
+## Day-counted countdown
+
+A ban or a rest period measured in days of a [cycle](#cycle). The cycle-reset
+event lowers the countdown, instead of `per_step_effects`, so it drops once
+per day whatever the number of slots.
+
+```json
+"stats": [
+  { "id": "tired", "label": "Tired", "min": 0, "max": 2, "initial": 0 }
+],
+"actions": [
+  { "id": "night_shift", "label": "Night shift",
+    "requires": [ { "stat": "pending", "op": "==", "value": 0 },
+                  { "stat": "tired", "op": "==", "value": 0 } ],
+    "effects": { "cash": 4, "tired": 2 } }
+],
+"events": [
+  { "id": "new_day", "label": "A new day", "probability": 1,
+    "conditions": [ { "stat": "slot", "op": ">=", "value": 3 } ],
+    "effects": { "slot": -3, "tired": -1 } }
+]
+```
+
+`night_shift` on slot 0 blocks it until the second `* A new day`: the
+countdown keeps its value within a day and drops by 1 on each reset.
+
+**Pitfalls**
+
+- It counts day boundaries crossed, not full days. A countdown set on the
+  last slot of a day loses a day at once, because the reset runs in the same
+  step. The fixture's `play_along`, an answer to the musician on slot 2, adds
+  `2` and shows `Tired: 0 -> 1 (+1)`.
+- Events see the old value if they're declared before the reset, and the new
+  one if they're declared after it. Declare the reset before the events that
+  read the countdown.
+- The clamp at `min` makes the extra decrement harmless on days without a
+  countdown, so one reset event can lower several countdowns.
+- Keep it observable, and keep the slot observable too: the agent needs both
+  to know when the countdown ends.
+- Keep one action legal. `play_along` requires `tired == 0`, so the
+  musician's other answers stay ungated.
 
 ## Chance after an action
 
@@ -312,10 +418,11 @@ bookkeeping, so the command reports them as N/A (`"result":
 | Check | N/A on | Why |
 |-------|--------|-----|
 | Events matter but don't dominate | Every event with `probability` `0` or `1` (cycle reset, encounter, clear, ending, passive) | Its rate is fixed: it fires on none or all of the steps where its conditions hold. |
-| Stats aren't pinned | Every two-value stat, `max - min == 1` (flags, possessions) | It is always at `min` or `max`. |
+| Stats aren't pinned | Every two-value stat, `max - min == 1` (flags, possessions, a `0..1` ending stat) | It is always at `min` or `max`. |
 
-The fixture shows both: its `probability: 1` events and its `bike` and
-`ticket` stats are N/A. Everything else is judged as usual. `jackpot`
-(probability `0.5`) fails, and that is a real tuning question. A wider
+The fixture shows both: its `probability: 1` events and its `bike`,
+`ticket`, and `ending` stats are N/A. Everything else is judged as usual.
+`jackpot` (probability `0.5`) fails, and so does `ban`, which sits at `0` on
+just over 80 % of random steps. Both are real tuning questions. A wider
 bookkeeping stat such as `pending` (`0..2`) is judged too; if it fails,
 list it as a deviation in the scenario's validation report.

@@ -10,8 +10,8 @@ The machine-readable part lives in
 Examples: [`schemas/examples/minimal.json`](../schemas/examples/minimal.json)
 (required fields only) and [`schemas/examples/full.json`](../schemas/examples/full.json)
 (every field). [Scenario design patterns](scenario-patterns.md) shows how to
-build cycles, forced choices, ending texts, countdowns, chance outcomes, and
-replaceable possessions from these fields.
+build cycles, forced choices, ending texts, compound endings, countdowns,
+chance outcomes, and replaceable possessions from these fields.
 
 The key words **must**, **must not**, and **may** are normative.
 
