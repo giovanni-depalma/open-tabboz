@@ -16,7 +16,7 @@ use std::fmt::Write as _;
 use std::num::{NonZeroU32, NonZeroU64};
 
 use serde_json::{Value, json};
-use tabboz_core::{Rng, Scenario, SimulationEngine, Status};
+use tabboz_core::{Rng, Scenario, SimulationEngine, Status, Threshold};
 
 /// Stream selector of the policy PRNG; the engine uses
 /// [`tabboz_core::DEFAULT_STREAM`].
@@ -123,6 +123,13 @@ pub struct Report {
     max_steps: u64,
     stat_ids: Vec<String>,
     event_ids: Vec<String>,
+    /// Per stat: whether it has exactly two values (`max - min == 1`), so
+    /// it is always at a bound and `stat_not_pinned` doesn't apply.
+    stat_two_valued: Vec<bool>,
+    /// Per event: `Some(p)` when it fires with probability exactly `p`, `0`
+    /// or `1` (its threshold never or always succeeds), so `event_rate`
+    /// doesn't apply.
+    event_certain: Vec<Option<u8>>,
     episodes: u64,
     seed: u64,
     policies: Vec<PolicyReport>,
@@ -135,8 +142,42 @@ struct Check {
     id: String,
     name: String,
     threshold: String,
-    passed: bool,
+    outcome: Outcome,
     detail: String,
+}
+
+/// The result of a check.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Outcome {
+    Pass,
+    Fail,
+    /// The threshold can't hold by construction (pattern bookkeeping, see
+    /// `docs/scenario-patterns.md`), so the check is skipped.
+    NotApplicable,
+}
+
+impl Outcome {
+    fn judged(passed: bool) -> Self {
+        if passed { Self::Pass } else { Self::Fail }
+    }
+
+    /// The `result` value of the JSON report.
+    fn json(self) -> &'static str {
+        match self {
+            Self::Pass => "pass",
+            Self::Fail => "fail",
+            Self::NotApplicable => "not_applicable",
+        }
+    }
+
+    /// The `Result` cell of the Markdown report.
+    fn markdown(self) -> &'static str {
+        match self {
+            Self::Pass => "PASS",
+            Self::Fail => "FAIL",
+            Self::NotApplicable => "N/A",
+        }
+    }
 }
 
 /// `numerator / denominator` as a double; `0` when the denominator is `0`.
@@ -188,6 +229,20 @@ pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report
         .iter()
         .map(|e| e.id().as_str().to_owned())
         .collect();
+    let stat_two_valued = scenario
+        .stats()
+        .iter()
+        .map(|s| s.min().checked_add(1) == Some(s.max()))
+        .collect();
+    let event_certain = scenario
+        .events()
+        .iter()
+        .map(|e| match e.threshold() {
+            Threshold::NEVER => Some(0),
+            Threshold::ALWAYS => Some(1),
+            _ => None,
+        })
+        .collect();
     let id = scenario.id().as_str().to_owned();
     let max_steps = scenario.max_steps();
     let mut engine = SimulationEngine::new(scenario);
@@ -200,6 +255,8 @@ pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report
         max_steps,
         stat_ids,
         event_ids,
+        stat_two_valued,
+        event_certain,
         episodes,
         seed,
         policies,
@@ -294,7 +351,7 @@ fn checks(report: &Report) -> Vec<Check> {
             id,
             name: name.to_owned(),
             threshold,
-            passed,
+            outcome: Outcome::judged(passed),
             detail,
         });
     };
@@ -361,13 +418,29 @@ fn event_checks(report: &Report) -> Vec<Check> {
     let random = &report.policies[0];
     let mut checks = Vec::new();
     let (low, high) = EVENT_RATE_RANGE;
-    for (id, totals) in report.event_ids.iter().zip(&random.events) {
-        let (passed, detail) = if totals.eligible == 0 {
-            (false, "conditions never held under random".to_owned())
+    for ((id, totals), certain) in report
+        .event_ids
+        .iter()
+        .zip(&random.events)
+        .zip(&report.event_certain)
+    {
+        let (outcome, detail) = if let Some(p) = certain {
+            (
+                Outcome::NotApplicable,
+                format!(
+                    "probability {p}: no rate to tune ({}/{})",
+                    totals.fired, totals.eligible
+                ),
+            )
+        } else if totals.eligible == 0 {
+            (
+                Outcome::Fail,
+                "conditions never held under random".to_owned(),
+            )
         } else {
             let rate = ratio(totals.fired, totals.eligible);
             (
-                (low..=high).contains(&rate),
+                Outcome::judged((low..=high).contains(&rate)),
                 format!(
                     "random: {} % ({}/{})",
                     percent(rate),
@@ -384,7 +457,7 @@ fn event_checks(report: &Report) -> Vec<Check> {
                 percent(low),
                 percent(high)
             ),
-            passed,
+            outcome,
             detail,
         });
     }
@@ -397,8 +470,28 @@ fn stat_checks(report: &Report) -> Vec<Check> {
     let random = &report.policies[0];
     let mut checks = Vec::new();
     let steps = random.steps();
-    for (id, totals) in report.stat_ids.iter().zip(&random.stats) {
+    for ((id, totals), &two_valued) in report
+        .stat_ids
+        .iter()
+        .zip(&random.stats)
+        .zip(&report.stat_two_valued)
+    {
         let share = ratio(totals.pinned_min + totals.pinned_max, steps);
+        let (outcome, detail) = if two_valued {
+            (
+                Outcome::NotApplicable,
+                "two-value stat: always at min or max".to_owned(),
+            )
+        } else {
+            (
+                Outcome::judged(share <= PINNED_LIMIT),
+                format!(
+                    "random: min {} % / max {} %",
+                    percent(ratio(totals.pinned_min, steps)),
+                    percent(ratio(totals.pinned_max, steps))
+                ),
+            )
+        };
         checks.push(Check {
             id: format!("stat_not_pinned:{id}"),
             name: "Stats aren't pinned".to_owned(),
@@ -406,12 +499,8 @@ fn stat_checks(report: &Report) -> Vec<Check> {
                 "at min or max on <= {} % of random steps",
                 percent(PINNED_LIMIT)
             ),
-            passed: share <= PINNED_LIMIT,
-            detail: format!(
-                "random: min {} % / max {} %",
-                percent(ratio(totals.pinned_min, steps)),
-                percent(ratio(totals.pinned_max, steps))
-            ),
+            outcome,
+            detail,
         });
     }
     checks
@@ -422,6 +511,10 @@ impl Report {
     /// golden files, because a `u64` doesn't fit in a JavaScript number.
     /// Counts stay plain numbers: they are far below 2^53 in any run that
     /// finishes.
+    ///
+    /// Each check has a `result`: `"pass"`, `"fail"`, or `"not_applicable"`
+    /// (skipped by construction). The top-level `passed` is `true` when no
+    /// check has `"fail"`.
     #[must_use]
     pub fn to_json(&self) -> Value {
         let policies: Vec<Value> = self
@@ -486,7 +579,7 @@ impl Report {
                     "id": c.id,
                     "name": c.name,
                     "threshold": c.threshold,
-                    "passed": c.passed,
+                    "result": c.outcome.json(),
                     "detail": c.detail,
                 })
             })
@@ -499,7 +592,7 @@ impl Report {
             "policy_stream": POLICY_STREAM,
             "policies": policies,
             "checks": checks,
-            "passed": self.checks.iter().all(|c| c.passed),
+            "passed": self.checks.iter().all(|c| c.outcome != Outcome::Fail),
         })
     }
 
@@ -592,11 +685,12 @@ impl Report {
                 Some((_, subject)) => format!("{} (`{subject}`)", c.name),
                 None => c.name.clone(),
             };
-            let result = if c.passed { "PASS" } else { "FAIL" };
             writeln!(
                 out,
-                "| {name} | {} | {result} | {} |",
-                c.threshold, c.detail
+                "| {name} | {} | {} | {} |",
+                c.threshold,
+                c.outcome.markdown(),
+                c.detail
             )?;
         }
         Ok(())
@@ -631,7 +725,7 @@ impl Report {
 
 #[cfg(test)]
 mod tests {
-    use super::{Check, EventTotals, Policy, PolicyReport, Report, StatTotals, checks};
+    use super::{Check, EventTotals, Outcome, Policy, PolicyReport, Report, StatTotals, checks};
 
     /// A policy with the given outcomes; every episode lasts `length` steps.
     fn policy(name: &str, wins: u64, losses: u64, length: u64) -> PolicyReport {
@@ -658,6 +752,8 @@ mod tests {
             max_steps: 10,
             stat_ids: vec!["s".to_owned()],
             event_ids: vec!["e".to_owned()],
+            stat_two_valued: vec![false],
+            event_certain: vec![None],
             episodes: random.episodes(),
             seed: 0,
             policies: vec![random, greedy],
@@ -665,12 +761,22 @@ mod tests {
         }
     }
 
-    fn passed(report: &Report, id: &str) -> bool {
+    fn outcome(report: &Report, id: &str) -> Outcome {
         checks(report)
             .into_iter()
             .find(|c: &Check| c.id == id)
             .unwrap_or_else(|| panic!("no check {id}"))
-            .passed
+            .outcome
+    }
+
+    /// Whether an applicable check passed; panics on a not-applicable one,
+    /// so these tests can't pass by skipping the check.
+    fn passed(report: &Report, id: &str) -> bool {
+        match outcome(report, id) {
+            Outcome::Pass => true,
+            Outcome::Fail => false,
+            Outcome::NotApplicable => panic!("{id} is not applicable"),
+        }
     }
 
     #[test]
@@ -734,5 +840,53 @@ mod tests {
         assert!(passed(&r, "stat_not_pinned:s"), "8 of 10 steps");
         r.policies[0].stats[0].pinned_max = 4;
         assert!(!passed(&r, "stat_not_pinned:s"), "9 of 10 steps");
+    }
+
+    #[test]
+    fn event_rate_does_not_apply_to_probability_zero_or_one() {
+        let mut r = report(policy("random", 0, 2, 5), policy("greedy:a", 0, 2, 5));
+        // A 100 % rate (probability 1) and 0/0 (never eligible) would fail.
+        for (certain, fired, eligible) in [(1, 10, 10), (1, 0, 0), (0, 0, 10)] {
+            r.event_certain[0] = Some(certain);
+            r.policies[0].events[0] = EventTotals { eligible, fired };
+            assert_eq!(
+                outcome(&r, "event_rate:e"),
+                Outcome::NotApplicable,
+                "probability {certain}, {fired}/{eligible}"
+            );
+        }
+    }
+
+    #[test]
+    fn stat_not_pinned_does_not_apply_to_two_value_stats() {
+        let mut r = report(policy("random", 0, 2, 5), policy("greedy:a", 0, 2, 5));
+        r.stat_two_valued[0] = true;
+        r.policies[0].stats[0] = StatTotals {
+            final_sum: 0,
+            pinned_min: 6,
+            pinned_max: 4,
+        };
+        assert_eq!(outcome(&r, "stat_not_pinned:s"), Outcome::NotApplicable);
+    }
+
+    #[test]
+    fn report_passes_when_only_not_applicable_checks_would_fail() {
+        // 10 random steps, median 5 of 10: the four global checks pass.
+        let mut r = report(policy("random", 4, 6, 5), policy("greedy:a", 1, 9, 5));
+        r.event_certain[0] = Some(1);
+        r.policies[0].events[0] = EventTotals {
+            eligible: 50,
+            fired: 50,
+        };
+        r.stat_two_valued[0] = true;
+        r.policies[0].stats[0].pinned_min = 50;
+        r.checks = checks(&r);
+        assert_eq!(r.to_json()["passed"], true, "{}", r.to_json());
+        let text = r.to_markdown();
+        assert!(text.contains("| N/A |"), "{text}");
+
+        r.event_certain[0] = None;
+        r.checks = checks(&r);
+        assert_eq!(r.to_json()["passed"], false, "a 100 % rate fails again");
     }
 }
