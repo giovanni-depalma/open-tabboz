@@ -11,7 +11,8 @@ use tabboz_core::{Scenario, SimulationEngine};
 /// The `format` version this module reads and writes.
 pub const FORMAT: u64 = 1;
 
-/// One golden trajectory and the fixture scenario it replays.
+/// One golden trajectory and the scenario (a fixture or a shipped one) it
+/// replays.
 pub struct GoldenCase {
     /// File name of the golden file inside `tests/golden/`.
     pub name: &'static str,
@@ -43,6 +44,10 @@ pub const GOLDEN: &[GoldenCase] = &[
     case!("market_gamble.json", "scenarios/market.json"),
     case!("market_victory.json", "scenarios/market.json"),
     case!("storm_failure.json", "scenarios/storm.json"),
+    case!(
+        "tabboz_1997_study_failure.json",
+        "../../scenarios/tabboz_1997.json"
+    ),
 ];
 
 /// The inputs of a golden file: everything except the recorded values.

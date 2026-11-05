@@ -60,9 +60,14 @@ fn golden_list_matches_directory() {
         .into_iter()
         .map(|name| format!("scenarios/{name}"))
         .collect();
+    // Golden files may also replay a shipped scenario from the top-level
+    // `scenarios/` directory (`../../scenarios/...`); only the fixtures in
+    // `tests/golden/scenarios/` must each be replayed at least once.
     let used: BTreeSet<String> = GOLDEN
         .iter()
-        .map(|case| case.scenario_path.to_owned())
+        .map(|case| case.scenario_path)
+        .filter(|path| path.starts_with("scenarios/"))
+        .map(str::to_owned)
         .collect();
     assert_eq!(
         scenarios, used,
