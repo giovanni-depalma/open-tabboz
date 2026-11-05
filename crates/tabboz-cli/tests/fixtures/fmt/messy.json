@@ -1,5 +1,5 @@
-{"stats": [{"max": 10, "label": "Energía", "id": "energy", "initial": 5, "min": 0},
-    {"observable": false, "id": "gold", "label": "Gold", "min": 0, "max": 100, "initial": 0}],
+{"stats": [{"observable": false, "id": "gold", "label": "Gold", "min": 0, "max": 100, "initial": 0},
+    {"max": 10, "label": "Energ\u00eda", "id": "energy", "initial": 5, "min": 0}],
     "id": "messy", "schema_version": "1", "max_steps": 20, "locale": "it", "name": "Città",
     "per_step_effects": {"gold": 1, "energy": -1},
     "actions": [ {"effects": {"gold": 2, "energy": -2}, "label": "Lavora", "id": "work",

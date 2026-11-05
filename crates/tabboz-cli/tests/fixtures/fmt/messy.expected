@@ -6,24 +6,24 @@
   "max_steps": 20,
   "stats": [
     {
-      "id": "energy",
-      "label": "Energía",
-      "min": 0,
-      "max": 10,
-      "initial": 5
-    },
-    {
       "id": "gold",
       "label": "Gold",
       "min": 0,
       "max": 100,
       "initial": 0,
       "observable": false
+    },
+    {
+      "id": "energy",
+      "label": "Energía",
+      "min": 0,
+      "max": 10,
+      "initial": 5
     }
   ],
   "per_step_effects": {
-    "energy": -1,
-    "gold": 1
+    "gold": 1,
+    "energy": -1
   },
   "actions": [
     {
@@ -37,8 +37,8 @@
         }
       ],
       "effects": {
-        "energy": -2,
-        "gold": 2
+        "gold": 2,
+        "energy": -2
       }
     },
     {
@@ -64,8 +64,8 @@
         "gold": 10
       },
       "passive_effects": {
-        "energy": 1,
-        "gold": 0
+        "gold": 0,
+        "energy": 1
       },
       "max_owned": 1,
       "observable": true
@@ -101,8 +101,8 @@
   },
   "reward": {
     "stat_weights": {
-      "energy": 1.0,
-      "gold": 0.05
+      "gold": 0.05,
+      "energy": 1.0
     },
     "victory_bonus": 2.5,
     "failure_penalty": 10
