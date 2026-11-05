@@ -121,6 +121,11 @@ Acceptance thresholds (defaults; a scenario may justify deviations in its PR):
 | Events matter but don't dominate | each event triggers in 1 %–40 % of steps where its conditions hold |
 | Stats aren't pinned | no stat sits at `min` or `max` for > 80 % of steps under random policy |
 
+The event and pinned-stat checks fail by construction on pattern bookkeeping
+(`probability: 1` events and `0..1` stats); report those as expected
+deviations, as listed in `docs/scenario-patterns.md`
+(*Expected `tabboz balance` deviations*).
+
 If a threshold fails, adjust numbers in the scenario (deltas, probabilities,
 initial values) and rerun. Change one knob at a time and note it in the report.
 
