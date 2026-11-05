@@ -1,0 +1,184 @@
+{
+  "schema_version": "1",
+  "id": "patterns_fixture",
+  "name": "Patterns fixture",
+  "description": "Test data for docs/scenario-patterns.md: save 20 cash before your health runs out.",
+  "locale": "en",
+  "max_steps": 12,
+  "stats": [
+    { "id": "slot", "label": "Time of day", "min": 0, "max": 3, "initial": 0 },
+    { "id": "cash", "label": "Cash", "min": 0, "max": 30, "initial": 5 },
+    { "id": "health", "label": "Health", "min": 0, "max": 5, "initial": 3 },
+    { "id": "bike", "label": "Bike", "min": 0, "max": 1, "initial": 0 },
+    { "id": "ban", "label": "Busking ban", "min": 0, "max": 3, "initial": 0 },
+    { "id": "pending", "label": "Pending encounter", "min": 0, "max": 2, "initial": 0, "observable": false },
+    { "id": "ticket", "label": "Lottery ticket", "min": 0, "max": 1, "initial": 0, "observable": false },
+    { "id": "turns", "label": "Turns", "min": 0, "max": 12, "initial": 0, "observable": false }
+  ],
+  "per_step_effects": { "slot": 1, "ban": -1, "turns": 1 },
+  "actions": [
+    {
+      "id": "work",
+      "label": "Work",
+      "requires": [ { "stat": "pending", "op": "==", "value": 0 } ],
+      "effects": { "cash": 3, "health": -1 }
+    },
+    {
+      "id": "rest",
+      "label": "Rest",
+      "requires": [ { "stat": "pending", "op": "==", "value": 0 } ],
+      "effects": { "health": 2 }
+    },
+    {
+      "id": "busk",
+      "label": "Busk in the square",
+      "requires": [
+        { "stat": "pending", "op": "==", "value": 0 },
+        { "stat": "ban", "op": "==", "value": 0 }
+      ],
+      "effects": { "cash": 2, "ban": 3 }
+    },
+    {
+      "id": "buy_ticket",
+      "label": "Buy a lottery ticket",
+      "requires": [
+        { "stat": "pending", "op": "==", "value": 0 },
+        { "stat": "cash", "op": ">=", "value": 1 }
+      ],
+      "effects": { "cash": -1, "ticket": 1 }
+    },
+    {
+      "id": "buy_bike",
+      "label": "Buy a bike",
+      "requires": [
+        { "stat": "pending", "op": "==", "value": 0 },
+        { "stat": "bike", "op": "==", "value": 0 },
+        { "stat": "cash", "op": ">=", "value": 4 }
+      ],
+      "effects": { "cash": -4, "bike": 1 }
+    },
+    {
+      "id": "tip_musician",
+      "label": "Tip the musician",
+      "requires": [
+        { "stat": "pending", "op": "==", "value": 1 },
+        { "stat": "cash", "op": ">=", "value": 1 }
+      ],
+      "effects": { "cash": -1, "health": 1, "pending": -1 }
+    },
+    {
+      "id": "walk_past",
+      "label": "Walk past",
+      "requires": [ { "stat": "pending", "op": "==", "value": 1 } ],
+      "effects": { "pending": -1 }
+    },
+    {
+      "id": "lend_bike",
+      "label": "Lend the bike",
+      "requires": [ { "stat": "pending", "op": "==", "value": 2 } ],
+      "effects": { "bike": -1, "health": 1, "pending": -2 }
+    },
+    {
+      "id": "keep_bike",
+      "label": "Keep the bike",
+      "requires": [ { "stat": "pending", "op": "==", "value": 2 } ],
+      "effects": { "pending": -2 }
+    }
+  ],
+  "events": [
+    {
+      "id": "new_day",
+      "label": "A new day",
+      "probability": 1,
+      "conditions": [ { "stat": "slot", "op": ">=", "value": 3 } ],
+      "effects": { "slot": -3 }
+    },
+    {
+      "id": "bike_delivery",
+      "label": "Bike delivery",
+      "text": "You deliver a parcel on the way and earn a coin.",
+      "probability": 1,
+      "conditions": [ { "stat": "bike", "op": "==", "value": 1 } ],
+      "effects": { "cash": 1 }
+    },
+    {
+      "id": "jackpot",
+      "label": "Jackpot",
+      "text": "Your lottery ticket wins!",
+      "probability": 0.5,
+      "conditions": [ { "stat": "ticket", "op": "==", "value": 1 } ],
+      "effects": { "cash": 6 }
+    },
+    {
+      "id": "ticket_discarded",
+      "label": "You throw the ticket away",
+      "probability": 1,
+      "conditions": [ { "stat": "ticket", "op": "==", "value": 1 } ],
+      "effects": { "ticket": -1 }
+    },
+    {
+      "id": "musician",
+      "label": "A street musician",
+      "text": "A musician plays your favourite song and glances at your pocket.",
+      "probability": 1,
+      "conditions": [
+        { "stat": "pending", "op": "==", "value": 0 },
+        { "stat": "slot", "op": "==", "value": 2 },
+        { "stat": "health", "op": ">=", "value": 1 },
+        { "stat": "cash", "op": "<=", "value": 19 },
+        { "stat": "turns", "op": "<=", "value": 11 }
+      ],
+      "effects": { "pending": 1 }
+    },
+    {
+      "id": "neighbour",
+      "label": "Your neighbour",
+      "text": "Your neighbour asks to borrow your bike for a while.",
+      "probability": 1,
+      "conditions": [
+        { "stat": "pending", "op": "==", "value": 0 },
+        { "stat": "slot", "op": "==", "value": 1 },
+        { "stat": "bike", "op": "==", "value": 1 },
+        { "stat": "health", "op": ">=", "value": 1 },
+        { "stat": "cash", "op": "<=", "value": 19 },
+        { "stat": "turns", "op": "<=", "value": 11 }
+      ],
+      "effects": { "pending": 2 }
+    },
+    {
+      "id": "collapse",
+      "label": "Collapse",
+      "text": "Your legs give way and you sleep for a week.",
+      "probability": 1,
+      "conditions": [ { "stat": "health", "op": "==", "value": 0 } ],
+      "effects": { "health": 0 }
+    },
+    {
+      "id": "savings_goal",
+      "label": "Savings goal",
+      "text": "Your jar is full: you can finally pay the rent.",
+      "probability": 1,
+      "conditions": [
+        { "stat": "cash", "op": ">=", "value": 20 },
+        { "stat": "health", "op": ">=", "value": 1 }
+      ],
+      "effects": { "health": 0 }
+    },
+    {
+      "id": "time_up",
+      "label": "Time is up",
+      "text": "The month is over and the jar is still not full.",
+      "probability": 1,
+      "conditions": [
+        { "stat": "turns", "op": ">=", "value": 12 },
+        { "stat": "health", "op": ">=", "value": 1 },
+        { "stat": "cash", "op": "<=", "value": 19 }
+      ],
+      "effects": { "health": 0 }
+    }
+  ],
+  "termination": {
+    "failure": [ { "stat": "health", "op": "==", "value": 0 } ],
+    "victory": [ { "stat": "cash", "op": ">=", "value": 20 } ]
+  }
+}
