@@ -181,7 +181,8 @@ check-jsonschema --check-metaschema schemas/scenario.schema.json
   scenarios/*.json)   # nullglob: scenarios/ may be empty
 scripts/check_schema_coverage.sh   # every schema field documented and in full.json
 (shopt -s nullglob; cargo run -p tabboz-cli -- validate \
-  schemas/examples/*.json scenarios/*.json)   # schema + core loader + id = file stem
+  schemas/examples/*.json tests/golden/scenarios/*.json \
+  scenarios/*.json)   # schema + core loader + id = file stem
 (shopt -s nullglob; files=(scenarios/*.json); if ((${#files[@]})); then \
   cargo run -p tabboz-cli -- fmt --check "${files[@]}"; fi)   # canonical layout
 

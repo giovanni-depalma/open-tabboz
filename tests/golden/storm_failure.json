@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "scenario_path": "scenarios/storm.json",
+  "scenario_path": "scenarios/golden_storm.json",
   "seed": "2026",
   "actions": [0,1,0,0,1,0,0],
   "initial": {

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "scenario_path": "scenarios/long_road.json",
+  "scenario_path": "scenarios/golden_long_road.json",
   "seed": "2",
   "actions": [0,0,1,0,0,1,0,0],
   "initial": {

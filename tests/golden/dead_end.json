@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "scenario_path": "scenarios/dead_end.json",
+  "scenario_path": "scenarios/golden_dead_end.json",
   "seed": "7",
   "actions": [0,1],
   "initial": {
