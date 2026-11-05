@@ -570,8 +570,8 @@
     },
     {
       "id": "horn_blast",
-      "label": "Suonare il clacson bitonale",
-      "description": "Centoventi decibel in faccia al ciclista. Lui ti mostra un dito, tu ti senti un leone.",
+      "label": "Suonare il clacson a oltranza",
+      "description": "Clacson a tavoletta, in faccia al ciclista. Lui ti mostra un dito, tu ti senti un leone.",
       "requires": [
         {
           "stat": "pending",
@@ -595,6 +595,11 @@
           "stat": "pending",
           "op": "==",
           "value": 1
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 10
         }
       ],
       "effects": {
@@ -642,7 +647,7 @@
     },
     {
       "id": "slam_the_door",
-      "label": "Sbattere la porta all'ispettore",
+      "label": "Sbattere la porta in faccia all'ispettore",
       "description": "\"Questa casa l'ha costruita mio padre con le sue mani!\" La porta trema, il tablet registra tutto.",
       "requires": [
         {
@@ -713,6 +718,11 @@
           "stat": "pending",
           "op": "==",
           "value": 4
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 5
         }
       ],
       "effects": {
@@ -835,7 +845,7 @@
     {
       "id": "pension_day",
       "label": "Arriva la pensione",
-      "text": "La pensione atterra sulla ArgentoCard. Qualche follower, intanto, ti ha silenziato per sempre.",
+      "text": "La pensione atterra sull'ArgentoCard. Qualche follower, intanto, ti ha silenziato per sempre.",
       "probability": 1,
       "conditions": [
         {
@@ -1159,6 +1169,11 @@
           "stat": "debunk_risk",
           "op": ">=",
           "value": 3
+        },
+        {
+          "stat": "debunk_risk",
+          "op": "<=",
+          "value": 5
         }
       ],
       "effects": {
@@ -1292,7 +1307,7 @@
     {
       "id": "promotion_local_voice",
       "label": "Voce del territorio",
-      "text": "La radio locale Radio Campanile ti invita a telefonare in diretta ogni lunedì.",
+      "text": "La radio locale Radio Ringhiera ti invita a telefonare in diretta ogni lunedì.",
       "probability": 0.2,
       "conditions": [
         {
@@ -1391,7 +1406,7 @@
     {
       "id": "bankruptcy",
       "label": "La bancarotta",
-      "text": "La ArgentoCard è vuota: gli ultimi risparmi se ne sono andati tra multe, televendite e collette patriottiche, e ora arriva il pignoramento per il bollo. La bolla ti manda un cuoricino, ma non paga.",
+      "text": "L'ArgentoCard è vuota: gli ultimi risparmi se ne sono andati tra multe, televendite e collette patriottiche, e ora arriva il pignoramento per il bollo. La bolla ti manda un cuoricino, ma non paga.",
       "probability": 1,
       "conditions": [
         {
