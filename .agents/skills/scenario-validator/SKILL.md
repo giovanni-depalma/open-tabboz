@@ -60,13 +60,8 @@ order, plus the bonus or penalty on termination only.
 cargo run -p tabboz-cli -- validate scenarios/<file>.json
 ```
 
-The command validates the file against the JSON Schema and then loads it
-through `tabboz-core`. Both must succeed. If the CLI doesn't exist yet
-(phase P3), run at least the schema check:
-
-```bash
-python -c "import json, jsonschema; jsonschema.validate(json.load(open('scenarios/<file>.json', encoding='utf-8')), json.load(open('schemas/scenario.schema.json', encoding='utf-8')))"
-```
+The command validates the file against the JSON Schema, loads it through
+`tabboz-core`, and checks that `id` equals the file stem. All must succeed.
 
 ## Phase 2 — Semantic checks
 
@@ -79,9 +74,8 @@ Verify each item and record pass/fail in the report:
       `reward.stat_weights` is declared in `stats`.
 - [ ] Every item referenced in `acquires` and in condition `item` fields is
       declared in `items`.
-- [ ] No JSON object has duplicate keys (the loader rejects them; the Phase 4
-      Python fallback formatter would silently keep the last one, so check
-      before formatting).
+- [ ] No JSON object has duplicate keys (rejected by `tabboz validate` and
+      `tabboz fmt`).
 - [ ] At least one stat or item is observable.
 - [ ] For every stat, `min < max` and `min <= initial <= max`.
 - [ ] Every event `probability` lies in `[0, 1]` and every event has a
@@ -132,16 +126,20 @@ initial values) and rerun. Change one knob at a time and note it in the report.
 
 ## Phase 4 — Formatting
 
-- UTF-8, 2-space indentation, trailing newline, no trailing whitespace.
-- Top-level keys in the order of the "Top-level fields" table in
-  `docs/scenario-format.md`; collections keep
-  their declaration order (it is semantically meaningful for event rolls).
-- Normalize with `cargo run -p tabboz-cli -- fmt scenarios/<file>.json`.
-  Before the CLI exists:
-  ```bash
-  python -c "import json,sys; p=sys.argv[1]; d=json.load(open(p, encoding='utf-8')); open(p,'w',encoding='utf-8').write(json.dumps(d, ensure_ascii=False, indent=2)+'\n')" scenarios/<file>.json
-  ```
-  (`ensure_ascii=False` keeps accented Italian characters readable.)
+```bash
+cargo run -p tabboz-cli -- fmt scenarios/<file>.json           # rewrite in place
+cargo run -p tabboz-cli -- fmt --check scenarios/<file>.json   # what CI runs
+```
+
+`tabboz fmt` validates the file first (like Phase 1) and leaves it untouched
+if it fails. The canonical layout: UTF-8 without escaping, 2-space
+indentation, trailing newline, every non-empty object and array expanded;
+keys in the order of the field tables in `docs/scenario-format.md`, and
+stat-keyed maps (`per_step_effects`, `effects`, `price`, `passive_effects`,
+`stat_weights`) in stat declaration order. Arrays keep their declaration order
+(it is semantically meaningful for event rolls), and optional fields are never
+added or removed. Floats are rewritten in their shortest form (`0.050` →
+`0.05`) with the same value.
 
 ## Phase 5 — Tests
 
