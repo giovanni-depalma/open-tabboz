@@ -1,0 +1,130 @@
+{
+  "schema_version": "1",
+  "id": "tabboz_1997",
+  "name": "Tre mesi da tabbozzo",
+  "description": "Un trimestre di liceo in provincia: tieni alta la zarria senza farti bocciare finché non arriva la pagella.",
+  "locale": "it",
+  "max_steps": 89,
+  "stats": [
+    {
+      "id": "zarria",
+      "label": "Zarria",
+      "min": 0,
+      "max": 100,
+      "initial": 40
+    },
+    {
+      "id": "cash",
+      "label": "Soldi",
+      "min": 0,
+      "max": 1000,
+      "initial": 50
+    },
+    {
+      "id": "study",
+      "label": "Rendimento scolastico",
+      "min": 0,
+      "max": 100,
+      "initial": 60
+    },
+    {
+      "id": "day",
+      "label": "Giorno",
+      "min": 1,
+      "max": 90,
+      "initial": 1
+    }
+  ],
+  "per_step_effects": {
+    "zarria": -1,
+    "study": -1,
+    "day": 1
+  },
+  "actions": [
+    {
+      "id": "hang_out",
+      "label": "Bigiare e andare in piazzetta",
+      "description": "Salti la scuola e passi la mattina sul muretto con la compagnia, offrendo un giro di bibite.",
+      "requires": [
+        {
+          "stat": "cash",
+          "op": ">=",
+          "value": 10
+        }
+      ],
+      "effects": {
+        "zarria": 8,
+        "cash": -10,
+        "study": -3
+      }
+    },
+    {
+      "id": "study",
+      "label": "Studiare",
+      "description": "Pomeriggio chiuso in camera sui libri. I compiti migliorano, la reputazione un po' meno.",
+      "effects": {
+        "zarria": -4,
+        "study": 6
+      }
+    },
+    {
+      "id": "work_bar",
+      "label": "Lavorare al bar",
+      "description": "Un turno dietro al bancone del bar sotto casa: pochi soldi, molta stanchezza.",
+      "effects": {
+        "zarria": -2,
+        "cash": 25,
+        "study": -1
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "police_checkpoint",
+      "label": "Posto di blocco",
+      "text": "Una pattuglia ti ferma col motorino truccato: multa salata e figuraccia davanti a tutti.",
+      "probability": 0.15,
+      "conditions": [
+        {
+          "stat": "zarria",
+          "op": ">=",
+          "value": 60
+        }
+      ],
+      "effects": {
+        "zarria": -5,
+        "cash": -30
+      }
+    }
+  ],
+  "termination": {
+    "failure": [
+      {
+        "stat": "study",
+        "op": "<=",
+        "value": 0
+      },
+      {
+        "stat": "zarria",
+        "op": "<=",
+        "value": 0
+      }
+    ],
+    "victory": [
+      {
+        "stat": "day",
+        "op": ">=",
+        "value": 90
+      }
+    ]
+  },
+  "reward": {
+    "stat_weights": {
+      "zarria": 0.01,
+      "cash": 0.001,
+      "study": 0.01
+    },
+    "victory_bonus": 10.0,
+    "failure_penalty": -10.0
+  }
+}
