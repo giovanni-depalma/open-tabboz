@@ -6,7 +6,9 @@
 //! them on every state. They read a minimal [`Values`] view, so they don't
 //! depend on how the game state is stored.
 
-use super::model::{Action, Condition, Item, Op, Scenario, Stat, Subject};
+use serde::Serialize;
+
+use super::model::{Action, Condition, ItemIndex, Op, Scenario, StatIndex, Subject};
 
 /// The current values a condition can read.
 ///
@@ -82,22 +84,38 @@ pub(crate) fn first_holding(conditions: &[Condition], values: Values<'_>) -> Opt
     conditions.iter().position(|c| holds(c, values))
 }
 
-/// Returns whether `item` can be acquired: its owned count is below
-/// `max_owned` and, for every priced stat, `value - price >= min`.
-fn can_acquire(item: &Item, owned: u64, stats: &[Stat], values: Values<'_>) -> bool {
-    owned < item.max_owned
-        && item.price.entries().iter().all(|(stat, price)| {
-            let index = stat.get();
-            // Stat values and prices are bounded by ±(2^53-1), so the
-            // subtraction cannot overflow; saturating keeps it panic-free.
-            values.stats[index].saturating_sub(*price) >= stats[index].min
-        })
+/// Why an action is not legal in a state (`docs/scenario-format.md`,
+/// *Actions*): one rule of legality that does not hold.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum Blocker {
+    /// A `requires` condition of the action does not hold.
+    Requirement(Condition),
+    /// The acquired item is already owned `max_owned` times.
+    MaxOwned {
+        /// The acquired item.
+        item: ItemIndex,
+    },
+    /// Paying the price of the acquired item would take a stat below its
+    /// `min`.
+    Price {
+        /// The acquired item.
+        item: ItemIndex,
+        /// The priced stat.
+        stat: StatIndex,
+        /// The price for that stat.
+        price: i64,
+    },
 }
 
-/// Returns whether `action` is legal for `values`, ignoring whether the
+/// Returns why `action` is not legal for `values`, ignoring whether the
 /// episode has ended (the caller checks that): every `requires` condition
-/// holds and, if it acquires an item, that item can be acquired.
-pub(crate) fn is_legal(scenario: &Scenario, action: &Action, values: Values<'_>) -> bool {
+/// that does not hold, in declaration order, then, if it acquires an item,
+/// [`Blocker::MaxOwned`] when its owned count has reached `max_owned` and a
+/// [`Blocker::Price`] for every priced stat where `value - price < min`, in
+/// price order. The action is legal exactly when the list is empty.
+pub(crate) fn blockers(scenario: &Scenario, action: &Action, values: Values<'_>) -> Vec<Blocker> {
     debug_assert_eq!(
         values.stats.len(),
         scenario.stats.len(),
@@ -108,21 +126,44 @@ pub(crate) fn is_legal(scenario: &Scenario, action: &Action, values: Values<'_>)
         scenario.items.len(),
         "one count per item"
     );
-    all_hold(&action.requires, values)
-        && action.acquires.is_none_or(|item| {
-            let index = item.get();
-            can_acquire(
-                &scenario.items[index],
-                values.items[index],
-                &scenario.stats,
-                values,
-            )
-        })
+    let mut found: Vec<Blocker> = action
+        .requires
+        .iter()
+        .filter(|condition| !holds(condition, values))
+        .cloned()
+        .map(Blocker::Requirement)
+        .collect();
+    if let Some(item) = action.acquires {
+        let declared = &scenario.items[item.get()];
+        if values.items[item.get()] >= declared.max_owned {
+            found.push(Blocker::MaxOwned { item });
+        }
+        for (stat, price) in declared.price.entries() {
+            let index = stat.get();
+            // Stat values and prices are bounded by ±(2^53-1), so the
+            // subtraction cannot overflow; saturating keeps it panic-free.
+            if values.stats[index].saturating_sub(*price) < scenario.stats[index].min {
+                found.push(Blocker::Price {
+                    item,
+                    stat: *stat,
+                    price: *price,
+                });
+            }
+        }
+    }
+    found
+}
+
+/// Returns whether `action` is legal for `values`, ignoring whether the
+/// episode has ended (the caller checks that): nothing
+/// [blocks](blockers) it. A legal action allocates nothing.
+pub(crate) fn is_legal(scenario: &Scenario, action: &Action, values: Values<'_>) -> bool {
+    blockers(scenario, action, values).is_empty()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Values, compare, first_holding, holds, is_legal};
+    use super::{Blocker, Values, blockers, compare, first_holding, holds, is_legal};
     use crate::Scenario;
     use crate::scenario::model::{Condition, Op, Subject, item_index, stat_index};
 
@@ -229,5 +270,72 @@ mod tests {
         let s = shop();
         assert!(legal(&s, 2, &[50, 0], &[1]));
         assert!(!legal(&s, 2, &[50, 0], &[2]), "max_owned reached");
+    }
+
+    fn blocked(scenario: &Scenario, action: usize, stats: &[i64], items: &[u64]) -> Vec<Blocker> {
+        blockers(scenario, &scenario.actions[action], Values { stats, items })
+    }
+
+    #[test]
+    fn blockers_list_every_failing_requirement_in_order() {
+        let s = shop();
+        assert_eq!(blocked(&s, 1, &[3, 2], &[0]), []);
+        assert_eq!(
+            blocked(&s, 1, &[2, 3], &[0]),
+            [
+                Blocker::Requirement(s.actions[1].requires[0].clone()),
+                Blocker::Requirement(s.actions[1].requires[1].clone()),
+            ]
+        );
+        assert_eq!(
+            blocked(&s, 1, &[3, 3], &[0]),
+            [Blocker::Requirement(s.actions[1].requires[0].clone())]
+        );
+    }
+
+    #[test]
+    fn blockers_report_max_owned_and_unaffordable_prices() {
+        let s = shop();
+        let tool = item_index(0);
+        let gold = stat_index(0);
+        assert_eq!(blocked(&s, 2, &[5, 0], &[0]), []);
+        assert_eq!(
+            blocked(&s, 2, &[4, 0], &[0]),
+            [Blocker::Price {
+                item: tool,
+                stat: gold,
+                price: 4
+            }]
+        );
+        assert_eq!(
+            blocked(&s, 2, &[4, 0], &[2]),
+            [
+                Blocker::MaxOwned { item: tool },
+                Blocker::Price {
+                    item: tool,
+                    stat: gold,
+                    price: 4
+                }
+            ]
+        );
+    }
+
+    #[test]
+    fn an_action_is_legal_exactly_when_nothing_blocks_it() {
+        let s = shop();
+        for gold in 1..=6 {
+            for level in 0..=4 {
+                for owned in 0..=2 {
+                    for action in 0..s.actions.len() {
+                        let (stats, items) = ([gold, level], [owned]);
+                        assert_eq!(
+                            legal(&s, action, &stats, &items),
+                            blocked(&s, action, &stats, &items).is_empty(),
+                            "action {action}, stats {stats:?}, items {items:?}"
+                        );
+                    }
+                }
+            }
+        }
     }
 }

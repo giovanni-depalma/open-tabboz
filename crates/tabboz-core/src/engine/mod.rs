@@ -17,9 +17,9 @@ pub use state::{GameState, Status};
 pub use step::{ChangeSource, FiredEvent, Outcome, StatChange, StepResult};
 
 use crate::error::{InvalidActionError, StateError};
-use crate::scenario::Scenario;
 use crate::scenario::eval;
 use crate::scenario::item_index;
+use crate::scenario::{Blocker, Scenario};
 
 /// Runs episodes of a scenario.
 ///
@@ -213,6 +213,29 @@ impl SimulationEngine {
         }
     }
 
+    /// Explains why action `index` is not legal now: every rule of
+    /// legality that does not hold, `requires` conditions first (in
+    /// declaration order), then the item's `max_owned` and its price (in
+    /// price order). An empty list means the action is legal, matching
+    /// [`action_mask`](Self::action_mask).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`InvalidActionError::EpisodeEnded`] when the episode has
+    /// ended and [`InvalidActionError::OutOfRange`] when `index` is not a
+    /// declared action, checked in that order.
+    pub fn blockers(&self, index: usize) -> Result<Vec<Blocker>, InvalidActionError> {
+        if self.state.is_ended() {
+            return Err(InvalidActionError::EpisodeEnded);
+        }
+        let actions = self.scenario.actions();
+        let action = actions.get(index).ok_or(InvalidActionError::OutOfRange {
+            index,
+            count: actions.len(),
+        })?;
+        Ok(eval::blockers(&self.scenario, action, self.state.values()))
+    }
+
     /// Takes action `index` (*Step order* in `docs/scenario-format.md`):
     /// checks it, pays the price and acquires the item if it has
     /// `acquires`, then applies the action's `effects`, `per_step_effects`,
@@ -369,7 +392,7 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::{GameState, SimulationEngine, Status};
-    use crate::{InvalidActionError, ItemId, Rng, Scenario, StatId, StateError};
+    use crate::{Blocker, InvalidActionError, ItemId, Rng, Scenario, StatId, StateError};
 
     fn load(document: &Value) -> Scenario {
         Scenario::from_json_str(&document.to_string()).expect("fixture loads")
@@ -591,6 +614,31 @@ mod tests {
             InvalidActionError::EpisodeEnded.to_string(),
             "the episode has ended; reset to start a new one"
         );
+    }
+
+    #[test]
+    fn blockers_explain_illegal_actions() {
+        let mut e = engine();
+        assert_eq!(e.blockers(0), Ok(vec![]));
+        let push = e.scenario().actions()[2].requires()[0].clone();
+        assert_eq!(e.blockers(2), Ok(vec![Blocker::Requirement(push)]));
+        e.state.stats[0] = 2;
+        let gadget = e.scenario().item_index("gadget").expect("declared");
+        let alpha = e.scenario().stat_index("alpha").expect("declared");
+        assert_eq!(
+            e.blockers(1),
+            Ok(vec![Blocker::Price {
+                item: gadget,
+                stat: alpha,
+                price: 3
+            }])
+        );
+        assert_eq!(
+            e.blockers(3),
+            Err(InvalidActionError::OutOfRange { index: 3, count: 3 })
+        );
+        e.state.status = Status::Victory;
+        assert_eq!(e.blockers(0), Err(InvalidActionError::EpisodeEnded));
     }
 
     #[test]
