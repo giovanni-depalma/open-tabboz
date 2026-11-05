@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "scenario_path": "scenarios/market.json",
+  "scenario_path": "scenarios/golden_market.json",
   "seed": "42",
   "actions": [0,1,0,2,1,0,2,1,0,0,1,0],
   "initial": {

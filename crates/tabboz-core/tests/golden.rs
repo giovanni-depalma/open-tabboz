@@ -85,6 +85,27 @@ fn golden_list_matches_directory() {
     );
 }
 
+/// The spec requires a scenario's `id` to equal its file stem (checked by
+/// `tabboz validate`). Fixtures are scenario files too, so they follow it.
+#[test]
+fn golden_scenarios_id_matches_file_stem() {
+    let mismatched: Vec<String> = GOLDEN
+        .iter()
+        .filter_map(|case| {
+            let doc: Value = serde_json::from_str(case.scenario)
+                .unwrap_or_else(|err| panic!("{}: invalid JSON: {err}", case.scenario_path));
+            let stem = Path::new(case.scenario_path).file_stem()?.to_str()?;
+            (doc["id"].as_str() != Some(stem))
+                .then(|| format!("{}: id {}", case.scenario_path, doc["id"]))
+        })
+        .collect();
+    assert!(
+        mismatched.is_empty(),
+        "scenario id must equal the file stem:\n{}",
+        mismatched.join("\n")
+    );
+}
+
 /// Every recorded step of every golden file, with whether its scenario
 /// declares any `failure` condition.
 fn all_steps() -> Vec<(bool, Value)> {

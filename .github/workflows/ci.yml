@@ -35,10 +35,11 @@ jobs:
       - run: cargo test --workspace
       # Schema, core loader, and `id` = file stem. `nullglob` lets the step
       # pass while `scenarios/` does not exist yet.
-      - name: Validate examples and scenarios with tabboz
+      - name: Validate examples, golden fixtures, and scenarios with tabboz
         run: |
           shopt -s nullglob
-          cargo run -p tabboz-cli -- validate schemas/examples/*.json scenarios/*.json
+          cargo run -p tabboz-cli -- validate schemas/examples/*.json \
+            tests/golden/scenarios/*.json scenarios/*.json
       # Canonical layout. `schemas/examples/` stays hand-formatted. `fmt`
       # needs at least one file, so the step skips while `scenarios/` is empty.
       - name: Check scenario formatting with tabboz fmt

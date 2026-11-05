@@ -39,11 +39,14 @@ macro_rules! case {
 /// Every golden trajectory. `golden_list_matches_directory` checks this list
 /// against the directory, so a new file cannot be skipped by accident.
 pub const GOLDEN: &[GoldenCase] = &[
-    case!("dead_end.json", "scenarios/dead_end.json"),
-    case!("long_road_truncation.json", "scenarios/long_road.json"),
-    case!("market_gamble.json", "scenarios/market.json"),
-    case!("market_victory.json", "scenarios/market.json"),
-    case!("storm_failure.json", "scenarios/storm.json"),
+    case!("dead_end.json", "scenarios/golden_dead_end.json"),
+    case!(
+        "long_road_truncation.json",
+        "scenarios/golden_long_road.json"
+    ),
+    case!("market_gamble.json", "scenarios/golden_market.json"),
+    case!("market_victory.json", "scenarios/golden_market.json"),
+    case!("storm_failure.json", "scenarios/golden_storm.json"),
     case!(
         "tabboz_1997_study_failure.json",
         "../../scenarios/tabboz_1997.json"
