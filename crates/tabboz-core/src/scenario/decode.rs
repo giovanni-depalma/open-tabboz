@@ -1,51 +1,110 @@
 //! Path-tracking decoder from a [`Json`] tree to the typed model.
 //!
 //! It enforces every constraint of `schemas/scenario.schema.json`, unique
-//! ids (spec rule 2), and stat bounds (spec rule 4), and resolves stat and
-//! item references (spec rule 3), reporting the first violation with its
-//! JSON path. Fields are checked in a fixed order, so the
-//! reported error does not depend on JSON key order.
+//! ids (spec rule 2), stat bounds (spec rule 4), the version of each field
+//! (spec rule 11) and distinct tag lists (spec rule 13), and resolves stat,
+//! item, and tag references (spec rule 3), reporting the first violation
+//! with its JSON path. Fields are checked in a fixed order, so the reported
+//! error does not depend on JSON key order.
 
 use std::collections::BTreeMap;
 
 use super::json::{Json, MAX_INT};
 use super::model::{
     Action, ActionId, Condition, EventId, Item, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward,
-    Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject, Termination, item_index,
-    stat_index,
+    Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject, TagId, Termination,
+    item_index, stat_index,
 };
 use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
 use crate::rng::Threshold;
 
 type Result<T> = std::result::Result<T, ScenarioError>;
 
-const SUPPORTED_VERSION: &str = "1";
 const MAX_ID_LEN: usize = 64;
 
-const ROOT_FIELDS: &[&str] = &[
-    "schema_version",
-    "id",
-    "name",
-    "description",
-    "locale",
-    "max_steps",
-    "stats",
-    "per_step_effects",
-    "actions",
-    "items",
-    "events",
-    "termination",
-    "reward",
-];
+/// A supported `schema_version` (spec rule 9).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Version {
+    V1,
+    V2,
+}
+
+impl Version {
+    fn parse(text: &str) -> Option<Self> {
+        match text {
+            "1" => Some(Self::V1),
+            "2" => Some(Self::V2),
+            _ => None,
+        }
+    }
+}
+
+/// The fields of one kind of object: those every version accepts, those
+/// this loader accepts under version 2, and every field the format defines
+/// only from version 2, in the order spec rule 11 checks them. Version 2
+/// fields that are not in `v2` are not implemented yet, so they are unknown
+/// fields under version 2.
+struct Fields {
+    v1: &'static [&'static str],
+    v2: &'static [&'static str],
+    v2_only: &'static [&'static str],
+}
+
+const ROOT_FIELDS: Fields = Fields {
+    v1: &[
+        "schema_version",
+        "id",
+        "name",
+        "description",
+        "locale",
+        "max_steps",
+        "stats",
+        "per_step_effects",
+        "actions",
+        "items",
+        "events",
+        "termination",
+        "reward",
+    ],
+    v2: &[
+        "schema_version",
+        "id",
+        "name",
+        "description",
+        "locale",
+        "max_steps",
+        "stats",
+        "per_step_effects",
+        "tags",
+        "actions",
+        "items",
+        "events",
+        "termination",
+        "reward",
+    ],
+    v2_only: &["tags", "statuses", "feed", "cards"],
+};
 const STAT_FIELDS: &[&str] = &["id", "label", "min", "max", "initial", "observable"];
-const ACTION_FIELDS: &[&str] = &[
-    "id",
-    "label",
-    "description",
-    "requires",
-    "acquires",
-    "effects",
-];
+const ACTION_FIELDS: Fields = Fields {
+    v1: &[
+        "id",
+        "label",
+        "description",
+        "requires",
+        "acquires",
+        "effects",
+    ],
+    v2: &[
+        "id",
+        "label",
+        "description",
+        "requires",
+        "acquires",
+        "effects",
+        "tags",
+    ],
+    v2_only: &["tags", "card", "apply_statuses", "clear_statuses"],
+};
 const ITEM_FIELDS: &[&str] = &[
     "id",
     "label",
@@ -55,7 +114,7 @@ const ITEM_FIELDS: &[&str] = &[
     "max_owned",
     "observable",
 ];
-const EVENT_FIELDS: &[&str] = &[
+const EVENT_COMMON_FIELDS: &[&str] = &[
     "id",
     "label",
     "text",
@@ -63,6 +122,11 @@ const EVENT_FIELDS: &[&str] = &[
     "conditions",
     "effects",
 ];
+const EVENT_FIELDS: Fields = Fields {
+    v1: EVENT_COMMON_FIELDS,
+    v2: EVENT_COMMON_FIELDS,
+    v2_only: &["apply_statuses", "clear_statuses"],
+};
 const CONDITION_FIELDS: &[&str] = &["stat", "item", "op", "value"];
 const TERMINATION_FIELDS: &[&str] = &["failure", "victory"];
 const REWARD_FIELDS: &[&str] = &["stat_weights", "victory_bonus", "failure_penalty"];
@@ -73,16 +137,16 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
     // The version comes first: a newer file may use fields this loader does
     // not know, and "unsupported version" is the useful message then.
     let (value, path) = obj.required("schema_version")?;
-    let version = string(value, &path)?;
-    if version != SUPPORTED_VERSION {
-        return Err(fail(
+    let text = string(value, &path)?;
+    let version = Version::parse(text).ok_or_else(|| {
+        fail(
             &path,
             Kind::UnsupportedVersion {
-                version: version.to_owned(),
+                version: text.to_owned(),
             },
-        ));
-    }
-    obj.deny_unknown(ROOT_FIELDS)?;
+        )
+    })?;
+    obj.check_fields(version, &ROOT_FIELDS)?;
 
     let id = ScenarioId::new(obj.required_with("id", id_value)?);
     let name = obj.required_with("name", text_value)?;
@@ -97,17 +161,22 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
     let per_step_effects = obj
         .optional_with("per_step_effects", |v, p| stat_map(v, p, &lookup, int))?
         .unwrap_or_default();
+    let tags = obj
+        .optional_with("tags", |v, p| {
+            array(v, p, |i, v, p| decode_tag(i, v, p, &mut lookup.tags))
+        })?
+        .unwrap_or_default();
     let items = obj
         .optional_with("items", |v, p| {
             array(v, p, |i, v, p| decode_item(i, v, p, &mut lookup))
         })?
         .unwrap_or_default();
     let actions = obj.required_with("actions", |v, p| {
-        non_empty_array(v, p, |i, v, p| decode_action(i, v, p, &mut lookup))
+        non_empty_array(v, p, |i, v, p| decode_action(version, i, v, p, &mut lookup))
     })?;
     let events = obj
         .optional_with("events", |v, p| {
-            array(v, p, |i, v, p| decode_event(i, v, p, &mut lookup))
+            array(v, p, |i, v, p| decode_event(version, i, v, p, &mut lookup))
         })?
         .unwrap_or_default();
     let termination = obj
@@ -125,6 +194,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         max_steps,
         stats,
         per_step_effects,
+        tags,
         actions,
         items,
         events,
@@ -184,14 +254,50 @@ fn decode_item(index: usize, value: &Json, path: &JsonPath, lookup: &mut Lookup)
     Ok(item)
 }
 
+/// Decodes a declared tag (spec rule 2).
+fn decode_tag(
+    index: usize,
+    value: &Json,
+    path: &JsonPath,
+    lookup: &mut BTreeMap<String, usize>,
+) -> Result<TagId> {
+    let id = id_value(value, path)?;
+    register(lookup, id.clone(), index, path, "tags", |i| i)?;
+    Ok(TagId::new(id))
+}
+
+/// Decodes an action's `tags`: declared (spec rule 3) and distinct (spec
+/// rule 13), in the order listed.
+fn tag_list(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Vec<TagId>> {
+    let mut first_listed = BTreeMap::new();
+    array(value, path, |i, v, p| {
+        let id = id_value(v, p)?;
+        if !lookup.tags.contains_key(&id) {
+            return Err(fail(p, Kind::UnknownTag { id }));
+        }
+        if let Some(&first) = first_listed.get(&id) {
+            return Err(fail(
+                p,
+                Kind::DuplicateTag {
+                    id,
+                    first: path.index(first),
+                },
+            ));
+        }
+        first_listed.insert(id.clone(), i);
+        Ok(TagId::new(id))
+    })
+}
+
 fn decode_action(
+    version: Version,
     index: usize,
     value: &Json,
     path: &JsonPath,
     lookup: &mut Lookup,
 ) -> Result<Action> {
     let obj = Obj::new(value, path.clone())?;
-    obj.deny_unknown(ACTION_FIELDS)?;
+    obj.check_fields(version, &ACTION_FIELDS)?;
     let id = obj.required_with("id", id_value)?;
     let action = Action {
         label: obj.required_with("label", text_value)?,
@@ -203,6 +309,9 @@ fn decode_action(
         effects: obj
             .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
             .unwrap_or_default(),
+        tags: obj
+            .optional_with("tags", |v, p| tag_list(v, p, lookup))?
+            .unwrap_or_default(),
         id: ActionId::new(id.clone()),
     };
     register(&mut lookup.actions, id, index, path, "actions", |i| i)?;
@@ -210,13 +319,14 @@ fn decode_action(
 }
 
 fn decode_event(
+    version: Version,
     index: usize,
     value: &Json,
     path: &JsonPath,
     lookup: &mut Lookup,
 ) -> Result<RandomEvent> {
     let obj = Obj::new(value, path.clone())?;
-    obj.deny_unknown(EVENT_FIELDS)?;
+    obj.check_fields(version, &EVENT_FIELDS)?;
     let id = obj.required_with("id", id_value)?;
     let label = obj.required_with("label", text_value)?;
     let text = obj.optional_with("text", text_value)?;
@@ -401,6 +511,28 @@ impl<'a> Obj<'a> {
         match value {
             Json::Object(members) => Ok(Self { members, path }),
             other => Err(wrong_type(other, &path, "an object")),
+        }
+    }
+
+    /// Under version 1, rejects the first field of `fields.v2_only` present
+    /// (spec rule 11, in list order); then rejects the first member, in
+    /// document order, not accepted under `version`.
+    fn check_fields(&self, version: Version, fields: &Fields) -> Result<()> {
+        match version {
+            Version::V1 => {
+                if let Some(name) = fields
+                    .v2_only
+                    .iter()
+                    .find(|name| self.optional(name).is_some())
+                {
+                    return Err(fail(
+                        &self.path.key(name),
+                        Kind::RequiresVersion { version: "2" },
+                    ));
+                }
+                self.deny_unknown(fields.v1)
+            }
+            Version::V2 => self.deny_unknown(fields.v2),
         }
     }
 

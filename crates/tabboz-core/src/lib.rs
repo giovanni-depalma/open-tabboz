@@ -22,7 +22,7 @@ pub use error::{
 pub use rng::{DEFAULT_STREAM, Rng, RngStateError, Threshold};
 pub use scenario::{
     Action, ActionId, Blocker, Condition, Effects, EventId, Item, ItemId, ItemIndex, Op,
-    RandomEvent, Reward, Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject,
+    RandomEvent, Reward, Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject, TagId,
     Termination,
 };
 
