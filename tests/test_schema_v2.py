@@ -22,6 +22,9 @@ EXAMPLES = REPO_ROOT / "schemas" / "examples"
 
 Scenario = dict[str, Any]
 
+# check-jsonschema 0.39 needs Python >= 3.11, so the dev extra leaves it out on 3.10.
+pytest.importorskip("check_jsonschema")
+
 
 def minimal(version: str) -> Scenario:
     """Loads the minimal example with the given ``schema_version``.

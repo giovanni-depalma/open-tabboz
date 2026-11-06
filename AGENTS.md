@@ -157,7 +157,7 @@ Python extras (defined in `pyproject.toml`):
 |--------|------------------------------------------------------------------------------|
 | (base) | `gymnasium>=0.29.0`, `numpy>=1.24.0`                                         |
 | `rl`   | `stable-baselines3>=2.0.0`, `sb3-contrib>=2.0.0`                             |
-| `dev`  | `pytest>=7.4.0`, `pytest-cov`, `mypy`, `ruff`, `check-jsonschema>=0.39,<1.0` |
+| `dev`  | `pytest>=7.4.0`, `pytest-cov`, `mypy`, `ruff`, `check-jsonschema>=0.39,<1.0` (Python >= 3.11) |
 
 ## 6. Quality gates (run before every commit)
 

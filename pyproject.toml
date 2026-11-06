@@ -31,7 +31,9 @@ rl = [
 ]
 dev = [
     # Runs the schema tests (tests/test_schema_v2.py), as in the CI schema job.
-    "check-jsonschema>=0.39,<1.0",
+    # 0.39 needs Python >= 3.11; on 3.10 those tests are skipped, and the CI
+    # schema job still validates the schema on the latest Python.
+    "check-jsonschema>=0.39,<1.0; python_version >= '3.11'",
     "pytest>=7.4.0",
     "pytest-cov",
     "mypy",
