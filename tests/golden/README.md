@@ -75,7 +75,7 @@ regenerating the file in a dedicated commit.
 | `seed`          | The `reset` seed, as a decimal string. |
 | `actions`       | The action indices passed to `step`, in order. |
 | `initial`       | `state` (the serialized `GameState` after `reset`) and `action_mask`. |
-| `expected`      | One entry per action: the serialized `StepResult` (`observation`, `acquired`, `changes`, `events`, `reward`, `terminated`, `truncated`, `outcome`) plus the new `state` and `action_mask`. |
+| `expected`      | One entry per action: the serialized `StepResult` (`observation`, `acquired`, `changes`, `events`, `reward`, `terminated`, `truncated`, `outcome`, and, when the scenario declares statuses, `applied`, `cleared`, and `expired`) plus the new `state` and `action_mask`. |
 
 The first four keys are the **inputs**, written by hand. `initial` and
 `expected` are **generated** from the engine. Every recorded value must be
@@ -92,7 +92,17 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   (`golden_list_matches_directory`);
 - checks that the set as a whole covers fired events, clamping, prices,
   passive effects scaled by an owned count above one, victory, failure, a
-  dead end, and truncation (`golden_set_covers_engine_features`).
+  dead end, truncation, and (format v2) status passives and applied,
+  cleared, and expired statuses, including a status applied and cleared in
+  the same step (`golden_set_covers_engine_features`);
+- replays every trajectory of a version 1 fixture again with the fixture
+  relabeled `"2"`, which must not change anything
+  (`golden_trajectories_replay_relabeled_as_version_2`).
+
+`statuses_mixed.json` replays the version 2 fixture `golden_statuses.json`.
+Its scenario declares statuses, so its states have a `statuses` field and
+its steps have `applied`, `cleared`, and `expired`; the version 1
+trajectories have none of them.
 
 The replay code is in `crates/tabboz-core/tests/support/golden.rs`. It
 embeds the files with `include_str!` and does no I/O, so other test targets
