@@ -1,0 +1,223 @@
+# 0003. Scenario format v2: action feed, statuses, and tags
+
+- **Status:** Proposed
+- **Date:** 2026-11-06
+- **Issue:** to be opened (the ideas behind it are collected in
+  [`docs/ideas.md`](../ideas.md))
+
+## Context
+
+Format v1 (`docs/scenario-format.md`) turned out to be expressive:
+`outrage_bubble` builds cycles, forced choices, countdowns, endings, and
+replaceable possessions from stats, `requires`, and events
+(`docs/scenario-patterns.md`). A design session on making the game more
+modern and more fun (see [`docs/ideas.md`](../ideas.md)) produced ideas that
+v1 can't express, or can express only with a lot of bookkeeping:
+
+1. **An algorithmic feed instead of a static menu.** Each turn the player sees
+   a few randomly dealt "posts" and chooses how to react to one of them. The
+   deal is weighted by the player's profile: angry reactions make polarizing
+   posts more likely. v1 has a fixed menu, and its only randomness is one
+   independent roll per event.
+2. **Temporary and permanent modifiers.** A "shadowban" makes online actions
+   worth nothing for 3 turns. A "trend of the day" doubles the followers given
+   by one kind of action. A passive skill ("quantum parker") makes one event
+   40% less likely. In v1 a modifier must be copied into every affected
+   action as a variant with a different `requires`, and a probability can't
+   change at all.
+3. **Groups of actions.** The modifiers above target *kinds* of actions
+   ("everything against Brussels", "everything done online"), not single ids.
+
+Other ideas from the same session don't need the engine to change. A
+"cognitive dissonance" meter is a hidden stat raised by contradictory
+actions. A skill tree is a set of flags set by `probability: 1` events.
+Day-of-week trends are a cycle. They are scenario content and pattern
+documentation, not part of this decision.
+
+Constraints that any extension must keep (`AGENTS.md` §2, ADR-0001):
+
+- **The core stays content-agnostic and pure.** New concepts are generic:
+  "card", "status", "tag", never "post", "shadowban", or "Brussels".
+- **Determinism.** Integer arithmetic only, all randomness from the project
+  PCG32, and a draw order fixed by the specification.
+- **A fixed RL interface.** Gymnasium needs an action space and an
+  observation of fixed size for a given scenario. A feed whose contents
+  change every turn must not change either.
+- **v1 keeps working.** "Supporting an older version means reproducing its
+  trajectories exactly" (`docs/scenario-format.md`); existing golden
+  trajectories must not change.
+
+This changes cross-component contracts (the observation layout, the saved
+state, and when the PRNG is drawn), so it is recorded as an ADR and not only
+as a revision of the format document.
+
+## Decision
+
+We will define **scenario format version 2** as a strict superset of
+version 1 with three optional concepts: **tags**, **statuses**, and a
+**feed** of **cards**. A v1 document is a valid v2 document with none of
+them, and plays identically. The engine keeps one code path, and a v1
+scenario simply declares none of the new concepts.
+
+The exact field tables, loader rules, and step order will be written in a v2
+revision of `docs/scenario-format.md` and in the JSON Schema, which change
+together. This ADR fixes the decisions that cross component boundaries.
+
+### Tags
+
+- A scenario may declare `tags`: a list of *ids*. Actions may list tags in a
+  new `tags` field. Every tag used must be declared, so the loader catches
+  typos.
+- Tags have no effect on their own. Status modifiers use them to select
+  actions. Tags are not part of the state or of the observation.
+
+### Statuses
+
+A **status** is a named, optionally timed, modifier. It covers temporary
+penalties (shadowban), daily trends, and permanent perks (skill-tree
+passives) with one mechanism.
+
+- Declared in a top-level `statuses` list with `id`, `label`, optional
+  `description`, optional `duration` (a *positive int*, in steps; absent
+  means permanent until cleared), and `observable` (default `true`).
+- Actions and events gain `apply_statuses` and `clear_statuses` (lists of
+  status ids), applied right after that source's `effects`. Applying a timed
+  status sets its remaining steps to `duration` (re-applying refreshes it).
+  Clearing sets it to `0`.
+- Conditions gain a third subject: `{"status": "<id>", "op": ..., "value": n}`
+  compares the remaining steps, where `0` means inactive and a permanent
+  active status reads `1`.
+- While active, a status may carry:
+  - `per_step_effects`: applied once per step, like an item passive;
+  - `action_scaling`: a list of
+    `{ "tags": [...], "stats": [...], "percent": p, "applies_to": "gains" | "losses" | "all" }`.
+    Each delta of a matching action (one with any of the `tags`, or any action
+    when `tags` is absent) on a listed stat is replaced by
+    `trunc(delta * p / 100)`, truncating toward zero and computed exactly.
+    `p` is an integer in `0..=10000`. The scaling applies only to the deltas
+    with the selected sign. Active statuses apply in declaration order, each
+    one truncating.
+  - `event_scaling`: a list of `{ "events": [...], "percent": p }`. When a
+    listed event is rolled, its threshold (`floor(probability * 2^32)`,
+    computed at load time) becomes `min(2^32, floor(threshold * p / 100))`,
+    an integer operation. The event still consumes exactly one draw.
+- Timed statuses tick once per step, at a fixed point after the events. A
+  status applied or refreshed during a step is not decremented by that step's
+  tick, so `duration: 3` means "affects the next 3 steps".
+
+### Feed and cards
+
+- A scenario may declare `feed: { "size": n }` and a list of `cards`. A card
+  has `id`, `label`, optional `text` (the "post"), an integer `weight`
+  (base), optional `conditions` (eligibility), and optional
+  `weight_modifiers`: a list of `{ "conditions": [...], "add": k }` whose
+  `add` values are summed onto the base when their conditions hold. The
+  resulting weight is clamped to `0..=65535`.
+- An action may name a `card`. Such an action (a **reaction**) is legal only
+  while that card is in the feed, in addition to its usual `requires`.
+  Actions without `card` form the **static menu** and are unaffected, so a
+  scenario can mix a feed with fixed actions ("go to the bar").
+- **The action space doesn't change.** It is still exactly the declared
+  actions in declaration order. The feed only changes the action mask. This
+  keeps `Discrete(len(actions))` with masking for RL.
+- **Dealing** draws `size` distinct cards without replacement among the
+  eligible cards (conditions hold, weight `> 0`). Each slot takes one PRNG
+  bounded integer (the existing `pcg32_boundedrand_r` procedure, until now
+  unused) over the total remaining weight, and picks the card by a
+  cumulative walk in declaration order. If fewer cards are eligible than
+  slots, the remaining slots stay empty. The weight cap keeps the total below
+  `2^32` for up to 65536 cards.
+- The feed is dealt at **reset** and at the **end of every step** (after the
+  status tick and before the termination checks, so the dead-end check sees
+  the new feed). Reset draws from the PRNG only when the scenario declares a
+  feed, so v1 scenarios still draw nothing at reset.
+- "The algorithm profiles you" is scenario content, not engine logic.
+  Reactions raise hidden profile stats, and `weight_modifiers` read them.
+
+### Cross-component contracts
+
+- **Observation:** observable stats, then observable item counts (as in v1),
+  then the remaining steps of observable statuses in declaration order, then
+  one integer per feed slot (`0` for empty, otherwise `1 +` the card's
+  declaration index). Its length stays fixed for a scenario. One-hot
+  encoding of the feed slots belongs to the Python environment.
+- **Saved state** gains `statuses` (one integer per declared status) and
+  `feed` (one integer per slot, encoded as in the observation). Both are
+  absent or empty for scenarios that don't declare them, so v1 saved states
+  keep their exact form.
+- **Step result:** in addition to the fired events, the step returns the ids
+  of the statuses applied, cleared, and expired, so adapters can show them
+  without re-deriving rules.
+- **Reward:** unchanged. It is still computed from stat deltas only.
+- **Golden trajectories:** the existing v1 goldens must pass unchanged. New
+  v2 goldens cover dealing, scaling, and ticking on every adapter.
+
+## Consequences
+
+Positive:
+
+- The feed idea, shadowbans, trends, and skill-tree passives become short,
+  declarative scenario data instead of combinatorial copies of actions.
+- The RL interface stays simple: fixed `Discrete` actions with a mask and a
+  fixed-length integer observation.
+- Each concept can be implemented and shipped separately (tags, then
+  statuses, then the feed), each with its own goldens. v1 scenarios need no
+  migration.
+- The bounded-integer PRNG procedure, already specified and tested by
+  vectors, gets its first real use.
+
+Negative:
+
+- The step order gains new phases (status passives, status tick, deal), and
+  the number of PRNG draws per step now depends on the deal (rejection
+  sampling). Trajectories stay deterministic, but a small scenario edit can
+  shift every later draw. Balance reports must be rerun after any card
+  change.
+- The loader's "playable start" rule (rule 7) depends on the seed when there
+  is a feed. The v2 specification must pick a conservative static rule (for
+  example: a static action is legal initially, or every card eligible
+  initially has a reaction that is legal initially).
+- Adapters must render a feed and statuses. The web game must design for
+  them, and the CLI's `play` output must show them.
+- Large action spaces (every reaction of every card is an action) are fine
+  for masked policies but make `tabboz play` menus longer. The CLI should
+  list only the reactions of the cards in the feed.
+
+Follow-up work (to be opened as issues):
+
+1. `[P1 Format]` v2 specification and JSON Schema: tags, statuses, feed,
+   loader rules, step order, observation, and saved state.
+2. `[P2 Engine]` Tags and statuses in `tabboz-core`, with goldens.
+3. `[P2 Engine]` Feed dealing in `tabboz-core`, with goldens and PRNG
+   vectors for weighted dealing.
+4. `[P3 CLI]` `play`, `validate`, `fmt`, and `balance` support for v2.
+5. `[P3 Scenarios]` Patterns for the feed, trends, shadowbans, and perks,
+   then a feed-based revision of `outrage_bubble`.
+
+## Alternatives
+
+- **Stay on v1 and use patterns only.** Shadowbans and trends are possible
+  with flag stats and one copy of each action per active modifier, but the
+  copies multiply (actions × modifiers), and nothing in v1 can make an event
+  more or less likely. A random feed can't be built at all, because v1 events
+  can't choose among alternatives. Rejected for these mechanics, but kept as
+  the rule for everything that v1 patterns already express well.
+- **Feed slots as actions** ("react A/B/C to slot 1..3", an action space of
+  `size × reactions`). Every slot would need the same number of reactions,
+  and the meaning of an action index would change every turn, which makes
+  RL credit assignment harder and the CLI menu confusing. Rejected in favor
+  of reactions as ordinary declared actions, masked by feed membership.
+- **Floating-point multipliers** for scaling (`"multiplier": 1.5`). They're
+  simpler to write, but they break the "stats are integers, arithmetic is
+  exact" rule and risk differences between adapters. Rejected for integer
+  percentages with truncation toward zero.
+- **A general expression language** (formulas for weights, scaling, and
+  conditions). It's very flexible, but it's a large surface to specify,
+  validate, and keep deterministic, and it's hard to read for scenario
+  authors. Rejected for now. Linear weights (for example weight `+= k ×
+  stat`) are noted as a possible later addition in `docs/ideas.md`.
+- **Engine-side profiling** (the engine counts how often each tag was
+  chosen and biases the deal). It's convenient, but it hard-codes one
+  recommender design into the core. Rejected: profiling is scenario data
+  (hidden stats plus `weight_modifiers`), so each scenario decides how its
+  "algorithm" behaves.
