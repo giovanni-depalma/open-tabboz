@@ -41,8 +41,9 @@ impl Scenario {
     /// `"1"`, references an undeclared stat, item, tag, status, or event,
     /// declares an id twice in the same collection, lists a tag, a status,
     /// a scaled stat, or a scaled event twice, has an empty scaling list or
-    /// a `percent` outside `0..=10000`, or breaks a semantic rule: a stat with `min >= max` or `initial`
-    /// outside `[min, max]`, a version 2 event with no outcome, a status
+    /// a `percent` outside `0..=10000`, or breaks a semantic rule: a stat
+    /// with `min >= max` or `initial` outside `[min, max]`, a version 2
+    /// event with no outcome, a status
     /// both applied and cleared by one source, a `failure` or `victory`
     /// condition already true in the initial state, no legal action in the
     /// initial state, or nothing observable.

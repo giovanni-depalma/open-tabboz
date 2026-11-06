@@ -1885,6 +1885,16 @@ fn event_scaling_entries_are_validated() {
             r#"statuses[0].event_scaling[0].events[1]: duplicate event "surprise" (first listed at statuses[0].event_scaling[0].events[0])"#,
         ),
         (
+            "unknown event listed twice",
+            event_entry(json!({ "events": ["storm", "storm"], "percent": 50 })),
+            r#"statuses[0].event_scaling[0].events[0]: unknown event "storm""#,
+        ),
+        (
+            "unknown event before a repeated one",
+            event_entry(json!({ "events": ["surprise", "storm", "surprise"], "percent": 50 })),
+            r#"statuses[0].event_scaling[0].events[1]: unknown event "storm""#,
+        ),
+        (
             "empty events",
             event_entry(json!({ "events": [], "percent": 50 })),
             "statuses[0].event_scaling[0].events: must contain at least one element",
