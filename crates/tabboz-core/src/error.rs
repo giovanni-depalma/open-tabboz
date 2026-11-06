@@ -189,6 +189,12 @@ pub enum ScenarioErrorKind {
         /// The version found.
         version: String,
     },
+    /// A field that exists only in a later `schema_version` is used under
+    /// an earlier one (spec rule 11). The path names the field.
+    RequiresVersion {
+        /// The first version that defines the field.
+        version: &'static str,
+    },
     /// A stat reference does not name a declared stat (spec rule 3).
     UnknownStat {
         /// The unresolved id.
@@ -198,6 +204,19 @@ pub enum ScenarioErrorKind {
     UnknownItem {
         /// The unresolved id.
         id: String,
+    },
+    /// A tag reference does not name a declared tag (spec rule 3).
+    UnknownTag {
+        /// The unresolved id.
+        id: String,
+    },
+    /// A tag appears twice in the same list (spec rule 13). The path names
+    /// the later entry.
+    DuplicateTag {
+        /// The repeated id.
+        id: String,
+        /// Path of the first entry.
+        first: JsonPath,
     },
     /// An id is declared twice in the same collection (spec rule 2). The
     /// path names the later declaration.
@@ -261,10 +280,20 @@ impl fmt::Display for ScenarioErrorKind {
             ),
             Self::StatXorItem => f.write_str("exactly one of \"stat\" and \"item\" is required"),
             Self::UnsupportedVersion { version } => {
-                write!(f, "unsupported version {version:?} (supported: \"1\")")
+                write!(
+                    f,
+                    "unsupported version {version:?} (supported: \"1\", \"2\")"
+                )
+            }
+            Self::RequiresVersion { version } => {
+                write!(f, "requires schema_version {version:?}")
             }
             Self::UnknownStat { id } => write!(f, "unknown stat {id:?}"),
             Self::UnknownItem { id } => write!(f, "unknown item {id:?}"),
+            Self::UnknownTag { id } => write!(f, "unknown tag {id:?}"),
+            Self::DuplicateTag { id, first } => {
+                write!(f, "duplicate tag {id:?} (first listed at {first})")
+            }
             Self::DuplicateId { id, first } => {
                 write!(f, "duplicate id {id:?} (first declared at {first})")
             }

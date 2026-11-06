@@ -64,6 +64,11 @@ id_newtype!(
     /// Id of a random event.
     EventId
 );
+id_newtype!(
+    /// Id of a tag (format version 2). Tags label actions and have no
+    /// effect on their own.
+    TagId
+);
 
 /// Position of a stat in [`Scenario::stats`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
@@ -160,6 +165,8 @@ pub struct Scenario {
     pub(crate) max_steps: u64,
     pub(crate) stats: Vec<Stat>,
     pub(crate) per_step_effects: Effects,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) tags: Vec<TagId>,
     pub(crate) actions: Vec<Action>,
     pub(crate) items: Vec<Item>,
     pub(crate) events: Vec<RandomEvent>,
@@ -177,6 +184,7 @@ pub(crate) struct Lookup {
     pub(crate) actions: BTreeMap<String, usize>,
     pub(crate) items: BTreeMap<String, ItemIndex>,
     pub(crate) events: BTreeMap<String, usize>,
+    pub(crate) tags: BTreeMap<String, usize>,
 }
 
 impl Scenario {
@@ -220,6 +228,13 @@ impl Scenario {
     #[must_use]
     pub fn per_step_effects(&self) -> &Effects {
         &self.per_step_effects
+    }
+
+    /// Returns the declared tags in declaration order; empty in a version 1
+    /// scenario.
+    #[must_use]
+    pub fn tags(&self) -> &[TagId] {
+        &self.tags
     }
 
     /// Returns the actions in declaration order: action `k` is element `k`.
@@ -412,6 +427,8 @@ pub struct Action {
     pub(crate) requires: Vec<Condition>,
     pub(crate) acquires: Option<ItemIndex>,
     pub(crate) effects: Effects,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) tags: Vec<TagId>,
 }
 
 impl Action {
@@ -449,6 +466,13 @@ impl Action {
     #[must_use]
     pub fn effects(&self) -> &Effects {
         &self.effects
+    }
+
+    /// Returns the declared tags the action carries, distinct and in the
+    /// order listed; empty in a version 1 scenario.
+    #[must_use]
+    pub fn tags(&self) -> &[TagId] {
+        &self.tags
     }
 }
 

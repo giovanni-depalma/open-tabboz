@@ -20,7 +20,7 @@ pub(crate) use model::item_index;
 pub(crate) use model::stat_index;
 pub use model::{
     Action, ActionId, Condition, Effects, EventId, Item, ItemId, ItemIndex, Op, RandomEvent,
-    Reward, Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject, Termination,
+    Reward, Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject, TagId, Termination,
 };
 
 use crate::error::ScenarioError;
@@ -34,8 +34,9 @@ impl Scenario {
     /// found when the text is not valid JSON, has a duplicate key, breaks a
     /// constraint of the scenario JSON Schema (including integers written
     /// with a fraction or exponent, or outside `±(2^53-1)`), declares an
-    /// unsupported `schema_version`, references an undeclared stat or item,
-    /// declares an id twice in the same collection, or breaks a semantic
+    /// unsupported `schema_version`, uses a version 2 field under version
+    /// `"1"`, references an undeclared stat, item, or tag, declares an id
+    /// twice in the same collection, lists a tag twice, or breaks a semantic
     /// rule: a stat with `min >= max` or `initial` outside `[min, max]`, a
     /// `failure` or `victory` condition already true in the initial state,
     /// no legal action in the initial state, or nothing observable.

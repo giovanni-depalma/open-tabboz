@@ -311,3 +311,31 @@ fn bless() {
             .unwrap_or_else(|err| panic!("cannot write {}: {err}", path.display()));
     }
 }
+
+/// Relabeling a version 1 document as `"2"` gives a valid version 2 document
+/// that plays identically (`docs/scenario-format.md`, *Overview and
+/// versioning*): every golden trajectory replays unchanged.
+#[test]
+fn golden_trajectories_replay_relabeled_as_version_2() {
+    let failures: Vec<String> = GOLDEN
+        .iter()
+        .filter_map(|case| {
+            let mut scenario: Value =
+                serde_json::from_str(case.scenario).expect("fixture scenario is JSON");
+            assert_eq!(scenario["schema_version"], "1", "{}", case.scenario_path);
+            scenario["schema_version"] = json!("2");
+            let relabeled = golden::GoldenCase {
+                scenario: Box::leak(scenario.to_string().into_boxed_str()),
+                ..*case
+            };
+            golden::parse(&relabeled)
+                .and_then(|doc| golden::check(&relabeled, &doc))
+                .err()
+        })
+        .collect();
+    assert!(
+        failures.is_empty(),
+        "relabeled golden trajectories differ:\n{}",
+        failures.join("\n")
+    );
+}
