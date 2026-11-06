@@ -1,6 +1,6 @@
 //! Loader validation: one failing inline fixture per constraint and per
 //! semantic rule, each asserting the exact path and message
-//! (docs/scenario-format.md, *Loader validation rules* 1 to 11 and 13), plus the
+//! (docs/scenario-format.md, *Loader validation rules* 1 to 14), plus the
 //! spec's example messages verbatim.
 //!
 //! Fixtures are built by editing a small valid base document, so each case
@@ -505,7 +505,7 @@ fn unknown_fields_are_rejected() {
         (
             "condition",
             set("/termination/failure/0/note", json!("x")),
-            "termination.failure[0].note: unknown field (expected one of: stat, item, op, value)",
+            "termination.failure[0].note: unknown field (expected one of: stat, item, status, op, value)",
         ),
         (
             "termination",
@@ -703,12 +703,12 @@ fn collection_sizes_and_conditions() {
         (
             "both stat and item",
             set("/events/0/conditions/0/stat", json!("alpha")),
-            r#"events[0].conditions[0]: exactly one of "stat" and "item" is required"#,
+            r#"events[0].conditions[0]: exactly one of "stat", "item", and "status" is required"#,
         ),
         (
             "neither stat nor item",
             remove("/termination/victory/0/stat"),
-            r#"termination.victory[0]: exactly one of "stat" and "item" is required"#,
+            r#"termination.victory[0]: exactly one of "stat", "item", and "status" is required"#,
         ),
         (
             "unknown operator",
@@ -853,7 +853,7 @@ fn schema_parity_invalid_variants() {
         (
             "both stat and item",
             set("/events/0/conditions/0/stat", json!("alpha")),
-            r#"events[0].conditions[0]: exactly one of "stat" and "item" is required"#,
+            r#"events[0].conditions[0]: exactly one of "stat", "item", and "status" is required"#,
         ),
         (
             "empty event effects",
@@ -1051,7 +1051,7 @@ fn something_to_observe() {
             ("/stats/0/observable", json!(false)),
             ("/items/0/observable", json!(false)),
         ]),
-        "stats: no stat or item is observable",
+        "stats: nothing is observable (no observable stat, item, or status, and no feed)",
     )]);
     let ok = [
         // An observable item is enough.
@@ -1109,7 +1109,7 @@ fn spec_example_messages() {
         (
             "stat xor item",
             push("/events/0/conditions", json!({ "op": "==", "value": 1 })),
-            r#"events[0].conditions[1]: exactly one of "stat" and "item" is required"#,
+            r#"events[0].conditions[1]: exactly one of "stat", "item", and "status" is required"#,
         ),
         (
             "duplicate id",
@@ -1145,7 +1145,7 @@ fn spec_example_messages() {
                 ("/stats/0/observable", json!(false)),
                 ("/items/0/observable", json!(false)),
             ]),
-            "stats: no stat or item is observable",
+            "stats: nothing is observable (no observable stat, item, or status, and no feed)",
         ),
         (
             "stat weight",
@@ -1336,17 +1336,18 @@ fn version_1_rejects_version_2_fields() {
 #[test]
 fn version_2_rejects_unimplemented_fields() {
     let root = "schema_version, id, name, description, locale, max_steps, stats, \
-                per_step_effects, tags, actions, items, events, termination, reward";
-    let action = "id, label, description, requires, acquires, effects, tags";
-    let event = "id, label, text, probability, conditions, effects";
+                per_step_effects, tags, statuses, actions, items, events, termination, reward";
+    let action =
+        "id, label, description, requires, acquires, effects, tags, apply_statuses, clear_statuses";
+    let status = "id, label, description, duration, observable, per_step_effects";
     let unknown =
         |path: &str, fields: &str| format!("{path}: unknown field (expected one of: {fields})");
+    let with_status = |key: &str| {
+        let mut doc = base_v2();
+        doc["statuses"] = json!([{ "id": "muted", "label": "Muted", key: [] }]);
+        doc.to_string()
+    };
     let cases = [
-        (
-            "statuses",
-            insert_v2("", "statuses", json!([])),
-            unknown("statuses", root),
-        ),
         (
             "feed",
             insert_v2("", "feed", json!({})),
@@ -1363,24 +1364,14 @@ fn version_2_rejects_unimplemented_fields() {
             unknown("actions[0].card", action),
         ),
         (
-            "action apply_statuses",
-            insert_v2("/actions/1", "apply_statuses", json!([])),
-            unknown("actions[1].apply_statuses", action),
+            "status action_scaling",
+            with_status("action_scaling"),
+            unknown("statuses[0].action_scaling", status),
         ),
         (
-            "action clear_statuses",
-            insert_v2("/actions/1", "clear_statuses", json!([])),
-            unknown("actions[1].clear_statuses", action),
-        ),
-        (
-            "event apply_statuses",
-            insert_v2("/events/0", "apply_statuses", json!([])),
-            unknown("events[0].apply_statuses", event),
-        ),
-        (
-            "event clear_statuses",
-            insert_v2("/events/0", "clear_statuses", json!([])),
-            unknown("events[0].clear_statuses", event),
+            "status event_scaling",
+            with_status("event_scaling"),
+            unknown("statuses[0].event_scaling", status),
         ),
     ];
     let cases: Vec<(&str, String, &str)> = cases
@@ -1473,6 +1464,294 @@ fn spec_example_messages_version_2() {
                 doc.to_string()
             },
             r#"actions[3].tags[0]: unknown tag "onlin""#,
+        ),
+    ]);
+}
+
+/// [`base_v2`] with two statuses: `muted` (timed) and `blessed`
+/// (permanent).
+fn base_statuses() -> Value {
+    let mut doc = base_v2();
+    doc["statuses"] = json!([
+        { "id": "muted", "label": "Muted", "description": "Quiet.", "duration": 3,
+          "observable": false, "per_step_effects": { "alpha": -1 } },
+        { "id": "blessed", "label": "Blessed" }
+    ]);
+    doc
+}
+
+/// [`base_statuses`] with the value at `pointer` replaced or inserted, as
+/// with [`set`].
+fn set_s(pointer: &str, value: Value) -> String {
+    let mut doc = base_statuses();
+    let (parent, key) = pointer.rsplit_once('/').expect("pointer has a parent");
+    match doc.pointer_mut(parent).expect("parent exists") {
+        Value::Object(map) => {
+            map.insert(key.to_owned(), value);
+        }
+        Value::Array(list) => list[key.parse::<usize>().expect("array index")] = value,
+        other => panic!("cannot set into {other}"),
+    }
+    doc.to_string()
+}
+
+#[test]
+fn version_2_with_statuses_loads() {
+    let mut doc = base_statuses();
+    doc["actions"][0]["apply_statuses"] = json!(["muted", "blessed"]);
+    doc["actions"][1]["clear_statuses"] = json!(["blessed"]);
+    doc["actions"][1]["requires"] = json!([{ "status": "muted", "op": "==", "value": 0 }]);
+    // An event may only apply or only clear a status.
+    doc["events"] = json!([
+        { "id": "hush", "label": "Hush", "probability": 0.5, "apply_statuses": ["muted"] },
+        { "id": "lift", "label": "Lift", "probability": 0.5, "effects": {},
+          "clear_statuses": ["muted"] }
+    ]);
+    let scenario = Scenario::from_json_str(&doc.to_string())
+        .unwrap_or_else(|error| panic!("rejected: {error}"));
+    let statuses = scenario.statuses();
+    assert_eq!(statuses.len(), 2);
+    assert_eq!(statuses[0].id().as_str(), "muted");
+    assert_eq!(statuses[0].label(), "Muted");
+    assert_eq!(statuses[0].description(), Some("Quiet."));
+    assert_eq!(statuses[0].duration(), Some(3));
+    assert_eq!(statuses[0].applied_value(), 3);
+    assert!(!statuses[0].observable());
+    assert_eq!(statuses[0].per_step_effects().len(), 1);
+    assert_eq!(statuses[1].duration(), None);
+    assert_eq!(statuses[1].applied_value(), 1);
+    assert!(statuses[1].observable());
+    assert!(statuses[1].per_step_effects().is_empty());
+    let muted = scenario.status_index("muted").expect("declared");
+    let blessed = scenario.status_index("blessed").expect("declared");
+    assert_eq!(scenario.status_index("nope"), None);
+    assert_eq!(scenario.actions()[0].apply_statuses(), [muted, blessed]);
+    assert_eq!(scenario.actions()[1].clear_statuses(), [blessed]);
+    assert_eq!(
+        scenario.actions()[1].requires()[0].subject(),
+        tabboz_core::Subject::Status(muted)
+    );
+    let events = scenario.events();
+    assert!(events[0].effects().is_empty());
+    assert_eq!(events[0].apply_statuses(), [muted]);
+    assert_eq!(events[1].clear_statuses(), [muted]);
+
+    // A version 1 document has none of them.
+    let scenario = Scenario::from_json_str(&base().to_string())
+        .unwrap_or_else(|error| panic!("rejected: {error}"));
+    assert!(scenario.statuses().is_empty());
+    assert!(
+        scenario
+            .actions()
+            .iter()
+            .all(|a| a.apply_statuses().is_empty())
+    );
+}
+
+/// Rules 2 and 3 for statuses, and the shape of their fields.
+#[test]
+fn statuses_are_declared_and_referenced() {
+    let id_message =
+        r"(expected snake_case matching ^[a-z][a-z0-9]*(_[a-z0-9]+)*$, at most 64 characters)";
+    let invalid_id = format!(r#"statuses[1].id: invalid id "Blessed" {id_message}"#);
+    check(&[
+        (
+            "duplicate status id",
+            set_s("/statuses/1/id", json!("muted")),
+            r#"statuses[1]: duplicate id "muted" (first declared at statuses[0])"#,
+        ),
+        (
+            "invalid status id",
+            set_s("/statuses/1/id", json!("Blessed")),
+            &invalid_id,
+        ),
+        (
+            "missing label",
+            set_s("/statuses/1", json!({ "id": "blessed" })),
+            "statuses[1].label: missing required field",
+        ),
+        (
+            "zero duration",
+            set_s("/statuses/0/duration", json!(0)),
+            "statuses[0].duration: 0 is outside [1, 9007199254740991]",
+        ),
+        (
+            "observable not a boolean",
+            set_s("/statuses/1/observable", json!("yes")),
+            "statuses[1].observable: expected a boolean, found string",
+        ),
+        (
+            "status passive on an unknown stat",
+            set_s("/statuses/0/per_step_effects", json!({ "gamma": 1 })),
+            r#"statuses[0].per_step_effects.gamma: unknown stat "gamma""#,
+        ),
+        (
+            "statuses not an array",
+            set_s("/statuses", json!({})),
+            "statuses: expected an array, found object",
+        ),
+        (
+            "unknown applied status",
+            set_s("/actions/0/apply_statuses", json!(["mute"])),
+            r#"actions[0].apply_statuses[0]: unknown status "mute""#,
+        ),
+        (
+            "unknown cleared status",
+            set_s("/events/0/clear_statuses", json!(["muted", "cursed"])),
+            r#"events[0].clear_statuses[1]: unknown status "cursed""#,
+        ),
+        (
+            "unknown status condition",
+            set_s(
+                "/termination/victory/0",
+                json!({ "status": "cursed", "op": ">", "value": 0 }),
+            ),
+            r#"termination.victory[0].status: unknown status "cursed""#,
+        ),
+        (
+            "status condition under version 1",
+            set(
+                "/events/0/conditions/0",
+                json!({ "status": "muted", "op": ">", "value": 0 }),
+            ),
+            r#"events[0].conditions[0].status: unknown status "muted""#,
+        ),
+        (
+            "stat and status",
+            set_s(
+                "/events/0/conditions/0",
+                json!({ "stat": "alpha", "status": "muted", "op": ">", "value": 0 }),
+            ),
+            r#"events[0].conditions[0]: exactly one of "stat", "item", and "status" is required"#,
+        ),
+        (
+            "apply_statuses not an array",
+            set_s("/actions/0/apply_statuses", json!("muted")),
+            "actions[0].apply_statuses: expected an array, found string",
+        ),
+    ]);
+}
+
+/// Rules 12, 13 and 14: event outcomes, distinct status lists, and no
+/// status both applied and cleared by one source.
+#[test]
+fn status_lists_and_event_outcomes_are_checked() {
+    let event = |fields: Value| {
+        let mut doc = base_statuses();
+        let mut event = json!({ "id": "hush", "label": "Hush", "probability": 0.5 });
+        for (key, value) in fields.as_object().expect("fields") {
+            event[key] = value.clone();
+        }
+        doc["events"] = json!([event]);
+        doc.to_string()
+    };
+    check(&[
+        (
+            "repeated applied status",
+            set_s(
+                "/actions/1/apply_statuses",
+                json!(["blessed", "muted", "blessed"]),
+            ),
+            r#"actions[1].apply_statuses[2]: duplicate status "blessed" (first listed at actions[1].apply_statuses[0])"#,
+        ),
+        (
+            "repeated cleared status",
+            event(json!({ "clear_statuses": ["muted", "muted"] })),
+            r#"events[0].clear_statuses[1]: duplicate status "muted" (first listed at events[0].clear_statuses[0])"#,
+        ),
+        (
+            "applied and cleared by an action",
+            {
+                let mut doc = base_statuses();
+                doc["actions"][0]["apply_statuses"] = json!(["muted", "blessed"]);
+                doc["actions"][0]["clear_statuses"] = json!(["blessed"]);
+                doc.to_string()
+            },
+            r#"actions[0].clear_statuses[0]: status "blessed" is also in apply_statuses"#,
+        ),
+        (
+            "applied and cleared by an event",
+            event(json!({ "apply_statuses": ["muted"], "clear_statuses": ["blessed", "muted"] })),
+            r#"events[0].clear_statuses[1]: status "muted" is also in apply_statuses"#,
+        ),
+        (
+            "event without any outcome",
+            event(json!({})),
+            "events[0]: no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)",
+        ),
+        (
+            "event with only empty outcomes",
+            event(json!({ "effects": {}, "apply_statuses": [], "clear_statuses": [] })),
+            "events[0]: no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)",
+        ),
+        (
+            "version 1 event still needs effects",
+            remove("/events/0/effects"),
+            "events[0].effects: missing required field",
+        ),
+    ]);
+}
+
+/// Rule 8: an observable status is enough to observe.
+#[test]
+fn an_observable_status_is_something_to_observe() {
+    let mut doc = base_statuses();
+    doc["stats"][0]["observable"] = json!(false);
+    doc["items"][0]["observable"] = json!(false);
+    if let Err(error) = Scenario::from_json_str(&doc.to_string()) {
+        panic!("rejected an observable status: {error}");
+    }
+    doc["statuses"][1]["observable"] = json!(false);
+    check(&[(
+        "every stat, item, and status hidden",
+        doc.to_string(),
+        "stats: nothing is observable (no observable stat, item, or status, and no feed)",
+    )]);
+}
+
+/// The status example messages of docs/scenario-format.md, *Loader
+/// validation rules*, reproduced verbatim.
+#[test]
+fn spec_example_messages_statuses() {
+    let filler = |id: &str| json!({ "id": id, "label": "Extra" });
+    check(&[
+        (
+            "duplicate status",
+            {
+                let mut doc = base_statuses();
+                let actions = doc["actions"].as_array_mut().expect("actions");
+                actions.extend(["a", "b"].map(filler));
+                actions.push(json!({ "id": "post", "label": "Post",
+                                     "apply_statuses": ["muted", "muted"] }));
+                doc.to_string()
+            },
+            r#"actions[4].apply_statuses[1]: duplicate status "muted" (first listed at actions[4].apply_statuses[0])"#,
+        ),
+        (
+            "applied and cleared",
+            {
+                let mut doc = base_statuses();
+                let events = doc["events"].as_array_mut().expect("events");
+                let spare = |id: &str| {
+                    json!({ "id": id, "label": "E", "probability": 0.1,
+                                               "effects": { "alpha": 1 } })
+                };
+                events.push(spare("other"));
+                events.push(json!({ "id": "hush", "label": "Hush", "probability": 0.1,
+                                    "apply_statuses": ["muted"], "clear_statuses": ["muted"] }));
+                doc.to_string()
+            },
+            r#"events[2].clear_statuses[0]: status "muted" is also in apply_statuses"#,
+        ),
+        (
+            "no outcome",
+            {
+                let mut doc = base_statuses();
+                let events = doc["events"].as_array_mut().expect("events");
+                events.push(json!({ "id": "quiet", "label": "Quiet", "probability": 0.1 }));
+                doc.to_string()
+            },
+            "events[1]: no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)",
         ),
     ]);
 }

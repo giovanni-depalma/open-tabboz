@@ -9,7 +9,7 @@
 
 use std::fmt;
 
-use crate::scenario::{ActionId, ItemId, StatId};
+use crate::scenario::{ActionId, ItemId, StatId, StatusId};
 
 /// One step of a [`JsonPath`]: an object member or an array element.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -182,8 +182,9 @@ pub enum ScenarioErrorKind {
         /// The offending string.
         op: String,
     },
-    /// A condition names both or neither of `stat` and `item`.
-    StatXorItem,
+    /// A condition names none, or more than one, of `stat`, `item`, and
+    /// `status`.
+    ConditionSubject,
     /// The `schema_version` is not supported (spec rule 9).
     UnsupportedVersion {
         /// The version found.
@@ -218,6 +219,29 @@ pub enum ScenarioErrorKind {
         /// Path of the first entry.
         first: JsonPath,
     },
+    /// A status reference does not name a declared status (spec rule 3).
+    UnknownStatus {
+        /// The unresolved id.
+        id: String,
+    },
+    /// A status appears twice in the same `apply_statuses` or
+    /// `clear_statuses` list (spec rule 13). The path names the later entry.
+    DuplicateStatus {
+        /// The repeated id.
+        id: String,
+        /// Path of the first entry.
+        first: JsonPath,
+    },
+    /// A status is in both `apply_statuses` and `clear_statuses` of the
+    /// same action or event (spec rule 14). The path names the
+    /// `clear_statuses` entry.
+    AppliedAndCleared {
+        /// The status id.
+        id: String,
+    },
+    /// A version 2 event has no non-empty `effects`, `apply_statuses`, or
+    /// `clear_statuses` (spec rule 12). The path names the event.
+    NoEventOutcome,
     /// An id is declared twice in the same collection (spec rule 2). The
     /// path names the later declaration.
     DuplicateId {
@@ -239,7 +263,8 @@ pub enum ScenarioErrorKind {
     AlreadyTrue,
     /// No action is legal in the initial state (spec rule 7).
     NoLegalAction,
-    /// No stat and no item is observable (spec rule 8).
+    /// Nothing is observable: no stat, item, or status is observable and no
+    /// feed is declared (spec rule 8).
     NothingObservable,
 }
 
@@ -278,7 +303,9 @@ impl fmt::Display for ScenarioErrorKind {
                 f,
                 "unknown operator {op:?} (expected one of: <, <=, ==, !=, >=, >)"
             ),
-            Self::StatXorItem => f.write_str("exactly one of \"stat\" and \"item\" is required"),
+            Self::ConditionSubject => {
+                f.write_str("exactly one of \"stat\", \"item\", and \"status\" is required")
+            }
             Self::UnsupportedVersion { version } => {
                 write!(
                     f,
@@ -294,6 +321,16 @@ impl fmt::Display for ScenarioErrorKind {
             Self::DuplicateTag { id, first } => {
                 write!(f, "duplicate tag {id:?} (first listed at {first})")
             }
+            Self::UnknownStatus { id } => write!(f, "unknown status {id:?}"),
+            Self::DuplicateStatus { id, first } => {
+                write!(f, "duplicate status {id:?} (first listed at {first})")
+            }
+            Self::AppliedAndCleared { id } => {
+                write!(f, "status {id:?} is also in apply_statuses")
+            }
+            Self::NoEventOutcome => f.write_str(
+                "no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)",
+            ),
             Self::DuplicateId { id, first } => {
                 write!(f, "duplicate id {id:?} (first declared at {first})")
             }
@@ -302,7 +339,9 @@ impl fmt::Display for ScenarioErrorKind {
             }
             Self::AlreadyTrue => f.write_str("already true in the initial state"),
             Self::NoLegalAction => f.write_str("no action is legal in the initial state"),
-            Self::NothingObservable => f.write_str("no stat or item is observable"),
+            Self::NothingObservable => f.write_str(
+                "nothing is observable (no observable stat, item, or status, and no feed)",
+            ),
         }
     }
 }
@@ -404,6 +443,32 @@ pub enum StateError {
         /// The scenario's `max_steps`.
         max_steps: u64,
     },
+    /// The `statuses` field is present although the scenario declares no
+    /// status, or absent although it declares some.
+    StatusesPresence {
+        /// Whether the scenario declares at least one status.
+        declared: bool,
+    },
+    /// The number of status values differs from the number of declared
+    /// statuses.
+    StatusCount {
+        /// The number of declared statuses.
+        expected: usize,
+        /// The number of values in the state.
+        found: usize,
+    },
+    /// A status value is outside `0..=duration`, or outside `0..=1` for a
+    /// permanent status.
+    StatusOutOfRange {
+        /// The status's declaration index.
+        index: usize,
+        /// The status's id.
+        id: StatusId,
+        /// The value in the state.
+        value: u64,
+        /// The largest allowed value: the `duration`, or `1`.
+        max: u64,
+    },
 }
 
 impl fmt::Display for StateError {
@@ -444,6 +509,26 @@ impl fmt::Display for StateError {
             Self::RunningAtMaxSteps { max_steps } => write!(
                 f,
                 "the episode is running at max_steps ({max_steps}); it should have been truncated"
+            ),
+            Self::StatusesPresence { declared: true } => {
+                f.write_str("the state has no status values, but the scenario declares statuses")
+            }
+            Self::StatusesPresence { declared: false } => {
+                f.write_str("the state has status values, but the scenario declares no status")
+            }
+            Self::StatusCount { expected, found } => write!(
+                f,
+                "the state has {found} status values, but the scenario declares {expected} statuses"
+            ),
+            Self::StatusOutOfRange {
+                index,
+                id,
+                value,
+                max,
+            } => write!(
+                f,
+                "status {index} ({:?}) is {value}, outside [0, {max}]",
+                id.as_str()
             ),
         }
     }

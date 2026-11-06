@@ -473,12 +473,13 @@ fn write_end(out: &mut impl Write, engine: &SimulationEngine) -> io::Result<()> 
     write_items(out, scenario, state)
 }
 
-/// Whether `blocker` is a requirement on a hidden stat or item.
+/// Whether `blocker` is a requirement on a hidden stat, item, or status.
 fn is_hidden_requirement(scenario: &Scenario, blocker: &Blocker) -> bool {
     match blocker {
         Blocker::Requirement(condition) => !match condition.subject() {
             Subject::Stat(stat) => scenario.stats()[stat.get()].observable(),
             Subject::Item(item) => scenario.items()[item.get()].observable(),
+            Subject::Status(status) => scenario.statuses()[status.get()].observable(),
         },
         _ => false,
     }
@@ -497,6 +498,9 @@ fn explain(scenario: &Scenario, blockers: &[Blocker]) -> String {
                     Subject::Stat(stat) => scenario.stats()[stat.get()].label().to_owned(),
                     Subject::Item(item) => {
                         format!("{} owned", scenario.items()[item.get()].label())
+                    }
+                    Subject::Status(status) => {
+                        format!("{} status", scenario.statuses()[status.get()].label())
                     }
                 };
                 format!(
