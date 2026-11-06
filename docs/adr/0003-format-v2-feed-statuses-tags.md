@@ -1,6 +1,6 @@
 # 0003. Scenario format v2: action feed, statuses, and tags
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-06
 - **Issue:** #82 (epic #81; the ideas behind it are collected in
   [`docs/ideas.md`](../ideas.md))
@@ -55,9 +55,11 @@ as a revision of the format document.
 
 We will define **scenario format version 2** as a strict superset of
 version 1 with three optional concepts: **tags**, **statuses**, and a
-**feed** of **cards**. A v1 document is a valid v2 document with none of
-them, and plays identically. The engine keeps one code path, and a v1
-scenario simply declares none of the new concepts.
+**feed** of **cards**. The loader accepts both `schema_version` `"1"` and
+`"2"`. A v1 document whose version is changed to `"2"` is a valid v2
+document that declares none of the new concepts, and it plays identically.
+The engine keeps one code path, and a v1 scenario simply declares none of
+the new concepts.
 
 The exact field tables, loader rules, and step order will be written in a v2
 revision of `docs/scenario-format.md` and in the JSON Schema, which change
@@ -95,12 +97,13 @@ passives) with one mechanism.
   carry:
   - `per_step_effects`: applied once per step, like an item passive;
   - `action_scaling`: a list of
-    `{ "tags": [...], "stats": [...], "percent": p, "applies_to": "gains" | "losses" | "all" }`.
+    `{ "tags": [...], "stats": [...], "percent": p, "applies_to": "positive" | "negative" | "all" }`.
     Each delta of a matching action (one with any of the `tags`, or any action
     when `tags` is absent) on a listed stat is replaced by
     `trunc(delta * p / 100)`, truncating toward zero and computed exactly.
     `p` is an integer in `0..=10000`. The scaling applies only to the deltas
-    with the selected sign. Active statuses apply in declaration order, each
+    with the selected sign (`positive` for deltas `> 0`, `negative` for
+    deltas `< 0`), whatever the stat means. Active statuses apply in declaration order, each
     one truncating.
   - `event_scaling`: a list of `{ "events": [...], "percent": p }`. When a
     listed event is rolled, its threshold (`floor(probability * 2^32)`,
@@ -210,9 +213,9 @@ others (the exact text belongs in the v2 specification):
   declaration index). Its length stays fixed for a scenario. One-hot
   encoding of the feed slots belongs to the Python environment.
 - **Saved state** gains `statuses` (one integer per declared status) and
-  `feed` (one integer per slot, encoded as in the observation). Both are
-  absent or empty for scenarios that don't declare them, so v1 saved states
-  keep their exact form.
+  `feed` (one integer per slot, encoded as in the observation). Each field
+  is absent (not empty) when the scenario declares no statuses or no feed,
+  so v1 saved states keep their exact form.
 - **Step result:** in addition to the fired events, the step returns the ids
   of the statuses applied, cleared, and expired, so adapters can show them
   without re-deriving rules.

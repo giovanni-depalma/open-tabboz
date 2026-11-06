@@ -11,7 +11,7 @@ Ideas are grouped by what they need:
 | Group | Needs | Status |
 |-------|-------|--------|
 | [A. Scenario content](#a-scenario-content-format-v1) | Only scenario JSON, format v1 | Ready to pick up |
-| [B. Format v2 mechanics](#b-format-v2-mechanics-adr-0003) | Tags, statuses, feed | Proposed in [ADR-0003](adr/0003-format-v2-feed-statuses-tags.md) |
+| [B. Format v2 mechanics](#b-format-v2-mechanics-adr-0003) | Tags, statuses, feed | Accepted in [ADR-0003](adr/0003-format-v2-feed-statuses-tags.md) |
 | [C. Presentation and tooling](#c-presentation-and-tooling) | Adapters only (web, CLI), no format change | After the web MVP (#24) |
 | [D. Ambitious ideas](#d-ambitious-ideas) | New engine concepts or architecture | Tracked only, not planned |
 
@@ -95,13 +95,13 @@ The easy, high-impact engine work. Decisions are in
   traffic-light conspiracies, and finally only your own old posts reshared
   by yourself: an ending by loneliness.
 - **Shadowban.** Overdoing spam or fake news applies a 3-step status that
-  scales the gains of online actions to `0%`. The countermeasure is buying a
+  scales the positive deltas of online actions to `0%`. The countermeasure is buying a
   fake account for 50 € of pension, which clears the status but resets
   followers to 0.
 - **Trend of the day.** An event at the start of each day applies a 1-day
   status. Monday: an EU directive on boiler colours doubles the followers
   from anti-Brussels actions. Wednesday: a regional train strike, so the SUV
-  costs no sanity (losses scaled to `0%`). Friday: a hacker attack on the
+  costs no sanity (negative sanity deltas scaled to `0%`). Friday: a hacker attack on the
   pension servers delays the pension by 2 turns (a v1 countdown), so you bet
   at the bar to get by.
 - **Passive perks.** "YouTube PhD" (level 1): your comments with grainy video
@@ -110,7 +110,8 @@ The easy, high-impact engine work. Decisions are in
   instantly ends any verbal clash with relatives or rivals.
 - **Drip score** (Tabboz 2026). Outfit slots whose value depends on the trend
   of the day: the same bag is worth 100 on Monday and is cringe by Thursday.
-  Partly expressible with statuses that scale the gains of tagged actions.
+  Partly expressible with statuses that scale the positive deltas of tagged
+  actions.
 
 ## C. Presentation and tooling
 
