@@ -161,6 +161,91 @@ fn applied_then_cleared() -> bool {
     })
 }
 
+/// Every recorded step of every golden file, with its scenario, the
+/// action taken, and the state before the step.
+fn steps_in_context() -> Vec<(Value, usize, Value, Value)> {
+    GOLDEN
+        .iter()
+        .flat_map(|case| {
+            let doc = golden::parse(case).unwrap_or_else(|err| panic!("{err}"));
+            let scenario: Value =
+                serde_json::from_str(case.scenario).expect("fixture scenario is JSON");
+            let actions = doc["actions"].as_array().cloned().unwrap_or_default();
+            let expected = doc["expected"].as_array().cloned().unwrap_or_default();
+            let before = std::iter::once(doc["initial"]["state"].clone())
+                .chain(expected.iter().map(|step| step["state"].clone()));
+            actions
+                .iter()
+                .zip(expected.iter().zip(before))
+                .map(|(action, (step, before))| {
+                    let action = action
+                        .as_u64()
+                        .and_then(|a| usize::try_from(a).ok())
+                        .expect("action index");
+                    (scenario.clone(), action, before, step.clone())
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+/// The statuses of `scenario` active in `before` (value `> 0`).
+fn active_statuses<'a>(scenario: &'a Value, before: &Value) -> Vec<&'a Value> {
+    scenario["statuses"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .enumerate()
+        .filter(|(i, _)| before["statuses"][*i].as_u64() > Some(0))
+        .map(|(_, status)| status)
+        .collect()
+}
+
+/// Whether some action change records a delta other than the one the
+/// scenario declares: it was scaled by an active status.
+fn scaled_action_delta(stacked: bool) -> bool {
+    steps_in_context()
+        .iter()
+        .any(|(scenario, action, before, step)| {
+            let scaling = active_statuses(scenario, before)
+                .iter()
+                .filter(|status| {
+                    status["action_scaling"]
+                        .as_array()
+                        .is_some_and(|l| !l.is_empty())
+                })
+                .count();
+            (if stacked { scaling >= 2 } else { scaling >= 1 })
+                && changes(step).iter().any(|c| {
+                    let stat = &scenario["stats"][c["stat"]
+                        .as_u64()
+                        .map_or(usize::MAX, |i| usize::try_from(i).unwrap_or(usize::MAX))]["id"];
+                    let declared = stat
+                        .as_str()
+                        .map(|id| &scenario["actions"][*action]["effects"][id]);
+                    c["source"]["kind"] == "action" && declared != Some(&c["delta"])
+                })
+        })
+}
+
+/// Whether some event fired while an active status scaled its threshold.
+fn scaled_event_fired() -> bool {
+    steps_in_context()
+        .iter()
+        .any(|(scenario, _, before, step)| {
+            let scaled: Vec<&Value> = active_statuses(scenario, before)
+                .iter()
+                .flat_map(|status| status["event_scaling"].as_array().into_iter().flatten())
+                .flat_map(|entry| entry["events"].as_array().into_iter().flatten())
+                .collect();
+            step["events"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|event| scaled.contains(&&event["id"]))
+        })
+}
+
 fn changes(step: &Value) -> &[Value] {
     step["changes"].as_array().map_or(&[], Vec::as_slice)
 }
@@ -233,6 +318,18 @@ fn golden_set_covers_engine_features() {
     require(
         "a status inactive at the start of a step, applied, then cleared in it",
         applied_then_cleared(),
+    );
+    require(
+        "an action delta scaled by an active status",
+        scaled_action_delta(false),
+    );
+    require(
+        "an action delta scaled by two active statuses",
+        scaled_action_delta(true),
+    );
+    require(
+        "an event fired while an active status scaled it",
+        scaled_event_fired(),
     );
     assert!(
         missing.is_empty(),

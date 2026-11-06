@@ -1,0 +1,85 @@
+{
+  "schema_version": "2",
+  "id": "golden_scaling",
+  "name": "Golden scaling",
+  "description": "Test fixture: statuses that scale tagged actions and event probabilities, alone and stacked.",
+  "locale": "en",
+  "max_steps": 16,
+  "stats": [
+    { "id": "energy", "label": "Energy", "min": 0, "max": 40, "initial": 30 },
+    { "id": "focus", "label": "Focus", "min": 0, "max": 60, "initial": 0 }
+  ],
+  "tags": ["study", "chore"],
+  "statuses": [
+    {
+      "id": "drowsy",
+      "label": "Drowsy",
+      "duration": 3,
+      "action_scaling": [
+        { "tags": ["study"], "stats": ["focus"], "percent": 50 },
+        { "stats": ["energy"], "percent": 200, "applies_to": "negative" }
+      ],
+      "event_scaling": [{ "events": ["distraction"], "percent": 300 }]
+    },
+    {
+      "id": "focused",
+      "label": "Focused",
+      "action_scaling": [
+        { "tags": ["study", "chore"], "stats": ["focus"], "percent": 150 }
+      ],
+      "event_scaling": [{ "events": ["insight", "distraction"], "percent": 400 }]
+    }
+  ],
+  "actions": [
+    {
+      "id": "study",
+      "label": "Study",
+      "tags": ["study"],
+      "effects": { "energy": -3, "focus": 5 }
+    },
+    {
+      "id": "chores",
+      "label": "Chores",
+      "tags": ["chore"],
+      "effects": { "energy": -1, "focus": 1 }
+    },
+    {
+      "id": "nap",
+      "label": "Nap",
+      "effects": { "energy": 8 },
+      "apply_statuses": ["drowsy"],
+      "clear_statuses": ["focused"]
+    },
+    {
+      "id": "meditate",
+      "label": "Meditate",
+      "requires": [{ "status": "focused", "op": "==", "value": 0 }],
+      "effects": { "energy": -1 },
+      "apply_statuses": ["focused"]
+    },
+    { "id": "idle", "label": "Idle" }
+  ],
+  "events": [
+    {
+      "id": "distraction",
+      "label": "Distraction",
+      "probability": 0.1,
+      "effects": { "focus": -2 }
+    },
+    {
+      "id": "insight",
+      "label": "Insight",
+      "probability": 0.2,
+      "effects": { "focus": 3 }
+    }
+  ],
+  "termination": {
+    "failure": [{ "stat": "energy", "op": "<=", "value": 0 }],
+    "victory": [{ "stat": "focus", "op": ">=", "value": 60 }]
+  },
+  "reward": {
+    "stat_weights": { "focus": 1.0 },
+    "victory_bonus": 5.0,
+    "failure_penalty": -5.0
+  }
+}
