@@ -814,11 +814,11 @@ schema_version: unsupported version "3" (supported: "1", "2")
 stats[1].initial: 120 is outside [0, 100]
 actions[2].effects.cash: unknown stat "cash"
 actions[3].acquires: unknown item "boat"
-events[0].conditions[1]: exactly one of "stat" and "item" is required
+events[0].conditions[1]: exactly one of "stat", "item", and "status" is required
 items[2]: duplicate id "telescope" (first declared at items[0])
 termination.failure[0]: already true in the initial state
 actions: no action is legal in the initial state
-stats: no stat or item is observable
+stats: nothing is observable (no observable stat, item, or status, and no feed)
 reward.stat_weights.luck: unknown stat "luck"
 events[0].probability: invalid JSON: number out of range at line 3 column 30
 statuses: requires schema_version "2"
@@ -827,6 +827,7 @@ actions[5].card: unknown card "post_x"
 statuses[0].event_scaling[0].events[1]: unknown event "storm"
 actions[4].apply_statuses[1]: duplicate status "muted" (first listed at actions[4].apply_statuses[0])
 events[2].clear_statuses[0]: status "muted" is also in apply_statuses
+events[1]: no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)
 feed.size: 4 is greater than the number of cards (3)
 cards[2]: no free reaction (an action with card "post_c", no requires, no acquires)
 cards: no card is always eligible

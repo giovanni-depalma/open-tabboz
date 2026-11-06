@@ -12,14 +12,16 @@ use super::model::{Action, Condition, ItemIndex, Op, Scenario, StatIndex, Subjec
 
 /// The current values a condition can read.
 ///
-/// `stats[i]` is the value of stat `i` and `items[j]` the owned count of item
-/// `j`, in declaration order. Both slices must be as long as the scenario's
-/// `stats` and `items`: the indices stored in a loaded scenario are then
-/// always in bounds.
+/// `stats[i]` is the value of stat `i`, `items[j]` the owned count of item
+/// `j`, and `statuses[k]` the value of status `k`, in declaration order.
+/// Each slice must be as long as the scenario's `stats`, `items`, and
+/// `statuses`: the indices stored in a loaded scenario are then always in
+/// bounds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Values<'a> {
     pub(crate) stats: &'a [i64],
     pub(crate) items: &'a [u64],
+    pub(crate) statuses: &'a [u64],
 }
 
 /// `current < value`.
@@ -70,6 +72,7 @@ pub(crate) fn holds(condition: &Condition, values: Values<'_>) -> bool {
     let current = match condition.subject {
         Subject::Stat(stat) => i128::from(values.stats[stat.get()]),
         Subject::Item(item) => i128::from(values.items[item.get()]),
+        Subject::Status(status) => i128::from(values.statuses[status.get()]),
     };
     compare(condition.op, current, i128::from(condition.value))
 }
@@ -125,6 +128,11 @@ pub(crate) fn blockers(scenario: &Scenario, action: &Action, values: Values<'_>)
         values.items.len(),
         scenario.items.len(),
         "one count per item"
+    );
+    debug_assert_eq!(
+        values.statuses.len(),
+        scenario.statuses.len(),
+        "one value per status"
     );
     let mut found: Vec<Blocker> = action
         .requires
@@ -182,7 +190,7 @@ pub(crate) fn is_legal(scenario: &Scenario, action: &Action, values: Values<'_>)
 mod tests {
     use super::{Blocker, Values, blockers, compare, first_holding, holds, is_legal};
     use crate::Scenario;
-    use crate::scenario::model::{Condition, Op, Subject, item_index, stat_index};
+    use crate::scenario::model::{Condition, Op, Subject, item_index, stat_index, status_index};
 
     #[test]
     fn each_operator_compares_as_specified() {
@@ -202,12 +210,31 @@ mod tests {
     }
 
     #[test]
+    fn conditions_read_status_values() {
+        let statuses = [0, 3];
+        let values = Values {
+            stats: &[],
+            items: &[],
+            statuses: &statuses,
+        };
+        let condition = |status, op, value| Condition {
+            subject: Subject::Status(status_index(status)),
+            op,
+            value,
+        };
+        assert!(holds(&condition(0, Op::Eq, 0), values), "inactive is 0");
+        assert!(holds(&condition(1, Op::Eq, 3), values), "remaining steps");
+        assert!(!holds(&condition(1, Op::Lt, 3), values));
+    }
+
+    #[test]
     fn conditions_read_stats_and_item_counts() {
         let stats = [-3, 7];
         let items = [u64::MAX];
         let values = Values {
             stats: &stats,
             items: &items,
+            statuses: &[],
         };
         let on_stat = Condition {
             subject: Subject::Stat(stat_index(1)),
@@ -262,7 +289,12 @@ mod tests {
     }
 
     fn legal(scenario: &Scenario, action: usize, stats: &[i64], items: &[u64]) -> bool {
-        is_legal(scenario, &scenario.actions[action], Values { stats, items })
+        let values = Values {
+            stats,
+            items,
+            statuses: &[],
+        };
+        is_legal(scenario, &scenario.actions[action], values)
     }
 
     #[test]
@@ -290,7 +322,12 @@ mod tests {
     }
 
     fn blocked(scenario: &Scenario, action: usize, stats: &[i64], items: &[u64]) -> Vec<Blocker> {
-        blockers(scenario, &scenario.actions[action], Values { stats, items })
+        let values = Values {
+            stats,
+            items,
+            statuses: &[],
+        };
+        blockers(scenario, &scenario.actions[action], values)
     }
 
     #[test]

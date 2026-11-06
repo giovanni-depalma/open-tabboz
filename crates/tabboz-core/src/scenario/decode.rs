@@ -2,9 +2,11 @@
 //!
 //! It enforces every constraint of `schemas/scenario.schema.json`, unique
 //! ids (spec rule 2), stat bounds (spec rule 4), the version of each field
-//! (spec rule 11) and distinct tag lists (spec rule 13), and resolves stat,
-//! item, and tag references (spec rule 3), reporting the first violation
-//! with its JSON path. Fields are checked in a fixed order, so the reported
+//! (spec rule 11), event outcomes (spec rule 12), distinct tag and status
+//! lists (spec rule 13), and statuses never both applied and cleared by one
+//! source (spec rule 14), and resolves stat, item, tag, and status
+//! references (spec rule 3), reporting the first violation with its JSON
+//! path. Fields are checked in a fixed order, so the reported
 //! error does not depend on JSON key order.
 
 use std::collections::BTreeMap;
@@ -12,8 +14,8 @@ use std::collections::BTreeMap;
 use super::json::{Json, MAX_INT};
 use super::model::{
     Action, ActionId, Condition, EventId, Item, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward,
-    Scenario, ScenarioId, Stat, StatId, StatIndex, StatMap, Subject, TagId, Termination,
-    item_index, stat_index,
+    Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex,
+    Subject, TagId, Termination, item_index, stat_index, status_index,
 };
 use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
 use crate::rng::Threshold;
@@ -76,6 +78,7 @@ const ROOT_FIELDS: Fields = Fields {
         "stats",
         "per_step_effects",
         "tags",
+        "statuses",
         "actions",
         "items",
         "events",
@@ -102,6 +105,8 @@ const ACTION_FIELDS: Fields = Fields {
         "acquires",
         "effects",
         "tags",
+        "apply_statuses",
+        "clear_statuses",
     ],
     v2_only: &["tags", "card", "apply_statuses", "clear_statuses"],
 };
@@ -114,20 +119,36 @@ const ITEM_FIELDS: &[&str] = &[
     "max_owned",
     "observable",
 ];
-const EVENT_COMMON_FIELDS: &[&str] = &[
-    "id",
-    "label",
-    "text",
-    "probability",
-    "conditions",
-    "effects",
-];
 const EVENT_FIELDS: Fields = Fields {
-    v1: EVENT_COMMON_FIELDS,
-    v2: EVENT_COMMON_FIELDS,
+    v1: &[
+        "id",
+        "label",
+        "text",
+        "probability",
+        "conditions",
+        "effects",
+    ],
+    v2: &[
+        "id",
+        "label",
+        "text",
+        "probability",
+        "conditions",
+        "effects",
+        "apply_statuses",
+        "clear_statuses",
+    ],
     v2_only: &["apply_statuses", "clear_statuses"],
 };
-const CONDITION_FIELDS: &[&str] = &["stat", "item", "op", "value"];
+const STATUS_FIELDS: &[&str] = &[
+    "id",
+    "label",
+    "description",
+    "duration",
+    "observable",
+    "per_step_effects",
+];
+const CONDITION_FIELDS: &[&str] = &["stat", "item", "status", "op", "value"];
 const TERMINATION_FIELDS: &[&str] = &["failure", "victory"];
 const REWARD_FIELDS: &[&str] = &["stat_weights", "victory_bonus", "failure_penalty"];
 
@@ -166,6 +187,11 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
             array(v, p, |i, v, p| decode_tag(i, v, p, &mut lookup.tags))
         })?
         .unwrap_or_default();
+    let statuses = obj
+        .optional_with("statuses", |v, p| {
+            array(v, p, |i, v, p| decode_status(i, v, p, &mut lookup))
+        })?
+        .unwrap_or_default();
     let items = obj
         .optional_with("items", |v, p| {
             array(v, p, |i, v, p| decode_item(i, v, p, &mut lookup))
@@ -195,6 +221,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         stats,
         per_step_effects,
         tags,
+        statuses,
         actions,
         items,
         events,
@@ -289,6 +316,90 @@ fn tag_list(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Vec<TagId>
     })
 }
 
+/// Decodes a declared status (spec rule 2). Its `per_step_effects` may
+/// only name stats, which are decoded first.
+fn decode_status(
+    index: usize,
+    value: &Json,
+    path: &JsonPath,
+    lookup: &mut Lookup,
+) -> Result<ScenarioStatus> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(STATUS_FIELDS)?;
+    let id = obj.required_with("id", id_value)?;
+    let status = ScenarioStatus {
+        label: obj.required_with("label", text_value)?,
+        description: obj.optional_with("description", text_value)?,
+        duration: obj.optional_with("duration", positive_int)?,
+        observable: obj.optional_with("observable", boolean)?.unwrap_or(true),
+        per_step_effects: obj
+            .optional_with("per_step_effects", |v, p| stat_map(v, p, lookup, int))?
+            .unwrap_or_default(),
+        id: StatusId::new(id.clone()),
+    };
+    register(
+        &mut lookup.statuses,
+        id,
+        status_index(index),
+        path,
+        "statuses",
+        StatusIndex::get,
+    )?;
+    Ok(status)
+}
+
+/// Decodes an `apply_statuses` or `clear_statuses` list: declared (spec
+/// rule 3) and distinct (spec rule 13), in the order listed, with each id.
+fn status_list(
+    value: &Json,
+    path: &JsonPath,
+    lookup: &Lookup,
+) -> Result<Vec<(StatusIndex, String)>> {
+    let mut first_listed = BTreeMap::new();
+    array(value, path, |i, v, p| {
+        let id = id_value(v, p)?;
+        let Some(&status) = lookup.statuses.get(&id) else {
+            return Err(fail(p, Kind::UnknownStatus { id }));
+        };
+        if let Some(&first) = first_listed.get(&id) {
+            return Err(fail(
+                p,
+                Kind::DuplicateStatus {
+                    id,
+                    first: path.index(first),
+                },
+            ));
+        }
+        first_listed.insert(id.clone(), i);
+        Ok((status, id))
+    })
+}
+
+/// Decodes the `apply_statuses` and `clear_statuses` of an action or an
+/// event, then rejects the first `clear_statuses` entry that is also in
+/// `apply_statuses` (spec rule 14).
+fn status_changes(obj: &Obj<'_>, lookup: &Lookup) -> Result<(Vec<StatusIndex>, Vec<StatusIndex>)> {
+    let apply = obj
+        .optional_with("apply_statuses", |v, p| status_list(v, p, lookup))?
+        .unwrap_or_default();
+    let clear = obj
+        .optional_with("clear_statuses", |v, p| status_list(v, p, lookup))?
+        .unwrap_or_default();
+    if let Some(position) = clear
+        .iter()
+        .position(|(status, _)| apply.iter().any(|(applied, _)| applied == status))
+    {
+        return Err(fail(
+            &obj.path.key("clear_statuses").index(position),
+            Kind::AppliedAndCleared {
+                id: clear[position].1.clone(),
+            },
+        ));
+    }
+    let indices = |list: Vec<(StatusIndex, String)>| list.into_iter().map(|(s, _)| s).collect();
+    Ok((indices(apply), indices(clear)))
+}
+
 fn decode_action(
     version: Version,
     index: usize,
@@ -299,20 +410,29 @@ fn decode_action(
     let obj = Obj::new(value, path.clone())?;
     obj.check_fields(version, &ACTION_FIELDS)?;
     let id = obj.required_with("id", id_value)?;
+    let label = obj.required_with("label", text_value)?;
+    let description = obj.optional_with("description", text_value)?;
+    let requires = obj
+        .optional_with("requires", |v, p| conditions(v, p, lookup))?
+        .unwrap_or_default();
+    let acquires = obj.optional_with("acquires", |v, p| item_ref(v, p, lookup))?;
+    let effects = obj
+        .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
+        .unwrap_or_default();
+    let tags = obj
+        .optional_with("tags", |v, p| tag_list(v, p, lookup))?
+        .unwrap_or_default();
+    let (apply_statuses, clear_statuses) = status_changes(&obj, lookup)?;
     let action = Action {
-        label: obj.required_with("label", text_value)?,
-        description: obj.optional_with("description", text_value)?,
-        requires: obj
-            .optional_with("requires", |v, p| conditions(v, p, lookup))?
-            .unwrap_or_default(),
-        acquires: obj.optional_with("acquires", |v, p| item_ref(v, p, lookup))?,
-        effects: obj
-            .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
-            .unwrap_or_default(),
-        tags: obj
-            .optional_with("tags", |v, p| tag_list(v, p, lookup))?
-            .unwrap_or_default(),
         id: ActionId::new(id.clone()),
+        label,
+        description,
+        requires,
+        acquires,
+        effects,
+        tags,
+        apply_statuses,
+        clear_statuses,
     };
     register(&mut lookup.actions, id, index, path, "actions", |i| i)?;
     Ok(action)
@@ -334,12 +454,24 @@ fn decode_event(
     let conditions = obj
         .optional_with("conditions", |v, p| conditions(v, p, lookup))?
         .unwrap_or_default();
-    let effects = obj.required_with("effects", |v, p| {
-        if matches!(v, Json::Object(members) if members.is_empty()) {
-            return Err(fail(p, Kind::EmptyObject));
-        }
-        stat_map(v, p, lookup, int)
-    })?;
+    let effects = match version {
+        // Version 1 keeps its rule: `effects` is required and non-empty.
+        Version::V1 => obj.required_with("effects", |v, p| {
+            if matches!(v, Json::Object(members) if members.is_empty()) {
+                return Err(fail(p, Kind::EmptyObject));
+            }
+            stat_map(v, p, lookup, int)
+        })?,
+        Version::V2 => obj
+            .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
+            .unwrap_or_default(),
+    };
+    let (apply_statuses, clear_statuses) = status_changes(&obj, lookup)?;
+    // Spec rule 12. Under version 1 the status lists are always empty and
+    // `effects` is non-empty, so this never fires there.
+    if effects.is_empty() && apply_statuses.is_empty() && clear_statuses.is_empty() {
+        return Err(fail(path, Kind::NoEventOutcome));
+    }
     register(&mut lookup.events, id.clone(), index, path, "events", |i| i)?;
     Ok(RandomEvent {
         id: EventId::new(id),
@@ -349,6 +481,8 @@ fn decode_event(
         threshold,
         conditions,
         effects,
+        apply_statuses,
+        clear_statuses,
     })
 }
 
@@ -436,10 +570,17 @@ fn conditions(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Vec<Cond
 fn condition(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Condition> {
     let obj = Obj::new(value, path.clone())?;
     obj.deny_unknown(CONDITION_FIELDS)?;
-    let subject = match (obj.optional("stat"), obj.optional("item")) {
-        (Some((v, p)), None) => Subject::Stat(stat_ref(v, &p, lookup)?),
-        (None, Some((v, p))) => Subject::Item(item_ref(v, &p, lookup)?),
-        _ => return Err(fail(path, Kind::StatXorItem)),
+    let subject = match (
+        obj.optional("stat"),
+        obj.optional("item"),
+        obj.optional("status"),
+    ) {
+        (Some((v, p)), None, None) => Subject::Stat(stat_ref(v, &p, lookup)?),
+        (None, Some((v, p)), None) => Subject::Item(item_ref(v, &p, lookup)?),
+        // Version 1 declares no statuses, so a `status` condition there is
+        // an unknown status, as the spec requires.
+        (None, None, Some((v, p))) => Subject::Status(status_ref(v, &p, lookup)?),
+        _ => return Err(fail(path, Kind::ConditionSubject)),
     };
     let op = obj.required_with("op", |v, p| {
         let text = string(v, p)?;
@@ -468,6 +609,15 @@ fn item_ref(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<ItemIndex>
         .get(&id)
         .copied()
         .ok_or_else(|| fail(path, Kind::UnknownItem { id }))
+}
+
+fn status_ref(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<StatusIndex> {
+    let id = id_value(value, path)?;
+    lookup
+        .statuses
+        .get(&id)
+        .copied()
+        .ok_or_else(|| fail(path, Kind::UnknownStatus { id }))
 }
 
 fn resolve_stat(id: &str, path: &JsonPath, lookup: &Lookup) -> Result<StatIndex> {

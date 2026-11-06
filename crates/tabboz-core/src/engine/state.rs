@@ -33,8 +33,10 @@ impl Status {
 /// The complete state of an episode, PRNG included
 /// (`docs/scenario-format.md`, *Game state, observation, and action mask*).
 ///
-/// Stats and items are indexed by declaration order in the scenario that
-/// produced the state.
+/// Stats, items, and statuses are indexed by declaration order in the
+/// scenario that produced the state. The serialized `statuses` field is
+/// present exactly when the scenario declares at least one status, so a
+/// scenario without statuses has the version 1 saved-state form.
 ///
 /// A deserialized state is checked only for its shape (field names, types,
 /// and the PRNG form); it is checked against a scenario by
@@ -45,6 +47,8 @@ impl Status {
 pub struct GameState {
     pub(crate) stats: Vec<i64>,
     pub(crate) items: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) statuses: Option<Vec<u64>>,
     pub(crate) step: u64,
     pub(crate) rng: Rng,
     pub(crate) status: Status,
@@ -52,12 +56,14 @@ pub struct GameState {
 
 impl GameState {
     /// Builds the state returned by `reset(seed)`: every stat at its
-    /// `initial` value, no item owned, step `0`, a freshly seeded PRNG, and
-    /// a running episode.
+    /// `initial` value, no item owned, every status inactive (`0`), step
+    /// `0`, a freshly seeded PRNG, and a running episode.
     pub(crate) fn initial(scenario: &Scenario, seed: u64) -> Self {
+        let statuses = scenario.statuses().len();
         Self {
             stats: scenario.stats().iter().map(Stat::initial).collect(),
             items: vec![0; scenario.items().len()],
+            statuses: (statuses > 0).then(|| vec![0; statuses]),
             step: 0,
             rng: Rng::new(seed),
             status: Status::Running,
@@ -74,6 +80,14 @@ impl GameState {
     #[must_use]
     pub fn items(&self) -> &[u64] {
         &self.items
+    }
+
+    /// Returns the value of every status, in status declaration order:
+    /// `0` when inactive, otherwise the remaining steps (`1` for an active
+    /// permanent status). Empty when the scenario declares no status.
+    #[must_use]
+    pub fn statuses(&self) -> &[u64] {
+        self.statuses.as_deref().unwrap_or(&[])
     }
 
     /// Returns the number of steps taken since the last reset.
@@ -105,6 +119,7 @@ impl GameState {
         Values {
             stats: &self.stats,
             items: &self.items,
+            statuses: self.statuses(),
         }
     }
 }

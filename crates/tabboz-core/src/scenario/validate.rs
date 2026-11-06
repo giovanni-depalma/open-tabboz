@@ -10,9 +10,11 @@ use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
 pub(crate) fn initial_state(scenario: &Scenario) -> Result<(), ScenarioError> {
     let stats: Vec<i64> = scenario.stats.iter().map(|s| s.initial).collect();
     let items = vec![0; scenario.items.len()];
+    let statuses = vec![0; scenario.statuses.len()];
     let values = Values {
         stats: &stats,
         items: &items,
+        statuses: &statuses,
     };
 
     let termination = JsonPath::root().key("termination");
@@ -39,7 +41,9 @@ pub(crate) fn initial_state(scenario: &Scenario) -> Result<(), ScenarioError> {
         ));
     }
 
-    if !scenario.stats.iter().any(|s| s.observable) && !scenario.items.iter().any(|i| i.observable)
+    if !scenario.stats.iter().any(|s| s.observable)
+        && !scenario.items.iter().any(|i| i.observable)
+        && !scenario.statuses.iter().any(|s| s.observable)
     {
         return Err(ScenarioError::new(
             JsonPath::root().key("stats"),

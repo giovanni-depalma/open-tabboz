@@ -1,7 +1,8 @@
 //! Typed, validated scenario definitions.
 //!
-//! The model is index-based: after loading, stats and items are referred to
-//! by their position in declaration order ([`StatIndex`], [`ItemIndex`]), so
+//! The model is index-based: after loading, stats, items, and statuses are
+//! referred to by their position in declaration order ([`StatIndex`],
+//! [`ItemIndex`], [`StatusIndex`]), so
 //! the engine never looks up a string at run time. Collections keep the
 //! declaration order of the file, and every stat-keyed map is stored in stat
 //! declaration order, never in JSON key order.
@@ -69,6 +70,10 @@ id_newtype!(
     /// effect on their own.
     TagId
 );
+id_newtype!(
+    /// Id of a status (format version 2).
+    StatusId
+);
 
 /// Position of a stat in [`Scenario::stats`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
@@ -94,6 +99,23 @@ impl ItemIndex {
     pub fn get(self) -> usize {
         self.0
     }
+}
+
+/// Position of a status in [`Scenario::statuses`] (format version 2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[serde(transparent)]
+pub struct StatusIndex(usize);
+
+impl StatusIndex {
+    /// Returns the 0-based position of the status in declaration order.
+    #[must_use]
+    pub fn get(self) -> usize {
+        self.0
+    }
+}
+
+pub(crate) fn status_index(index: usize) -> StatusIndex {
+    StatusIndex(index)
 }
 
 pub(crate) fn stat_index(index: usize) -> StatIndex {
@@ -167,6 +189,8 @@ pub struct Scenario {
     pub(crate) per_step_effects: Effects,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) tags: Vec<TagId>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) statuses: Vec<ScenarioStatus>,
     pub(crate) actions: Vec<Action>,
     pub(crate) items: Vec<Item>,
     pub(crate) events: Vec<RandomEvent>,
@@ -185,6 +209,7 @@ pub(crate) struct Lookup {
     pub(crate) items: BTreeMap<String, ItemIndex>,
     pub(crate) events: BTreeMap<String, usize>,
     pub(crate) tags: BTreeMap<String, usize>,
+    pub(crate) statuses: BTreeMap<String, StatusIndex>,
 }
 
 impl Scenario {
@@ -235,6 +260,13 @@ impl Scenario {
     #[must_use]
     pub fn tags(&self) -> &[TagId] {
         &self.tags
+    }
+
+    /// Returns the declared statuses in declaration order, which is the
+    /// order in which they apply; empty in a version 1 scenario.
+    #[must_use]
+    pub fn statuses(&self) -> &[ScenarioStatus] {
+        &self.statuses
     }
 
     /// Returns the actions in declaration order: action `k` is element `k`.
@@ -290,6 +322,75 @@ impl Scenario {
     #[must_use]
     pub fn event_index(&self, id: &str) -> Option<usize> {
         self.lookup.events.get(id).copied()
+    }
+
+    /// Returns the index of the status with this id.
+    #[must_use]
+    pub fn status_index(&self, id: &str) -> Option<StatusIndex> {
+        self.lookup.statuses.get(id).copied()
+    }
+}
+
+/// A status declared by a version 2 scenario: a named, optionally timed
+/// modifier (`docs/scenario-format.md`, *Statuses*).
+///
+/// Named `ScenarioStatus` so that it does not clash with
+/// [`Status`](crate::Status), the status of an episode.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ScenarioStatus {
+    pub(crate) id: StatusId,
+    pub(crate) label: String,
+    pub(crate) description: Option<String>,
+    pub(crate) duration: Option<u64>,
+    pub(crate) observable: bool,
+    pub(crate) per_step_effects: Effects,
+}
+
+impl ScenarioStatus {
+    /// Returns the status id.
+    #[must_use]
+    pub fn id(&self) -> &StatusId {
+        &self.id
+    }
+
+    /// Returns the player-facing label.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+
+    /// Returns the player-facing description, if any.
+    #[must_use]
+    pub fn description(&self) -> Option<&str> {
+        self.description.as_deref()
+    }
+
+    /// Returns the number of steps the status affects once applied, at
+    /// least `1`, or `None` for a permanent status (active until cleared).
+    #[must_use]
+    pub fn duration(&self) -> Option<u64> {
+        self.duration
+    }
+
+    /// Returns the value of the status right after it is applied: its
+    /// `duration`, or `1` when it is permanent.
+    #[must_use]
+    pub fn applied_value(&self) -> u64 {
+        self.duration.unwrap_or(1)
+    }
+
+    /// Returns whether the value of the status is part of the observation
+    /// vector.
+    #[must_use]
+    pub fn observable(&self) -> bool {
+        self.observable
+    }
+
+    /// Returns the effects applied once per step while the status is in the
+    /// active set (*Step order* step 6a).
+    #[must_use]
+    pub fn per_step_effects(&self) -> &Effects {
+        &self.per_step_effects
     }
 }
 
@@ -388,9 +489,13 @@ pub enum Subject {
     Stat(StatIndex),
     /// The owned count of an item.
     Item(ItemIndex),
+    /// The value of a status (format version 2): its remaining steps, `0`
+    /// when inactive, `1` for an active permanent status.
+    Status(StatusIndex),
 }
 
-/// Compares one stat value, or one item's owned count, with an integer.
+/// Compares one stat value, one item's owned count, or one status value
+/// with an integer.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Condition {
     pub(crate) subject: Subject,
@@ -429,6 +534,10 @@ pub struct Action {
     pub(crate) effects: Effects,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) tags: Vec<TagId>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) apply_statuses: Vec<StatusIndex>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) clear_statuses: Vec<StatusIndex>,
 }
 
 impl Action {
@@ -473,6 +582,21 @@ impl Action {
     #[must_use]
     pub fn tags(&self) -> &[TagId] {
         &self.tags
+    }
+
+    /// Returns the statuses applied right after the effects, distinct and
+    /// in the order listed; empty in a version 1 scenario.
+    #[must_use]
+    pub fn apply_statuses(&self) -> &[StatusIndex] {
+        &self.apply_statuses
+    }
+
+    /// Returns the statuses cleared right after `apply_statuses`, distinct,
+    /// in the order listed, and none of them in `apply_statuses`; empty in
+    /// a version 1 scenario.
+    #[must_use]
+    pub fn clear_statuses(&self) -> &[StatusIndex] {
+        &self.clear_statuses
     }
 }
 
@@ -542,6 +666,10 @@ pub struct RandomEvent {
     pub(crate) threshold: Threshold,
     pub(crate) conditions: Vec<Condition>,
     pub(crate) effects: Effects,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) apply_statuses: Vec<StatusIndex>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) clear_statuses: Vec<StatusIndex>,
 }
 
 impl RandomEvent {
@@ -581,10 +709,27 @@ impl RandomEvent {
         &self.conditions
     }
 
-    /// Returns the effects applied when the event fires; never empty.
+    /// Returns the effects applied when the event fires. Never empty in a
+    /// version 1 scenario; in version 2 it may be empty when the event
+    /// applies or clears a status.
     #[must_use]
     pub fn effects(&self) -> &Effects {
         &self.effects
+    }
+
+    /// Returns the statuses applied right after the effects, distinct and
+    /// in the order listed; empty in a version 1 scenario.
+    #[must_use]
+    pub fn apply_statuses(&self) -> &[StatusIndex] {
+        &self.apply_statuses
+    }
+
+    /// Returns the statuses cleared right after `apply_statuses`, distinct,
+    /// in the order listed, and none of them in `apply_statuses`; empty in
+    /// a version 1 scenario.
+    #[must_use]
+    pub fn clear_statuses(&self) -> &[StatusIndex] {
+        &self.clear_statuses
     }
 }
 

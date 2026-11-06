@@ -3,10 +3,12 @@
 //! [`SimulationEngine`] owns a validated [`Scenario`] and the current
 //! [`GameState`]. It implements *Game state, observation, and action mask*
 //! of `docs/scenario-format.md` and these parts of *Step order*: the check
-//! (step 1), the price, action, per-step, and passive effects (steps 3-6),
-//! the random events (step 7), the step counter (step 8), the reward
-//! (step 9), termination by failure, victory, or dead end (steps 10-12), and
-//! truncation (step 13).
+//! (step 1), the snapshot and the active set of statuses (step 2), the
+//! price, action, per-step, and passive effects (steps 3-6), the status
+//! passives (step 6a), the random events (step 7), the status tick
+//! (step 7a), the step counter (step 8), the reward (step 9), termination
+//! by failure, victory, or dead end (steps 10-12), and truncation (step 13).
+//! Actions and events apply and clear statuses right after their effects.
 //! Legality is decided by the same rules the loader uses. A saved state is
 //! checked against the scenario before it replaces the current one.
 
@@ -17,9 +19,10 @@ pub use state::{GameState, Status};
 pub use step::{ChangeSource, FiredEvent, Outcome, StatChange, StepResult};
 
 use crate::error::{InvalidActionError, StateError};
+use crate::rng::Rng;
 use crate::scenario::eval;
-use crate::scenario::item_index;
-use crate::scenario::{Blocker, Scenario};
+use crate::scenario::{Blocker, Scenario, StatusId, StatusIndex};
+use crate::scenario::{item_index, status_index};
 
 /// Runs episodes of a scenario.
 ///
@@ -51,7 +54,8 @@ impl SimulationEngine {
     }
 
     /// Starts a new episode: every stat at its `initial` value, no item
-    /// owned, step `0`, the PRNG seeded from `seed`, and a running episode.
+    /// owned, every status inactive, step `0`, the PRNG seeded from `seed`,
+    /// and a running episode.
     ///
     /// Resetting draws nothing from the PRNG, so two resets with the same
     /// seed give equal states.
@@ -66,9 +70,12 @@ impl SimulationEngine {
     /// The checks are, in this order: one value per declared stat, one
     /// owned count per declared item, every stat within its `[min, max]`,
     /// every owned count at most the item's `max_owned`, a step counter at
-    /// most `max_steps`, and an ended episode when the step counter equals
-    /// `max_steps`. The PRNG form is checked when the state is
-    /// deserialized. A rejected state leaves the engine unchanged.
+    /// most `max_steps`, an ended episode when the step counter equals
+    /// `max_steps`, status values present exactly when the scenario
+    /// declares statuses and one per declared status, and every status
+    /// value within `0..=duration` (`0..=1` for a permanent status). The
+    /// PRNG form is checked when the state is deserialized. A rejected
+    /// state leaves the engine unchanged.
     ///
     /// # Errors
     ///
@@ -77,8 +84,12 @@ impl SimulationEngine {
     /// first stat outside its range, [`StateError::TooManyOwned`] for the
     /// first item owned more than `max_owned` times, and
     /// [`StateError::StepOutOfRange`] when the step counter is past
-    /// `max_steps`, and [`StateError::RunningAtMaxSteps`] when a running
-    /// state has reached `max_steps`.
+    /// `max_steps`, [`StateError::RunningAtMaxSteps`] when a running state
+    /// has reached `max_steps`, [`StateError::StatusesPresence`] or
+    /// [`StateError::StatusCount`] when the status values are present or
+    /// absent wrongly or have the wrong length, and
+    /// [`StateError::StatusOutOfRange`] for the first status value out of
+    /// range.
     pub fn load_state(&mut self, saved: GameState) -> Result<(), StateError> {
         let stats = self.scenario.stats();
         if saved.stats.len() != stats.len() {
@@ -127,13 +138,37 @@ impl SimulationEngine {
         if saved.step == max_steps && !saved.status.is_ended() {
             return Err(StateError::RunningAtMaxSteps { max_steps });
         }
+        let declared = self.scenario.statuses();
+        let values = match (&saved.statuses, declared.is_empty()) {
+            (None, true) => &[][..],
+            (Some(values), false) => values.as_slice(),
+            (_, empty) => return Err(StateError::StatusesPresence { declared: !empty }),
+        };
+        if values.len() != declared.len() {
+            return Err(StateError::StatusCount {
+                expected: declared.len(),
+                found: values.len(),
+            });
+        }
+        for (index, (status, &value)) in declared.iter().zip(values).enumerate() {
+            let max = status.applied_value();
+            if value > max {
+                return Err(StateError::StatusOutOfRange {
+                    index,
+                    id: status.id().clone(),
+                    value,
+                    max,
+                });
+            }
+        }
         self.state = saved;
         Ok(())
     }
 
     /// Returns the observation: the values of the observable stats in
     /// declaration order, followed by the owned counts of the observable
-    /// items in declaration order. Normalization is left to adapters.
+    /// items in declaration order, then the values of the observable
+    /// statuses in declaration order. Normalization is left to adapters.
     #[must_use]
     pub fn observation(&self) -> Vec<i64> {
         let stats = self
@@ -153,7 +188,15 @@ impl SimulationEngine {
             // to 2^53-1, so the conversion is exact; saturating keeps it
             // panic-free.
             .map(|(_, count)| i64::try_from(*count).unwrap_or(i64::MAX));
-        stats.chain(items).collect()
+        let statuses = self
+            .scenario
+            .statuses()
+            .iter()
+            .zip(self.state.statuses())
+            .filter(|(status, _)| status.observable())
+            // Status values never exceed a `duration`, bounded to 2^53-1.
+            .map(|(_, value)| i64::try_from(*value).unwrap_or(i64::MAX));
+        stats.chain(items).chain(statuses).collect()
     }
 
     /// Returns one entry per declared action, in declaration order: `true`
@@ -237,19 +280,23 @@ impl SimulationEngine {
     }
 
     /// Takes action `index` (*Step order* in `docs/scenario-format.md`):
-    /// checks it, pays the price and acquires the item if it has
-    /// `acquires`, then applies the action's `effects`, `per_step_effects`,
-    /// and the `passive_effects` of every owned item in declaration order
-    /// (each multiplied by its owned count), clamping after each source.
-    /// It then rolls every random event in declaration order, drawing
-    /// exactly once from the PRNG per event, and applies the effects of each
-    /// event whose roll succeeds and whose `conditions` hold on the state at
-    /// that moment (clamped, like any source). Finally it advances the step
-    /// counter, computes the reward from the change of each weighted stat
-    /// since the start of the step, and ends the episode, checking in this
-    /// order: any `failure` condition (failure, adds `failure_penalty`), any
-    /// `victory` condition (victory, adds `victory_bonus`), no legal action
-    /// (dead end: failure, adds `failure_penalty`), and the counter reaching
+    /// checks it and records the active set of statuses, pays the price and
+    /// acquires the item if it has `acquires`, then applies the action's
+    /// `effects` and its status changes, `per_step_effects`, the
+    /// `passive_effects` of every owned item in declaration order (each
+    /// multiplied by its owned count), and the `per_step_effects` of every
+    /// status of the active set in declaration order, clamping after each
+    /// source. It then rolls every random event in declaration order,
+    /// drawing exactly once from the PRNG per event, and applies the effects
+    /// and status changes of each event whose roll succeeds and whose
+    /// `conditions` hold on the state at that moment (clamped, like any
+    /// source). It ticks the timed statuses, except those whose last change
+    /// in the step was an apply. Finally it advances the step counter,
+    /// computes the reward from the change of each weighted stat since the
+    /// start of the step, and ends the episode, checking in this order: any
+    /// `failure` condition (failure, adds `failure_penalty`), any `victory`
+    /// condition (victory, adds `victory_bonus`), no legal action (dead end:
+    /// failure, adds `failure_penalty`), and the counter reaching
     /// `max_steps` (truncation).
     ///
     /// # Errors
@@ -262,14 +309,20 @@ impl SimulationEngine {
         let GameState {
             stats: values,
             items: owned,
+            statuses: status_values,
             step: counter,
             status,
             rng,
         } = &mut self.state;
+        let status_values: &mut [u64] = status_values.as_deref_mut().unwrap_or(&mut []);
         let stats = scenario.stats();
+        let declared = scenario.statuses();
         let action = &scenario.actions()[index];
-        // Step 2: the reward measures every change from here on.
+        // Step 2: the reward measures every change from here on, and the
+        // status effects of this step use the statuses active now.
         let snapshot = values.clone();
+        let active: Vec<bool> = status_values.iter().map(|&value| value > 0).collect();
+        let mut status_changes = step::StatusChanges::new(declared.len());
         let mut changes = Vec::new();
         let mut apply = |effects, scale, source| {
             step::apply(stats, values, effects, scale, source, &mut changes);
@@ -286,73 +339,66 @@ impl SimulationEngine {
             owned[item.get()] = owned[item.get()].saturating_add(1);
         }
         apply(action.effects(), 1, ChangeSource::Action);
+        status_changes.apply_source(
+            declared,
+            status_values,
+            action.apply_statuses(),
+            action.clear_statuses(),
+        );
         apply(scenario.per_step_effects(), 1, ChangeSource::PerStep);
-        for (position, (declared, &count)) in scenario.items().iter().zip(owned.iter()).enumerate()
-        {
+        for (position, (item, &count)) in scenario.items().iter().zip(owned.iter()).enumerate() {
             if count >= 1 {
                 // `max_owned` is bounded to 2^53-1, so the conversion is
                 // exact; saturating keeps it panic-free.
                 let scale = i64::try_from(count).unwrap_or(i64::MAX);
-                let item = item_index(position);
                 apply(
-                    declared.passive_effects(),
+                    item.passive_effects(),
                     scale,
-                    ChangeSource::Passive { item },
+                    ChangeSource::Passive {
+                        item: item_index(position),
+                    },
                 );
             }
         }
-        // Every event draws exactly once, whether or not it can fire, and
-        // its conditions see the effects of the earlier events.
-        let mut events = Vec::new();
-        let mut eligible_events = Vec::new();
-        for (index, event) in scenario.events().iter().enumerate() {
-            let rolled = rng.roll(event.threshold());
-            let current = eval::Values {
-                stats: values,
-                items: owned,
-            };
-            let eligible = eval::all_hold(event.conditions(), current);
-            if eligible {
-                eligible_events.push(index);
-            }
-            if rolled && eligible {
-                step::apply(
-                    stats,
-                    values,
-                    event.effects(),
+        // Step 6a: the active set, not the current values, decides.
+        for (position, declared_status) in declared.iter().enumerate() {
+            if active[position] {
+                apply(
+                    declared_status.per_step_effects(),
                     1,
-                    ChangeSource::Event { event: index },
-                    &mut changes,
+                    ChangeSource::StatusPassive {
+                        status: status_index(position),
+                    },
                 );
-                events.push(FiredEvent {
-                    index,
-                    id: event.id().clone(),
-                    text: event.text().map(str::to_owned),
-                });
             }
         }
+        let (events, eligible_events) = roll_events(
+            scenario,
+            values,
+            owned,
+            status_values,
+            rng,
+            &mut status_changes,
+            &mut changes,
+        );
+        // Step 7a.
+        let expired = status_changes.tick(declared, status_values);
         // A running state is below `max_steps`, so this cannot overflow.
         *counter = counter.saturating_add(1);
-        let rewards = scenario.reward();
-        let mut reward = step::stat_reward(&snapshot, values, rewards.stat_weights());
+        let stat_reward = step::stat_reward(&snapshot, values, scenario.reward().stat_weights());
         let current = eval::Values {
             stats: values,
             items: owned,
+            statuses: status_values,
         };
-        let outcome = termination(scenario, current);
-        let truncated = outcome.is_none() && *counter == scenario.max_steps();
-        match outcome {
-            Some(Outcome::Failure) => {
-                reward += rewards.failure_penalty();
-                *status = Status::Failure;
-            }
-            Some(Outcome::Victory) => {
-                reward += rewards.victory_bonus();
-                *status = Status::Victory;
-            }
-            None if truncated => *status = Status::Truncated,
-            None => {}
-        }
+        let (outcome, truncated, reward) = ending(scenario, current, *counter, stat_reward);
+        *status = match outcome {
+            Some(Outcome::Failure) => Status::Failure,
+            Some(Outcome::Victory) => Status::Victory,
+            None if truncated => Status::Truncated,
+            None => Status::Running,
+        };
+        let report = |list| status_report(scenario, list);
         Ok(StepResult {
             observation: self.observation(),
             acquired,
@@ -363,8 +409,94 @@ impl SimulationEngine {
             terminated: outcome.is_some(),
             truncated,
             outcome,
+            applied: report(status_changes.applied()),
+            cleared: report(status_changes.cleared()),
+            expired: report(expired),
         })
     }
+}
+
+/// Rolls every random event in declaration order (*Step order* step 7) and
+/// returns the fired events and the positions of the eligible ones. Every
+/// event draws exactly once, whether or not it can fire, and its conditions
+/// see the effects and status changes of the earlier events.
+fn roll_events(
+    scenario: &Scenario,
+    values: &mut [i64],
+    owned: &[u64],
+    statuses: &mut [u64],
+    rng: &mut Rng,
+    status_changes: &mut step::StatusChanges,
+    changes: &mut Vec<StatChange>,
+) -> (Vec<FiredEvent>, Vec<usize>) {
+    let mut fired = Vec::new();
+    let mut eligible_events = Vec::new();
+    for (index, event) in scenario.events().iter().enumerate() {
+        let rolled = rng.roll(event.threshold());
+        let current = eval::Values {
+            stats: values,
+            items: owned,
+            statuses,
+        };
+        let eligible = eval::all_hold(event.conditions(), current);
+        if eligible {
+            eligible_events.push(index);
+        }
+        if rolled && eligible {
+            step::apply(
+                scenario.stats(),
+                values,
+                event.effects(),
+                1,
+                ChangeSource::Event { event: index },
+                changes,
+            );
+            status_changes.apply_source(
+                scenario.statuses(),
+                statuses,
+                event.apply_statuses(),
+                event.clear_statuses(),
+            );
+            fired.push(FiredEvent {
+                index,
+                id: event.id().clone(),
+                text: event.text().map(str::to_owned),
+            });
+        }
+    }
+    (fired, eligible_events)
+}
+
+/// Maps a list of statuses to the ids of a step result list, or to `None`
+/// when the scenario declares no status: the lists exist only then.
+fn status_report(scenario: &Scenario, list: Vec<StatusIndex>) -> Option<Vec<StatusId>> {
+    let declared = scenario.statuses();
+    (!declared.is_empty()).then(|| {
+        list.into_iter()
+            .map(|status| declared[status.get()].id().clone())
+            .collect()
+    })
+}
+
+/// Ends the step (*Step order* steps 10-13) in the state `current` reached
+/// after `counter` steps: returns the outcome, whether the episode is
+/// truncated, and the reward, `stat_reward` plus the `failure_penalty` or
+/// `victory_bonus` of a termination.
+fn ending(
+    scenario: &Scenario,
+    current: eval::Values<'_>,
+    counter: u64,
+    stat_reward: f64,
+) -> (Option<Outcome>, bool, f64) {
+    let rewards = scenario.reward();
+    let outcome = termination(scenario, current);
+    let reward = match outcome {
+        Some(Outcome::Failure) => stat_reward + rewards.failure_penalty(),
+        Some(Outcome::Victory) => stat_reward + rewards.victory_bonus(),
+        None => stat_reward,
+    };
+    let truncated = outcome.is_none() && counter == scenario.max_steps();
+    (outcome, truncated, reward)
 }
 
 /// Decides whether the state reached by a step terminates the episode
@@ -392,7 +524,7 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::{GameState, SimulationEngine, Status};
-    use crate::{Blocker, InvalidActionError, ItemId, Rng, Scenario, StatId, StateError};
+    use crate::{Blocker, InvalidActionError, ItemId, Rng, Scenario, StatId, StateError, StatusId};
 
     fn load(document: &Value) -> Scenario {
         Scenario::from_json_str(&document.to_string()).expect("fixture loads")
@@ -902,6 +1034,7 @@ mod tests {
                     state.status = Status::Truncated;
                     "running_at_max_steps"
                 }
+                other => panic!("the fixture declares no status: {other}"),
             };
             assert!(!kinds.contains(&kind), "{kind} reported twice");
             kinds.push(kind);
@@ -953,6 +1086,181 @@ mod tests {
         assert!(
             serde_json::from_value::<GameState>(missing).is_err(),
             "missing field"
+        );
+    }
+
+    /// Version 2: a hidden stat, an observable item, a timed observable
+    /// status, a permanent observable status, and a timed hidden status.
+    fn status_fixture() -> Value {
+        json!({
+            "schema_version": "2", "id": "statuses", "name": "Statuses", "locale": "en",
+            "max_steps": 10,
+            "stats": [ { "id": "alpha", "label": "Alpha", "min": 0, "max": 10, "initial": 5,
+                         "observable": false } ],
+            "items": [ { "id": "gadget", "label": "Gadget" } ],
+            "statuses": [
+                { "id": "timed", "label": "Timed", "duration": 3 },
+                { "id": "forever", "label": "Forever" },
+                { "id": "secret", "label": "Secret", "duration": 2, "observable": false }
+            ],
+            "actions": [ { "id": "wait", "label": "Wait" } ]
+        })
+    }
+
+    fn status_engine() -> SimulationEngine {
+        SimulationEngine::new(load(&status_fixture()))
+    }
+
+    #[test]
+    fn reset_sets_every_status_inactive() {
+        let mut e = status_engine();
+        e.state.statuses = Some(vec![2, 1, 1]);
+        assert_eq!(e.reset(4).statuses(), &[0, 0, 0]);
+        // Without declared statuses there are no values.
+        assert!(engine().state().statuses().is_empty());
+        assert_eq!(engine().state().statuses, None);
+    }
+
+    #[test]
+    fn observation_lists_observable_statuses_after_items() {
+        let mut e = status_engine();
+        assert_eq!(e.observation(), vec![0, 0, 0]);
+        e.state.items = vec![1];
+        e.state.statuses = Some(vec![3, 1, 2]);
+        // Hidden stat and hidden status left out: item, timed, forever.
+        assert_eq!(e.observation(), vec![1, 3, 1]);
+    }
+
+    #[test]
+    fn state_with_statuses_serializes_and_roundtrips() {
+        let mut e = status_engine();
+        e.state.statuses = Some(vec![2, 1, 0]);
+        let value = serde_json::to_value(e.state()).expect("serializes");
+        assert_eq!(value["statuses"], json!([2, 1, 0]));
+        let restored = roundtrip(e.state());
+        assert_eq!(&restored, e.state());
+        let mut other = status_engine();
+        assert_eq!(other.load_state(restored), Ok(()));
+        assert_eq!(other.state(), e.state());
+        // The version 1 form has no `statuses` field at all.
+        let v1 = serde_json::to_value(engine().state()).expect("serializes");
+        assert!(v1.get("statuses").is_none(), "{v1}");
+    }
+
+    #[test]
+    fn load_accepts_status_bounds() {
+        let mut e = status_engine();
+        let mut state = e.state().clone();
+        state.statuses = Some(vec![3, 1, 2]);
+        assert_eq!(e.load_state(state), Ok(()));
+    }
+
+    fn assert_status_rejected(state: GameState, expected: &StateError, message: &str) {
+        let mut e = status_engine();
+        e.reset(11);
+        let before = e.clone();
+        let error = e.load_state(state).expect_err("the state is invalid");
+        assert_eq!(&error, expected);
+        assert_eq!(error.to_string(), message);
+        assert_eq!(e, before, "a rejected state leaves the engine unchanged");
+    }
+
+    #[test]
+    fn load_rejects_statuses_present_or_absent_wrongly() {
+        let mut absent = status_engine().state().clone();
+        absent.statuses = None;
+        assert_status_rejected(
+            absent,
+            &StateError::StatusesPresence { declared: true },
+            "the state has no status values, but the scenario declares statuses",
+        );
+        // Present without declared statuses, even when empty.
+        for values in [vec![], vec![0]] {
+            let mut present = engine().state().clone();
+            present.statuses = Some(values);
+            assert_rejected(
+                present,
+                &StateError::StatusesPresence { declared: false },
+                "the state has status values, but the scenario declares no status",
+            );
+        }
+    }
+
+    #[test]
+    fn load_rejects_wrong_status_count() {
+        let mut state = status_engine().state().clone();
+        state.statuses = Some(vec![0, 0]);
+        assert_status_rejected(
+            state,
+            &StateError::StatusCount {
+                expected: 3,
+                found: 2,
+            },
+            "the state has 2 status values, but the scenario declares 3 statuses",
+        );
+    }
+
+    #[test]
+    fn load_rejects_status_out_of_range() {
+        let mut timed = status_engine().state().clone();
+        timed.statuses = Some(vec![4, 0, 0]);
+        assert_status_rejected(
+            timed,
+            &StateError::StatusOutOfRange {
+                index: 0,
+                id: StatusId::new("timed".into()),
+                value: 4,
+                max: 3,
+            },
+            "status 0 (\"timed\") is 4, outside [0, 3]",
+        );
+        let mut permanent = status_engine().state().clone();
+        permanent.statuses = Some(vec![0, 2, 0]);
+        assert_status_rejected(
+            permanent,
+            &StateError::StatusOutOfRange {
+                index: 1,
+                id: StatusId::new("forever".into()),
+                value: 2,
+                max: 1,
+            },
+            "status 1 (\"forever\") is 2, outside [0, 1]",
+        );
+    }
+
+    #[test]
+    fn load_checks_statuses_after_the_step() {
+        // Checks 7 and 8 come after checks 1-6.
+        let mut state = status_engine().state().clone();
+        state.step = 11;
+        state.statuses = Some(vec![9]);
+        let mut e = status_engine();
+        assert!(matches!(
+            e.load_state(state.clone()),
+            Err(StateError::StepOutOfRange { .. })
+        ));
+        state.step = 1;
+        assert!(matches!(
+            e.load_state(state.clone()),
+            Err(StateError::StatusCount { .. })
+        ));
+        state.statuses = Some(vec![9, 9, 9]);
+        assert!(matches!(
+            e.load_state(state),
+            Err(StateError::StatusOutOfRange { index: 0, .. })
+        ));
+    }
+
+    #[test]
+    fn deserialize_defaults_missing_statuses() {
+        let v1 = serde_json::to_value(engine().state()).expect("serializes");
+        let state: GameState = serde_json::from_value(v1).expect("deserializes");
+        assert_eq!(state.statuses, None);
+        let mut v2 = serde_json::to_value(status_engine().state()).expect("serializes");
+        v2["statuses"] = json!([-1, 0, 0]);
+        assert!(
+            serde_json::from_value::<GameState>(v2).is_err(),
+            "negative status value"
         );
     }
 }

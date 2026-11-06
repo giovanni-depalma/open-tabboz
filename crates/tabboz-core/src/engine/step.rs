@@ -1,8 +1,11 @@
-//! The result of a step and the helper that applies one effect source.
+//! The result of a step and the helpers that apply one effect source and
+//! track the status changes of a step.
 
 use serde::{Serialize, Serializer};
 
-use crate::scenario::{EventId, ItemIndex, Stat, StatIndex, StatMap};
+use crate::scenario::{
+    EventId, ItemIndex, ScenarioStatus, Stat, StatIndex, StatMap, StatusId, StatusIndex,
+};
 
 /// How a terminated episode ended (*Step order* steps 10-12 in
 /// `docs/scenario-format.md`).
@@ -58,6 +61,12 @@ pub enum ChangeSource {
     Passive {
         /// The owned item.
         item: ItemIndex,
+    },
+    /// The `per_step_effects` of a status of the active set (step 6a,
+    /// format version 2).
+    StatusPassive {
+        /// The active status.
+        status: StatusIndex,
     },
     /// The `effects` of a random event that fired (step 7).
     Event {
@@ -138,6 +147,12 @@ pub struct StepResult {
     pub(crate) truncated: bool,
     #[serde(serialize_with = "serialize_outcome")]
     pub(crate) outcome: Option<Outcome>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) applied: Option<Vec<StatusId>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) cleared: Option<Vec<StatusId>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) expired: Option<Vec<StatusId>>,
 }
 
 impl StepResult {
@@ -210,6 +225,122 @@ impl StepResult {
     #[must_use]
     pub fn outcome(&self) -> Option<Outcome> {
         self.outcome
+    }
+
+    /// Returns the statuses whose last change in the step was an apply,
+    /// refreshes included, in status declaration order (*Step result* in
+    /// the format spec). `None` when the scenario declares no status.
+    #[must_use]
+    pub fn applied(&self) -> Option<&[StatusId]> {
+        self.applied.as_deref()
+    }
+
+    /// Returns the statuses whose last change in the step was a clear and
+    /// that some clear in the step took from `> 0` to `0`, in status
+    /// declaration order. `None` when the scenario declares no status.
+    #[must_use]
+    pub fn cleared(&self) -> Option<&[StatusId]> {
+        self.cleared.as_deref()
+    }
+
+    /// Returns the statuses that reached `0` in the tick (*Step order* step
+    /// 7a), in status declaration order. `None` when the scenario declares
+    /// no status.
+    #[must_use]
+    pub fn expired(&self) -> Option<&[StatusId]> {
+        self.expired.as_deref()
+    }
+}
+
+/// The last change made to a status during a step.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LastChange {
+    Apply,
+    Clear,
+}
+
+/// The status changes made during one step (*Status values* and
+/// *Activation timing* in the format spec): for each status, its last
+/// change in step order and whether some clear took it from `> 0` to `0`.
+/// They decide the tick and the `applied` and `cleared` lists.
+#[derive(Debug)]
+pub(crate) struct StatusChanges {
+    last: Vec<Option<LastChange>>,
+    emptied_by_clear: Vec<bool>,
+}
+
+impl StatusChanges {
+    /// No change yet, for `count` declared statuses.
+    pub(crate) fn new(count: usize) -> Self {
+        Self {
+            last: vec![None; count],
+            emptied_by_clear: vec![false; count],
+        }
+    }
+
+    /// Applies the status changes of one source: every status of `apply`
+    /// in list order, then every status of `clear` in list order.
+    pub(crate) fn apply_source(
+        &mut self,
+        declared: &[ScenarioStatus],
+        values: &mut [u64],
+        apply: &[StatusIndex],
+        clear: &[StatusIndex],
+    ) {
+        for status in apply {
+            let index = status.get();
+            values[index] = declared[index].applied_value();
+            self.last[index] = Some(LastChange::Apply);
+        }
+        for status in clear {
+            let index = status.get();
+            if values[index] > 0 {
+                self.emptied_by_clear[index] = true;
+            }
+            values[index] = 0;
+            self.last[index] = Some(LastChange::Clear);
+        }
+    }
+
+    /// The status tick (*Step order* step 7a): decrements every timed
+    /// status with a value `> 0` whose last change in the step was not an
+    /// apply, and returns those that reached `0`, in declaration order.
+    /// Permanent statuses never tick.
+    pub(crate) fn tick(&self, declared: &[ScenarioStatus], values: &mut [u64]) -> Vec<StatusIndex> {
+        let mut expired = Vec::new();
+        for (index, (status, value)) in declared.iter().zip(values.iter_mut()).enumerate() {
+            if status.duration().is_some()
+                && *value > 0
+                && self.last[index] != Some(LastChange::Apply)
+            {
+                *value -= 1;
+                if *value == 0 {
+                    expired.push(crate::scenario::status_index(index));
+                }
+            }
+        }
+        expired
+    }
+
+    /// Returns the statuses whose last change was an apply, in declaration
+    /// order.
+    pub(crate) fn applied(&self) -> Vec<StatusIndex> {
+        self.matching(|index| self.last[index] == Some(LastChange::Apply))
+    }
+
+    /// Returns the statuses whose last change was a clear and that some
+    /// clear took from `> 0` to `0`, in declaration order.
+    pub(crate) fn cleared(&self) -> Vec<StatusIndex> {
+        self.matching(|index| {
+            self.last[index] == Some(LastChange::Clear) && self.emptied_by_clear[index]
+        })
+    }
+
+    fn matching(&self, keep: impl Fn(usize) -> bool) -> Vec<StatusIndex> {
+        (0..self.last.len())
+            .filter(|&index| keep(index))
+            .map(crate::scenario::status_index)
+            .collect()
     }
 }
 
@@ -1107,6 +1238,362 @@ mod tests {
             let saved: GameState = serde_json::from_str(&text).expect("deserializes");
             let mut resumed = engine(&document);
             resumed.load_state(saved).expect("valid state");
+            for (offset, &a) in actions[split..].iter().enumerate() {
+                let result = resumed.step(a).expect("legal");
+                assert_eq!((result, resumed.state().clone()), expected[split + offset]);
+            }
+        }
+    }
+
+    /// Version 2: a counter `s`, a timed status `boost` (2 steps, `s` +1),
+    /// a permanent status `perm` (`s` +10), and actions that apply and
+    /// clear them; `events` are added as given.
+    fn status_fixture(events: &Value) -> Value {
+        json!({
+            "schema_version": "2", "id": "statuses", "name": "Statuses", "locale": "en",
+            "max_steps": 50,
+            "stats": [ { "id": "s", "label": "S", "min": 0, "max": 1_000_000, "initial": 0 } ],
+            "statuses": [
+                { "id": "boost", "label": "Boost", "duration": 2,
+                  "per_step_effects": { "s": 1 } },
+                { "id": "perm", "label": "Perm", "per_step_effects": { "s": 10 } }
+            ],
+            "actions": [
+                { "id": "rest", "label": "Rest" },
+                { "id": "apply_boost", "label": "Apply", "apply_statuses": ["boost"] },
+                { "id": "clear_boost", "label": "Clear", "clear_statuses": ["boost"] },
+                { "id": "apply_perm", "label": "Perm", "apply_statuses": ["perm"] },
+                { "id": "clear_perm", "label": "Unperm", "clear_statuses": ["perm"] },
+                { "id": "swap", "label": "Swap", "apply_statuses": ["perm"],
+                  "clear_statuses": ["boost"] }
+            ],
+            "events": events
+        })
+    }
+
+    const REST: usize = 0;
+    const APPLY_BOOST: usize = 1;
+    const CLEAR_BOOST: usize = 2;
+    const APPLY_PERM: usize = 3;
+    const CLEAR_PERM: usize = 4;
+    const SWAP: usize = 5;
+
+    fn status_engine(events: &Value) -> SimulationEngine {
+        engine(&status_fixture(events))
+    }
+
+    /// Takes `action` and returns the change of `s`, the status values, and
+    /// the `applied`, `cleared`, and `expired` ids.
+    fn status_step(e: &mut SimulationEngine, action: usize) -> (i64, Vec<u64>, [Vec<String>; 3]) {
+        let before = e.state().stats()[0];
+        let result = e.step(action).expect("legal");
+        let ids = |list: Option<&[crate::StatusId]>| {
+            list.expect("statuses are declared")
+                .iter()
+                .map(|id| id.as_str().to_owned())
+                .collect::<Vec<_>>()
+        };
+        (
+            e.state().stats()[0] - before,
+            e.state().statuses().to_vec(),
+            [
+                ids(result.applied()),
+                ids(result.cleared()),
+                ids(result.expired()),
+            ],
+        )
+    }
+
+    /// No status in any of the three lists.
+    const NONE: [Vec<String>; 3] = [Vec::new(), Vec::new(), Vec::new()];
+
+    fn names(list: &[&str]) -> Vec<String> {
+        list.iter().map(|&name| name.to_owned()).collect()
+    }
+
+    #[test]
+    fn timed_status_acts_in_exactly_the_next_duration_steps() {
+        for duration in 1..=4_u64 {
+            let mut document = status_fixture(&json!([]));
+            document["statuses"][0]["duration"] = json!(duration);
+            let mut e = engine(&document);
+            for _ in 0..2 {
+                e.step(REST).expect("legal");
+            }
+            // Applied in step k = 3: affects steps 4..=3 + duration.
+            let (delta, values, [applied, _, _]) = status_step(&mut e, APPLY_BOOST);
+            assert_eq!(delta, 0, "no effect in the step it is applied");
+            assert_eq!(values[0], duration, "no tick in the step it is applied");
+            assert_eq!(applied, names(&["boost"]));
+            for offset in 1..=duration {
+                let (delta, values, [_, _, expired]) = status_step(&mut e, REST);
+                assert_eq!(delta, 1, "duration {duration}, step k + {offset}");
+                assert_eq!(values[0], duration - offset);
+                let expected: &[&str] = if offset == duration { &["boost"] } else { &[] };
+                assert_eq!(expired, names(expected));
+            }
+            let (delta, values, _) = status_step(&mut e, REST);
+            assert_eq!(delta, 0, "duration {duration}: over after k + n");
+            assert_eq!(values[0], 0);
+        }
+    }
+
+    #[test]
+    fn cleared_status_keeps_its_effect_until_the_end_of_the_step() {
+        let mut e = status_engine(&json!([]));
+        e.step(APPLY_BOOST).expect("legal");
+        let (delta, values, [applied, cleared, expired]) = status_step(&mut e, CLEAR_BOOST);
+        assert_eq!(delta, 1, "still in the active set of this step");
+        assert_eq!(values[0], 0);
+        assert_eq!(
+            (applied, cleared, expired),
+            (vec![], names(&["boost"]), vec![])
+        );
+        let (delta, _, _) = status_step(&mut e, REST);
+        assert_eq!(delta, 0);
+    }
+
+    #[test]
+    fn clearing_an_inactive_status_changes_nothing() {
+        let mut e = status_engine(&json!([]));
+        let (delta, values, lists) = status_step(&mut e, CLEAR_BOOST);
+        assert_eq!((delta, values), (0, vec![0, 0]));
+        assert_eq!(lists, NONE, "not reported as cleared");
+    }
+
+    #[test]
+    fn reapplying_refreshes_the_duration() {
+        let mut e = status_engine(&json!([]));
+        e.step(APPLY_BOOST).expect("legal"); // step 1: value 2
+        let (_, values, _) = status_step(&mut e, REST); // step 2: acts, 1
+        assert_eq!(values[0], 1);
+        // Step 3: refresh. It acts (active), resets to 2, and skips the tick.
+        let (delta, values, [applied, _, expired]) = status_step(&mut e, APPLY_BOOST);
+        assert_eq!((delta, values[0]), (1, 2));
+        assert_eq!((applied, expired), (names(&["boost"]), vec![]));
+        // So it lasts until step 3 + 2.
+        assert_eq!(status_step(&mut e, REST).0, 1);
+        let (delta, values, [_, _, expired]) = status_step(&mut e, REST);
+        assert_eq!((delta, values[0], expired), (1, 0, names(&["boost"])));
+        assert_eq!(status_step(&mut e, REST).0, 0);
+    }
+
+    #[test]
+    fn permanent_status_reads_one_and_never_ticks() {
+        let mut e = status_engine(&json!([]));
+        let (delta, values, [applied, _, _]) = status_step(&mut e, APPLY_PERM);
+        assert_eq!((delta, values[1], applied), (0, 1, names(&["perm"])));
+        for _ in 0..10 {
+            let (delta, values, lists) = status_step(&mut e, REST);
+            assert_eq!((delta, values[1]), (10, 1));
+            assert_eq!(lists, NONE);
+        }
+        let (delta, values, [_, cleared, _]) = status_step(&mut e, CLEAR_PERM);
+        assert_eq!((delta, values[1], cleared), (10, 0, names(&["perm"])));
+        assert_eq!(status_step(&mut e, REST).0, 0);
+    }
+
+    #[test]
+    fn one_source_applies_then_clears() {
+        let mut e = status_engine(&json!([]));
+        e.step(APPLY_BOOST).expect("legal");
+        // Status passives run in declaration order: boost (+1) only, since
+        // perm is applied in this step.
+        let (delta, values, [applied, cleared, _]) = status_step(&mut e, SWAP);
+        assert_eq!((delta, values), (1, vec![0, 1]));
+        assert_eq!((applied, cleared), (names(&["perm"]), names(&["boost"])));
+        assert_eq!(status_step(&mut e, REST).0, 10);
+    }
+
+    #[test]
+    fn last_change_wins_across_sources() {
+        // The action applies boost, then an event clears it.
+        let clearing = json!([
+            { "id": "wipe", "label": "Wipe", "probability": 1.0,
+              "clear_statuses": ["boost"] }
+        ]);
+        let mut e = status_engine(&clearing);
+        let (delta, values, [applied, cleared, expired]) = status_step(&mut e, APPLY_BOOST);
+        assert_eq!((delta, values[0]), (0, 0));
+        // Inactive at the start, applied, then cleared: reported as cleared.
+        assert_eq!(
+            (applied, cleared, expired),
+            (vec![], names(&["boost"]), vec![])
+        );
+        assert_eq!(
+            status_step(&mut e, REST).0,
+            0,
+            "never entered the active set"
+        );
+
+        // The action clears boost, then an event applies it: no tick.
+        let applying = json!([
+            { "id": "spark", "label": "Spark", "probability": 1.0,
+              "conditions": [ { "status": "boost", "op": "==", "value": 0 } ],
+              "apply_statuses": ["boost"] }
+        ]);
+        let mut e = status_engine(&applying);
+        let (_, values, [applied, _, _]) = status_step(&mut e, REST);
+        assert_eq!((values[0], applied), (2, names(&["boost"])));
+        let (delta, values, [applied, cleared, expired]) = status_step(&mut e, CLEAR_BOOST);
+        assert_eq!((delta, values[0]), (1, 2));
+        assert_eq!(
+            (applied, cleared, expired),
+            (names(&["boost"]), vec![], vec![])
+        );
+    }
+
+    #[test]
+    fn status_conditions_read_the_current_value() {
+        // The event sees the value set by the action earlier in the step.
+        let events = json!([
+            { "id": "seen", "label": "Seen", "probability": 1.0,
+              "conditions": [ { "status": "boost", "op": "==", "value": 2 } ],
+              "effects": { "s": 1000 } }
+        ]);
+        let mut e = status_engine(&events);
+        let result = e.step(APPLY_BOOST).expect("legal");
+        assert_eq!(result.events().len(), 1);
+        assert_eq!(e.state().stats(), &[1000]);
+        // An action can require a status.
+        let mut document = status_fixture(&json!([]));
+        document["actions"][CLEAR_BOOST]["requires"] =
+            json!([ { "status": "boost", "op": ">", "value": 0 } ]);
+        let mut e = engine(&document);
+        assert!(!e.action_mask()[CLEAR_BOOST]);
+        e.step(APPLY_BOOST).expect("legal");
+        assert!(e.action_mask()[CLEAR_BOOST]);
+    }
+
+    #[test]
+    fn status_passives_are_recorded_after_item_passives() {
+        let mut document = status_fixture(&json!([]));
+        document["per_step_effects"] = json!({ "s": 2 });
+        document["statuses"][0]["duration"] = json!(5);
+        document["items"] = json!([
+            { "id": "charm", "label": "Charm", "passive_effects": { "s": 100 } }
+        ]);
+        let mut e = engine(&document);
+        // s: 0 + 2, then 2 + 2 + 1 (boost active in step 2).
+        e.step(APPLY_BOOST).expect("legal");
+        e.step(APPLY_PERM).expect("legal");
+        let mut state = e.state().clone();
+        state.items = vec![1];
+        e.load_state(state).expect("valid state");
+        let result = e.step(REST).expect("legal");
+        let boost = crate::scenario::status_index(0);
+        let perm = crate::scenario::status_index(1);
+        assert_eq!(
+            result.changes(),
+            &[
+                change(ChangeSource::PerStep, 0, 2, 5, 7),
+                change(
+                    ChangeSource::Passive {
+                        item: item_index(0)
+                    },
+                    0,
+                    100,
+                    7,
+                    107
+                ),
+                change(
+                    ChangeSource::StatusPassive { status: boost },
+                    0,
+                    1,
+                    107,
+                    108
+                ),
+                change(
+                    ChangeSource::StatusPassive { status: perm },
+                    0,
+                    10,
+                    108,
+                    118
+                ),
+            ]
+        );
+        let value = serde_json::to_value(result.changes()[2]).expect("serializes");
+        assert_eq!(
+            value["source"],
+            json!({ "kind": "status_passive", "status": 0 })
+        );
+    }
+
+    #[test]
+    fn status_lists_are_serialized_only_with_statuses() {
+        let result = engine(&fixture()).step(0).expect("legal");
+        assert_eq!(
+            (result.applied(), result.cleared(), result.expired()),
+            (None, None, None)
+        );
+        let value = serde_json::to_value(&result).expect("serializes");
+        for key in ["applied", "cleared", "expired"] {
+            assert!(value.get(key).is_none(), "{key} in {value}");
+        }
+        let result = status_engine(&json!([])).step(APPLY_BOOST).expect("legal");
+        let value = serde_json::to_value(&result).expect("serializes");
+        assert_eq!(value["applied"], json!(["boost"]));
+        assert_eq!(value["cleared"], json!([]));
+        assert_eq!(value["expired"], json!([]));
+    }
+
+    #[test]
+    fn status_events_draw_once_and_need_no_effects() {
+        let events = json!([
+            { "id": "spark", "label": "Spark", "probability": 0.5,
+              "apply_statuses": ["perm"] }
+        ]);
+        let mut e = status_engine(&events);
+        e.reset(8);
+        let mut expected = crate::Rng::new(8);
+        for _ in 0..6 {
+            e.step(REST).expect("legal");
+            expected.next_u32();
+            assert_eq!(e.state().rng(), &expected);
+        }
+    }
+
+    #[test]
+    fn save_load_mid_status_continues_identically() {
+        let events = json!([
+            { "id": "spark", "label": "Spark", "probability": 0.4,
+              "apply_statuses": ["boost"] },
+            { "id": "fade", "label": "Fade", "probability": 0.3,
+              "clear_statuses": ["perm"], "effects": { "s": 5 } }
+        ]);
+        let document = status_fixture(&events);
+        let actions = [
+            APPLY_PERM,
+            REST,
+            APPLY_BOOST,
+            REST,
+            SWAP,
+            REST,
+            CLEAR_BOOST,
+            REST,
+        ];
+        let mut uninterrupted = engine(&document);
+        uninterrupted.reset(23);
+        let expected: Vec<_> = actions
+            .iter()
+            .map(|&a| {
+                (
+                    uninterrupted.step(a).expect("legal"),
+                    uninterrupted.state().clone(),
+                )
+            })
+            .collect();
+        for split in 0..actions.len() {
+            let mut first = engine(&document);
+            first.reset(23);
+            for &a in &actions[..split] {
+                first.step(a).expect("legal");
+            }
+            let text = serde_json::to_string(first.state()).expect("serializes");
+            let mut resumed = engine(&document);
+            resumed
+                .load_state(serde_json::from_str(&text).expect("deserializes"))
+                .expect("valid state");
             for (offset, &a) in actions[split..].iter().enumerate() {
                 let result = resumed.step(a).expect("legal");
                 assert_eq!((result, resumed.state().clone()), expected[split + offset]);
