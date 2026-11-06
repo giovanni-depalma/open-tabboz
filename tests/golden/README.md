@@ -21,6 +21,20 @@ format spec. Every case starts from a fresh generator seeded with
 | `thresholds` | `probability` and its integer `threshold`, `floor(p * 2^32)`. |
 | `rolls`      | `seed`, `probability`, and the `results` of consecutive rolls (one draw each). |
 | `bounded`    | `seed`, `bound`, and consecutive unbiased `outputs` in `0..bound`. |
+| `deals`      | `seed`, `weights`, `size`, and consecutive feed `deals` from one generator (see below). |
+
+Each `deals` case follows [Dealing](../../docs/scenario-format.md#dealing)
+(format v2) over fixed weights, so the state doesn't matter:
+
+- `weights` is the clamped weight of every card in declaration order,
+  run-length encoded as `[weight, count]` pairs (one case has 32770 cards);
+  weight `0` marks an ineligible card;
+- `size` is the number of feed slots;
+- each entry of `deals` is one deal, taken from the same generator right
+  after the previous one: `slots` holds the dealt card indices **in draw
+  order, before sorting**, then `null` for each empty slot, and `draws` is
+  the number of raw 32-bit draws consumed (an empty slot consumes none, and
+  a rejected bounded draw counts).
 
 Seeds are **decimal strings**, because a `u64` doesn't fit in a JavaScript
 number; every other number is exact as a double.
