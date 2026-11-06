@@ -27,6 +27,23 @@ ROLL_CASES = [(42, 0.5), (7, 0.1), (2024, 0.9), (99, 0.0), (99, 1.0)]
 ROLL_LENGTH = 20
 BOUNDED_CASES = [(42, 1), (42, 6), (5, 1000), (11, 2**31 + 1), (13, 2**32 - 1)]
 BOUNDED_LENGTH = 10
+MAX_WEIGHT = 65535
+DEAL_COUNT = 3
+
+# Dealing cases: (seed, run-length encoded clamped weights as (weight, count) pairs, feed size).
+# A weight of 0 marks an ineligible card.
+DEAL_CASES: list[tuple[int, list[tuple[int, int]], int]] = [
+    # Equal weights.
+    (42, [(10, 6)], 3),
+    # Zero weights mixed with positive ones.
+    (7, [(0, 1), (5, 1), (0, 2), (1, 1), (30, 1), (0, 1), (12, 1)], 2),
+    # Fewer eligible cards than slots: the later slots stay empty and take no draw.
+    (2024, [(0, 2), (3, 1), (0, 1), (8, 1)], 4),
+    # A single card.
+    (99, [(17, 1)], 1),
+    # Total weight 65535 * 32770 > 2**31, so the bounded draw rejects about half the time.
+    (11, [(MAX_WEIGHT, 32770)], 4),
+]
 
 
 class Pcg32:
@@ -40,6 +57,7 @@ class Pcg32:
             stream: Stream selector, a ``u64``; its top bit is ignored.
         """
         self.state = 0
+        self.draws = 0
         self.inc = ((stream << 1) | 1) & MASK64
         self._advance()
         self.state = (self.state + seed) & MASK64
@@ -56,6 +74,7 @@ class Pcg32:
         """
         old = self.state
         self._advance()
+        self.draws += 1
         xorshifted = (((old >> 18) ^ old) >> 27) & 0xFFFFFFFF
         rotation = old >> 59
         return ((xorshifted >> rotation) | (xorshifted << (-rotation & 31))) & 0xFFFFFFFF
@@ -85,6 +104,51 @@ class Pcg32:
             Whether the draw is below the threshold.
         """
         return self.next_u32() < threshold
+
+
+def expand_weights(runs: list[tuple[int, int]]) -> list[int]:
+    """Expands run-length encoded weights into one weight per card.
+
+    Args:
+        runs: ``(weight, count)`` pairs, in card declaration order.
+
+    Returns:
+        The weight of every card, in declaration order.
+    """
+    return [weight for weight, count in runs for _ in range(count)]
+
+
+def deal(rng: Pcg32, weights: list[int], size: int) -> tuple[list[int | None], int]:
+    """Deals ``size`` distinct cards, following "Dealing" in ``docs/scenario-format.md``.
+
+    Args:
+        rng: Generator to draw from; it advances by the draws consumed.
+        weights: Clamped weight of every card in declaration order; ``0`` means ineligible.
+        size: Number of feed slots.
+
+    Returns:
+        The dealt card indices in draw order (before sorting), with ``None`` for each empty
+        slot, and the number of raw draws consumed.
+    """
+    start = rng.draws
+    dealt: set[int] = set()
+    slots: list[int | None] = []
+    for _ in range(size):
+        total = sum(w for i, w in enumerate(weights) if i not in dealt)
+        if total == 0:
+            slots.append(None)
+            continue
+        r = rng.next_below(total)
+        running = 0
+        for index, weight in enumerate(weights):
+            if index in dealt or weight == 0:
+                continue
+            running += weight
+            if running > r:
+                dealt.add(index)
+                slots.append(index)
+                break
+    return slots, rng.draws - start
 
 
 def threshold(probability: float) -> int:
@@ -133,6 +197,22 @@ def build_vectors() -> dict[str, Any]:
                 "outputs": [rng.next_below(bound) for _ in range(BOUNDED_LENGTH)],
             }
         )
+    deals = []
+    for seed, runs, size in DEAL_CASES:
+        rng = Pcg32(seed)
+        weights = expand_weights(runs)
+        results = []
+        for _ in range(DEAL_COUNT):
+            slots, draws = deal(rng, weights, size)
+            results.append({"slots": slots, "draws": draws})
+        deals.append(
+            {
+                "seed": str(seed),
+                "weights": [list(run) for run in runs],
+                "size": size,
+                "deals": results,
+            }
+        )
     return {
         "description": (
             "Cross-language test vectors for the open-tabboz PRNG (PCG32, PCG-XSH-RR 64/32). "
@@ -146,6 +226,7 @@ def build_vectors() -> dict[str, Any]:
         ],
         "rolls": rolls,
         "bounded": bounded,
+        "deals": deals,
     }
 
 
@@ -192,6 +273,27 @@ def test_extreme_probabilities() -> None:
             assert not any(case["results"])
         if case["probability"] == 1.0:
             assert all(case["results"])
+
+
+def test_deal_cases_cover_edge_rules() -> None:
+    """The dealing vectors cover empty slots, rejection, and dealt cards are distinct."""
+    cases = build_vectors()["deals"]
+    saw_empty = saw_rejection = False
+    for case in cases:
+        weights = expand_weights([(w, c) for w, c in case["weights"]])
+        eligible = sum(1 for w in weights if w > 0)
+        for result in case["deals"]:
+            slots = result["slots"]
+            assert len(slots) == case["size"]
+            dealt = [s for s in slots if s is not None]
+            assert len(dealt) == len(set(dealt)) == min(eligible, case["size"])
+            assert all(weights[s] > 0 for s in dealt)
+            assert slots[len(dealt) :] == [None] * (case["size"] - len(dealt))
+            saw_empty = saw_empty or len(dealt) < case["size"]
+            saw_rejection = saw_rejection or result["draws"] > len(dealt)
+            assert result["draws"] >= len(dealt)
+    assert saw_empty and saw_rejection
+    assert any(sum(expand_weights([(w, c) for w, c in k["weights"]])) > 2**31 for k in cases)
 
 
 if __name__ == "__main__":
