@@ -15,14 +15,15 @@ mod model;
 mod validate;
 
 pub use eval::Blocker;
+pub(crate) use json::MAX_INT;
 pub(crate) use model::item_index;
 #[cfg(test)]
 pub(crate) use model::stat_index;
 pub(crate) use model::status_index;
 pub use model::{
-    Action, ActionId, Condition, Effects, EventId, Item, ItemId, ItemIndex, Op, RandomEvent,
-    Reward, Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId,
-    StatusIndex, Subject, TagId, Termination,
+    Action, ActionId, ActionScaling, AppliesTo, Condition, Effects, EventId, EventScaling, Item,
+    ItemId, ItemIndex, Op, RandomEvent, Reward, Scenario, ScenarioId, ScenarioStatus, Stat, StatId,
+    StatIndex, StatMap, StatusId, StatusIndex, Subject, TagId, Termination,
 };
 
 use crate::error::ScenarioError;
@@ -37,9 +38,10 @@ impl Scenario {
     /// constraint of the scenario JSON Schema (including integers written
     /// with a fraction or exponent, or outside `±(2^53-1)`), declares an
     /// unsupported `schema_version`, uses a version 2 field under version
-    /// `"1"`, references an undeclared stat, item, tag, or status, declares
-    /// an id twice in the same collection, lists a tag or a status twice,
-    /// or breaks a semantic rule: a stat with `min >= max` or `initial`
+    /// `"1"`, references an undeclared stat, item, tag, status, or event,
+    /// declares an id twice in the same collection, lists a tag, a status,
+    /// a scaled stat, or a scaled event twice, has an empty scaling list or
+    /// a `percent` outside `0..=10000`, or breaks a semantic rule: a stat with `min >= max` or `initial`
     /// outside `[min, max]`, a version 2 event with no outcome, a status
     /// both applied and cleared by one source, a `failure` or `victory`
     /// condition already true in the initial state, no legal action in the

@@ -321,8 +321,7 @@ impl SimulationEngine {
         // Step 2: the reward measures every change from here on, and the
         // status effects of this step use the statuses active now.
         let snapshot = values.clone();
-        let active: Vec<bool> = status_values.iter().map(|&value| value > 0).collect();
-        let mut status_changes = step::StatusChanges::new(declared.len());
+        let mut status_changes = step::StatusChanges::new(status_values);
         let mut changes = Vec::new();
         let mut apply = |effects, scale, source| {
             step::apply(stats, values, effects, scale, source, &mut changes);
@@ -338,7 +337,9 @@ impl SimulationEngine {
             // overflow; saturating keeps it panic-free.
             owned[item.get()] = owned[item.get()].saturating_add(1);
         }
-        apply(action.effects(), 1, ChangeSource::Action);
+        // Step 4: only these deltas are ever scaled by the active set.
+        let effects = step::scaled_action_effects(declared, status_changes.active(), action);
+        apply(&effects, 1, ChangeSource::Action);
         status_changes.apply_source(
             declared,
             status_values,
@@ -362,7 +363,7 @@ impl SimulationEngine {
         }
         // Step 6a: the active set, not the current values, decides.
         for (position, declared_status) in declared.iter().enumerate() {
-            if active[position] {
+            if status_changes.active()[position] {
                 apply(
                     declared_status.per_step_effects(),
                     1,
@@ -419,7 +420,8 @@ impl SimulationEngine {
 /// Rolls every random event in declaration order (*Step order* step 7) and
 /// returns the fired events and the positions of the eligible ones. Every
 /// event draws exactly once, whether or not it can fire, and its conditions
-/// see the effects and status changes of the earlier events.
+/// see the effects and status changes of the earlier events. The thresholds
+/// are scaled by the active set of step 2.
 fn roll_events(
     scenario: &Scenario,
     values: &mut [i64],
@@ -432,7 +434,11 @@ fn roll_events(
     let mut fired = Vec::new();
     let mut eligible_events = Vec::new();
     for (index, event) in scenario.events().iter().enumerate() {
-        let rolled = rng.roll(event.threshold());
+        // One draw per event, whatever the scaled threshold.
+        let active = status_changes.active();
+        let threshold =
+            step::scaled_threshold(scenario.statuses(), active, index, event.threshold());
+        let rolled = rng.roll(threshold);
         let current = eval::Values {
             stats: values,
             items: owned,

@@ -7,7 +7,7 @@
 //! breaks exactly one constraint.
 
 use serde_json::{Value, json};
-use tabboz_core::{Scenario, ScenarioError, ScenarioErrorKind};
+use tabboz_core::{AppliesTo, Scenario, ScenarioError, ScenarioErrorKind};
 
 const UNIT: &str = "is outside [-9007199254740991, 9007199254740991]";
 
@@ -1339,14 +1339,8 @@ fn version_2_rejects_unimplemented_fields() {
                 per_step_effects, tags, statuses, actions, items, events, termination, reward";
     let action =
         "id, label, description, requires, acquires, effects, tags, apply_statuses, clear_statuses";
-    let status = "id, label, description, duration, observable, per_step_effects";
     let unknown =
         |path: &str, fields: &str| format!("{path}: unknown field (expected one of: {fields})");
-    let with_status = |key: &str| {
-        let mut doc = base_v2();
-        doc["statuses"] = json!([{ "id": "muted", "label": "Muted", key: [] }]);
-        doc.to_string()
-    };
     let cases = [
         (
             "feed",
@@ -1362,16 +1356,6 @@ fn version_2_rejects_unimplemented_fields() {
             "action card",
             insert_v2("/actions/0", "card", json!("post")),
             unknown("actions[0].card", action),
-        ),
-        (
-            "status action_scaling",
-            with_status("action_scaling"),
-            unknown("statuses[0].action_scaling", status),
-        ),
-        (
-            "status event_scaling",
-            with_status("event_scaling"),
-            unknown("statuses[0].event_scaling", status),
         ),
     ];
     let cases: Vec<(&str, String, &str)> = cases
@@ -1754,4 +1738,185 @@ fn spec_example_messages_statuses() {
             "events[1]: no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)",
         ),
     ]);
+}
+
+/// [`base_statuses`] where `muted` has the given `action_scaling` and
+/// `event_scaling` lists.
+fn with_scaling(action_scaling: Value, event_scaling: Value) -> String {
+    let mut doc = base_statuses();
+    doc["statuses"][0]["action_scaling"] = action_scaling;
+    doc["statuses"][0]["event_scaling"] = event_scaling;
+    doc.to_string()
+}
+
+#[test]
+fn version_2_with_scaling_loads() {
+    let text = with_scaling(
+        json!([
+            { "tags": ["costly", "quiet"], "stats": ["beta", "alpha"], "percent": 0,
+              "applies_to": "negative" },
+            { "stats": ["alpha"], "percent": 10000 }
+        ]),
+        json!([{ "events": ["surprise"], "percent": 250 }]),
+    );
+    let scenario = Scenario::from_json_str(&text).expect("scaling loads");
+    let muted = &scenario.statuses()[0];
+    let [first, second] = muted.action_scaling() else {
+        panic!("expected two action scaling entries");
+    };
+    let tags: Vec<&str> = first
+        .tags()
+        .expect("tags")
+        .iter()
+        .map(tabboz_core::TagId::as_str)
+        .collect();
+    assert_eq!(tags, ["costly", "quiet"]);
+    let stats: Vec<usize> = first.stats().iter().map(|s| s.get()).collect();
+    assert_eq!(stats, [1, 0], "stats keep the order listed");
+    assert_eq!(first.percent(), 0);
+    assert_eq!(first.applies_to(), AppliesTo::Negative);
+    assert_eq!(second.tags(), None, "absent tags match every action");
+    assert_eq!(second.percent(), 10000);
+    assert_eq!(second.applies_to(), AppliesTo::All);
+    let [event] = muted.event_scaling() else {
+        panic!("expected one event scaling entry");
+    };
+    assert_eq!(event.events(), [0]);
+    assert_eq!(event.percent(), 250);
+    assert!(scenario.statuses()[1].action_scaling().is_empty());
+    assert!(scenario.statuses()[1].event_scaling().is_empty());
+}
+
+/// Rules 3 and 13 and the schema constraints for action scaling entries.
+#[test]
+fn action_scaling_entries_are_validated() {
+    let entry = |fields: Value| with_scaling(json!([fields]), json!([]));
+    let action_fields = "tags, stats, percent, applies_to";
+    let unknown_action_field = format!(
+        "statuses[0].action_scaling[0].scale: unknown field (expected one of: {action_fields})"
+    );
+    check(&[
+        (
+            "unknown stat",
+            entry(json!({ "stats": ["alpha", "gamma"], "percent": 50 })),
+            r#"statuses[0].action_scaling[0].stats[1]: unknown stat "gamma""#,
+        ),
+        (
+            "repeated stat",
+            entry(json!({ "stats": ["alpha", "beta", "alpha"], "percent": 50 })),
+            r#"statuses[0].action_scaling[0].stats[2]: duplicate stat "alpha" (first listed at statuses[0].action_scaling[0].stats[0])"#,
+        ),
+        (
+            "empty stats",
+            entry(json!({ "stats": [], "percent": 50 })),
+            "statuses[0].action_scaling[0].stats: must contain at least one element",
+        ),
+        (
+            "missing stats",
+            entry(json!({ "percent": 50 })),
+            "statuses[0].action_scaling[0].stats: missing required field",
+        ),
+        (
+            "unknown tag",
+            entry(json!({ "tags": ["loud"], "stats": ["alpha"], "percent": 50 })),
+            r#"statuses[0].action_scaling[0].tags[0]: unknown tag "loud""#,
+        ),
+        (
+            "repeated tag",
+            entry(json!({ "tags": ["quiet", "quiet"], "stats": ["alpha"], "percent": 50 })),
+            r#"statuses[0].action_scaling[0].tags[1]: duplicate tag "quiet" (first listed at statuses[0].action_scaling[0].tags[0])"#,
+        ),
+        (
+            "empty tags",
+            entry(json!({ "tags": [], "stats": ["alpha"], "percent": 50 })),
+            "statuses[0].action_scaling[0].tags: must contain at least one element",
+        ),
+        (
+            "negative percent",
+            entry(json!({ "stats": ["alpha"], "percent": -1 })),
+            "statuses[0].action_scaling[0].percent: -1 is outside [0, 10000]",
+        ),
+        (
+            "percent above 10000",
+            entry(json!({ "stats": ["alpha"], "percent": 10001 })),
+            "statuses[0].action_scaling[0].percent: 10001 is outside [0, 10000]",
+        ),
+        (
+            "fractional percent",
+            entry(json!({ "stats": ["alpha"], "percent": 50.5 })),
+            "statuses[0].action_scaling[0].percent: expected an integer without a fraction or exponent, found 50.5",
+        ),
+        (
+            "missing percent",
+            entry(json!({ "stats": ["alpha"] })),
+            "statuses[0].action_scaling[0].percent: missing required field",
+        ),
+        (
+            "unknown applies_to",
+            entry(json!({ "stats": ["alpha"], "percent": 50, "applies_to": "both" })),
+            r#"statuses[0].action_scaling[0].applies_to: unknown value "both" (expected one of: "positive", "negative", "all")"#,
+        ),
+        (
+            "unknown action scaling field",
+            entry(json!({ "stats": ["alpha"], "percent": 50, "scale": 1 })),
+            &unknown_action_field,
+        ),
+        (
+            "action scaling not an array",
+            with_scaling(json!({}), json!([])),
+            "statuses[0].action_scaling: expected an array, found object",
+        ),
+    ]);
+}
+
+/// Rules 3 and 13 and the schema constraints for event scaling entries.
+#[test]
+fn event_scaling_entries_are_validated() {
+    let event_entry = |fields: Value| with_scaling(json!([]), json!([fields]));
+    check(&[
+        (
+            "unknown event",
+            event_entry(json!({ "events": ["storm"], "percent": 50 })),
+            r#"statuses[0].event_scaling[0].events[0]: unknown event "storm""#,
+        ),
+        (
+            "repeated event",
+            event_entry(json!({ "events": ["surprise", "surprise"], "percent": 50 })),
+            r#"statuses[0].event_scaling[0].events[1]: duplicate event "surprise" (first listed at statuses[0].event_scaling[0].events[0])"#,
+        ),
+        (
+            "empty events",
+            event_entry(json!({ "events": [], "percent": 50 })),
+            "statuses[0].event_scaling[0].events: must contain at least one element",
+        ),
+        (
+            "event percent above 10000",
+            event_entry(json!({ "events": ["surprise"], "percent": 20000 })),
+            "statuses[0].event_scaling[0].percent: 20000 is outside [0, 10000]",
+        ),
+        (
+            "unknown event scaling field",
+            event_entry(json!({ "events": ["surprise"], "percent": 50, "stats": [] })),
+            "statuses[0].event_scaling[0].stats: unknown field (expected one of: events, percent)",
+        ),
+        (
+            "invalid event id",
+            event_entry(json!({ "events": ["Surprise"], "percent": 50 })),
+            r#"statuses[0].event_scaling[0].events[0]: invalid id "Surprise" (expected snake_case matching ^[a-z][a-z0-9]*(_[a-z0-9]+)*$, at most 64 characters)"#,
+        ),
+    ]);
+}
+
+/// The event scaling example message of docs/scenario-format.md, *Loader
+/// validation rules*, reproduced verbatim.
+#[test]
+fn spec_example_message_event_scaling() {
+    check(&[(
+        "unknown event",
+        with_scaling(
+            json!([]),
+            json!([{ "events": ["surprise", "storm"], "percent": 50 }]),
+        ),
+        r#"statuses[0].event_scaling[0].events[1]: unknown event "storm""#,
+    )]);
 }

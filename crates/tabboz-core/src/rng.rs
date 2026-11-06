@@ -140,6 +140,19 @@ impl Threshold {
         }
     }
 
+    /// Scales the threshold by `percent`, capped at probability `1`:
+    /// `min(2^32, floor(t * percent / 100))` (*Event scaling* in
+    /// `docs/scenario-format.md`). The cap applies on each call, so a chain
+    /// of scalings caps at every link.
+    ///
+    /// `t <= 2^32` and `percent < 2^32`, so the product fits in a `u64`;
+    /// saturating keeps it panic-free.
+    #[must_use]
+    pub fn scaled(self, percent: u32) -> Self {
+        let scaled = self.0.saturating_mul(u64::from(percent)) / 100;
+        Self(scaled.min(Self::ALWAYS.0))
+    }
+
     /// Returns the threshold value, in `0..=2^32`.
     #[must_use]
     pub fn get(self) -> u64 {
