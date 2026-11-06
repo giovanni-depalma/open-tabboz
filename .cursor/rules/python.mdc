@@ -4,7 +4,7 @@ globs: python/**/*.py, python/**/*.pyi, tests/**/*.py
 alwaysApply: false
 ---
 
-- Python >= 3.10, full type hints, `mypy --strict` clean. The native module
+- Python >= 3.11, full type hints, `mypy --strict` clean. The native module
   `open_tabboz._core` is typed through `_core.pyi`; keep the stub in sync with
   `crates/tabboz-py`.
 - Google-style docstrings on every public module, class, function, and method.
