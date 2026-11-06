@@ -113,7 +113,7 @@ Rules (enforced by review, CI, and tests):
   the JSON boundary, `serde::{Serialize, Deserialize}`.
 
 ### Python (`python/`)
-- Python >= 3.10, full type hints, `mypy --strict` clean (the native module
+- Python >= 3.11, full type hints, `mypy --strict` clean (the native module
   is typed through `_core.pyi`).
 - Google-style docstrings on every public module, class, function, and method
   (`Args:`, `Returns:`, `Raises:`).
@@ -147,7 +147,7 @@ maturin develop --extras dev,rl     # + stable-baselines3, sb3-contrib (PyTorch)
 
 `tabboz-py` is left out of the workspace's `default-members`, so a bare
 `cargo build` / `cargo test` from the root works without Python. Building
-`--workspace` (as the quality gates in §6 and CI do) needs Python >= 3.10 with
+`--workspace` (as the quality gates in §6 and CI do) needs Python >= 3.11 with
 its development headers, because PyO3's build script configures itself from
 the interpreter.
 
@@ -157,7 +157,7 @@ Python extras (defined in `pyproject.toml`):
 |--------|------------------------------------------------------------------------------|
 | (base) | `gymnasium>=0.29.0`, `numpy>=1.24.0`                                         |
 | `rl`   | `stable-baselines3>=2.0.0`, `sb3-contrib>=2.0.0`                             |
-| `dev`  | `pytest>=7.4.0`, `pytest-cov`, `mypy`, `ruff`, `check-jsonschema>=0.39,<1.0` (Python >= 3.11) |
+| `dev`  | `pytest>=7.4.0`, `pytest-cov`, `mypy`, `ruff`, `check-jsonschema>=0.39,<1.0` |
 
 ## 6. Quality gates (run before every commit)
 
