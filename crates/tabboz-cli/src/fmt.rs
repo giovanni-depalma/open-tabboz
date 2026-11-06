@@ -7,7 +7,8 @@
 //!   `properties` (the order of the field tables in
 //!   `docs/scenario-format.md`);
 //! - the keys of stat-keyed maps (`per_step_effects`, `effects`, `price`,
-//!   `passive_effects`, `stat_weights`) in stat declaration order;
+//!   `passive_effects`, `stat_weights`, and a status's `per_step_effects`)
+//!   in stat declaration order;
 //! - strings in UTF-8, escaping only what JSON requires;
 //! - every non-empty object and array expanded, one member per line; empty
 //!   ones written as `{}` and `[]`;
@@ -39,6 +40,18 @@ enum Shape {
     Item,
     /// An element of `events`.
     Event,
+    /// An element of `statuses`.
+    Status,
+    /// An element of a status's `action_scaling`.
+    ActionScaling,
+    /// An element of a status's `event_scaling`.
+    EventScaling,
+    /// The `feed` object.
+    Feed,
+    /// An element of `cards`.
+    Card,
+    /// An element of a card's `weight_modifiers`.
+    WeightModifier,
     /// An element of `requires`, `conditions`, `failure`, or `victory`.
     Condition,
     /// The `termination` object.
@@ -60,6 +73,10 @@ const ROOT_KEYS: &[&str] = &[
     "max_steps",
     "stats",
     "per_step_effects",
+    "tags",
+    "statuses",
+    "feed",
+    "cards",
     "actions",
     "items",
     "events",
@@ -74,6 +91,10 @@ const ACTION_KEYS: &[&str] = &[
     "requires",
     "acquires",
     "effects",
+    "tags",
+    "card",
+    "apply_statuses",
+    "clear_statuses",
 ];
 const ITEM_KEYS: &[&str] = &[
     "id",
@@ -91,8 +112,32 @@ const EVENT_KEYS: &[&str] = &[
     "probability",
     "conditions",
     "effects",
+    "apply_statuses",
+    "clear_statuses",
 ];
-const CONDITION_KEYS: &[&str] = &["stat", "item", "op", "value"];
+const STATUS_KEYS: &[&str] = &[
+    "id",
+    "label",
+    "description",
+    "duration",
+    "observable",
+    "per_step_effects",
+    "action_scaling",
+    "event_scaling",
+];
+const ACTION_SCALING_KEYS: &[&str] = &["tags", "stats", "percent", "applies_to"];
+const EVENT_SCALING_KEYS: &[&str] = &["events", "percent"];
+const FEED_KEYS: &[&str] = &["size"];
+const CARD_KEYS: &[&str] = &[
+    "id",
+    "label",
+    "text",
+    "weight",
+    "conditions",
+    "weight_modifiers",
+];
+const WEIGHT_MODIFIER_KEYS: &[&str] = &["conditions", "add"];
+const CONDITION_KEYS: &[&str] = &["stat", "item", "status", "op", "value"];
 const TERMINATION_KEYS: &[&str] = &["failure", "victory"];
 const REWARD_KEYS: &[&str] = &["stat_weights", "victory_bonus", "failure_penalty"];
 
@@ -106,6 +151,12 @@ impl Shape {
             Self::Action => ACTION_KEYS,
             Self::Item => ITEM_KEYS,
             Self::Event => EVENT_KEYS,
+            Self::Status => STATUS_KEYS,
+            Self::ActionScaling => ACTION_SCALING_KEYS,
+            Self::EventScaling => EVENT_SCALING_KEYS,
+            Self::Feed => FEED_KEYS,
+            Self::Card => CARD_KEYS,
+            Self::WeightModifier => WEIGHT_MODIFIER_KEYS,
             Self::Condition => CONDITION_KEYS,
             Self::Termination => TERMINATION_KEYS,
             Self::Reward => REWARD_KEYS,
@@ -121,14 +172,20 @@ impl Shape {
             (Self::Root, "actions") => Self::Action,
             (Self::Root, "items") => Self::Item,
             (Self::Root, "events") => Self::Event,
+            (Self::Root, "statuses") => Self::Status,
+            (Self::Root, "feed") => Self::Feed,
+            (Self::Root, "cards") => Self::Card,
+            (Self::Status, "action_scaling") => Self::ActionScaling,
+            (Self::Status, "event_scaling") => Self::EventScaling,
+            (Self::Card, "weight_modifiers") => Self::WeightModifier,
             (Self::Root, "termination") => Self::Termination,
             (Self::Root, "reward") => Self::Reward,
-            (Self::Root, "per_step_effects")
+            (Self::Root | Self::Status, "per_step_effects")
             | (Self::Action | Self::Event, "effects")
             | (Self::Item, "price" | "passive_effects")
             | (Self::Reward, "stat_weights") => Self::StatMap,
             (Self::Action, "requires")
-            | (Self::Event, "conditions")
+            | (Self::Event | Self::Card | Self::WeightModifier, "conditions")
             | (Self::Termination, "failure" | "victory") => Self::Condition,
             _ => Self::Scalar,
         }
@@ -255,6 +312,12 @@ mod tests {
         (Shape::Action, "/$defs/action/properties"),
         (Shape::Item, "/$defs/item/properties"),
         (Shape::Event, "/$defs/event/properties"),
+        (Shape::Status, "/$defs/status/properties"),
+        (Shape::ActionScaling, "/$defs/action_scaling/properties"),
+        (Shape::EventScaling, "/$defs/event_scaling/properties"),
+        (Shape::Feed, "/$defs/feed/properties"),
+        (Shape::Card, "/$defs/card/properties"),
+        (Shape::WeightModifier, "/$defs/weight_modifier/properties"),
         (Shape::Condition, "/$defs/condition/properties"),
         (Shape::Termination, "/$defs/termination/properties"),
         (Shape::Reward, "/$defs/reward/properties"),

@@ -1,0 +1,145 @@
+{
+  "schema_version": "2",
+  "id": "full",
+  "name": "The harbour noticeboard",
+  "description": "Read the notices pinned at the harbour, keep your good name, and save enough to buy a boat.",
+  "locale": "en",
+  "max_steps": 60,
+  "stats": [
+    { "id": "reputation", "label": "Reputation", "min": 0, "max": 100, "initial": 50 },
+    { "id": "coins", "label": "Coins", "min": 0, "max": 500, "initial": 20 },
+    { "id": "gossip_appetite", "label": "Taste for gossip", "min": 0, "max": 20, "initial": 0, "observable": false }
+  ],
+  "per_step_effects": { "coins": -1 },
+  "tags": ["harbour", "gossip"],
+  "statuses": [
+    {
+      "id": "rumour_mill",
+      "label": "Rumour mill",
+      "description": "The whole quay is talking about you.",
+      "duration": 3,
+      "observable": true,
+      "per_step_effects": { "reputation": -1 },
+      "action_scaling": [
+        { "tags": ["gossip"], "stats": ["reputation"], "percent": 200, "applies_to": "negative" }
+      ],
+      "event_scaling": [
+        { "events": ["town_crier"], "percent": 150 }
+      ]
+    },
+    {
+      "id": "harbour_master_favour",
+      "label": "Harbour master's favour",
+      "observable": false,
+      "action_scaling": [
+        { "tags": ["harbour"], "stats": ["coins"], "percent": 150, "applies_to": "positive" }
+      ]
+    }
+  ],
+  "feed": { "size": 2 },
+  "cards": [
+    {
+      "id": "lost_cat_notice",
+      "label": "Lost cat",
+      "text": "Grey tabby, answers to Biscuit. Last seen near the fish market.",
+      "weight": 10
+    },
+    {
+      "id": "scandal_notice",
+      "label": "Anonymous note",
+      "text": "Ask the ferryman where the night's takings went.",
+      "weight": 2,
+      "conditions": [ { "stat": "reputation", "op": ">", "value": 10 } ],
+      "weight_modifiers": [
+        { "conditions": [ { "stat": "gossip_appetite", "op": ">=", "value": 5 } ], "add": 8 }
+      ]
+    },
+    {
+      "id": "job_notice",
+      "label": "Hands wanted",
+      "text": "Two strong arms needed to unload the morning boat.",
+      "weight": 5,
+      "weight_modifiers": [
+        { "conditions": [ { "status": "rumour_mill", "op": ">", "value": 0 } ], "add": -3 }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "help_find_cat",
+      "label": "Search for the cat",
+      "card": "lost_cat_notice",
+      "tags": ["harbour"],
+      "effects": { "reputation": 3 }
+    },
+    { "id": "skip_cat", "label": "Read on", "card": "lost_cat_notice" },
+    {
+      "id": "spread_scandal",
+      "label": "Repeat it at the tavern",
+      "card": "scandal_notice",
+      "tags": ["gossip"],
+      "effects": { "reputation": -2, "gossip_appetite": 2 },
+      "apply_statuses": ["rumour_mill"]
+    },
+    {
+      "id": "tear_down_scandal",
+      "label": "Tear the note down",
+      "card": "scandal_notice",
+      "effects": { "gossip_appetite": -1 }
+    },
+    {
+      "id": "take_job",
+      "label": "Take the job",
+      "card": "job_notice",
+      "tags": ["harbour"],
+      "requires": [ { "stat": "reputation", "op": ">=", "value": 30 } ],
+      "effects": { "coins": 15 }
+    },
+    { "id": "skip_job", "label": "Read on", "card": "job_notice" },
+    {
+      "id": "apologise",
+      "label": "Apologise to the ferryman",
+      "description": "A round of drinks quiets the talk.",
+      "requires": [ { "status": "rumour_mill", "op": ">", "value": 0 } ],
+      "effects": { "coins": -5 },
+      "clear_statuses": ["rumour_mill"]
+    }
+  ],
+  "events": [
+    {
+      "id": "town_crier",
+      "label": "Town crier",
+      "text": "The town crier repeats the latest rumour to the whole square.",
+      "probability": 0.1,
+      "conditions": [ { "stat": "gossip_appetite", "op": ">", "value": 0 } ],
+      "effects": { "reputation": -3 }
+    },
+    {
+      "id": "harbour_master_visit",
+      "label": "The harbour master nods",
+      "text": "The harbour master remembers your name from now on.",
+      "probability": 0.05,
+      "conditions": [ { "stat": "reputation", "op": ">=", "value": 60 } ],
+      "apply_statuses": ["harbour_master_favour"]
+    },
+    {
+      "id": "new_harbour_master",
+      "label": "A new harbour master",
+      "probability": 0.02,
+      "conditions": [ { "status": "harbour_master_favour", "op": "==", "value": 1 } ],
+      "clear_statuses": ["harbour_master_favour"]
+    }
+  ],
+  "termination": {
+    "failure": [
+      { "stat": "reputation", "op": "<=", "value": 0 },
+      { "stat": "coins", "op": "<=", "value": 0 }
+    ],
+    "victory": [ { "stat": "coins", "op": ">=", "value": 300 } ]
+  },
+  "reward": {
+    "stat_weights": { "coins": 0.01, "reputation": 0.005 },
+    "victory_bonus": 10.0,
+    "failure_penalty": -10.0
+  }
+}
