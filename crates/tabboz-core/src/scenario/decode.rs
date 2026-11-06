@@ -788,3 +788,30 @@ fn out_of_range(path: &JsonPath, value: String, min: &str, max: &str) -> Scenari
         },
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{ACTION_FIELDS, EVENT_FIELDS, Fields, ROOT_FIELDS};
+
+    /// Every v1 field is accepted under v2, in the same relative order (the
+    /// unknown-field message lists them), and every field v2 adds is a
+    /// declared v2-only field.
+    #[test]
+    fn version_2_fields_extend_version_1() {
+        for (name, fields) in [
+            ("root", &ROOT_FIELDS),
+            ("action", &ACTION_FIELDS),
+            ("event", &EVENT_FIELDS),
+        ] {
+            let Fields { v1, v2, v2_only } = fields;
+            let common: Vec<&str> = v2.iter().copied().filter(|f| v1.contains(f)).collect();
+            assert_eq!(&common, v1, "{name}: v2 must keep every v1 field in order");
+            for field in v2.iter().filter(|f| !v1.contains(f)) {
+                assert!(v2_only.contains(field), "{name}: {field} is not v2-only");
+            }
+            for field in *v2_only {
+                assert!(!v1.contains(field), "{name}: {field} is also a v1 field");
+            }
+        }
+    }
+}
