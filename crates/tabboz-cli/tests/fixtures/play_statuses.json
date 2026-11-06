@@ -1,0 +1,25 @@
+{
+  "schema_version": "2",
+  "id": "play_statuses",
+  "name": "Play statuses",
+  "locale": "en",
+  "max_steps": 2,
+  "stats": [{ "id": "energy", "label": "Energy", "min": 0, "max": 5, "initial": 3 }],
+  "statuses": [
+    { "id": "drowsy", "label": "Drowsy", "duration": 2 },
+    { "id": "secret", "label": "Secret", "duration": 2, "observable": false }
+  ],
+  "actions": [
+    { "id": "nap", "label": "Nap", "apply_statuses": ["drowsy", "secret"] },
+    {
+      "id": "jog",
+      "label": "Jog",
+      "requires": [{ "status": "drowsy", "op": "==", "value": 0 }]
+    },
+    {
+      "id": "dream",
+      "label": "Dream",
+      "requires": [{ "status": "secret", "op": "==", "value": 0 }]
+    }
+  ]
+}

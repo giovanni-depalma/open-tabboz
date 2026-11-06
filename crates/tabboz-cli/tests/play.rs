@@ -307,3 +307,22 @@ fn replay_rejects_records_that_do_not_fit_the_scenario() {
         );
     }
 }
+
+/// Status requirements are explained like stat ones, and a hidden status
+/// stays hidden.
+#[test]
+fn status_requirements_are_explained() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/play_statuses.json");
+    let path = path.to_str().expect("UTF-8 path");
+    let output = run(&["play", path, "--seed", "1"], "nap\njog\ndream\nnap\n");
+    let out = stdout(&output);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    assert!(
+        out.contains("Jog is not available: needs Drowsy status == 0"),
+        "{out}"
+    );
+    assert!(
+        out.contains("Dream is not available: a hidden requirement"),
+        "{out}"
+    );
+}
