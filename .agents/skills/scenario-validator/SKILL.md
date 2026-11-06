@@ -20,19 +20,21 @@ schema) unless the issue explicitly asks for an engine or schema change.
   If they disagree with the summary below, they win. Update this skill in the
   same PR that changes the format.
 
-## Scenario format summary (schema_version "1")
+## Scenario format summary (schema_version "1" and "2")
 
 Read `docs/scenario-format.md` before editing a scenario; this is only a
-reminder. `schemas/examples/full.json` shows every field.
+reminder. `schemas/examples/full.json` shows every version 1 field, and
+`schemas/examples/v2/full.json` every field added by version 2.
 
-- Top level: `schema_version` (`"1"`), `id` (equals the file stem), `name`,
+- Top level: `schema_version` (`"1"` or `"2"`), `id` (equals the file stem), `name`,
   optional `description`, `locale`, `max_steps` (required, `>= 1`), `stats`,
   optional `per_step_effects`, `actions`, optional `items`, `events`,
   `termination` (`failure` / `victory` lists), `reward` (`stat_weights`,
   `victory_bonus`, `failure_penalty`). Unknown fields are errors everywhere.
 - Stats: `id`, `label`, `min`, `max`, `initial`, optional `observable`
   (default `true`; hidden stats stay usable in conditions).
-- Conditions: exactly one of `stat` / `item` (owned count), `op` in
+- Conditions: exactly one of `stat` / `item` (owned count) / `status`
+  (v2: remaining steps, `1` for an active permanent status), `op` in
   `"<"`, `"<="`, `"=="`, `"!="`, `">="`, `">"`, and an integer `value`.
   `requires` and event `conditions` are AND; `termination` lists are OR.
 - Actions: `id`, `label`, optional `description`, `requires`, `effects`, and
@@ -42,15 +44,35 @@ reminder. `schemas/examples/full.json` shows every field.
   `passive_effects` (each delta applied once per step, multiplied by the owned count), `max_owned` (default 1),
   `observable` (default `true`).
 - Events: `id`, `label`, optional `text`, `probability` in `[0, 1]`, optional
-  `conditions`, non-empty `effects`.
+  `conditions`, non-empty `effects` (v2: at least one of non-empty
+  `effects`, `apply_statuses`, `clear_statuses`).
+- Version 2 only (rejected under `"1"`):
+  - top-level `tags` (ids actions may carry), `statuses`, `feed`
+    (`{ "size": n }`) and `cards`, the last two always together;
+  - action `tags`, `card` (a reaction, legal only while that card is in the
+    feed), `apply_statuses`, `clear_statuses`; event `apply_statuses`,
+    `clear_statuses`. No status in both lists of one source;
+  - statuses: `id`, `label`, optional `description`, `duration` (absent:
+    permanent), `observable`, `per_step_effects`, `action_scaling`
+    (`tags`, `stats`, `percent` in `0..=10000`, `applies_to`), and
+    `event_scaling` (`events`, `percent`). Changes take effect from the
+    next step;
+  - cards: `id`, `label`, optional `text`, `weight` in `0..=65535`,
+    `conditions`, `weight_modifiers` (`conditions`, `add`). Every card needs
+    a free reaction (no `requires`, no `acquires`), and one card must be
+    always eligible (no `conditions`, base weight plus its negative `add`s
+    `>= 1`).
 - All stat values, bounds, deltas, prices, and condition values are integers
   within `±(2^53-1)`. Only `probability` and the `reward` numbers are floats.
 
 The step order is normative (`docs/scenario-format.md`, "Step order"); in
-short: check legality → pay price → action `effects` → `per_step_effects` →
-item passives (declaration order) → events in declaration order (one PRNG
-draw each, always) → step counter + 1 → `failure` → `victory` → no legal
-action (failure) → `max_steps` truncation. Every stat is clamped to
+short: check legality → pay price → action `effects` (v2: scaled by the
+statuses active at the start of the step, then its status changes) →
+`per_step_effects` → item passives (declaration order) → (v2) status
+passives → events in declaration order (one PRNG draw each, always; v2:
+thresholds scaled) → (v2) status tick → step counter + 1 → (v2) deal the
+feed → `failure` → `victory` → no legal action (failure) → `max_steps`
+truncation. Every stat is clamped to
 `[min, max]` after each source. Reward is `Σ w·Δstat` in stat declaration
 order, plus the bonus or penalty on termination only.
 
@@ -79,10 +101,15 @@ Verify each item and record pass/fail in the report:
 - [ ] At least one stat or item is observable.
 - [ ] For every stat, `min < max` and `min <= initial <= max`.
 - [ ] Every event `probability` lies in `[0, 1]` and every event has a
-      non-empty `effects` object (both enforced by the schema).
+      non-empty `effects` object, or in v2 a non-empty `apply_statuses` or
+      `clear_statuses` (all enforced by the schema).
+- [ ] v2: every tag, status, card, and scaled event referenced is declared;
+      every card has a free reaction and at least one card is always
+      eligible.
 - [ ] No failure condition is already true in the initial state; no victory
       condition is already true in the initial state.
-- [ ] At least one action is legal in the initial state.
+- [ ] At least one action is legal in the initial state (without a feed;
+      with one, the two feed rules above replace this check).
 - [ ] Every action is legal in *some* reachable state (no dead actions).
 - [ ] At least one failure condition and one victory condition exist
       (`max_steps` is required, so episodes always end, but a scenario that
