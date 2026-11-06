@@ -344,6 +344,10 @@ pub struct ScenarioStatus {
     pub(crate) duration: Option<u64>,
     pub(crate) observable: bool,
     pub(crate) per_step_effects: Effects,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) action_scaling: Vec<ActionScaling>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) event_scaling: Vec<EventScaling>,
 }
 
 impl ScenarioStatus {
@@ -391,6 +395,133 @@ impl ScenarioStatus {
     #[must_use]
     pub fn per_step_effects(&self) -> &Effects {
         &self.per_step_effects
+    }
+
+    /// Returns the action scaling entries, in list order; empty when the
+    /// status scales no action.
+    #[must_use]
+    pub fn action_scaling(&self) -> &[ActionScaling] {
+        &self.action_scaling
+    }
+
+    /// Returns the event scaling entries, in list order; empty when the
+    /// status scales no event.
+    #[must_use]
+    pub fn event_scaling(&self) -> &[EventScaling] {
+        &self.event_scaling
+    }
+}
+
+/// The sign of the deltas an [`ActionScaling`] entry scales.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AppliesTo {
+    /// Only deltas `> 0`.
+    Positive,
+    /// Only deltas `< 0`.
+    Negative,
+    /// Every delta.
+    All,
+}
+
+impl AppliesTo {
+    /// Every value in the order the format lists them, with its JSON name.
+    pub(crate) const NAMES: &'static [&'static str] = &["positive", "negative", "all"];
+
+    pub(crate) fn parse(text: &str) -> Option<Self> {
+        match text {
+            "positive" => Some(Self::Positive),
+            "negative" => Some(Self::Negative),
+            "all" => Some(Self::All),
+            _ => None,
+        }
+    }
+
+    /// Returns whether a delta of this sign is scaled. A delta of `0` is
+    /// never positive or negative; scaling it under `All` leaves it `0`.
+    #[must_use]
+    pub fn selects(self, delta: i64) -> bool {
+        match self {
+            Self::Positive => delta > 0,
+            Self::Negative => delta < 0,
+            Self::All => true,
+        }
+    }
+}
+
+/// An entry of a status `action_scaling` list (format version 2): scales
+/// the deltas of matching actions on some stats (`docs/scenario-format.md`,
+/// *Action scaling*).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ActionScaling {
+    pub(crate) tags: Option<Vec<TagId>>,
+    pub(crate) stats: Vec<StatIndex>,
+    pub(crate) percent: u32,
+    pub(crate) applies_to: AppliesTo,
+}
+
+impl ActionScaling {
+    /// Returns the declared tags selecting the actions, distinct and
+    /// non-empty, or `None` when every action matches.
+    #[must_use]
+    pub fn tags(&self) -> Option<&[TagId]> {
+        self.tags.as_deref()
+    }
+
+    /// Returns the stats whose deltas are scaled, distinct, non-empty, and
+    /// in the order listed.
+    #[must_use]
+    pub fn stats(&self) -> &[StatIndex] {
+        &self.stats
+    }
+
+    /// Returns the scale factor in percent, in `0..=10000`.
+    #[must_use]
+    pub fn percent(&self) -> u32 {
+        self.percent
+    }
+
+    /// Returns the sign of the deltas the entry scales.
+    #[must_use]
+    pub fn applies_to(&self) -> AppliesTo {
+        self.applies_to
+    }
+
+    /// Returns whether the entry scales the delta of `action` on `stat`:
+    /// the action carries one of its tags (or it has none), `stat` is
+    /// listed, and the delta has the selected sign.
+    #[must_use]
+    pub fn matches(&self, action: &Action, stat: StatIndex, delta: i64) -> bool {
+        self.tags
+            .as_ref()
+            .is_none_or(|tags| tags.iter().any(|tag| action.tags.contains(tag)))
+            && self.stats.contains(&stat)
+            && self.applies_to.selects(delta)
+    }
+}
+
+/// An entry of a status `event_scaling` list (format version 2): scales
+/// the roll threshold of some events (`docs/scenario-format.md`, *Event
+/// scaling*).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct EventScaling {
+    pub(crate) events: Vec<usize>,
+    pub(crate) percent: u32,
+}
+
+impl EventScaling {
+    /// Returns the positions in [`Scenario::events`] of the scaled events,
+    /// distinct, non-empty, and in the order listed.
+    #[must_use]
+    pub fn events(&self) -> &[usize] {
+        &self.events
+    }
+
+    /// Returns the scale factor of the threshold in percent, in
+    /// `0..=10000`.
+    #[must_use]
+    pub fn percent(&self) -> u32 {
+        self.percent
     }
 }
 

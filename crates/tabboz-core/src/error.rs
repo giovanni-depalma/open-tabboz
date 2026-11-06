@@ -232,6 +232,35 @@ pub enum ScenarioErrorKind {
         /// Path of the first entry.
         first: JsonPath,
     },
+    /// An event reference does not name a declared event (spec rule 3).
+    UnknownEvent {
+        /// The unresolved id.
+        id: String,
+    },
+    /// A stat appears twice in an action scaling `stats` list (spec rule
+    /// 13). The path names the later entry.
+    DuplicateStat {
+        /// The repeated id.
+        id: String,
+        /// Path of the first entry.
+        first: JsonPath,
+    },
+    /// An event appears twice in an event scaling `events` list (spec rule
+    /// 13). The path names the later entry.
+    DuplicateEvent {
+        /// The repeated id.
+        id: String,
+        /// Path of the first entry.
+        first: JsonPath,
+    },
+    /// A string field has a value outside its fixed set, such as an
+    /// `applies_to` other than `"positive"`, `"negative"`, and `"all"`.
+    UnknownChoice {
+        /// The offending string.
+        found: String,
+        /// The accepted values.
+        expected: &'static [&'static str],
+    },
     /// A status is in both `apply_statuses` and `clear_statuses` of the
     /// same action or event (spec rule 14). The path names the
     /// `clear_statuses` entry.
@@ -324,6 +353,21 @@ impl fmt::Display for ScenarioErrorKind {
             Self::UnknownStatus { id } => write!(f, "unknown status {id:?}"),
             Self::DuplicateStatus { id, first } => {
                 write!(f, "duplicate status {id:?} (first listed at {first})")
+            }
+            Self::UnknownEvent { id } => write!(f, "unknown event {id:?}"),
+            Self::DuplicateStat { id, first } => {
+                write!(f, "duplicate stat {id:?} (first listed at {first})")
+            }
+            Self::DuplicateEvent { id, first } => {
+                write!(f, "duplicate event {id:?} (first listed at {first})")
+            }
+            Self::UnknownChoice { found, expected } => {
+                let names: Vec<String> = expected.iter().map(|name| format!("{name:?}")).collect();
+                write!(
+                    f,
+                    "unknown value {found:?} (expected one of: {})",
+                    names.join(", ")
+                )
             }
             Self::AppliedAndCleared { id } => {
                 write!(f, "status {id:?} is also in apply_statuses")

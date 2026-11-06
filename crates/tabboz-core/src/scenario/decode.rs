@@ -4,18 +4,24 @@
 //! ids (spec rule 2), stat bounds (spec rule 4), the version of each field
 //! (spec rule 11), event outcomes (spec rule 12), distinct tag and status
 //! lists (spec rule 13), and statuses never both applied and cleared by one
-//! source (spec rule 14), and resolves stat, item, tag, and status
+//! source (spec rule 14), and resolves stat, item, tag, status, and event
 //! references (spec rule 3), reporting the first violation with its JSON
 //! path. Fields are checked in a fixed order, so the reported
 //! error does not depend on JSON key order.
+//!
+//! Statuses are decoded before actions and events, which refer to them, so
+//! the events of a status `event_scaling` are resolved after the events are
+//! decoded: an unknown event there is reported after every other problem of
+//! the statuses, actions, and events.
 
 use std::collections::BTreeMap;
 
 use super::json::{Json, MAX_INT};
 use super::model::{
-    Action, ActionId, Condition, EventId, Item, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward,
-    Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex,
-    Subject, TagId, Termination, item_index, stat_index, status_index,
+    Action, ActionId, ActionScaling, AppliesTo, Condition, EventId, EventScaling, Item, ItemId,
+    ItemIndex, Lookup, Op, RandomEvent, Reward, Scenario, ScenarioId, ScenarioStatus, Stat, StatId,
+    StatIndex, StatMap, StatusId, StatusIndex, Subject, TagId, Termination, item_index, stat_index,
+    status_index,
 };
 use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
 use crate::rng::Threshold;
@@ -147,7 +153,13 @@ const STATUS_FIELDS: &[&str] = &[
     "duration",
     "observable",
     "per_step_effects",
+    "action_scaling",
+    "event_scaling",
 ];
+const ACTION_SCALING_FIELDS: &[&str] = &["tags", "stats", "percent", "applies_to"];
+const EVENT_SCALING_FIELDS: &[&str] = &["events", "percent"];
+/// Largest *percent* (spec rule 15 and the `percent` schema type).
+const MAX_PERCENT: u32 = 10_000;
 const CONDITION_FIELDS: &[&str] = &["stat", "item", "status", "op", "value"];
 const TERMINATION_FIELDS: &[&str] = &["failure", "victory"];
 const REWARD_FIELDS: &[&str] = &["stat_weights", "victory_bonus", "failure_penalty"];
@@ -187,9 +199,14 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
             array(v, p, |i, v, p| decode_tag(i, v, p, &mut lookup.tags))
         })?
         .unwrap_or_default();
-    let statuses = obj
+    let mut unresolved_event_scaling = Vec::new();
+    let mut statuses = obj
         .optional_with("statuses", |v, p| {
-            array(v, p, |i, v, p| decode_status(i, v, p, &mut lookup))
+            array(v, p, |i, v, p| {
+                let (declared, unresolved) = decode_status(i, v, p, &mut lookup)?;
+                unresolved_event_scaling.push(unresolved);
+                Ok(declared)
+            })
         })?
         .unwrap_or_default();
     let items = obj
@@ -205,6 +222,12 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
             array(v, p, |i, v, p| decode_event(version, i, v, p, &mut lookup))
         })?
         .unwrap_or_default();
+    for (status, unresolved) in statuses.iter_mut().zip(unresolved_event_scaling) {
+        status.event_scaling = unresolved
+            .into_iter()
+            .map(|entry| entry.resolve(&lookup))
+            .collect::<Result<_>>()?;
+    }
     let termination = obj
         .optional_with("termination", |v, p| decode_termination(v, p, &lookup))?
         .unwrap_or_default();
@@ -296,34 +319,161 @@ fn decode_tag(
 /// Decodes an action's `tags`: declared (spec rule 3) and distinct (spec
 /// rule 13), in the order listed.
 fn tag_list(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Vec<TagId>> {
+    distinct_ids(
+        value,
+        path,
+        |id, p| {
+            if lookup.tags.contains_key(&id) {
+                Ok(TagId::new(id))
+            } else {
+                Err(fail(p, Kind::UnknownTag { id }))
+            }
+        },
+        |id, first| Kind::DuplicateTag { id, first },
+    )
+}
+
+/// Decodes a list of ids, each resolved by `resolve` (which reports an
+/// unknown id), then rejects the first id listed twice with the error
+/// built by `duplicate` (spec rule 13). The result is in the order listed.
+fn distinct_ids<T>(
+    value: &Json,
+    path: &JsonPath,
+    mut resolve: impl FnMut(String, &JsonPath) -> Result<T>,
+    duplicate: impl Fn(String, JsonPath) -> Kind,
+) -> Result<Vec<T>> {
     let mut first_listed = BTreeMap::new();
     array(value, path, |i, v, p| {
         let id = id_value(v, p)?;
-        if !lookup.tags.contains_key(&id) {
-            return Err(fail(p, Kind::UnknownTag { id }));
-        }
+        let resolved = resolve(id.clone(), p)?;
         if let Some(&first) = first_listed.get(&id) {
-            return Err(fail(
-                p,
-                Kind::DuplicateTag {
-                    id,
-                    first: path.index(first),
-                },
-            ));
+            return Err(fail(p, duplicate(id, path.index(first))));
         }
-        first_listed.insert(id.clone(), i);
-        Ok(TagId::new(id))
+        first_listed.insert(id, i);
+        Ok(resolved)
     })
 }
 
-/// Decodes a declared status (spec rule 2). Its `per_step_effects` may
-/// only name stats, which are decoded first.
+/// [`distinct_ids`] for a list that must not be empty (the scaling lists
+/// of spec rule 13).
+fn non_empty_distinct_ids<T>(
+    value: &Json,
+    path: &JsonPath,
+    resolve: impl FnMut(String, &JsonPath) -> Result<T>,
+    duplicate: impl Fn(String, JsonPath) -> Kind,
+) -> Result<Vec<T>> {
+    let ids = distinct_ids(value, path, resolve, duplicate)?;
+    if ids.is_empty() {
+        return Err(fail(path, Kind::EmptyArray));
+    }
+    Ok(ids)
+}
+
+/// Decodes an action scaling entry: declared and distinct `tags` and
+/// `stats` (spec rules 3 and 13), a *percent*, and `applies_to`.
+fn decode_action_scaling(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<ActionScaling> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(ACTION_SCALING_FIELDS)?;
+    let tags = obj.optional_with("tags", |v, p| {
+        non_empty_distinct_ids(
+            v,
+            p,
+            |id, p| {
+                if lookup.tags.contains_key(&id) {
+                    Ok(TagId::new(id))
+                } else {
+                    Err(fail(p, Kind::UnknownTag { id }))
+                }
+            },
+            |id, first| Kind::DuplicateTag { id, first },
+        )
+    })?;
+    let stats = obj.required_with("stats", |v, p| {
+        non_empty_distinct_ids(
+            v,
+            p,
+            |id, p| resolve_stat(&id, p, lookup),
+            |id, first| Kind::DuplicateStat { id, first },
+        )
+    })?;
+    let percent = obj.required_with("percent", percent)?;
+    let applies_to = obj
+        .optional_with("applies_to", |v, p| {
+            let text = string(v, p)?;
+            AppliesTo::parse(text).ok_or_else(|| {
+                fail(
+                    p,
+                    Kind::UnknownChoice {
+                        found: text.to_owned(),
+                        expected: AppliesTo::NAMES,
+                    },
+                )
+            })
+        })?
+        .unwrap_or(AppliesTo::All);
+    Ok(ActionScaling {
+        tags,
+        stats,
+        percent,
+        applies_to,
+    })
+}
+
+/// An event scaling entry whose `events` are checked to be distinct and
+/// non-empty but not yet resolved, because events are decoded after the
+/// statuses.
+struct UnresolvedEventScaling {
+    events: Vec<(String, JsonPath)>,
+    percent: u32,
+}
+
+impl UnresolvedEventScaling {
+    /// Resolves the events against the declared ones (spec rule 3).
+    fn resolve(self, lookup: &Lookup) -> Result<EventScaling> {
+        let events = self
+            .events
+            .into_iter()
+            .map(|(id, path)| {
+                lookup
+                    .events
+                    .get(&id)
+                    .copied()
+                    .ok_or_else(|| fail(&path, Kind::UnknownEvent { id }))
+            })
+            .collect::<Result<_>>()?;
+        Ok(EventScaling {
+            events,
+            percent: self.percent,
+        })
+    }
+}
+
+/// Decodes an event scaling entry, leaving its events to resolve.
+fn decode_event_scaling(value: &Json, path: &JsonPath) -> Result<UnresolvedEventScaling> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(EVENT_SCALING_FIELDS)?;
+    let events = obj.required_with("events", |v, p| {
+        non_empty_distinct_ids(
+            v,
+            p,
+            |id, p| Ok((id, p.clone())),
+            |id, first| Kind::DuplicateEvent { id, first },
+        )
+    })?;
+    let percent = obj.required_with("percent", percent)?;
+    Ok(UnresolvedEventScaling { events, percent })
+}
+
+/// Decodes a declared status (spec rule 2). Its `per_step_effects` and
+/// `action_scaling` may only name stats and tags, which are decoded first;
+/// its `event_scaling` is returned unresolved, and the returned status has
+/// none until it is resolved.
 fn decode_status(
     index: usize,
     value: &Json,
     path: &JsonPath,
     lookup: &mut Lookup,
-) -> Result<ScenarioStatus> {
+) -> Result<(ScenarioStatus, Vec<UnresolvedEventScaling>)> {
     let obj = Obj::new(value, path.clone())?;
     obj.deny_unknown(STATUS_FIELDS)?;
     let id = obj.required_with("id", id_value)?;
@@ -335,8 +485,19 @@ fn decode_status(
         per_step_effects: obj
             .optional_with("per_step_effects", |v, p| stat_map(v, p, lookup, int))?
             .unwrap_or_default(),
+        action_scaling: obj
+            .optional_with("action_scaling", |v, p| {
+                array(v, p, |_, v, p| decode_action_scaling(v, p, lookup))
+            })?
+            .unwrap_or_default(),
+        event_scaling: Vec::new(),
         id: StatusId::new(id.clone()),
     };
+    let unresolved = obj
+        .optional_with("event_scaling", |v, p| {
+            array(v, p, |_, v, p| decode_event_scaling(v, p))
+        })?
+        .unwrap_or_default();
     register(
         &mut lookup.statuses,
         id,
@@ -345,7 +506,7 @@ fn decode_status(
         "statuses",
         StatusIndex::get,
     )?;
-    Ok(status)
+    Ok((status, unresolved))
 }
 
 /// Decodes an `apply_statuses` or `clear_statuses` list: declared (spec
@@ -355,24 +516,15 @@ fn status_list(
     path: &JsonPath,
     lookup: &Lookup,
 ) -> Result<Vec<(StatusIndex, String)>> {
-    let mut first_listed = BTreeMap::new();
-    array(value, path, |i, v, p| {
-        let id = id_value(v, p)?;
-        let Some(&status) = lookup.statuses.get(&id) else {
-            return Err(fail(p, Kind::UnknownStatus { id }));
-        };
-        if let Some(&first) = first_listed.get(&id) {
-            return Err(fail(
-                p,
-                Kind::DuplicateStatus {
-                    id,
-                    first: path.index(first),
-                },
-            ));
-        }
-        first_listed.insert(id.clone(), i);
-        Ok((status, id))
-    })
+    distinct_ids(
+        value,
+        path,
+        |id, p| match lookup.statuses.get(&id) {
+            Some(&status) => Ok((status, id)),
+            None => Err(fail(p, Kind::UnknownStatus { id })),
+        },
+        |id, first| Kind::DuplicateStatus { id, first },
+    )
 }
 
 /// Decodes the `apply_statuses` and `clear_statuses` of an action or an
@@ -854,6 +1006,15 @@ fn positive_int(value: &Json, path: &JsonPath) -> Result<u64> {
         .ok()
         .filter(|&u| u >= 1)
         .ok_or_else(|| out_of_range(path, i.to_string(), "1", &MAX_INT.to_string()))
+}
+
+/// A format *percent*: an integer in `0..=10000`.
+fn percent(value: &Json, path: &JsonPath) -> Result<u32> {
+    let i = int(value, path)?;
+    u32::try_from(i)
+        .ok()
+        .filter(|&p| p <= MAX_PERCENT)
+        .ok_or_else(|| out_of_range(path, i.to_string(), "0", &MAX_PERCENT.to_string()))
 }
 
 fn positive_int_i64(value: &Json, path: &JsonPath) -> Result<i64> {

@@ -3,8 +3,10 @@
 
 use serde::{Serialize, Serializer};
 
+use crate::rng::Threshold;
 use crate::scenario::{
-    EventId, ItemIndex, ScenarioStatus, Stat, StatIndex, StatMap, StatusId, StatusIndex,
+    Action, Effects, EventId, ItemIndex, MAX_INT, ScenarioStatus, Stat, StatIndex, StatMap,
+    StatusId, StatusIndex,
 };
 
 /// How a terminated episode ended (*Step order* steps 10-12 in
@@ -259,23 +261,34 @@ enum LastChange {
     Clear,
 }
 
-/// The status changes made during one step (*Status values* and
-/// *Activation timing* in the format spec): for each status, its last
-/// change in step order and whether some clear took it from `> 0` to `0`.
-/// They decide the tick and the `applied` and `cleared` lists.
+/// The status bookkeeping of one step (*Status values* and *Activation
+/// timing* in the format spec): the active set recorded at step 2 and, for
+/// each status, its last change in step order and whether some clear took
+/// it from `> 0` to `0`. The active set decides every status effect of the
+/// step; the changes decide the tick and the `applied` and `cleared` lists.
 #[derive(Debug)]
 pub(crate) struct StatusChanges {
+    active: Vec<bool>,
     last: Vec<Option<LastChange>>,
     emptied_by_clear: Vec<bool>,
 }
 
 impl StatusChanges {
-    /// No change yet, for `count` declared statuses.
-    pub(crate) fn new(count: usize) -> Self {
+    /// Records the active set from the status `values` at the start of the
+    /// step (step 2), with no change yet.
+    pub(crate) fn new(values: &[u64]) -> Self {
+        let count = values.len();
         Self {
+            active: values.iter().map(|&value| value > 0).collect(),
             last: vec![None; count],
             emptied_by_clear: vec![false; count],
         }
+    }
+
+    /// Returns, for each declared status, whether it is in the active set
+    /// of the step.
+    pub(crate) fn active(&self) -> &[bool] {
+        &self.active
     }
 
     /// Applies the status changes of one source: every status of `apply`
@@ -342,6 +355,80 @@ impl StatusChanges {
             .map(crate::scenario::status_index)
             .collect()
     }
+}
+
+/// Scales a delta by `percent`: `trunc(delta * percent / 100)`, clamped to
+/// `±(2^53-1)` (*Action scaling* in `docs/scenario-format.md`).
+///
+/// The product is exact in `i128` (`|delta| <= 2^53-1` and
+/// `percent < 2^32`) and Rust's integer division truncates toward zero. The
+/// result is within `±(2^53-1)`, so it fits in an `i64`.
+pub(crate) fn scale_delta(delta: i64, percent: u32) -> i64 {
+    let scaled = i128::from(delta) * i128::from(percent) / 100;
+    let clamped = scaled.clamp(-i128::from(MAX_INT), i128::from(MAX_INT));
+    // The clamp keeps the value within `±(2^53-1)`, so the conversion
+    // cannot fail; the fallback keeps it panic-free.
+    i64::try_from(clamped).unwrap_or(0)
+}
+
+/// Returns the statuses of the active set, in declaration order.
+fn active_statuses<'a>(
+    declared: &'a [ScenarioStatus],
+    active: &'a [bool],
+) -> impl Iterator<Item = &'a ScenarioStatus> {
+    declared
+        .iter()
+        .zip(active)
+        .filter_map(|(status, &on)| on.then_some(status))
+}
+
+/// Returns the effects of `action` with every delta scaled by the active
+/// set (*Step order* step 4): for each active status in declaration order,
+/// each of its `action_scaling` entries in list order that matches the
+/// action, the stat, and the current sign of the delta scales it.
+pub(crate) fn scaled_action_effects(
+    declared: &[ScenarioStatus],
+    active: &[bool],
+    action: &Action,
+) -> Effects {
+    let entries = action
+        .effects()
+        .entries()
+        .iter()
+        .map(|&(stat, delta)| {
+            let mut delta = delta;
+            for status in active_statuses(declared, active) {
+                for entry in status.action_scaling() {
+                    if entry.matches(action, stat, delta) {
+                        delta = scale_delta(delta, entry.percent());
+                    }
+                }
+            }
+            (stat, delta)
+        })
+        .collect();
+    StatMap::from_entries(entries)
+}
+
+/// Returns the threshold of the event at `event` scaled by the active set
+/// (*Step order* step 7): for each active status in declaration order,
+/// each of its `event_scaling` entries in list order that lists the event
+/// scales it.
+pub(crate) fn scaled_threshold(
+    declared: &[ScenarioStatus],
+    active: &[bool],
+    event: usize,
+    threshold: Threshold,
+) -> Threshold {
+    let mut threshold = threshold;
+    for status in active_statuses(declared, active) {
+        for entry in status.event_scaling() {
+            if entry.events().contains(&event) {
+                threshold = threshold.scaled(entry.percent());
+            }
+        }
+    }
+    threshold
 }
 
 /// Applies `effects`, each delta multiplied by `scale`, to `values`,
@@ -1598,6 +1685,299 @@ mod tests {
                 let result = resumed.step(a).expect("legal");
                 assert_eq!((result, resumed.state().clone()), expected[split + offset]);
             }
+        }
+    }
+
+    /// Version 2 scaling: stats `s` and `t`, tags `work` and `play`, and
+    /// three statuses.
+    ///
+    /// - `slow` (2 steps): `u` +1 per step, `work` actions on `s` at 50%,
+    ///   and the event `tick` at 0%.
+    /// - `double` (permanent): negative deltas on `s` and `t` at 200%.
+    /// - `half` (permanent): every action on `s` at 50%.
+    ///
+    /// `tick` (probability 1) adds 1 to `t`; the scenario adds 1 to `s`
+    /// per step, and the item `gadget` (price 4 `t`) adds 3 to `s`.
+    fn scaling_fixture() -> Value {
+        json!({
+            "schema_version": "2", "id": "scaling", "name": "Scaling", "locale": "en",
+            "max_steps": 50,
+            "stats": [
+                { "id": "s", "label": "S", "min": -1_000_000, "max": 1_000_000, "initial": 0 },
+                { "id": "t", "label": "T", "min": -1_000_000, "max": 1_000_000, "initial": 0 },
+                { "id": "u", "label": "U", "min": -1_000_000, "max": 1_000_000, "initial": 0 }
+            ],
+            "per_step_effects": { "s": 1 },
+            "tags": ["work", "play"],
+            "statuses": [
+                { "id": "slow", "label": "Slow", "duration": 2,
+                  "per_step_effects": { "u": 1 },
+                  "action_scaling": [ { "tags": ["work"], "stats": ["s"], "percent": 50 } ],
+                  "event_scaling": [ { "events": ["tick"], "percent": 0 } ] },
+                { "id": "double", "label": "Double",
+                  "action_scaling": [ { "stats": ["s", "t"], "percent": 200,
+                                        "applies_to": "negative" } ] },
+                { "id": "half", "label": "Half",
+                  "action_scaling": [ { "stats": ["s"], "percent": 50 } ] }
+            ],
+            "actions": [
+                { "id": "rest", "label": "Rest" },
+                { "id": "work", "label": "Work", "tags": ["work"],
+                  "effects": { "s": 10, "t": -10 } },
+                { "id": "play", "label": "Play", "tags": ["play"], "effects": { "s": 10 } },
+                { "id": "both", "label": "Both", "tags": ["play", "work"],
+                  "effects": { "s": 10 } },
+                { "id": "lose", "label": "Lose", "effects": { "s": -5, "t": 5 } },
+                { "id": "start_slow", "label": "Slow", "tags": ["work"],
+                  "effects": { "s": 10 }, "apply_statuses": ["slow"] },
+                { "id": "start_double", "label": "Double", "apply_statuses": ["double"] },
+                { "id": "start_half", "label": "Half", "apply_statuses": ["half"] },
+                { "id": "buy", "label": "Buy", "acquires": "gadget" }
+            ],
+            "items": [
+                { "id": "gadget", "label": "Gadget", "price": { "t": 4 },
+                  "passive_effects": { "s": 3 } }
+            ],
+            "events": [
+                { "id": "tick", "label": "Tick", "probability": 1.0, "effects": { "t": 1 } }
+            ]
+        })
+    }
+
+    const WORK: usize = 1;
+    const PLAY: usize = 2;
+    const BOTH: usize = 3;
+    const LOSE: usize = 4;
+    const START_SLOW: usize = 5;
+    const START_DOUBLE: usize = 6;
+    const START_HALF: usize = 7;
+    const BUY: usize = 8;
+
+    /// Takes `action` and returns its recorded deltas as `(stat, delta)`
+    /// for each source kind: action, price, per-step, item passive, status
+    /// passive, event.
+    fn deltas_by_source(e: &mut SimulationEngine, action: usize) -> [Vec<(usize, i64)>; 6] {
+        let result = e.step(action).expect("legal");
+        let mut by_source: [Vec<(usize, i64)>; 6] = Default::default();
+        for change in result.changes() {
+            let kind = match change.source {
+                ChangeSource::Action => 0,
+                ChangeSource::Price { .. } => 1,
+                ChangeSource::PerStep => 2,
+                ChangeSource::Passive { .. } => 3,
+                ChangeSource::StatusPassive { .. } => 4,
+                ChangeSource::Event { .. } => 5,
+            };
+            by_source[kind].push((change.stat.get(), change.delta));
+        }
+        by_source
+    }
+
+    /// Takes `action` and returns only the deltas of its own effects.
+    fn action_deltas(e: &mut SimulationEngine, action: usize) -> Vec<(usize, i64)> {
+        let [action_deltas, ..] = deltas_by_source(e, action);
+        action_deltas
+    }
+
+    #[test]
+    fn scale_delta_follows_the_spec_examples() {
+        use super::scale_delta;
+        // -5 at 200% then 50% (both negative-only in the spec example).
+        assert_eq!(scale_delta(-5, 200), -10);
+        assert_eq!(scale_delta(-10, 50), -5);
+        // Truncation toward zero.
+        assert_eq!(scale_delta(5, 50), 2);
+        assert_eq!(scale_delta(-5, 50), -2);
+        // 10^14 at 10000% clamps to 2^53-1, then 1% truncates.
+        let big = scale_delta(100_000_000_000_000, 10_000);
+        assert_eq!(big, LIMIT);
+        assert_eq!(scale_delta(big, 1), 90_071_992_547_409);
+        assert_eq!(scale_delta(-LIMIT, 10_000), -LIMIT);
+        // 0% and 10000%.
+        assert_eq!(scale_delta(7, 0), 0);
+        assert_eq!(scale_delta(-7, 0), 0);
+        assert_eq!(scale_delta(7, 10_000), 700);
+        assert_eq!(scale_delta(0, 10_000), 0);
+    }
+
+    #[test]
+    fn threshold_scaling_follows_the_spec_example_in_both_orders() {
+        use crate::Threshold;
+        // Two permanent statuses scaling the same event, active together;
+        // swapping their declaration order swaps the links.
+        let document = |first: u32, second: u32| {
+            json!({
+                "schema_version": "2", "id": "events", "name": "Events", "locale": "en",
+                "max_steps": 5,
+                "stats": [ { "id": "s", "label": "S", "min": 0, "max": 10, "initial": 0 } ],
+                "statuses": [
+                    { "id": "first", "label": "First",
+                      "event_scaling": [ { "events": ["roll"], "percent": first } ] },
+                    { "id": "second", "label": "Second",
+                      "event_scaling": [ { "events": ["roll"], "percent": second } ] }
+                ],
+                "actions": [ { "id": "rest", "label": "Rest" } ],
+                "events": [
+                    { "id": "roll", "label": "Roll", "probability": 0.75, "effects": { "s": 1 } }
+                ]
+            })
+        };
+        let scaled = |first, second, active: [bool; 2]| {
+            let scenario =
+                Scenario::from_json_str(&document(first, second).to_string()).expect("valid");
+            let threshold = scenario.events()[0].threshold();
+            assert_eq!(threshold.get(), 3_221_225_472);
+            super::scaled_threshold(scenario.statuses(), &active, 0, threshold).get()
+        };
+        // 200% then 50%: capped at 2^32 first, so the result is 0.5.
+        assert_eq!(scaled(200, 50, [true, true]), 2_147_483_648);
+        // 50% then 200%: back to 0.75.
+        assert_eq!(scaled(50, 200, [true, true]), 3_221_225_472);
+        // A single link is capped too; inactive statuses do nothing.
+        assert_eq!(scaled(200, 50, [true, false]), 4_294_967_296);
+        assert_eq!(scaled(200, 50, [false, false]), 3_221_225_472);
+        assert_eq!(scaled(0, 50, [true, true]), 0);
+        assert_eq!(Threshold::ALWAYS.scaled(10_000), Threshold::ALWAYS);
+        assert_eq!(Threshold::NEVER.scaled(10_000), Threshold::NEVER);
+    }
+
+    #[test]
+    fn status_scales_every_effect_kind_in_exactly_the_next_duration_steps() {
+        for duration in 1..=3_u64 {
+            let mut document = scaling_fixture();
+            document["statuses"][0]["duration"] = json!(duration);
+            let mut e = engine(&document);
+            e.step(0).expect("legal");
+            // Step k: applied, so no effect yet. Its own `work` effects are
+            // unscaled, it has no status passive, and the event fires.
+            let [action, _, _, _, status, event] = deltas_by_source(&mut e, START_SLOW);
+            assert_eq!(action, [(0, 10)], "duration {duration}: step k");
+            assert!(status.is_empty());
+            assert_eq!(event, [(1, 1)]);
+            for offset in 1..=duration {
+                let [action, _, _, _, status, event] = deltas_by_source(&mut e, WORK);
+                let step = format!("duration {duration}, step k + {offset}");
+                assert_eq!(action, [(0, 5), (1, -10)], "{step}: action scaled");
+                assert_eq!(status, [(2, 1)], "{step}: status passive");
+                assert!(event.is_empty(), "{step}: event scaled to 0%");
+            }
+            let [action, _, _, _, status, event] = deltas_by_source(&mut e, WORK);
+            assert_eq!(action, [(0, 10), (1, -10)], "duration {duration}: over");
+            assert!(status.is_empty());
+            assert_eq!(event, [(1, 1)]);
+        }
+    }
+
+    #[test]
+    fn action_scaling_matches_any_tag_and_absent_tags_match_every_action() {
+        let mut e = engine(&scaling_fixture());
+        e.step(START_SLOW).expect("legal");
+        // `slow` selects `work`: any of the action's tags is enough, and an
+        // action without tags never matches a tag list.
+        assert_eq!(action_deltas(&mut e, WORK), [(0, 5), (1, -10)]);
+        assert_eq!(action_deltas(&mut e, BOTH), [(0, 5)]);
+        e.step(START_SLOW).expect("legal");
+        assert_eq!(action_deltas(&mut e, PLAY), [(0, 10)]);
+        assert_eq!(action_deltas(&mut e, LOSE), [(0, -5), (1, 5)]);
+
+        // `half` has no tags: every action matches, tagged or not.
+        let mut e = engine(&scaling_fixture());
+        e.step(START_HALF).expect("legal");
+        assert_eq!(action_deltas(&mut e, WORK), [(0, 5), (1, -10)]);
+        assert_eq!(action_deltas(&mut e, PLAY), [(0, 5)]);
+        assert_eq!(action_deltas(&mut e, BOTH), [(0, 5)]);
+        assert_eq!(action_deltas(&mut e, LOSE), [(0, -2), (1, 5)]);
+    }
+
+    #[test]
+    fn applies_to_selects_the_sign_of_the_delta() {
+        let mut e = engine(&scaling_fixture());
+        e.step(START_DOUBLE).expect("legal");
+        // `double` scales only negative deltas, on `s` and `t`.
+        assert_eq!(action_deltas(&mut e, WORK), [(0, 10), (1, -20)]);
+        assert_eq!(action_deltas(&mut e, LOSE), [(0, -10), (1, 5)]);
+        assert_eq!(action_deltas(&mut e, PLAY), [(0, 10)]);
+    }
+
+    #[test]
+    fn scaling_stacks_across_statuses_in_declaration_order() {
+        // Applied in the opposite order of declaration: the declaration
+        // order decides, so `double` (200%) comes before `half` (50%).
+        let mut e = engine(&scaling_fixture());
+        e.step(START_HALF).expect("legal");
+        e.step(START_DOUBLE).expect("legal");
+        // -5 at 200% then 50%, the spec example: -10 then -5.
+        assert_eq!(action_deltas(&mut e, LOSE), [(0, -5), (1, 5)]);
+        // 10 is positive: only `half` applies.
+        assert_eq!(action_deltas(&mut e, PLAY), [(0, 5)]);
+        e.step(START_SLOW).expect("legal");
+        // `double` skips 10 (positive), then `slow` and `half` both halve.
+        assert_eq!(action_deltas(&mut e, WORK), [(0, 2), (1, -20)]);
+
+        // Two entries of one status stack too, in list order: 5 at 50% is
+        // 2, then 300% gives 6 (not 7, from 7.5 truncated).
+        let mut document = scaling_fixture();
+        document["actions"][2]["effects"] = json!({ "s": 5 });
+        document["statuses"][2]["action_scaling"] = json!([
+            { "stats": ["s"], "percent": 50 },
+            { "stats": ["s"], "percent": 300 }
+        ]);
+        let mut e = engine(&document);
+        e.step(START_HALF).expect("legal");
+        assert_eq!(action_deltas(&mut e, PLAY), [(0, 6)]);
+    }
+
+    #[test]
+    fn scaling_never_touches_price_passives_or_event_effects() {
+        let mut document = scaling_fixture();
+        // `half` scales every source's stat `t` too, if it could.
+        document["statuses"][2]["action_scaling"] = json!([
+            { "stats": ["s", "t", "u"], "percent": 50 }
+        ]);
+        document["statuses"][2]["per_step_effects"] = json!({ "u": 4 });
+        let mut e = engine(&document);
+        e.step(START_HALF).expect("legal");
+        let [action, price, per_step, passive, status, event] = deltas_by_source(&mut e, BUY);
+        assert!(action.is_empty());
+        assert_eq!(price, [(1, -4)], "price is never scaled");
+        assert_eq!(per_step, [(0, 1)], "per_step_effects are never scaled");
+        assert_eq!(passive, [(0, 3)], "item passives are never scaled");
+        assert_eq!(status, [(2, 4)], "status passives are never scaled");
+        assert_eq!(event, [(1, 1)], "event effects are never scaled");
+    }
+
+    #[test]
+    fn scaled_delta_is_recorded_and_clamped_like_any_other() {
+        let mut document = scaling_fixture();
+        document["stats"][0]["max"] = json!(12);
+        document["actions"][2]["effects"] = json!({ "s": 3 });
+        document["statuses"][2]["action_scaling"] = json!([ { "stats": ["s"], "percent": 10000 } ]);
+        let mut e = engine(&document);
+        e.step(START_HALF).expect("legal");
+        let result = e.step(PLAY).expect("legal");
+        let change = &result.changes()[0];
+        assert_eq!(change.source, ChangeSource::Action);
+        assert_eq!((change.delta, change.after), (300, 12));
+    }
+
+    #[test]
+    fn event_scaling_keeps_one_draw_per_event() {
+        let mut document = scaling_fixture();
+        document["statuses"][0]["duration"] = json!(5);
+        document["statuses"][1]["event_scaling"] =
+            json!([ { "events": ["tick"], "percent": 10000 } ]);
+        document["events"] = json!([
+            { "id": "tick", "label": "Tick", "probability": 0.5, "effects": { "t": 1 } },
+            { "id": "other", "label": "Other", "probability": 0.0, "effects": { "t": 1 } }
+        ]);
+        let mut e = engine(&document);
+        e.reset(5);
+        let mut expected = crate::Rng::new(5);
+        for action in [START_SLOW, 0, START_DOUBLE, 0, 0, 0, 0, 0] {
+            e.step(action).expect("legal");
+            expected.next_u32();
+            expected.next_u32();
+            assert_eq!(e.state().rng(), &expected);
         }
     }
 }
