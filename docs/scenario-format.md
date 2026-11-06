@@ -845,7 +845,10 @@ the core does not use the schema):
 
 1. **Duplicate JSON keys** are invalid anywhere in the file.
 2. **Unique ids** within each of `stats`, `actions`, `items`, `events`, and
-   (v2) `tags`, `statuses`, and `cards`.
+   (v2) `tags`, `statuses`, and `cards`. The top-level `tags` list declares
+   tags, so a repeated tag there is a duplicate declaration
+   (`tags[2]: duplicate id "quiet" (first declared at tags[0])`), not a
+   rule 13 error.
 3. **References resolve:** every stat id in an `effects` object, `price`,
    `reward.stat_weights`, condition `stat`, or (v2) action scaling `stats`
    is a declared stat; every item id in `acquires` or a condition `item` is
@@ -876,9 +879,10 @@ the core does not use the schema):
 12. **Event outcome** (v2): under `"2"`, every event has at least one of a
     non-empty `effects` object, a non-empty `apply_statuses` list, and a
     non-empty `clear_statuses` list.
-13. **Distinct lists** (v2): no id appears twice in a top-level or action
-    `tags`, an `apply_statuses`, a `clear_statuses`, or an action or event
-    scaling `tags`, `stats`, or `events` list. The scaling lists are
+13. **Distinct lists** (v2): no id appears twice in an action `tags`, an
+    `apply_statuses`, a `clear_statuses`, or an action or event scaling
+    `tags`, `stats`, or `events` list (`actions[1].tags[2]: duplicate tag
+    "costly" (first listed at actions[1].tags[0])`). The scaling lists are
     non-empty.
 14. **Apply or clear** (v2): no status is in both `apply_statuses` and
     `clear_statuses` of the same action or event.
