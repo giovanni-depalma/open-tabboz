@@ -84,10 +84,15 @@ passives) with one mechanism.
   status ids), applied right after that source's `effects`. Applying a timed
   status sets its remaining steps to `duration` (re-applying refreshes it).
   Clearing sets it to `0`.
+- An event needs at least one of `effects`, `apply_statuses`, and
+  `clear_statuses`, instead of a non-empty `effects` as in v1. A "trend of
+  the day" event that only applies a status needs no dummy stat delta.
 - Conditions gain a third subject: `{"status": "<id>", "op": ..., "value": n}`
   compares the remaining steps, where `0` means inactive and a permanent
-  active status reads `1`.
-- While active, a status may carry:
+  active status reads `1`. Conditions always read the current value, which
+  includes changes made earlier in the same step.
+- While in the active set (see *Activation timing* below), a status may
+  carry:
   - `per_step_effects`: applied once per step, like an item passive;
   - `action_scaling`: a list of
     `{ "tags": [...], "stats": [...], "percent": p, "applies_to": "gains" | "losses" | "all" }`.
@@ -101,9 +106,27 @@ passives) with one mechanism.
     listed event is rolled, its threshold (`floor(probability * 2^32)`,
     computed at load time) becomes `min(2^32, floor(threshold * p / 100))`,
     an integer operation. The event still consumes exactly one draw.
-- Timed statuses tick once per step, at a fixed point after the events. A
-  status applied or refreshed during a step is not decremented by that step's
-  tick, so `duration: 3` means "affects the next 3 steps".
+
+**Activation timing.** Changes to statuses take effect from the **next
+step**, for every kind of effect:
+
+- At the start of each step the engine records the **active set**: the
+  statuses whose remaining steps are `> 0`. Action scaling, status
+  `per_step_effects`, and event scaling during the step use this set only.
+  A status applied during the step has no effect until the next step, and a
+  status cleared during the step keeps its effects until the end of that
+  step.
+- Timed statuses tick once, after the events. The tick decrements each timed
+  status that was in the active set and was not applied or refreshed during
+  the step. A status that reaches `0` is reported as expired. Permanent
+  statuses never tick.
+- So a status with `duration: n` applied during step `k` affects exactly the
+  steps `k + 1` to `k + n`: actions, status passives, and events alike.
+  Refreshing an active status during step `k` makes it last until step
+  `k + n`.
+
+The active set is derived from the state at the start of the step, so it
+needs no extra saved state.
 
 ### Feed and cards
 
@@ -131,8 +154,53 @@ passives) with one mechanism.
   status tick and before the termination checks, so the dead-end check sees
   the new feed). Reset draws from the PRNG only when the scenario declares a
   feed, so v1 scenarios still draw nothing at reset.
+- **No dead ends caused by the deal.** In v1 a running state with no legal
+  action ends the episode as a failure. With a feed, the deal alone could
+  cause this (every dealt card has only reactions whose `requires` fail),
+  which would be a defeat by bad luck. The loader prevents it with two
+  rules:
+  1. Every card has at least one **free reaction**: an action with that
+     `card`, no `requires`, and no `acquires`, so it is legal whenever the
+     card is in the feed ("scroll on", "ignore"). It can still have effects,
+     so ignoring a post can cost engagement.
+  2. At least one card is **always eligible**: it has no `conditions`, and
+     its base `weight` plus the sum of its negative `add` values is `>= 1`,
+     so the feed is never empty.
+
+  Together they guarantee that a scenario with a feed always has a legal
+  action while running, so the v1 dead-end check can only fire in scenarios
+  without a feed. They also replace the seed-dependent "playable start"
+  check for scenarios with a feed.
+- **Measuring constrained turns.** `tabboz balance` reports, per card, how
+  often it is dealt. It also reports the share of steps in which the only
+  legal actions are free reactions. A high share means the cards' other
+  reactions are too often out of reach, a balance problem even though no
+  episode ends because of it.
 - "The algorithm profiles you" is scenario content, not engine logic.
   Reactions raise hidden profile stats, and `weight_modifiers` read them.
+
+### Step order
+
+The v2 step order inserts three phases into the v1 order and extends four
+others (the exact text belongs in the v2 specification):
+
+1. **Check:** legality includes feed membership for reactions.
+2. **Snapshot:** stat values (for the reward) and the active set.
+3. **Price**, as in v1.
+4. **Action effects:** scaled by the active set, clamp; then the action's
+   `apply_statuses` and `clear_statuses`.
+5. **Per-step effects**, as in v1.
+6. **Item passives**, as in v1.
+7. **Status passives (new):** each status of the active set, in declaration
+   order, applies its `per_step_effects`, clamp.
+8. **Events:** each threshold scaled by the active set. A fired event
+   applies its `effects`, clamp, then its `apply_statuses` and
+   `clear_statuses`.
+9. **Status tick (new)**, as described above.
+10. **Advance** the step counter.
+11. **Deal (new):** when a feed is declared, deal a new feed.
+12. **Reward and termination**, as in v1 (reward, failure, victory, dead
+    end, truncation).
 
 ### Cross-component contracts
 
@@ -173,10 +241,14 @@ Negative:
   sampling). Trajectories stay deterministic, but a small scenario edit can
   shift every later draw. Balance reports must be rerun after any card
   change.
-- The loader's "playable start" rule (rule 7) depends on the seed when there
-  is a feed. The v2 specification must pick a conservative static rule (for
-  example: a static action is legal initially, or every card eligible
-  initially has a reaction that is legal initially).
+- Every card must have a free reaction, and one card must be always
+  eligible. This constrains authors: a post can never force a costly
+  choice by itself. A forced choice still uses the v1 pattern (a hidden
+  `pending` stat and static actions).
+- Status changes are delayed by one step. For example, an action that
+  applies a shadowban is not itself scaled by it, and a perk unlocked by an
+  event affects that event's probability only from the next step. Authors
+  who need an immediate effect put it in the source's own `effects`.
 - Adapters must render a feed and statuses. The web game must design for
   them, and the CLI's `play` output must show them.
 - Large action spaces (every reaction of every card is an action) are fine
@@ -195,6 +267,26 @@ Follow-up work (sub-issues of epic #81):
    then #88, a feed-based revision of `outrage_bubble`.
 
 ## Alternatives
+
+- **Statuses active from the step they are applied in.** This is closer to
+  "right away", but whether a status affects the current step would depend
+  on whether it was applied by the action or by an event, and on the order
+  of events. That is the off-by-one found in the review of PR #80 (a
+  3-step status scaling events for 4 steps). Rejected for the single "from
+  the next step" rule.
+- **Static fallback action instead of free reactions.** A static action
+  with no `requires` also prevents dead ends and allows posts with only
+  costly reactions. But a choice that is always available tends to become
+  the dominant one for RL agents, and it breaks the feed metaphor. Rejected
+  as a rule. Scenarios may still have static actions.
+- **Re-dealing when no reaction is legal.** It's invisible to the player,
+  but it adds a retry loop to the core (it needs a bound in case no card is
+  ever playable), and it makes the number of draws per step depend on
+  legality too. Rejected: the loader rules avoid the problem statically.
+- **Only measuring dead ends in `tabboz balance`.** No constraint on
+  authors, but defeats by bad luck stay possible and are found only after
+  the fact. Kept as a measurement (constrained turns), rejected as the only
+  safeguard.
 
 - **Stay on v1 and use patterns only.** Shadowbans and trends are possible
   with flag stats and one copy of each action per active modifier, but the
