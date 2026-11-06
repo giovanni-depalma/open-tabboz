@@ -94,7 +94,9 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   passive effects scaled by an owned count above one, victory, failure, a
   dead end, truncation, and (format v2) status passives and applied,
   cleared, and expired statuses, including a status applied and cleared in
-  the same step (`golden_set_covers_engine_features`);
+  the same step, action deltas scaled by one and by two active statuses,
+  and an event fired while an active status scaled its probability
+  (`golden_set_covers_engine_features`);
 - replays every trajectory of a version 1 fixture again with the fixture
   relabeled `"2"`, which must not change anything
   (`golden_trajectories_replay_relabeled_as_version_2`).
@@ -103,6 +105,11 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
 Its scenario declares statuses, so its states have a `statuses` field and
 its steps have `applied`, `cleared`, and `expired`; the version 1
 trajectories have none of them.
+
+`scaling_stacked.json` replays the version 2 fixture `golden_scaling.json`,
+whose statuses scale tagged actions (with `applies_to` and two statuses
+stacked in declaration order) and event thresholds (including the cap at
+probability `1`).
 
 The replay code is in `crates/tabboz-core/tests/support/golden.rs`. It
 embeds the files with `include_str!` and does no I/O, so other test targets

@@ -47,6 +47,7 @@ pub const GOLDEN: &[GoldenCase] = &[
     case!("market_gamble.json", "scenarios/golden_market.json"),
     case!("market_victory.json", "scenarios/golden_market.json"),
     case!("storm_failure.json", "scenarios/golden_storm.json"),
+    case!("scaling_stacked.json", "scenarios/golden_scaling.json"),
     case!("statuses_mixed.json", "scenarios/golden_statuses.json"),
     case!(
         "tabboz_1997_study_failure.json",
