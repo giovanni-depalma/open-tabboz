@@ -120,6 +120,48 @@ V2_FEATURES: dict[str, Callable[[Scenario], None]] = {
 }
 
 
+V1_ISOLATED: dict[str, Callable[[Scenario], None]] = {
+    "action_card": lambda s: s["actions"][0].update(card="notice"),
+    "action_apply_statuses": lambda s: s["actions"][0].update(apply_statuses=["dazed"]),
+    "action_clear_statuses": lambda s: s["actions"][0].update(clear_statuses=["dazed"]),
+    "event_apply_statuses": lambda s: s.update(
+        events=[
+            {
+                "id": "trip",
+                "label": "Trip",
+                "probability": 0.5,
+                "effects": {"energy": -1},
+                "apply_statuses": ["dazed"],
+            }
+        ]
+    ),
+    "event_clear_statuses": lambda s: s.update(
+        events=[
+            {
+                "id": "trip",
+                "label": "Trip",
+                "probability": 0.5,
+                "effects": {"energy": -1},
+                "clear_statuses": ["dazed"],
+            }
+        ]
+    ),
+    "cards_without_feed": lambda s: s.update(
+        cards=[{"id": "notice", "label": "Notice", "weight": 1}]
+    ),
+    "empty_tags": lambda s: s.update(tags=[]),
+}
+
+
+@pytest.mark.parametrize("feature", sorted(V1_ISOLATED))
+def test_single_v2_field_is_rejected_under_v1(feature: str, tmp_path: Path) -> None:
+    """Each v2 field is rejected under ``"1"`` on its own, with no other v2 field."""
+    scenario = minimal("1")
+    assert is_valid(scenario, tmp_path)
+    V1_ISOLATED[feature](scenario)
+    assert not is_valid(scenario, tmp_path)
+
+
 @pytest.mark.parametrize("feature", sorted(V2_FEATURES))
 def test_v2_feature_is_rejected_under_v1(feature: str, tmp_path: Path) -> None:
     """A v1 document using a v2 field is invalid."""

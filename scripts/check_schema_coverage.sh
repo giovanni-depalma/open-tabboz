@@ -50,7 +50,8 @@ while IFS= read -r name; do
         fail "property \"$name\" is not documented in a field table of docs/scenario-format.md"
     fi
     if ! grep -qxF -- "$name" <<<"$example_keys"; then
-        fail "property \"$name\" is missing from schemas/examples/full.json and schemas/examples/v2/full.json"
+        fail "property \"$name\" is missing from" \
+            "schemas/examples/full.json and schemas/examples/v2/full.json"
     fi
 done <<<"$properties"
 

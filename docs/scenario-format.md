@@ -225,9 +225,9 @@ An action is **legal** in a state when the episode has not ended, every
 
 Actions without `card` form the **static menu**; a feed does not affect them,
 so a scenario can mix reactions and fixed actions. A **free reaction** to a
-card is a reaction with no `requires` and no `acquires`: it is legal whenever
-its card is in the feed and the episode is running. It may still have
-effects and apply or clear statuses.
+card is a reaction with no `requires` (absent or `[]`) and no `acquires`: it
+is legal whenever its card is in the feed and the episode is running. It may
+still have effects and apply or clear statuses.
 
 ## Items
 
@@ -537,7 +537,8 @@ order is never used. Statuses and the feed never enter the reward directly.
   [Dealing](#dealing));
 - episode not ended.
 
-The episode **status** is one of `"running"`, `"victory"`, `"failure"`, or
+The episode **status** (the saved-state field `status`, not to be confused
+with the scenario's `statuses`) is one of `"running"`, `"victory"`, `"failure"`, or
 `"truncated"`; every status but `"running"` means the episode has ended.
 Resetting draws from the PRNG only to deal the feed, so a scenario without a
 feed draws nothing at reset. Either way, two resets with the same seed give
@@ -607,7 +608,7 @@ it (leaving the current state unchanged) when:
 2. `items` does not have one count per declared item;
 3. a stat value is outside its `[min, max]`;
 4. an owned count is greater than the item's `max_owned`;
-5. `step` is greater than `max_steps`.
+5. `step` is greater than `max_steps`;
 6. `status` is `"running"` and `step` equals `max_steps` (step 13 would
    never truncate it).
 7. `statuses` is present without declared statuses, absent with them, or
@@ -634,7 +635,10 @@ ids, each in status declaration order and with each id at most once:
 - `applied`: the statuses whose last change in the step was an apply
   (including refreshes);
 - `cleared`: the statuses whose last change in the step was a clear, and
-  that at least one clear in the step changed from `> 0` to `0`;
+  that at least one clear in the step changed from `> 0` to `0`. This
+  includes a status that was inactive at the start of the step, applied,
+  then cleared in the same step, even though it never entered the active
+  set;
 - `expired`: the statuses that reached `0` in the tick (step 7a).
 
 A status is in at most one of the three lists. The three fields are absent
@@ -870,7 +874,8 @@ the core does not use the schema):
     and every event has a non-empty `effects`. The error names the first
     such field (`statuses: requires schema_version "2"`).
 12. **Event outcome** (v2): under `"2"`, every event has at least one of a
-    non-empty `effects`, `apply_statuses`, and `clear_statuses`.
+    non-empty `effects` object, a non-empty `apply_statuses` list, and a
+    non-empty `clear_statuses` list.
 13. **Distinct lists** (v2): no id appears twice in a top-level or action
     `tags`, an `apply_statuses`, a `clear_statuses`, or an action or event
     scaling `tags`, `stats`, or `events` list. The scaling lists are
@@ -882,7 +887,8 @@ the core does not use the schema):
     every card `weight` is in `0..=65535`; every `percent` is in
     `0..=10000`; every weight modifier has at least one condition.
 16. **Free reactions** (v2): every card has at least one free reaction: an
-    action with that `card`, no `requires`, and no `acquires`.
+    action with that `card`, no `requires` (absent or `[]`), and no
+    `acquires`.
 17. **Always-eligible card** (v2): with a feed, at least one card has no
     `conditions` and a base `weight` plus the sum of its negative `add`
     values that is `>= 1`.
@@ -903,7 +909,8 @@ These decisions settle the open questions of version 1.
    `max_owned` (default `1`). Items cannot be sold or lost in version 1.
 2. **Item ownership.** Owned counts are part of the game state. Items have
    `observable` (default `true`); the Python env normalizes counts by
-   `max_owned`. A condition names exactly one of `stat` or `item`.
+   `max_owned`. A condition names exactly one of `stat` or `item` (v2 adds
+   `status`; see [Conditions and operators](#conditions-and-operators)).
 3. **Events.** No chaining and no exclusivity groups. Events are rolled
    independently in declaration order, each at most once per step;
    conditions see the effects of earlier events of the same step.
@@ -922,7 +929,8 @@ These decisions settle the open questions of version 1.
 8. **Clamping.** Clamp after each source, in this order: price → action
    effects → `per_step_effects` → each owned item's passives (declaration
    order) → each fired event. Passives of an item acquired this step apply in
-   the same step.
+   the same step. Version 2 adds status passives after the item passives;
+   see the [step order](#step-order-normative).
 9. **No legal action.** A non-terminal state with no legal action ends the
    episode as a failure (terminated, `failure_penalty` applied), checked
    after victory.
@@ -966,7 +974,12 @@ boundaries. The entries below settle the open points of the PR #80 review.
     link. One entry scales a given delta at most once, and several entries
     stack. Because truncation and the cap apply at every link, the order is
     part of the format. See [Action scaling](#action-scaling) and
-    [Event scaling](#event-scaling) for worked examples.
+    [Event scaling](#event-scaling) for worked examples. The clamp of each
+    scaled delta to `±(2^53-1)` refines ADR-0003, which says "computed
+    exactly": without it, chained scalings of up to `10000` would overflow
+    any fixed-width integer. It can change a result (for example,
+    `d = 10^14` scaled by `10000`, then by `1`, gives `90071992547409`, not
+    `10^14`), and this specification is authoritative.
 15. **Permanent statuses** (review finding 6). A permanent status has value
     `1` when active and `0` otherwise. That is what conditions compare, what
     the observation shows, and what the saved state stores. Restoring a
