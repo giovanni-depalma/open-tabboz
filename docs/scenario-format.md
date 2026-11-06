@@ -792,10 +792,10 @@ hexadecimal digits (strings, because JavaScript numbers can't hold every
 ### Test vectors
 
 `tests/golden/prng_vectors.json` publishes, for fixed seeds, the first raw
-draws, the threshold of sample probabilities, roll results, and bounded
-outputs. It is the cross-language contract: the core (native and
-`wasm32-unknown-unknown`) and an independent Python reference are tested
-against it. See `tests/golden/README.md`.
+draws, the threshold of sample probabilities, roll results, bounded
+outputs, and (v2) weighted [deals](#dealing) over fixed weights. It is the
+cross-language contract: the core (native and `wasm32-unknown-unknown`) and
+an independent Python reference are tested against it. See `tests/golden/README.md`.
 
 ### Probability parsing
 
