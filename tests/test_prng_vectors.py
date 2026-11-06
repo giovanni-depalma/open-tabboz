@@ -276,7 +276,7 @@ def test_extreme_probabilities() -> None:
 
 
 def test_deal_cases_cover_edge_rules() -> None:
-    """The dealing vectors cover empty slots, rejection, and dealt cards are distinct."""
+    """The dealing vectors cover every required case, and dealt cards are distinct."""
     cases = build_vectors()["deals"]
     saw_empty = saw_rejection = False
     for case in cases:
@@ -293,7 +293,11 @@ def test_deal_cases_cover_edge_rules() -> None:
             saw_rejection = saw_rejection or result["draws"] > len(dealt)
             assert result["draws"] >= len(dealt)
     assert saw_empty and saw_rejection
-    assert any(sum(expand_weights([(w, c) for w, c in k["weights"]])) > 2**31 for k in cases)
+    all_weights = [expand_weights([(w, c) for w, c in k["weights"]]) for k in cases]
+    assert any(sum(weights) > 2**31 for weights in all_weights)
+    assert any(0 in weights for weights in all_weights)
+    assert any(len(weights) == 1 for weights in all_weights)
+    assert any(len(weights) > 1 and len(set(weights)) == 1 for weights in all_weights)
 
 
 if __name__ == "__main__":
