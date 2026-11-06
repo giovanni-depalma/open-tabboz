@@ -153,11 +153,11 @@ the interpreter.
 
 Python extras (defined in `pyproject.toml`):
 
-| Extra  | Contents                                                                |
-|--------|-------------------------------------------------------------------------|
-| (base) | `gymnasium>=0.29.0`, `numpy>=1.24.0`                                    |
-| `rl`   | `stable-baselines3>=2.0.0`, `sb3-contrib>=2.0.0`                        |
-| `dev`  | `pytest>=7.4.0`, `pytest-cov`, `mypy`, `ruff`, `check-jsonschema>=0.39` |
+| Extra  | Contents                                                                     |
+|--------|------------------------------------------------------------------------------|
+| (base) | `gymnasium>=0.29.0`, `numpy>=1.24.0`                                         |
+| `rl`   | `stable-baselines3>=2.0.0`, `sb3-contrib>=2.0.0`                             |
+| `dev`  | `pytest>=7.4.0`, `pytest-cov`, `mypy`, `ruff`, `check-jsonschema>=0.39,<1.0` |
 
 ## 6. Quality gates (run before every commit)
 
@@ -180,7 +180,7 @@ check-jsonschema --check-metaschema schemas/scenario.schema.json
 (shopt -s nullglob; check-jsonschema --schemafile schemas/scenario.schema.json \
   schemas/examples/*.json schemas/examples/v2/*.json tests/golden/scenarios/*.json \
   scenarios/*.json)   # nullglob: scenarios/ may be empty
-scripts/check_schema_coverage.sh   # every schema field documented and in full.json
+scripts/check_schema_coverage.sh   # every schema field documented and in full.json or v2/full.json
 (shopt -s nullglob; cargo run -p tabboz-cli -- validate \
   schemas/examples/*.json tests/golden/scenarios/*.json \
   scenarios/*.json)   # schema + core loader + id = file stem

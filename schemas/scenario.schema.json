@@ -8,7 +8,7 @@
   "required": ["schema_version", "id", "name", "locale", "max_steps", "stats", "actions"],
   "properties": {
     "schema_version": {
-      "description": "Format version: \"1\" or \"2\". Version \"1\" forbids every field introduced by version \"2\" (see the allOf branch below).",
+      "description": "Format version: \"1\" or \"2\". Version \"1\" forbids the fields introduced by version \"2\" (see the allOf branch below); a status condition is rejected by the loader instead, as an unknown status.",
       "enum": ["1", "2"]
     },
     "id": { "$ref": "#/$defs/id" },
@@ -67,7 +67,7 @@
   "dependentRequired": { "feed": ["cards"], "cards": ["feed"] },
   "allOf": [
     {
-      "description": "Version \"1\" stays exactly the v1 format: no v2 field anywhere, and every event has non-empty effects.",
+      "description": "Version \"1\" stays the v1 format: no v2 field (except the status condition subject, which the loader rejects as an unknown status), and every event has non-empty effects.",
       "if": {
         "properties": { "schema_version": { "const": "1" } },
         "required": ["schema_version"]
@@ -251,7 +251,7 @@
         "text": { "$ref": "#/$defs/text" },
         "probability": { "type": "number", "minimum": 0, "maximum": 1 },
         "conditions": { "$ref": "#/$defs/conditions", "default": [] },
-        "effects": { "$ref": "#/$defs/effects" },
+        "effects": { "$ref": "#/$defs/effects", "default": {} },
         "apply_statuses": { "$ref": "#/$defs/id_list", "default": [] },
         "clear_statuses": { "$ref": "#/$defs/id_list", "default": [] }
       },
