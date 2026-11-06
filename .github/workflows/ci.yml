@@ -132,9 +132,12 @@ jobs:
       - run: pip install "check-jsonschema>=0.39,<1.0"
       - run: check-jsonschema --check-metaschema schemas/scenario.schema.json
       # `nullglob` lets the step pass while `scenarios/` does not exist yet.
+      # `schemas/examples/v2/` is checked only here until the core loads v2
+      # (#85); then it joins the `tabboz validate` step as well.
       - name: Validate examples, golden fixtures, and scenarios
         run: |
           shopt -s nullglob
           check-jsonschema --schemafile schemas/scenario.schema.json \
-            schemas/examples/*.json tests/golden/scenarios/*.json scenarios/*.json
+            schemas/examples/*.json schemas/examples/v2/*.json \
+            tests/golden/scenarios/*.json scenarios/*.json
       - run: scripts/check_schema_coverage.sh
