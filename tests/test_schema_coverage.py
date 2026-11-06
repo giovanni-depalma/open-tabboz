@@ -75,6 +75,19 @@ def add_to_full_example(root: Path, name: str) -> None:
     path.write_text(json.dumps(example, indent=2) + "\n", encoding="utf-8")
 
 
+def add_to_v2_full_example(root: Path, name: str) -> None:
+    """Sets a property on the first status of ``schemas/examples/v2/full.json``.
+
+    Args:
+        root: Root holding the example copy.
+        name: Name of the property to set.
+    """
+    path = root / "schemas" / "examples" / "v2" / "full.json"
+    example: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    example["statuses"][0][name] = True
+    path.write_text(json.dumps(example, indent=2) + "\n", encoding="utf-8")
+
+
 def add_doc_row(root: Path, name: str) -> None:
     """Appends a field-table row for a property to the format spec.
 
@@ -103,6 +116,23 @@ def test_documented_and_exemplified_property_passes(root: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
+def test_property_used_only_in_v2_example_passes(root: Path) -> None:
+    """A property used only in ``v2/full.json`` counts as exemplified."""
+    add_schema_property(root, "pinned")
+    add_doc_row(root, "pinned")
+    add_to_v2_full_example(root, "pinned")
+    result = run_check(root)
+    assert result.returncode == 0, result.stderr
+
+
+def test_missing_v2_example_fails(root: Path) -> None:
+    """The check needs both full examples."""
+    (root / "schemas" / "examples" / "v2" / "full.json").unlink()
+    result = run_check(root)
+    assert result.returncode == 1
+    assert "v2/full.json does not exist" in result.stderr
+
+
 def test_undocumented_property_fails(root: Path) -> None:
     """A schema property without a field-table row in the spec is rejected."""
     add_schema_property(root, "pinned")
@@ -123,13 +153,16 @@ def test_mention_outside_field_table_fails(root: Path) -> None:
     assert 'property "pinned" is not documented' in result.stderr
 
 
-def test_property_missing_from_full_example_fails(root: Path) -> None:
-    """A schema property never used in ``full.json`` is rejected."""
+def test_property_missing_from_full_examples_fails(root: Path) -> None:
+    """A schema property used in neither full example is rejected."""
     add_schema_property(root, "pinned")
     add_doc_row(root, "pinned")
     result = run_check(root)
     assert result.returncode == 1
-    assert 'property "pinned" is missing from' in result.stderr
+    assert (
+        'property "pinned" is missing from schemas/examples/full.json'
+        " and schemas/examples/v2/full.json"
+    ) in result.stderr
 
 
 def test_every_gap_is_reported(root: Path) -> None:
