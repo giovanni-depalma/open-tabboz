@@ -419,28 +419,40 @@ fn decode_action_scaling(value: &Json, path: &JsonPath, lookup: &Lookup) -> Resu
     })
 }
 
-/// An event scaling entry whose `events` are checked to be distinct and
-/// non-empty but not yet resolved, because events are decoded after the
-/// statuses.
+/// An event scaling entry whose `events` are checked to be a non-empty
+/// list of ids but not yet resolved, because events are decoded after the
+/// statuses. Resolving checks each id, then its distinctness, as for every
+/// other id list.
 struct UnresolvedEventScaling {
-    events: Vec<(String, JsonPath)>,
+    /// The `events` list path and each listed id.
+    path: JsonPath,
+    events: Vec<String>,
     percent: u32,
 }
 
 impl UnresolvedEventScaling {
-    /// Resolves the events against the declared ones (spec rule 3).
+    /// Resolves the events against the declared ones (spec rule 3), each
+    /// one before rejecting it as repeated (spec rule 13).
     fn resolve(self, lookup: &Lookup) -> Result<EventScaling> {
-        let events = self
-            .events
-            .into_iter()
-            .map(|(id, path)| {
-                lookup
-                    .events
-                    .get(&id)
-                    .copied()
-                    .ok_or_else(|| fail(&path, Kind::UnknownEvent { id }))
-            })
-            .collect::<Result<_>>()?;
+        let mut first_listed = BTreeMap::new();
+        let mut events = Vec::with_capacity(self.events.len());
+        for (i, id) in self.events.into_iter().enumerate() {
+            let entry = self.path.index(i);
+            let Some(&event) = lookup.events.get(&id) else {
+                return Err(fail(&entry, Kind::UnknownEvent { id }));
+            };
+            if let Some(&first) = first_listed.get(&id) {
+                return Err(fail(
+                    &entry,
+                    Kind::DuplicateEvent {
+                        id,
+                        first: self.path.index(first),
+                    },
+                ));
+            }
+            first_listed.insert(id, i);
+            events.push(event);
+        }
         Ok(EventScaling {
             events,
             percent: self.percent,
@@ -452,16 +464,14 @@ impl UnresolvedEventScaling {
 fn decode_event_scaling(value: &Json, path: &JsonPath) -> Result<UnresolvedEventScaling> {
     let obj = Obj::new(value, path.clone())?;
     obj.deny_unknown(EVENT_SCALING_FIELDS)?;
-    let events = obj.required_with("events", |v, p| {
-        non_empty_distinct_ids(
-            v,
-            p,
-            |id, p| Ok((id, p.clone())),
-            |id, first| Kind::DuplicateEvent { id, first },
-        )
-    })?;
+    let (events, events_path) = obj.required("events")?;
+    let events = non_empty_array(events, &events_path, |_, v, p| id_value(v, p))?;
     let percent = obj.required_with("percent", percent)?;
-    Ok(UnresolvedEventScaling { events, percent })
+    Ok(UnresolvedEventScaling {
+        path: events_path,
+        events,
+        percent,
+    })
 }
 
 /// Decodes a declared status (spec rule 2). Its `per_step_effects` and
