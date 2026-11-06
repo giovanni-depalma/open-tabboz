@@ -130,6 +130,37 @@ fn all_steps() -> Vec<(bool, Value)> {
         .collect()
 }
 
+/// Whether some recorded step reports in `cleared` a status whose value was
+/// `0` in the state before the step: it was applied and then cleared within
+/// that step (*Step result* in the format spec).
+fn applied_then_cleared() -> bool {
+    GOLDEN.iter().any(|case| {
+        let doc = golden::parse(case).unwrap_or_else(|err| panic!("{err}"));
+        let scenario: Value =
+            serde_json::from_str(case.scenario).expect("fixture scenario is JSON");
+        let ids: Vec<&Value> = scenario["statuses"]
+            .as_array()
+            .map(|statuses| statuses.iter().map(|s| &s["id"]).collect())
+            .unwrap_or_default();
+        let states = std::iter::once(&doc["initial"]["state"]).chain(
+            doc["expected"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|s| &s["state"]),
+        );
+        states
+            .zip(doc["expected"].as_array().into_iter().flatten())
+            .any(|(before, step)| {
+                step["cleared"].as_array().into_iter().flatten().any(|id| {
+                    ids.iter()
+                        .position(|declared| *declared == id)
+                        .is_some_and(|i| before["statuses"][i] == 0)
+                })
+            })
+    })
+}
+
 fn changes(step: &Value) -> &[Value] {
     step["changes"].as_array().map_or(&[], Vec::as_slice)
 }
@@ -190,6 +221,19 @@ fn golden_set_covers_engine_features() {
         }),
     );
     require("a truncation", any(&|s| s["truncated"] == true));
+    // Format version 2 statuses.
+    let listed = |step: &Value, key: &str| step[key].as_array().is_some_and(|l| !l.is_empty());
+    require(
+        "a status passive change",
+        any_change(&|c| c["source"]["kind"] == "status_passive"),
+    );
+    require("an applied status", any(&|s| listed(s, "applied")));
+    require("a cleared status", any(&|s| listed(s, "cleared")));
+    require("an expired status", any(&|s| listed(s, "expired")));
+    require(
+        "a status inactive at the start of a step, applied, then cleared in it",
+        applied_then_cleared(),
+    );
     assert!(
         missing.is_empty(),
         "golden set does not cover: {}",
@@ -314,15 +358,26 @@ fn bless() {
 
 /// Relabeling a version 1 document as `"2"` gives a valid version 2 document
 /// that plays identically (`docs/scenario-format.md`, *Overview and
-/// versioning*): every golden trajectory replays unchanged.
+/// versioning*): every golden trajectory of a version 1 scenario replays
+/// unchanged.
 #[test]
 fn golden_trajectories_replay_relabeled_as_version_2() {
-    let failures: Vec<String> = GOLDEN
+    let version_1: Vec<(&golden::GoldenCase, Value)> = GOLDEN
         .iter()
-        .filter_map(|case| {
-            let mut scenario: Value =
+        .map(|case| {
+            let scenario: Value =
                 serde_json::from_str(case.scenario).expect("fixture scenario is JSON");
-            assert_eq!(scenario["schema_version"], "1", "{}", case.scenario_path);
+            (case, scenario)
+        })
+        .filter(|(_, scenario)| scenario["schema_version"] == "1")
+        .collect();
+    assert!(
+        version_1.len() >= 6,
+        "the version 1 goldens are still replayed"
+    );
+    let failures: Vec<String> = version_1
+        .into_iter()
+        .filter_map(|(case, mut scenario)| {
             scenario["schema_version"] = json!("2");
             let relabeled = golden::GoldenCase {
                 scenario: Box::leak(scenario.to_string().into_boxed_str()),

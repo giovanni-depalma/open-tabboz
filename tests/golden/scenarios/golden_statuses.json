@@ -1,0 +1,80 @@
+{
+  "schema_version": "2",
+  "id": "golden_statuses",
+  "name": "Golden statuses",
+  "description": "Test fixture: timed, permanent, and hidden statuses applied and cleared by actions and events.",
+  "locale": "en",
+  "max_steps": 12,
+  "stats": [
+    { "id": "energy", "label": "Energy", "min": 0, "max": 20, "initial": 12 },
+    { "id": "focus", "label": "Focus", "min": 0, "max": 30, "initial": 0 }
+  ],
+  "statuses": [
+    {
+      "id": "tired",
+      "label": "Tired",
+      "duration": 2,
+      "per_step_effects": { "energy": -2 }
+    },
+    {
+      "id": "inspired",
+      "label": "Inspired",
+      "per_step_effects": { "focus": 3 }
+    },
+    {
+      "id": "jinxed",
+      "label": "Jinxed",
+      "duration": 1,
+      "observable": false,
+      "per_step_effects": { "focus": -1 }
+    }
+  ],
+  "actions": [
+    {
+      "id": "rest",
+      "label": "Rest",
+      "effects": { "energy": 1 },
+      "clear_statuses": ["tired"]
+    },
+    {
+      "id": "work",
+      "label": "Work",
+      "effects": { "energy": -1, "focus": 2 },
+      "apply_statuses": ["tired"]
+    },
+    {
+      "id": "muse",
+      "label": "Muse",
+      "requires": [{ "status": "inspired", "op": "==", "value": 0 }],
+      "apply_statuses": ["inspired"]
+    },
+    { "id": "idle", "label": "Idle" }
+  ],
+  "events": [
+    {
+      "id": "spark",
+      "label": "Spark",
+      "probability": 0.5,
+      "conditions": [{ "status": "tired", "op": ">", "value": 0 }],
+      "apply_statuses": ["jinxed"]
+    },
+    {
+      "id": "slump",
+      "label": "Slump",
+      "probability": 0.3,
+      "conditions": [{ "status": "inspired", "op": "==", "value": 1 }],
+      "effects": { "focus": -1 },
+      "apply_statuses": ["tired"],
+      "clear_statuses": ["inspired"]
+    }
+  ],
+  "termination": {
+    "failure": [{ "stat": "energy", "op": "<=", "value": 0 }],
+    "victory": [{ "stat": "focus", "op": ">=", "value": 30 }]
+  },
+  "reward": {
+    "stat_weights": { "focus": 1.0 },
+    "victory_bonus": 5.0,
+    "failure_penalty": -5.0
+  }
+}
