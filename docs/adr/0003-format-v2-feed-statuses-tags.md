@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-11-06
-- **Issue:** to be opened (the ideas behind it are collected in
+- **Issue:** #82 (epic #81; the ideas behind it are collected in
   [`docs/ideas.md`](../ideas.md))
 
 ## Context
@@ -183,16 +183,16 @@ Negative:
   for masked policies but make `tabboz play` menus longer. The CLI should
   list only the reactions of the cards in the feed.
 
-Follow-up work (to be opened as issues):
+Follow-up work (sub-issues of epic #81):
 
-1. `[P1 Format]` v2 specification and JSON Schema: tags, statuses, feed,
+1. #83 `[P1 Format]` v2 specification and JSON Schema: tags, statuses, feed,
    loader rules, step order, observation, and saved state.
-2. `[P2 Engine]` Tags and statuses in `tabboz-core`, with goldens.
-3. `[P2 Engine]` Feed dealing in `tabboz-core`, with goldens and PRNG
+2. #84 `[P2 Engine]` Tags and statuses in `tabboz-core`, with goldens.
+3. #85 `[P2 Engine]` Feed dealing in `tabboz-core`, with goldens and PRNG
    vectors for weighted dealing.
-4. `[P3 CLI]` `play`, `validate`, `fmt`, and `balance` support for v2.
-5. `[P3 Scenarios]` Patterns for the feed, trends, shadowbans, and perks,
-   then a feed-based revision of `outrage_bubble`.
+4. #86 `[P3 CLI]` `play`, `validate`, `fmt`, and `balance` support for v2.
+5. #87 `[P3 Scenarios]` Patterns for the feed, trends, shadowbans, and perks,
+   then #88, a feed-based revision of `outrage_bubble`.
 
 ## Alternatives
 
