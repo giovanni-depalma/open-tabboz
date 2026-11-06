@@ -391,6 +391,7 @@ impl std::error::Error for InvalidActionError {}
 /// [`SimulationEngine::load_state`](crate::SimulationEngine::load_state)
 /// (`docs/scenario-format.md`, *Saved game state*).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StateError {
     /// The number of stat values differs from the number of declared stats.
     StatCount {
