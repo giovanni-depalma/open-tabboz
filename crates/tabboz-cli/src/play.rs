@@ -137,10 +137,15 @@ impl Game {
         for (index, action) in scenario.actions().iter().enumerate() {
             let mut line = format!("  {}. {}", index + 1, action.label());
             let blockers = self.engine.blockers(index).unwrap_or_default();
+            // Reactions to cards that are not in the feed are not listed
+            // (ADR-0003), like actions blocked only by hidden requirements.
             if !blockers.is_empty()
-                && blockers
+                && (blockers
                     .iter()
                     .all(|blocker| is_hidden_requirement(scenario, blocker))
+                    || blockers
+                        .iter()
+                        .any(|blocker| matches!(blocker, Blocker::NotInFeed { .. })))
             {
                 continue;
             }
@@ -529,6 +534,9 @@ fn explain(scenario: &Scenario, blockers: &[Blocker]) -> String {
                     "a hidden cost".to_owned()
                 }
             }
+            Blocker::NotInFeed { card } => {
+                format!("{} is not in the feed", scenario.cards()[*card].label())
+            }
             // `Blocker` is non-exhaustive: a new rule still gets a reason.
             _ => "not allowed now".to_owned(),
         })
@@ -619,6 +627,41 @@ mod tests {
         assert!(
             text.contains("\u{1b}[2m  5. Lift  (unavailable: needs Shown >= 9)\u{1b}[0m\n"),
             "{text}"
+        );
+    }
+
+    #[test]
+    fn reactions_to_cards_outside_the_feed_are_left_out() {
+        let scenario = Scenario::from_json_str(
+            r#"{
+                "schema_version": "2", "id": "feed", "name": "Feed", "locale": "en",
+                "max_steps": 5,
+                "stats": [ { "id": "mood", "label": "Mood", "min": 0, "max": 9, "initial": 5 } ],
+                "feed": { "size": 1 },
+                "cards": [
+                    { "id": "shown", "label": "Shown card", "weight": 1 },
+                    { "id": "unseen", "label": "Unseen card", "weight": 0 }
+                ],
+                "actions": [
+                    { "id": "like", "label": "Like", "card": "shown" },
+                    { "id": "skip", "label": "Skip", "card": "unseen" }
+                ]
+            }"#,
+        )
+        .expect("fixture loads");
+        let game = Game::new(scenario, 0);
+        let text = turn(&game, false);
+        assert!(text.contains("  1. Like\n"), "{text}");
+        assert!(!text.contains("Skip"), "{text}");
+        let mut out = Vec::new();
+        let choice = game
+            .read_choice(&mut "skip\nq\n".as_bytes(), &mut out)
+            .expect("reading from a slice cannot fail");
+        assert!(matches!(choice, super::Choice::Quit));
+        let out = String::from_utf8(out).expect("UTF-8");
+        assert!(
+            out.contains("Skip is not available: Unseen card is not in the feed."),
+            "{out}"
         );
     }
 
