@@ -845,9 +845,12 @@ Which problem is first is **informative**: an implementation must report a
 problem with a correct path, not necessarily the same one. `tabboz-core`
 checks in a fixed order:
 
-1. Problems found while parsing: syntax errors, duplicate keys (rule 1), and
-   numbers out of range, in the order they appear in the file.
-2. `schema_version` (rule 9), then the fields of the root object.
+1. Problems found while parsing, in the order they appear in the file:
+   syntax errors, duplicate keys (rule 1), and integers that fit in 64 bits
+   but are outside `±(2^53-1)` (rule 5). A larger integer is reported as out
+   of range later, where its field is decoded.
+2. The root is an object; `schema_version` (rule 9); then version-2-only
+   (rule 11) and unknown root fields.
 3. The root fields `id`, `name`, `description`, `locale`, `max_steps`,
    `stats`, `per_step_effects`, `tags`, `statuses`, `items`, `actions`, and
    `events`, in that order (not the order of the field table).
@@ -856,13 +859,17 @@ checks in a fixed order:
 5. `termination`, then `reward`.
 6. Rules 6, 7, and 8, in that order.
 
-Within an object, fields that need version 2 under `"1"` (rule 11) are
-reported first, then unknown fields in the order they appear in the file,
-then the members in a fixed order; array elements are checked by index. So
-the order of keys in an object matters only for syntax errors, duplicate
-keys, and unknown fields. Because of step 4, an unknown or repeated event in
-an `event_scaling` is reported after any problem in a later status, in
-`actions`, or in `events`, even though it comes earlier in the file. Tools
+Within an object (after `schema_version` at the root), fields that need
+version 2 under `"1"` (rule 11) are reported first, then unknown fields in
+the order they appear in the file, then the known fields in a fixed order;
+array elements are checked by index. The entries of an object keyed by stat
+id (`effects`, `per_step_effects`, `passive_effects`, `price`, and
+`reward.stat_weights`) are checked one at a time, in the order they appear
+in the file. So the order of keys matters only for syntax errors, duplicate
+keys, unknown fields, and the entries of those objects. Because of step 4,
+an unknown or repeated event in an `event_scaling` is reported after any
+problem in a later status, in `items`, `actions`, or `events`, even though
+it comes earlier in the file. Tools
 that run the JSON Schema first (such as `tabboz validate`) may report a
 different first problem.
 
