@@ -322,7 +322,7 @@ fn play(
         let mut rng = Rng::with_stream(episode_seed, POLICY_STREAM);
         while !engine.state().is_ended() {
             let legal = engine.legal_actions();
-            sample(&mut report, &scenario, engine, &legal);
+            sample(&mut report, engine, &legal);
             let action = choose(engine, policy, &legal, &mut rng)?;
             let result = engine.step(action).map_err(|e| e.to_string())?;
             for &event in result.eligible_events() {
@@ -359,12 +359,7 @@ fn play(
 
 /// Counts the feed, the active statuses, and whether the step is constrained,
 /// on the state the policy is about to act on; `legal` are its legal actions.
-fn sample(
-    report: &mut PolicyReport,
-    scenario: &Scenario,
-    engine: &SimulationEngine,
-    legal: &[usize],
-) {
+fn sample(report: &mut PolicyReport, engine: &SimulationEngine, legal: &[usize]) {
     let state = engine.state();
     for &slot in state.feed() {
         // `0` is an empty slot, otherwise `1 +` the card index.
@@ -381,7 +376,8 @@ fn sample(
     }
     let free_only = !legal.is_empty()
         && legal.iter().all(|&k| {
-            scenario
+            engine
+                .scenario()
                 .actions()
                 .get(k)
                 .is_some_and(tabboz_core::Action::is_free_reaction)
@@ -673,6 +669,7 @@ impl Report {
     /// and the `constrained_*` keys only when the scenario declares a feed,
     /// `statuses` only when it declares statuses.
     fn extend_json(&self, policy: &mut Value, p: &PolicyReport) {
+        // `to_json` always builds `policy` with `json!({...})`, an object.
         let Some(entry) = policy.as_object_mut() else {
             return;
         };
@@ -830,7 +827,10 @@ impl Report {
         }
 
         if !self.status_ids.is_empty() {
-            writeln!(out, "\nStatus uptime (steps with the status active, %):\n")?;
+            writeln!(
+                out,
+                "\nStatus uptime (steps with the status active, %; hidden statuses included):\n"
+            )?;
             self.write_table(out, &self.status_ids, |p, i| {
                 percent(ratio(p.active[i], p.steps()))
             })?;

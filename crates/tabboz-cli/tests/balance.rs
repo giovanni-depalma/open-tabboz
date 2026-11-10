@@ -342,8 +342,8 @@ fn reports_deal_rate_uptime_and_constrained_turns_before_each_step() {
     assert_eq!(like["constrained_rate"], 0.25);
     // Every policy gets the metrics, the random one included.
     let random = policy(&report, "random");
-    assert_eq!(metric(random, "cards", "post", "dealt_steps"), 40);
-    assert!(random["constrained_steps"].as_u64().expect("count") >= 10);
+    assert_eq!(metric(random, "cards", "post", "deal_rate"), 1.0);
+    assert_eq!(random["constrained_steps"], 16);
 }
 
 #[test]
@@ -394,7 +394,7 @@ fn markdown_report_has_the_feed_and_status_tables() {
     assert!(text.contains("| greedy:rest | 100.0 | 0.0 |\n"), "{text}");
     assert!(
         text.contains(
-            "\nStatus uptime (steps with the status active, %):\n\n| Policy | buzz | rested |\n"
+            "\nStatus uptime (steps with the status active, %; hidden statuses included):\n\n| Policy | buzz | rested |\n"
         ),
         "{text}"
     );
