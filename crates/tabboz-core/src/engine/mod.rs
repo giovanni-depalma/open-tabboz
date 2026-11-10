@@ -80,9 +80,8 @@ impl SimulationEngine {
     /// present exactly when the scenario declares a feed and `feed.size` of
     /// them, and every feed value within `0..=len(cards)`, with the
     /// non-zero values strictly increasing and every empty entry (`0`)
-    /// after them. The PRNG
-    /// form is checked when the state is deserialized. A rejected state
-    /// leaves the engine unchanged.
+    /// after them. The PRNG form is checked when the state is
+    /// deserialized. A rejected state leaves the engine unchanged.
     ///
     /// # Errors
     ///
@@ -279,7 +278,8 @@ impl SimulationEngine {
     /// Explains why action `index` is not legal now: every rule of
     /// legality that does not hold, `requires` conditions first (in
     /// declaration order), then the item's `max_owned` and its price (in
-    /// price order), then, for a reaction, its card missing from the feed. An empty list means the action is legal, matching
+    /// price order), then, for a reaction, its card missing from the feed.
+    /// An empty list means the action is legal, matching
     /// [`action_mask`](Self::action_mask).
     ///
     /// # Errors

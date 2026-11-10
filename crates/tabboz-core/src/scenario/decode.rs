@@ -6,8 +6,9 @@
 //! lists (spec rule 13), statuses never both applied and cleared by one
 //! source (spec rule 14), and the feed bounds (spec rule 15), and resolves
 //! stat, item, tag, status, event, and card references (spec rule 3),
-//! reporting the first violation with its JSON path. The known fields of an object are checked in a fixed order, so the
-//! reported error does not depend on JSON key order, except for unknown
+//! reporting the first violation with its JSON path. The known fields of
+//! an object are checked in a fixed order, so the reported error does not
+//! depend on JSON key order, except for unknown
 //! fields (reported first, in the order they appear in the file) and the
 //! entries of objects keyed by stat id (checked in file order).
 //! The order is informative (`docs/scenario-format.md`, *Loader validation
