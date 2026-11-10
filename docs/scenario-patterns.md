@@ -1,12 +1,14 @@
-# Scenario design patterns — format version 1
+# Scenario design patterns
 
 [Format version 1](scenario-format.md) has no built-in time slots, dialogs,
 cooldowns, or ending texts. It doesn't need them: each one is a combination of
 stats, `requires`, `per_step_effects`, and events, with no engine change.
-This guide gives each pattern a minimal JSON example and lists its
-pitfalls.
+Version 2 adds tags, statuses, and a card feed, which make feeds, timed
+modifiers, and perks direct to write. This guide gives each pattern a minimal
+JSON example and lists its pitfalls. The version 1 patterns come first and
+also work in version 2; the [version 2 patterns](#version-2-patterns) follow.
 
-Every snippet comes from
+Every version 1 snippet comes from
 [`crates/tabboz-cli/tests/fixtures/patterns_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_fixture.json),
 which combines all the patterns in one small game. The tests in
 [`crates/tabboz-cli/tests/patterns.rs`](../crates/tabboz-cli/tests/patterns.rs)
@@ -33,6 +35,16 @@ explain most of the pitfalls:
 8. [Replaceable possession](#replaceable-possession)
 9. [Hidden stats and the observation vector](#hidden-stats-and-the-observation-vector)
 10. [`tabboz balance` and pattern bookkeeping](#tabboz-balance-and-pattern-bookkeeping)
+
+[Version 2 patterns](#version-2-patterns):
+
+11. [Status timing](#status-timing)
+12. [Algorithmic feed](#algorithmic-feed)
+13. [Free reactions and constrained turns](#free-reactions-and-constrained-turns)
+14. [Trend of the day](#trend-of-the-day)
+15. [Shadowban](#shadowban)
+16. [Passive perk](#passive-perk)
+17. [Version 1 patterns in version 2](#version-1-patterns-in-version-2)
 
 ## Cycle
 
@@ -427,3 +439,361 @@ The fixture shows both: its `probability: 1` events and its `bike`,
 just over 80 % of random steps. Both are real tuning questions. A wider
 bookkeeping stat such as `pending` (`0..2`) is judged too; if it fails,
 list it as a deviation in the scenario's validation report.
+
+## Version 2 patterns
+
+These patterns need `"schema_version": "2"`. Every snippet comes from
+[`crates/tabboz-cli/tests/fixtures/patterns_v2_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_v2_fixture.json),
+a small game on a two-day week (three slots a day) with a two-slot feed. The
+tests in
+[`crates/tabboz-cli/tests/patterns_v2.rs`](../crates/tabboz-cli/tests/patterns_v2.rs)
+play it through `tabboz play` and check each pattern. The fixture also uses
+the version 1 [cycle](#cycle) (`slot`, reset by `new_day`) and the silent
+variant of [chance after an action](#chance-after-an-action) (`parked`).
+
+## Status timing
+
+Every status change takes effect **from the next step**
+([activation timing](scenario-format.md#activation-timing)). The engine
+records the active statuses at the start of the step, and only those scale
+actions and events or run their `per_step_effects` during the step. So a
+status with `duration: n` applied during step `k`, by an action or by an
+event, acts on steps `k + 1` to `k + n`. A status cleared during step `k`
+still acts until the end of step `k`.
+
+To get an **immediate** effect, put it in the source's own `effects`, which
+apply in the same step. The fixture's countermeasure to the
+[shadowban](#shadowban) does both: its `effects` reset the followers at once,
+and its `clear_statuses` lifts the ban from the next step.
+
+```json
+{ "id": "buy_fake_account", "label": "Buy a fake account",
+  "requires": [ { "status": "shadowban", "op": ">=", "value": 1 },
+                { "stat": "cash", "op": ">=", "value": 5 } ],
+  "effects": { "cash": -5, "followers": -50 },
+  "clear_statuses": ["shadowban"] }
+```
+
+**Pitfalls**
+
+- Conditions are **not** delayed: a `status` condition reads the current
+  value, including the changes made earlier in the same step. An event
+  declared after the one that applies a status already sees it.
+- A status applied on the last step of an episode never acts. That is
+  harmless, but a reward that counts on it never comes.
+- `play` shows a timed status with the steps it has left
+  (`Shadowban (3 steps left)`), counted from the step on screen.
+
+## Algorithmic feed
+
+"The algorithm profiles you." The player's reactions raise a hidden
+**profile** stat, and `weight_modifiers` read it: polarizing cards get more
+likely, calm ones disappear, and the bubble narrows.
+
+```json
+"stats": [
+  { "id": "anger", "label": "Anger profile", "min": 0, "max": 3, "initial": 0, "observable": false }
+],
+"feed": { "size": 2 },
+"cards": [
+  { "id": "weather", "label": "Weather forecast", "weight": 2,
+    "weight_modifiers": [
+      { "conditions": [ { "stat": "anger", "op": ">=", "value": 2 } ], "add": -1 } ] },
+  { "id": "cricket_flour", "label": "Cricket-flour crackers", "weight": 1,
+    "weight_modifiers": [
+      { "conditions": [ { "stat": "anger", "op": ">=", "value": 1 } ], "add": 4 } ] },
+  { "id": "recipe", "label": "Grandma's recipe", "weight": 2,
+    "weight_modifiers": [
+      { "conditions": [ { "stat": "anger", "op": ">=", "value": 1 } ], "add": -2 } ] }
+],
+"actions": [
+  { "id": "rage_comment", "label": "Rage comment", "card": "cricket_flour",
+    "tags": ["online", "outrage"],
+    "requires": [ { "stat": "energy", "op": ">=", "value": 1 } ],
+    "effects": { "followers": 3, "energy": -1, "anger": 1 } },
+  { "id": "watch_talk_show", "label": "Watch a talk show",
+    "requires": [ { "stat": "energy", "op": ">=", "value": 1 } ],
+    "effects": { "energy": -1, "anger": 1 } }
+]
+```
+
+With a calm profile all three cards compete for the two slots. From
+`anger >= 1` the recipe weighs `0` and is no longer eligible, so the feed is
+always the weather and the crackers. A static action (`watch_talk_show`) can
+drive the profile too.
+
+**Pitfalls**
+
+- Unlike statuses, the feed reacts **at once**: the deal runs at the end of
+  every step (step 8a), after the action and the events, so a reaction that
+  raises the profile already changes the next feed.
+- A card is eligible only while its weight is `> 0`. A negative `add` that
+  brings a card to `0` removes it from the deal; that is how the bubble
+  narrows. Weights are clamped to `0..=65535`, so piling up negative
+  modifiers below `0` changes nothing.
+- When no more cards are eligible than there are slots, the deal is forced:
+  every eligible card is dealt, in declaration order, whatever the seed. The
+  fixture's tests rely on it.
+- If nothing lowers the profile, the narrowing is permanent. In the fixture
+  that is the point; give the player a way back if it isn't.
+- The profile can stay hidden from an RL agent and the player: its effect is
+  visible in the feed, which is part of the observation. Make it observable
+  only if the agent must plan around a threshold that the feed doesn't show.
+- The deal draws from the same PRNG as the events, one draw per dealt card.
+  Adding a card, or changing a weight, changes every later roll of a seed.
+
+## Free reactions and constrained turns
+
+Two [loader rules](scenario-format.md#feed-and-cards)
+([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)) make sure the deal alone
+never leaves the player without a legal action:
+
+1. Every card has at least one **free reaction**: an action with that `card`,
+   no `requires`, and no `acquires`.
+2. At least one card is **always eligible**: no `conditions`, and its base
+   `weight` plus the sum of its negative `add` values is `>= 1`.
+
+A free reaction is legal whenever its card is in the feed, but it can still
+cost something. Design it as "scroll on": the reaction that keeps the game
+moving, with a small engagement cost, so it is never the best choice.
+
+```json
+{ "id": "scroll_weather", "label": "Scroll on", "card": "weather",
+  "effects": { "followers": -1 } },
+{ "id": "scroll_cricket", "label": "Scroll on", "card": "cricket_flour",
+  "effects": { "followers": -1 } },
+{ "id": "like_recipe", "label": "Save the recipe", "card": "recipe",
+  "effects": { "energy": 1 } }
+```
+
+In the fixture both `weather` (`2 - 1 = 1`) and `cricket_flour` (`1`, no
+negative modifier) are always eligible; `recipe` (`2 - 2 = 0`) is not. The
+loader rejects a card without a free reaction
+(`cards[1]: no free reaction …`) and a feed without an always-eligible card
+(`cards: no card is always eligible`).
+
+A **constrained turn** is a step on which only free reactions are legal.
+After six talk shows the fixture's player has no energy left on slot 0, so
+the menu offers the two `Scroll on` reactions and nothing else. Nothing
+breaks, but the player has no real choice. `tabboz balance` measures it, per
+policy, in the *Constrained turns* table, next to the *Card deal rates*
+table. For the fixture, `tabboz balance --episodes 1000 --seed 0` reports:
+
+```text
+| Policy | Constrained % |
+|--------|---------------|
+| random | 6.9 (822/12000) |
+```
+
+**Pitfalls**
+
+- A high constrained share means the cards' other reactions, or the static
+  actions, are too often out of reach. Look at the greedy policies with a
+  high share: they show which resource runs out. In the fixture,
+  `greedy:watch_talk_show` spends all its energy and is constrained on about
+  a quarter of its steps. Lower the cost, or add a recovery that is legal at
+  more slots than `rest`.
+- A static action with no `requires` is legal on every step, so the share is
+  always `0`. That is safe, but such an action tends to dominate (ADR-0003
+  rejected it as the dead-end guard). Prefer free reactions with a cost.
+- The always-eligible check is static: it ignores which modifier
+  `conditions` can hold together. A card with base weight `2` and two
+  modifiers at `-1` is not always eligible even if they can never apply at
+  once.
+- An always-eligible card is in the feed most of the time when the feed is
+  small (`weather` is dealt on over 90 % of random steps). Make its free
+  reaction cheap, since it is often the only one in reach.
+- A forced choice still uses the version 1 [pattern](#forced-choice): a card
+  can't force a costly answer, because it always has a free reaction.
+
+## Trend of the day
+
+A modifier that lasts exactly one day. A `probability: 1` event declared
+after the [cycle](#cycle) reset applies a timed status whose `duration` is
+the number of slots in a day. Which trend fires depends on a weekday stat.
+
+```json
+"stats": [
+  { "id": "slot", "label": "Time of day", "min": 0, "max": 3, "initial": 0 },
+  { "id": "weekday", "label": "Weekday", "min": 0, "max": 2, "initial": 0 }
+],
+"per_step_effects": { "slot": 1 },
+"tags": ["online", "outrage", "drive"],
+"statuses": [
+  { "id": "boiler_directive", "label": "Trend: boiler directive", "duration": 3,
+    "action_scaling": [
+      { "tags": ["outrage"], "stats": ["followers"], "percent": 200, "applies_to": "positive" } ] },
+  { "id": "train_strike", "label": "Trend: train strike", "duration": 3,
+    "action_scaling": [
+      { "tags": ["drive"], "stats": ["energy"], "percent": 0, "applies_to": "negative" } ] }
+],
+"events": [
+  { "id": "new_day", "label": "A new day", "probability": 1,
+    "conditions": [ { "stat": "slot", "op": ">=", "value": 3 } ],
+    "effects": { "slot": -3, "weekday": 1 } },
+  { "id": "new_week", "label": "A new week", "probability": 1,
+    "conditions": [ { "stat": "weekday", "op": ">=", "value": 2 } ],
+    "effects": { "weekday": -2 } },
+  { "id": "monday_trend", "label": "Trend of the day",
+    "text": "Brussels regulates the colour of boilers. The comments explode.",
+    "probability": 1,
+    "conditions": [ { "stat": "slot", "op": "==", "value": 0 },
+                    { "stat": "weekday", "op": "==", "value": 0 } ],
+    "apply_statuses": ["boiler_directive"] },
+  { "id": "tuesday_trend", "label": "Trend of the day",
+    "text": "Regional train strike: the roads are yours.",
+    "probability": 1,
+    "conditions": [ { "stat": "slot", "op": "==", "value": 0 },
+                    { "stat": "weekday", "op": "==", "value": 1 } ],
+    "apply_statuses": ["train_strike"] }
+]
+```
+
+The reset step applies the trend, which then acts on the three steps of the
+new day and expires on the next reset, in the same step where the next trend
+is applied. On the boiler directive's day a rage comment brings `+6`
+followers instead of `+3`; on the strike's day parking costs no energy.
+
+**Pitfalls**
+
+- `duration` counts steps, not days: use the number of slots.
+- `slot == 0` holds during the events only on the reset step, because
+  `per_step_effects` has already advanced the slot. Declare the trend events
+  after `new_day` (and `new_week`) so they see the new day.
+- The first day has no trend: no reset runs before step 1. Start the game
+  on a day without a trend, or say so in the scenario description.
+- Version 2 events can have `apply_statuses` and no `effects`; version 1
+  events need an effect.
+- Tag every action the trend should change, and only those: an entry with
+  no `tags` scales every action.
+- Keep the weekday observable, so the agent can tell which trend comes next.
+  The active trend itself is in the observation as a status value.
+
+## Shadowban
+
+A penalty that mutes one kind of action for a while. Overdoing it applies a
+timed status whose `action_scaling` brings the positive deltas of the tagged
+actions to `0 %`. A countermeasure clears it at a price.
+
+```json
+"stats": [
+  { "id": "spam_reports", "label": "Spam reports", "min": 0, "max": 2, "initial": 0 }
+],
+"statuses": [
+  { "id": "shadowban", "label": "Shadowban", "duration": 3,
+    "action_scaling": [
+      { "tags": ["online"], "stats": ["followers"], "percent": 0, "applies_to": "positive" } ] }
+],
+"actions": [
+  { "id": "spam", "label": "Spam the group chats", "tags": ["online"],
+    "requires": [ { "stat": "energy", "op": ">=", "value": 1 } ],
+    "effects": { "followers": 2, "energy": -1, "spam_reports": 1 } }
+],
+"events": [
+  { "id": "spam_flagged", "label": "Flagged as spam",
+    "text": "Your posts stop reaching anyone.",
+    "probability": 1,
+    "conditions": [ { "stat": "spam_reports", "op": ">=", "value": 2 } ],
+    "effects": { "spam_reports": -2 },
+    "apply_statuses": ["shadowban"] }
+]
+```
+
+The countermeasure is `buy_fake_account`, shown under
+[Status timing](#status-timing). Spamming twice applies the ban; the next
+three spams bring no followers, but still cost energy and still count as
+reports.
+
+**Pitfalls**
+
+- The step that triggers the ban still pays in full: the status acts from
+  the next step. To punish that step too, put the penalty in the event's
+  `effects`.
+- Use `applies_to: "positive"`, or the ban also cancels the costs of the
+  muted actions and makes them free.
+- A delta scaled to `0` is not a change, so `play` doesn't list it.
+- Action scaling changes only the actions' own `effects`. Gains that come
+  from events, `per_step_effects`, or passives need an `event_scaling`
+  entry or a condition on the status instead.
+- Require the status on the countermeasure (`shadowban >= 1`), or the player
+  can pay for nothing.
+- Keep the report counter observable, so the agent can see the ban coming.
+
+## Passive perk
+
+A permanent bonus unlocked by a threshold. A `probability: 1` event checks
+the threshold and applies a status without `duration`. The status can scale
+actions, scale events, or have its own `per_step_effects`; this one makes an
+event impossible.
+
+```json
+"stats": [
+  { "id": "parked", "label": "Parked badly", "min": 0, "max": 2, "initial": 0, "observable": false },
+  { "id": "parkings", "label": "Parkings", "min": 0, "max": 2, "initial": 0, "observable": false }
+],
+"per_step_effects": { "parked": -1 },
+"statuses": [
+  { "id": "quantum_parker", "label": "Quantum parker",
+    "event_scaling": [ { "events": ["parking_fine"], "percent": 0 } ] }
+],
+"actions": [
+  { "id": "park", "label": "Park on the crossing", "tags": ["drive"],
+    "requires": [ { "stat": "energy", "op": ">=", "value": 1 } ],
+    "effects": { "energy": -1, "parked": 2, "parkings": 1 } }
+],
+"events": [
+  { "id": "parking_fine", "label": "Parking fine", "probability": 1,
+    "conditions": [ { "stat": "parked", "op": "==", "value": 1 } ],
+    "effects": { "cash": -3 } },
+  { "id": "quantum_parker_unlocked", "label": "Perk unlocked: quantum parker",
+    "probability": 1,
+    "conditions": [ { "stat": "parkings", "op": ">=", "value": 2 },
+                    { "status": "quantum_parker", "op": "==", "value": 0 } ],
+    "apply_statuses": ["quantum_parker"] }
+]
+```
+
+The first two parkings are fined; the second one unlocks the perk, and from
+then on the fine never fires.
+
+**Pitfalls**
+
+- `event_scaling` multiplies the event's threshold: `percent: 60` makes it
+  40 % less likely. The fixture uses `0` so that its test doesn't depend on
+  the seed. The scaled event still takes its PRNG draw.
+- The unlocking step is not covered: the perk acts from the next step.
+- Guard the unlock event with `quantum_parker == 0`. Re-applying a permanent
+  status changes nothing, but without the guard the event fires on every
+  later step, and `play` prints it and `Statuses applied` each time.
+- A permanent status can still be lost: `clear_statuses` sets it back to
+  `0`.
+- Status `per_step_effects` are never scaled, by this status or any other.
+
+## Version 1 patterns in version 2
+
+Some version 1 patterns get simpler with statuses:
+
+- **Countdown** and **day-counted countdown**: a ban that blocks actions
+  becomes a timed status and a `status` condition in `requires`, with no
+  stat and no `per_step_effects`. A ban measured in days is a status whose
+  `duration` is the number of days times the slots per day; it counts
+  steps, so a ban applied mid-day ends mid-day. Keep the stat version when
+  the countdown must change by other amounts than one per step, or must end
+  on a day boundary.
+- **Replaceable possession**: its passive no longer needs a conditional
+  `probability: 1` event. Apply a permanent status with `per_step_effects`
+  when the possession is bought, and clear it when it is lost. The status
+  also shows in `play` and in the observation.
+
+Others stay version 1 patterns, because statuses and the feed don't model
+them:
+
+- **Forced choice**: a card always has a free reaction, so it can't force
+  an answer. Use the hidden `pending` stat.
+- **Meters and gauges** that go up and down by different amounts, such as a
+  cognitive-dissonance meter: they are stats.
+- **Skill-tree flags** that gate actions but scale nothing: a `0..1` stat
+  works as well as a permanent status. Prefer the status when the perk also
+  scales actions or events.
+- **Cycle**, **narrative ending**, **compound ending**, and **replaceable
+  possession** are unchanged.

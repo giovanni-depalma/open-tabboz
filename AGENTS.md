@@ -45,7 +45,7 @@ tests/golden/      # Reference trajectories shared by all adapters
 docs/
 ├── adr/           # Architecture Decision Records (process: docs/adr/README.md)
 ├── scenario-format.md
-└── scenario-patterns.md   # How to build common mechanics with format v1
+└── scenario-patterns.md   # How to build common mechanics with formats v1 and v2
 ```
 
 Dependency direction is strictly one-way:
