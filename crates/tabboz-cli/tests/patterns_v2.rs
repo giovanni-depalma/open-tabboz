@@ -360,3 +360,18 @@ fn a_perk_unlocks_at_a_threshold_and_scales_an_event() {
     // Step 4 is on the train-strike day: the drive action costs no energy.
     assert!(!outcome(step(&out, 4)).contains("Energy:"), "{out}");
 }
+
+#[test]
+fn reports_during_the_shadowban_refresh_it() {
+    let out = play(SEED, &format!("{}q\n", repeat("spam", 5)));
+    // Steps 3 and 4 report twice under the ban: it is applied again, from
+    // a full duration.
+    let again = step(&out, 4);
+    assert_eq!(events(again), ["Flagged as spam"]);
+    assert!(again.contains("Statuses applied: Shadowban\n"), "{again}");
+    assert!(
+        screen(step(&out, 5)).contains("Shadowban (3 steps left)"),
+        "{out}"
+    );
+    assert!(!outcome(step(&out, 5)).contains("Followers:"), "{out}");
+}

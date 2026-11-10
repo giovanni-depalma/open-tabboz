@@ -529,8 +529,9 @@ drive the profile too.
   raises the profile already changes the next feed.
 - A card is eligible only while its weight is `> 0`. A negative `add` that
   brings a card to `0` removes it from the deal; that is how the bubble
-  narrows. Weights are clamped to `0..=65535`, so piling up negative
-  modifiers below `0` changes nothing.
+  narrows. The weight is summed exactly and clamped to `0..=65535` only at
+  the end, so negative modifiers below `0` still offset any positive
+  modifier that holds at the same time (`2 - 5 + 4 = 1` is eligible).
 - When no more cards are eligible than there are slots, the deal is forced:
   every eligible card is dealt, in declaration order, whatever the seed. The
   fixture's tests rely on it.
@@ -539,7 +540,9 @@ drive the profile too.
 - The profile can stay hidden from an RL agent and the player: its effect is
   visible in the feed, which is part of the observation. Make it observable
   only if the agent must plan around a threshold that the feed doesn't show.
-- The deal draws from the same PRNG as the events, one draw per dealt card.
+- The deal draws from the same PRNG as the events, at least one draw per
+  dealt card ([bounded integers](scenario-format.md#bounded-integers) may
+  reject a draw and take another).
   Adding a card, or changing a weight, changes every later roll of a seed.
 
 ## Free reactions and constrained turns
@@ -565,6 +568,10 @@ moving, with a small engagement cost, so it is never the best choice.
 { "id": "like_recipe", "label": "Save the recipe", "card": "recipe",
   "effects": { "energy": 1 } }
 ```
+
+The fixture gives both "scroll on" reactions the same label, so `play`
+lists `1. Scroll on` and `4. Scroll on` with no hint of their card. In a
+real scenario, name each one after its card.
 
 In the fixture both `weather` (`2 - 1 = 1`) and `cricket_flour` (`1`, no
 negative modifier) are always eligible; `recipe` (`2 - 2 = 0`) is not. The
@@ -661,7 +668,8 @@ followers instead of `+3`; on the strike's day parking costs no energy.
   `per_step_effects` has already advanced the slot. Declare the trend events
   after `new_day` (and `new_week`) so they see the new day.
 - The first day has no trend: no reset runs before step 1. Start the game
-  on a day without a trend, or say so in the scenario description.
+  on a day without a trend, or say so in the scenario description (the
+  fixture does the latter).
 - Version 2 events can have `apply_statuses` and no `effects`; version 1
   events need an effect.
 - Tag every action the trend should change, and only those: an entry with
@@ -701,7 +709,7 @@ actions to `0 %`. A countermeasure clears it at a price.
 
 The countermeasure is `buy_fake_account`, shown under
 [Status timing](#status-timing). Spamming twice applies the ban; the next
-three spams bring no followers, but still cost energy and still count as
+spams bring no followers, but still cost energy and still count as
 reports.
 
 **Pitfalls**
@@ -709,12 +717,21 @@ reports.
 - The step that triggers the ban still pays in full: the status acts from
   the next step. To punish that step too, put the penalty in the event's
   `effects`.
-- Use `applies_to: "positive"`, or the ban also cancels the costs of the
-  muted actions and makes them free.
+- Reports made during the ban re-apply it, so a player who keeps spamming
+  stays banned: the second spam under the ban refreshes it to three steps.
+  If that is not wanted, add `{ "status": "shadowban", "op": "==",
+  "value": 0 }` to the flagging event's conditions.
+- Only the stats in `stats` are scaled, so the energy cost of `spam` is
+  never touched. With `applies_to: "all"` the ban would also cancel
+  negative deltas on those stats, such as a follower loss of an online
+  action; use `"positive"` to mute only the gains.
 - A delta scaled to `0` is not a change, so `play` doesn't list it.
-- Action scaling changes only the actions' own `effects`. Gains that come
-  from events, `per_step_effects`, or passives need an `event_scaling`
-  entry or a condition on the status instead.
+- Action scaling changes only the actions' own `effects`. To mute a gain
+  that comes from an event, add a `status` condition to the event, or scale
+  its probability to `0 %` with `event_scaling`. A gain from
+  `per_step_effects` or an item passive can't be conditioned: move it into
+  a conditional `probability: 1` event, or offset it with the status's own
+  `per_step_effects`.
 - Require the status on the countermeasure (`shadowban >= 1`), or the player
   can pay for nothing.
 - Keep the report counter observable, so the agent can see the ban coming.
@@ -783,7 +800,9 @@ Some version 1 patterns get simpler with statuses:
 - **Replaceable possession**: its passive no longer needs a conditional
   `probability: 1` event. Apply a permanent status with `per_step_effects`
   when the possession is bought, and clear it when it is lost. The status
-  also shows in `play` and in the observation.
+  also shows in `play` and in the observation. Unlike the conditional
+  event, which pays in the step of the purchase, the status pays from the
+  next step.
 
 Others stay version 1 patterns, because statuses and the feed don't model
 them:
@@ -795,5 +814,4 @@ them:
 - **Skill-tree flags** that gate actions but scale nothing: a `0..1` stat
   works as well as a permanent status. Prefer the status when the perk also
   scales actions or events.
-- **Cycle**, **narrative ending**, **compound ending**, and **replaceable
-  possession** are unchanged.
+- **Cycle**, **narrative ending**, and **compound ending** are unchanged.
