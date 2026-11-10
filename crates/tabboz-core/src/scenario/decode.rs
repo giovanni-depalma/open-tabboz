@@ -6,16 +6,17 @@
 //! lists (spec rule 13), and statuses never both applied and cleared by one
 //! source (spec rule 14), and resolves stat, item, tag, status, and event
 //! references (spec rule 3), reporting the first violation with its JSON
-//! path. Members are checked in a fixed order, so the reported error does
-//! not depend on JSON key order, except for unknown fields: within an
-//! object they are reported first, in the order they appear in the file.
+//! path. The known fields of an object are checked in a fixed order, so the
+//! reported error does not depend on JSON key order, except for unknown
+//! fields (reported first, in the order they appear in the file) and the
+//! entries of objects keyed by stat id (checked in file order).
 //! The order is informative (`docs/scenario-format.md`, *Loader validation
 //! rules*).
 //!
 //! Statuses are decoded before actions and events, which refer to them, so
 //! the events of a status `event_scaling` are resolved after the events are
 //! decoded: an unknown or repeated event there is reported after every other
-//! problem of the statuses, actions, and events.
+//! problem of the statuses, items, actions, and events.
 
 use std::collections::BTreeMap;
 
