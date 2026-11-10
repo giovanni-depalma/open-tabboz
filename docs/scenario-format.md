@@ -841,6 +841,31 @@ required field`). A JSON syntax error is reported at the path where parsing
 stopped (or `$`), followed by its line and column. The loader reports the
 first problem it finds.
 
+Which problem is first is **informative**: an implementation must report a
+problem with a correct path, not necessarily the same one. `tabboz-core`
+checks in a fixed order:
+
+1. Problems found while parsing: syntax errors, duplicate keys (rule 1), and
+   numbers out of range, in the order they appear in the file.
+2. `schema_version` (rule 9), then the fields of the root object.
+3. The root fields `id`, `name`, `description`, `locale`, `max_steps`,
+   `stats`, `per_step_effects`, `tags`, `statuses`, `items`, `actions`, and
+   `events`, in that order (not the order of the field table).
+4. The `events` of every status `event_scaling`, which can only be resolved
+   once `events` is decoded.
+5. `termination`, then `reward`.
+6. Rules 6, 7, and 8, in that order.
+
+Within an object, fields that need version 2 under `"1"` (rule 11) are
+reported first, then unknown fields in the order they appear in the file,
+then the members in a fixed order; array elements are checked by index. So
+the order of keys in an object matters only for syntax errors, duplicate
+keys, and unknown fields. Because of step 4, an unknown or repeated event in
+an `event_scaling` is reported after any problem in a later status, in
+`actions`, or in `events`, even though it comes earlier in the file. Tools
+that run the JSON Schema first (such as `tabboz validate`) may report a
+different first problem.
+
 Semantic rules (not expressible in the schema, or repeated from it because
 the core does not use the schema):
 
