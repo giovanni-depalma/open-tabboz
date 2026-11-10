@@ -261,3 +261,69 @@ fn every_shipped_scenario_validates_and_is_formatted() {
         stderr(&output)
     );
 }
+
+/// A valid version 2 scenario with a feed, whose `id` is `{id}`: `meme` is
+/// the always-eligible card, `rant` is dealt only above 3 energy.
+const VALID_V2: &str = r#"{
+  "schema_version": "2",
+  "id": "{id}",
+  "name": "Feed fixture",
+  "locale": "en",
+  "max_steps": 10,
+  "stats": [
+    { "id": "energy", "label": "Energy", "min": 0, "max": 10, "initial": 5 }
+  ],
+  "statuses": [ { "id": "tired", "label": "Tired", "duration": 2 } ],
+  "feed": { "size": 1 },
+  "cards": [
+    { "id": "meme", "label": "Meme", "weight": 2 },
+    { "id": "rant", "label": "Rant", "weight": 1,
+      "conditions": [ { "stat": "energy", "op": ">", "value": 3 } ] }
+  ],
+  "actions": [
+    { "id": "laugh", "label": "Laugh", "card": "meme" },
+    { "id": "reply", "label": "Reply", "card": "rant", "effects": { "energy": -1 },
+      "apply_statuses": [ "tired" ] },
+    { "id": "rest", "label": "Rest", "effects": { "energy": 1 } }
+  ]
+}"#;
+
+fn valid_v2(id: &str) -> String {
+    VALID_V2.replace("{id}", id)
+}
+
+#[test]
+fn validate_accepts_valid_v2_file() {
+    let text = valid_v2("feed_ok");
+    let files = write_files("feed_ok", &[("feed_ok.json", &text)]);
+    let output = validate(&files);
+    assert_eq!(output.status.code(), Some(0), "stderr: {}", stderr(&output));
+    assert_eq!(stdout(&output), format!("{}: OK\n", files[0].display()));
+}
+
+#[test]
+fn validate_reports_card_without_free_reaction() {
+    let text = valid_v2("no_free_reaction").replace(
+        r#""card": "rant", "effects""#,
+        r#""card": "rant", "requires": [ { "stat": "energy", "op": ">", "value": 0 } ], "effects""#,
+    );
+    let files = write_files("no_free_reaction", &[("no_free_reaction.json", &text)]);
+    let output = validate(&files);
+    assert_errors(
+        &output,
+        &files[0],
+        &[r#"cards[1]: no free reaction (an action with card "rant", no requires, no acquires)"#],
+    );
+}
+
+#[test]
+fn validate_reports_no_always_eligible_card() {
+    let text = valid_v2("no_eligible_card").replace(
+        r#"{ "id": "meme", "label": "Meme", "weight": 2 }"#,
+        r#"{ "id": "meme", "label": "Meme", "weight": 2,
+      "conditions": [ { "stat": "energy", "op": "<", "value": 9 } ] }"#,
+    );
+    let files = write_files("no_eligible_card", &[("no_eligible_card.json", &text)]);
+    let output = validate(&files);
+    assert_errors(&output, &files[0], &["cards: no card is always eligible"]);
+}

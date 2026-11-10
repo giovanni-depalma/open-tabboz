@@ -14,6 +14,13 @@ const MESSY: &str = include_str!("fixtures/fmt/messy.json");
 /// `MESSY` in canonical form, written by hand. Its extension keeps it out of
 /// `*.json` globs: its `id` does not match its file name.
 const EXPECTED: &str = include_str!("fixtures/fmt/messy.expected");
+/// A version 2 scenario with every v2 field (tags, statuses with scaling,
+/// feed, cards with weight modifiers, status conditions, action and event
+/// status lists) out of order and on few lines.
+const MESSY_V2: &str = include_str!("fixtures/fmt/messy_v2.json");
+/// `MESSY_V2` in canonical form, checked by hand against the key orders
+/// in `src/fmt.rs`.
+const EXPECTED_V2: &str = include_str!("fixtures/fmt/messy_v2.expected");
 
 fn full_example() -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/examples/full.json");
@@ -237,4 +244,22 @@ fn fmt_preserves_semantics() {
             file.display()
         );
     }
+}
+
+#[test]
+fn fmt_lays_out_v2_fields_canonically() {
+    let files = write_files("canonical_v2", &[("messy_v2.json", MESSY_V2)]);
+    let output = fmt(&[], &files);
+    assert_success(&output);
+    assert_eq!(
+        stdout(&output),
+        format!("{}: formatted\n", files[0].display())
+    );
+    assert_eq!(read(&files[0]), EXPECTED_V2);
+    let check = fmt(&["--check"], &files);
+    assert_success(&check);
+    assert_eq!(
+        Scenario::from_json_str(EXPECTED_V2).expect("the formatted file loads"),
+        Scenario::from_json_str(MESSY_V2).expect("the original file loads")
+    );
 }
