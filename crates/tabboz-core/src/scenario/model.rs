@@ -2,7 +2,7 @@
 //!
 //! The model is index-based: after loading, stats, items, and statuses are
 //! referred to by their position in declaration order ([`StatIndex`],
-//! [`ItemIndex`], [`StatusIndex`]), so
+//! [`ItemIndex`], [`StatusIndex`]; events and cards by a plain `usize`), so
 //! the engine never looks up a string at run time. Collections keep the
 //! declaration order of the file, and every stat-keyed map is stored in stat
 //! declaration order, never in JSON key order.
@@ -73,6 +73,10 @@ id_newtype!(
 id_newtype!(
     /// Id of a status (format version 2).
     StatusId
+);
+id_newtype!(
+    /// Id of a feed card (format version 2).
+    CardId
 );
 
 /// Position of a stat in [`Scenario::stats`].
@@ -191,6 +195,10 @@ pub struct Scenario {
     pub(crate) tags: Vec<TagId>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) statuses: Vec<ScenarioStatus>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) feed: Option<Feed>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) cards: Vec<Card>,
     pub(crate) actions: Vec<Action>,
     pub(crate) items: Vec<Item>,
     pub(crate) events: Vec<RandomEvent>,
@@ -210,6 +218,7 @@ pub(crate) struct Lookup {
     pub(crate) events: BTreeMap<String, usize>,
     pub(crate) tags: BTreeMap<String, usize>,
     pub(crate) statuses: BTreeMap<String, StatusIndex>,
+    pub(crate) cards: BTreeMap<String, usize>,
 }
 
 impl Scenario {
@@ -267,6 +276,21 @@ impl Scenario {
     #[must_use]
     pub fn statuses(&self) -> &[ScenarioStatus] {
         &self.statuses
+    }
+
+    /// Returns the feed, or `None` when the scenario declares none (always
+    /// in a version 1 scenario).
+    #[must_use]
+    pub fn feed(&self) -> Option<&Feed> {
+        self.feed.as_ref()
+    }
+
+    /// Returns the feed cards in declaration order, which defines card
+    /// indices and the walk order of a deal; empty exactly when the
+    /// scenario declares no feed.
+    #[must_use]
+    pub fn cards(&self) -> &[Card] {
+        &self.cards
     }
 
     /// Returns the actions in declaration order: action `k` is element `k`.
@@ -328,6 +352,102 @@ impl Scenario {
     #[must_use]
     pub fn status_index(&self, id: &str) -> Option<StatusIndex> {
         self.lookup.statuses.get(id).copied()
+    }
+
+    /// Returns the index of the card with this id.
+    #[must_use]
+    pub fn card_index(&self, id: &str) -> Option<usize> {
+        self.lookup.cards.get(id).copied()
+    }
+}
+
+/// The feed of a version 2 scenario: the slots the engine fills with dealt
+/// cards (`docs/scenario-format.md`, *Feed and cards*).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Feed {
+    pub(crate) size: usize,
+}
+
+impl Feed {
+    /// Returns the number of slots, in `1..=len(cards)`.
+    #[must_use]
+    pub fn size(&self) -> usize {
+        self.size
+    }
+}
+
+/// A card that can be dealt into the feed (format version 2). The actions
+/// whose `card` names it are its reactions.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Card {
+    pub(crate) id: CardId,
+    pub(crate) label: String,
+    pub(crate) text: Option<String>,
+    pub(crate) weight: u16,
+    pub(crate) conditions: Vec<Condition>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) weight_modifiers: Vec<WeightModifier>,
+}
+
+impl Card {
+    /// Returns the card id.
+    #[must_use]
+    pub fn id(&self) -> &CardId {
+        &self.id
+    }
+
+    /// Returns the player-facing label.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+
+    /// Returns the card's content, shown while it is in the feed, if any.
+    #[must_use]
+    pub fn text(&self) -> Option<&str> {
+        self.text.as_deref()
+    }
+
+    /// Returns the base weight, in `0..=65535`.
+    #[must_use]
+    pub fn weight(&self) -> u16 {
+        self.weight
+    }
+
+    /// Returns the conditions that must all hold for the card to be
+    /// eligible.
+    #[must_use]
+    pub fn conditions(&self) -> &[Condition] {
+        &self.conditions
+    }
+
+    /// Returns the weight modifiers, in the order listed.
+    #[must_use]
+    pub fn weight_modifiers(&self) -> &[WeightModifier] {
+        &self.weight_modifiers
+    }
+}
+
+/// A conditional change of a card's weight (format version 2).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct WeightModifier {
+    pub(crate) conditions: Vec<Condition>,
+    pub(crate) add: i64,
+}
+
+impl WeightModifier {
+    /// Returns the conditions, at least one, that must all hold for the
+    /// modifier to count.
+    #[must_use]
+    pub fn conditions(&self) -> &[Condition] {
+        &self.conditions
+    }
+
+    /// Returns the amount added to the base weight while the conditions
+    /// hold; may be negative.
+    #[must_use]
+    pub fn add(&self) -> i64 {
+        self.add
     }
 }
 
@@ -665,6 +785,8 @@ pub struct Action {
     pub(crate) effects: Effects,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) tags: Vec<TagId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) card: Option<usize>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) apply_statuses: Vec<StatusIndex>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -713,6 +835,21 @@ impl Action {
     #[must_use]
     pub fn tags(&self) -> &[TagId] {
         &self.tags
+    }
+
+    /// Returns the position in [`Scenario::cards`] of the card this action
+    /// reacts to, or `None` for an action of the static menu (always in a
+    /// version 1 scenario).
+    #[must_use]
+    pub fn card(&self) -> Option<usize> {
+        self.card
+    }
+
+    /// Returns whether the action is a free reaction: it reacts to a card
+    /// and has no `requires` and no `acquires`.
+    #[must_use]
+    pub fn is_free_reaction(&self) -> bool {
+        self.card.is_some() && self.requires.is_empty() && self.acquires.is_none()
     }
 
     /// Returns the statuses applied right after the effects, distinct and

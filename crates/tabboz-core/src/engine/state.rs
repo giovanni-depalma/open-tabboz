@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::rng::Rng;
-use crate::scenario::eval::Values;
+use crate::scenario::eval::{self, Values};
 use crate::scenario::{Scenario, Stat};
 
 /// Whether an episode is still going and, if not, how it ended.
@@ -35,8 +35,9 @@ impl Status {
 ///
 /// Stats, items, and statuses are indexed by declaration order in the
 /// scenario that produced the state. The serialized `statuses` field is
-/// present exactly when the scenario declares at least one status, so a
-/// scenario without statuses has the version 1 saved-state form.
+/// present exactly when the scenario declares at least one status, and the
+/// `feed` field exactly when it declares a feed, so a scenario with neither
+/// has the version 1 saved-state form.
 ///
 /// A deserialized state is checked only for its shape (field names, types,
 /// and the PRNG form); it is checked against a scenario by
@@ -49,6 +50,8 @@ pub struct GameState {
     pub(crate) items: Vec<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) statuses: Option<Vec<u64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) feed: Option<Vec<u64>>,
     pub(crate) step: u64,
     pub(crate) rng: Rng,
     pub(crate) status: Status,
@@ -57,17 +60,33 @@ pub struct GameState {
 impl GameState {
     /// Builds the state returned by `reset(seed)`: every stat at its
     /// `initial` value, no item owned, every status inactive (`0`), step
-    /// `0`, a freshly seeded PRNG, and a running episode.
+    /// `0`, a freshly seeded PRNG, with a feed a first feed dealt from it on
+    /// that state, and a running episode. Without a feed nothing is drawn.
     pub(crate) fn initial(scenario: &Scenario, seed: u64) -> Self {
         let statuses = scenario.statuses().len();
-        Self {
+        let mut state = Self {
             stats: scenario.stats().iter().map(Stat::initial).collect(),
             items: vec![0; scenario.items().len()],
             statuses: (statuses > 0).then(|| vec![0; statuses]),
+            feed: None,
             step: 0,
             rng: Rng::new(seed),
             status: Status::Running,
-        }
+        };
+        state.deal(scenario);
+        state
+    }
+
+    /// Replaces the feed with a new deal on the current state, drawing from
+    /// the state's PRNG; see [`deal`].
+    fn deal(&mut self, scenario: &Scenario) {
+        let values = Values {
+            stats: &self.stats,
+            items: &self.items,
+            statuses: self.statuses.as_deref().unwrap_or(&[]),
+            feed: &[],
+        };
+        self.feed = deal(scenario, values, &mut self.rng);
     }
 
     /// Returns the value of every stat, in stat declaration order.
@@ -88,6 +107,15 @@ impl GameState {
     #[must_use]
     pub fn statuses(&self) -> &[u64] {
         self.statuses.as_deref().unwrap_or(&[])
+    }
+
+    /// Returns the feed, one value per entry in feed order: `0` for an
+    /// empty entry, otherwise `1 +` the declaration index of the dealt card. The dealt
+    /// cards come first, sorted by card index. Empty when the scenario
+    /// declares no feed.
+    #[must_use]
+    pub fn feed(&self) -> &[u64] {
+        self.feed.as_deref().unwrap_or(&[])
     }
 
     /// Returns the number of steps taken since the last reset.
@@ -120,6 +148,29 @@ impl GameState {
             stats: &self.stats,
             items: &self.items,
             statuses: self.statuses(),
+            feed: self.feed(),
         }
     }
+}
+
+/// Deals a new feed on `values` (`docs/scenario-format.md`, *Dealing*),
+/// drawing from `rng`, and returns its slots: the dealt cards encoded as
+/// `1 +` their index, sorted, then `0` for each empty entry. Returns `None`,
+/// drawing nothing, when the scenario declares no feed. The feed in
+/// `values` is not read: a card's weight depends only on stats, items, and
+/// statuses.
+pub(crate) fn deal(scenario: &Scenario, values: Values<'_>, rng: &mut Rng) -> Option<Vec<u64>> {
+    let feed = scenario.feed()?;
+    let weights: Vec<u16> = scenario
+        .cards()
+        .iter()
+        .map(|card| eval::card_weight(card, values))
+        .collect();
+    // The loader allows at most 65536 cards of weight at most 65535, so the
+    // total weight is below 2^32 and `Rng::deal` always returns a list.
+    let mut dealt = rng.deal(&weights, feed.size()).unwrap_or_default();
+    dealt.sort_unstable();
+    let mut slots: Vec<u64> = dealt.into_iter().map(eval::feed_value).collect();
+    slots.resize(feed.size(), 0);
+    Some(slots)
 }

@@ -1,6 +1,6 @@
 //! Loader validation: one failing inline fixture per constraint and per
 //! semantic rule, each asserting the exact path and message
-//! (docs/scenario-format.md, *Loader validation rules* 1 to 14), plus the
+//! (docs/scenario-format.md, *Loader validation rules* 1 to 17), plus the
 //! spec's example messages verbatim.
 //!
 //! Fixtures are built by editing a small valid base document, so each case
@@ -1195,16 +1195,6 @@ fn set_v2(pointer: &str, value: Value) -> String {
     doc.to_string()
 }
 
-/// [`base_v2`] with `key` inserted into the object at `pointer`.
-fn insert_v2(pointer: &str, key: &str, value: Value) -> String {
-    let mut doc = base_v2();
-    doc.pointer_mut(pointer)
-        .and_then(Value::as_object_mut)
-        .expect("pointer is an object")
-        .insert(key.to_owned(), value);
-    doc.to_string()
-}
-
 #[test]
 fn version_2_with_tags_loads() {
     let scenario = Scenario::from_json_str(&base_v2().to_string())
@@ -1331,38 +1321,270 @@ fn version_1_rejects_version_2_fields() {
     check(&cases);
 }
 
-/// Fields of version 2 that this engine does not implement yet are unknown
-/// fields under "2".
+/// [`base_v2`] with a feed of two slots and three cards, `post_a` (always
+/// eligible), `post_b` (conditional), and `post_c` (with weight
+/// modifiers), each with a free reaction; `post_b` also has a reaction
+/// with `requires`.
+fn base_feed() -> Value {
+    let mut doc = base_v2();
+    doc["feed"] = json!({ "size": 2 });
+    doc["cards"] = json!([
+        { "id": "post_a", "label": "A", "text": "First post.", "weight": 3 },
+        { "id": "post_b", "label": "B", "weight": 0,
+          "conditions": [ { "stat": "alpha", "op": ">", "value": 2 } ],
+          "weight_modifiers": [
+              { "conditions": [ { "item": "gadget", "op": ">", "value": 0 } ], "add": 5 } ] },
+        { "id": "post_c", "label": "C", "weight": 65535,
+          "weight_modifiers": [
+              { "conditions": [ { "stat": "beta", "op": "<", "value": 0 } ], "add": -10 } ] }
+    ]);
+    let actions = doc["actions"].as_array_mut().expect("actions");
+    actions.push(json!({ "id": "like_a", "label": "Like", "card": "post_a" }));
+    actions.push(json!({ "id": "like_b", "label": "Like", "card": "post_b",
+                         "effects": { "alpha": 1 } }));
+    actions.push(json!({ "id": "share_b", "label": "Share", "card": "post_b",
+                         "requires": [ { "stat": "alpha", "op": ">", "value": 3 } ] }));
+    actions.push(json!({ "id": "like_c", "label": "Like", "card": "post_c" }));
+    doc
+}
+
+/// [`base_feed`] after `edit`.
+fn feed_with(edit: impl FnOnce(&mut Value)) -> String {
+    let mut doc = base_feed();
+    edit(&mut doc);
+    doc.to_string()
+}
+
 #[test]
-fn version_2_rejects_unimplemented_fields() {
-    let root = "schema_version, id, name, description, locale, max_steps, stats, \
-                per_step_effects, tags, statuses, actions, items, events, termination, reward";
-    let action =
-        "id, label, description, requires, acquires, effects, tags, apply_statuses, clear_statuses";
-    let unknown =
-        |path: &str, fields: &str| format!("{path}: unknown field (expected one of: {fields})");
-    let cases = [
-        (
-            "feed",
-            insert_v2("", "feed", json!({})),
-            unknown("feed", root),
-        ),
-        (
-            "cards",
-            insert_v2("", "cards", json!([])),
-            unknown("cards", root),
-        ),
-        (
-            "action card",
-            insert_v2("/actions/0", "card", json!("post")),
-            unknown("actions[0].card", action),
-        ),
-    ];
-    let cases: Vec<(&str, String, &str)> = cases
+fn version_2_with_a_feed_loads() {
+    let scenario =
+        Scenario::from_json_str(&base_feed().to_string()).expect("feed fixture is valid");
+    assert_eq!(scenario.feed().map(tabboz_core::Feed::size), Some(2));
+    let ids: Vec<&str> = scenario.cards().iter().map(|c| c.id().as_str()).collect();
+    assert_eq!(ids, ["post_a", "post_b", "post_c"]);
+    assert_eq!(scenario.card_index("post_c"), Some(2));
+    assert_eq!(scenario.cards()[0].text(), Some("First post."));
+    assert_eq!(scenario.cards()[1].weight(), 0);
+    assert_eq!(scenario.cards()[1].conditions().len(), 1);
+    assert_eq!(scenario.cards()[2].weight_modifiers()[0].add(), -10);
+    let reactions: Vec<Option<usize>> = scenario
+        .actions()
         .iter()
-        .map(|(name, text, expected)| (*name, text.clone(), expected.as_str()))
+        .map(tabboz_core::Action::card)
         .collect();
-    check(&cases);
+    assert_eq!(reactions, [None, None, Some(0), Some(1), Some(1), Some(2)]);
+    assert!(scenario.actions()[3].is_free_reaction());
+    assert!(!scenario.actions()[4].is_free_reaction(), "has requires");
+    assert!(!scenario.actions()[0].is_free_reaction(), "no card");
+}
+
+/// Rule 15 for the feed: present with cards, and `feed.size` in
+/// `1..=len(cards)`.
+#[test]
+fn feed_is_bounded() {
+    check(&[
+        (
+            "feed without cards",
+            feed_with(|d| {
+                d.as_object_mut().expect("root").remove("cards");
+                d["actions"] = json!([{ "id": "wait", "label": "Wait" }]);
+            }),
+            "cards: missing required field",
+        ),
+        (
+            "cards without feed",
+            feed_with(|d| {
+                d.as_object_mut().expect("root").remove("feed");
+            }),
+            "feed: missing required field",
+        ),
+        (
+            "feed larger than cards",
+            feed_with(|d| d["feed"]["size"] = json!(4)),
+            "feed.size: 4 is greater than the number of cards (3)",
+        ),
+        (
+            "empty feed",
+            feed_with(|d| d["feed"]["size"] = json!(0)),
+            "feed.size: 0 is outside [1, 9007199254740991]",
+        ),
+        (
+            "feed without size",
+            feed_with(|d| d["feed"] = json!({})),
+            "feed.size: missing required field",
+        ),
+        (
+            "unknown feed field",
+            feed_with(|d| d["feed"]["slots"] = json!(2)),
+            "feed.slots: unknown field (expected one of: size)",
+        ),
+    ]);
+}
+
+/// Rule 15 for cards and weight modifiers, rules 2 and 3 for cards, and
+/// their shape.
+#[test]
+fn cards_are_bounded_and_declared() {
+    let many_cards: Vec<Value> = (0..=65_536)
+        .map(|i| json!({ "id": format!("c{i}"), "label": "C", "weight": 1 }))
+        .collect();
+    check(&[
+        (
+            "no cards",
+            feed_with(|d| d["cards"] = json!([])),
+            "cards: must contain at least one element",
+        ),
+        (
+            "too many cards",
+            feed_with(|d| d["cards"] = Value::from(many_cards.clone())),
+            "cards: must contain at most 65536 elements",
+        ),
+        (
+            "weight too large",
+            feed_with(|d| d["cards"][0]["weight"] = json!(65_536)),
+            "cards[0].weight: 65536 is outside [0, 65535]",
+        ),
+        (
+            "negative weight",
+            feed_with(|d| d["cards"][0]["weight"] = json!(-1)),
+            "cards[0].weight: -1 is outside [0, 65535]",
+        ),
+        (
+            "missing weight",
+            feed_with(|d| {
+                d["cards"][0]
+                    .as_object_mut()
+                    .expect("card")
+                    .remove("weight");
+            }),
+            "cards[0].weight: missing required field",
+        ),
+        (
+            "modifier without conditions",
+            feed_with(|d| d["cards"][2]["weight_modifiers"][0]["conditions"] = json!([])),
+            "cards[2].weight_modifiers[0].conditions: must contain at least one element",
+        ),
+        (
+            "modifier without add",
+            feed_with(|d| {
+                d["cards"][2]["weight_modifiers"][0]
+                    .as_object_mut()
+                    .expect("modifier")
+                    .remove("add");
+            }),
+            "cards[2].weight_modifiers[0].add: missing required field",
+        ),
+        (
+            "unknown card field",
+            feed_with(|d| d["cards"][1]["odds"] = json!(1)),
+            "cards[1].odds: unknown field (expected one of: id, label, text, weight, \
+             conditions, weight_modifiers)",
+        ),
+        (
+            "duplicate card",
+            feed_with(|d| d["cards"][2]["id"] = json!("post_a")),
+            r#"cards[2]: duplicate id "post_a" (first declared at cards[0])"#,
+        ),
+        (
+            "unknown card",
+            feed_with(|d| d["actions"][5]["card"] = json!("post_x")),
+            r#"actions[5].card: unknown card "post_x""#,
+        ),
+        (
+            "card condition on an unknown status",
+            feed_with(|d| {
+                d["cards"][1]["conditions"][0] =
+                    json!({ "status": "muted", "op": ">", "value": 0 });
+            }),
+            r#"cards[1].conditions[0].status: unknown status "muted""#,
+        ),
+        (
+            "action card in version 1",
+            {
+                let mut doc = base();
+                doc["actions"][0]["card"] = json!("post_a");
+                doc.to_string()
+            },
+            r#"actions[0].card: requires schema_version "2""#,
+        ),
+    ]);
+}
+
+/// Rules 16 and 17, which replace rule 7 with a feed, and rule 8 with a
+/// feed as the only thing to observe.
+#[test]
+fn feed_rules_replace_playable_start() {
+    check(&[
+        (
+            "card with only a reaction that requires",
+            feed_with(|d| {
+                d["actions"].as_array_mut().expect("actions").remove(3);
+            }),
+            r#"cards[1]: no free reaction (an action with card "post_b", no requires, no acquires)"#,
+        ),
+        (
+            "card with only a reaction that acquires",
+            feed_with(|d| {
+                d["actions"][5]
+                    .as_object_mut()
+                    .expect("action")
+                    .insert("acquires".to_owned(), json!("gadget"));
+            }),
+            r#"cards[2]: no free reaction (an action with card "post_c", no requires, no acquires)"#,
+        ),
+        (
+            "card with an empty requires is free",
+            feed_with(|d| {
+                // Rule 16 passes; rule 17 then fails, as nothing else does.
+                d["actions"][5]["requires"] = json!([]);
+                d["cards"][0]["weight"] = json!(0);
+                d["cards"][2]["weight_modifiers"][0]["add"] = json!(-65_535);
+            }),
+            "cards: no card is always eligible",
+        ),
+        (
+            "negative add can reach zero",
+            feed_with(|d| {
+                d["cards"][0]["weight_modifiers"] = json!([
+                    { "conditions": [ { "stat": "alpha", "op": ">", "value": 7 } ], "add": -1 },
+                    { "conditions": [ { "stat": "alpha", "op": "<", "value": 2 } ], "add": -2 },
+                    { "conditions": [ { "stat": "alpha", "op": "<", "value": 2 } ], "add": 9 }
+                ]);
+                d["cards"][2]["weight"] = json!(10);
+            }),
+            "cards: no card is always eligible",
+        ),
+    ]);
+    let loads = |text: String, name: &str| {
+        if let Err(error) = Scenario::from_json_str(&text) {
+            panic!("{name}: {error}");
+        }
+    };
+    // 3 - 2 = 1 is still always eligible.
+    loads(
+        feed_with(|d| {
+            d["cards"][0]["weight_modifiers"] = json!([
+                { "conditions": [ { "stat": "alpha", "op": "<", "value": 2 } ], "add": -2 }
+            ]);
+        }),
+        "always eligible at exactly 1",
+    );
+    // Rule 7 does not apply with a feed: no static action is legal here.
+    loads(
+        feed_with(|d| {
+            d["actions"].as_array_mut().expect("actions").remove(0);
+            d["actions"][0]["requires"][0]["value"] = json!(9);
+        }),
+        "no legal static action",
+    );
+    // Rule 8: a feed alone is something to observe.
+    loads(
+        feed_with(|d| {
+            d["stats"][0]["observable"] = json!(false);
+            d["items"][0]["observable"] = json!(false);
+        }),
+        "only the feed observable",
+    );
 }
 
 /// Rules 2, 3 and 13 for tags, with the JSON schema's shape constraints.
@@ -1421,8 +1643,8 @@ fn tags_are_unique_declared_and_distinct() {
     ]);
 }
 
-/// The version 2 example messages of docs/scenario-format.md, *Loader
-/// validation rules*, that this engine produces so far.
+/// Version 2 example messages of docs/scenario-format.md, *Loader
+/// validation rules*, verbatim.
 #[test]
 fn spec_example_messages_version_2() {
     check(&[
@@ -1448,6 +1670,31 @@ fn spec_example_messages_version_2() {
                 doc.to_string()
             },
             r#"actions[3].tags[0]: unknown tag "onlin""#,
+        ),
+        (
+            "unknown card",
+            feed_with(|d| d["actions"][5]["card"] = json!("post_x")),
+            r#"actions[5].card: unknown card "post_x""#,
+        ),
+        (
+            "feed larger than cards",
+            feed_with(|d| d["feed"]["size"] = json!(4)),
+            "feed.size: 4 is greater than the number of cards (3)",
+        ),
+        (
+            "no free reaction",
+            feed_with(|d| {
+                d["actions"].as_array_mut().expect("actions").remove(5);
+            }),
+            r#"cards[2]: no free reaction (an action with card "post_c", no requires, no acquires)"#,
+        ),
+        (
+            "no always-eligible card",
+            feed_with(|d| {
+                d["cards"][0]["conditions"] = json!([ { "stat": "alpha", "op": ">", "value": 0 } ]);
+                d["cards"][2]["weight"] = json!(5);
+            }),
+            "cards: no card is always eligible",
         ),
     ]);
 }

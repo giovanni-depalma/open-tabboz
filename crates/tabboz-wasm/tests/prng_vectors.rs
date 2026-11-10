@@ -32,3 +32,8 @@ fn rolls() {
 fn bounded() {
     prng_vectors::check_bounded();
 }
+
+#[test]
+fn deals() {
+    prng_vectors::check_deals();
+}

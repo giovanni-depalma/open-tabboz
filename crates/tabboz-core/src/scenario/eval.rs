@@ -8,7 +8,7 @@
 
 use serde::Serialize;
 
-use super::model::{Action, Condition, ItemIndex, Op, Scenario, StatIndex, Subject};
+use super::model::{Action, Card, Condition, ItemIndex, Op, Scenario, StatIndex, Subject};
 
 /// The current values a condition can read.
 ///
@@ -16,12 +16,61 @@ use super::model::{Action, Condition, ItemIndex, Op, Scenario, StatIndex, Subjec
 /// `j`, and `statuses[k]` the value of status `k`, in declaration order.
 /// Each slice must be as long as the scenario's `stats`, `items`, and
 /// `statuses`: the indices stored in a loaded scenario are then always in
-/// bounds.
+/// bounds. `feed` holds the feed, encoded as in the observation (`0` for an
+/// empty entry, otherwise `1 +` the card index); it is empty when the
+/// scenario declares no feed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Values<'a> {
     pub(crate) stats: &'a [i64],
     pub(crate) items: &'a [u64],
     pub(crate) statuses: &'a [u64],
+    pub(crate) feed: &'a [u64],
+}
+
+/// Returns the feed value of card `card`: `1 +` its index.
+pub(crate) fn feed_value(card: usize) -> u64 {
+    // Card indices are below 65536, so the conversion is exact; saturating
+    // keeps it panic-free.
+    u64::try_from(card).map_or(u64::MAX, |index| index.saturating_add(1))
+}
+
+/// Returns whether card `card` is in the feed.
+fn in_feed(values: Values<'_>, card: usize) -> bool {
+    values.feed.contains(&feed_value(card))
+}
+
+/// Returns the weight of `card` for `values` (`docs/scenario-format.md`,
+/// *Feed and cards*): `0` when its `conditions` do not all hold (it is not
+/// eligible), otherwise its base weight plus the `add` of every modifier
+/// whose conditions hold, clamped to `0..=65535`.
+pub(crate) fn card_weight(card: &Card, values: Values<'_>) -> u16 {
+    if !all_hold(&card.conditions, values) {
+        return 0;
+    }
+    // Every `add` is within ±(2^53-1), so an `i128` sum of at most
+    // `isize::MAX` of them cannot overflow; saturating keeps it panic-free.
+    let weight = card
+        .weight_modifiers
+        .iter()
+        .filter(|modifier| all_hold(&modifier.conditions, values))
+        .fold(i128::from(card.weight), |sum, modifier| {
+            sum.saturating_add(i128::from(modifier.add))
+        });
+    u16::try_from(weight.clamp(0, i128::from(u16::MAX))).unwrap_or(u16::MAX)
+}
+
+/// Returns whether `card` is always eligible (spec rule 17): it has no
+/// `conditions`, and its base weight plus the sum of its negative `add`
+/// values is at least `1`, so no state can make its weight `0`.
+pub(crate) fn always_eligible(card: &Card) -> bool {
+    let lowest = card
+        .weight_modifiers
+        .iter()
+        .map(|modifier| modifier.add.min(0))
+        .fold(i128::from(card.weight), |sum, add| {
+            sum.saturating_add(i128::from(add))
+        });
+    card.conditions.is_empty() && lowest >= 1
 }
 
 /// `current < value`.
@@ -110,6 +159,12 @@ pub enum Blocker {
         /// The price for that stat.
         price: i64,
     },
+    /// The action is a reaction to a card that is not in the feed (format
+    /// version 2).
+    NotInFeed {
+        /// The position of the card in [`Scenario::cards`].
+        card: usize,
+    },
 }
 
 /// Returns why `action` is not legal for `values`, ignoring whether the
@@ -117,7 +172,9 @@ pub enum Blocker {
 /// that does not hold, in declaration order, then, if it acquires an item,
 /// [`Blocker::MaxOwned`] when its owned count has reached `max_owned` and a
 /// [`Blocker::Price`] for every priced stat where `value - price < min`, in
-/// price order. The action is legal exactly when the list is empty.
+/// price order, then, if it reacts to a card, [`Blocker::NotInFeed`] when
+/// the card is not in the feed. The action is legal exactly when the list
+/// is empty.
 pub(crate) fn blockers(scenario: &Scenario, action: &Action, values: Values<'_>) -> Vec<Blocker> {
     debug_assert_eq!(
         values.stats.len(),
@@ -156,6 +213,9 @@ pub(crate) fn blockers(scenario: &Scenario, action: &Action, values: Values<'_>)
             }
         }
     }
+    if let Some(card) = action.card.filter(|&card| !in_feed(values, card)) {
+        found.push(Blocker::NotInFeed { card });
+    }
     found
 }
 
@@ -169,8 +229,9 @@ fn affordable(scenario: &Scenario, values: Values<'_>, stat: StatIndex, price: i
 
 /// Returns whether `action` is legal for `values`, ignoring whether the
 /// episode has ended (the caller checks that): every `requires` condition
-/// holds and, if it acquires an item, its owned count is below `max_owned`
-/// and every price is [affordable]. It is the short-circuiting,
+/// holds, if it acquires an item, its owned count is below `max_owned` and
+/// every price is [affordable], and, if it reacts to a card, the card is in
+/// the feed. It is the short-circuiting,
 /// allocation-free form of "[`blockers`] is empty" (a test checks that they
 /// agree), because the action mask calls it for every action on every step.
 pub(crate) fn is_legal(scenario: &Scenario, action: &Action, values: Values<'_>) -> bool {
@@ -184,6 +245,7 @@ pub(crate) fn is_legal(scenario: &Scenario, action: &Action, values: Values<'_>)
                     .iter()
                     .all(|(stat, price)| affordable(scenario, values, *stat, *price))
         })
+        && action.card.is_none_or(|card| in_feed(values, card))
 }
 
 #[cfg(test)]
@@ -216,6 +278,7 @@ mod tests {
             stats: &[],
             items: &[],
             statuses: &statuses,
+            feed: &[],
         };
         let condition = |status, op, value| Condition {
             subject: Subject::Status(status_index(status)),
@@ -235,6 +298,7 @@ mod tests {
             stats: &stats,
             items: &items,
             statuses: &[],
+            feed: &[],
         };
         let on_stat = Condition {
             subject: Subject::Stat(stat_index(1)),
@@ -293,6 +357,7 @@ mod tests {
             stats,
             items,
             statuses: &[],
+            feed: &[],
         };
         is_legal(scenario, &scenario.actions[action], values)
     }
@@ -326,6 +391,7 @@ mod tests {
             stats,
             items,
             statuses: &[],
+            feed: &[],
         };
         blockers(scenario, &scenario.actions[action], values)
     }

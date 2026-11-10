@@ -6,10 +6,12 @@
 //! (step 1), the snapshot and the active set of statuses (step 2), the
 //! price, action, per-step, and passive effects (steps 3-6), the status
 //! passives (step 6a), the random events (step 7), the status tick
-//! (step 7a), the step counter (step 8), the reward (step 9), termination
+//! (step 7a), the step counter (step 8), the deal of a new feed (step 8a),
+//! the reward (step 9), termination
 //! by failure, victory, or dead end (steps 10-12), and truncation (step 13).
 //! Actions and events apply and clear statuses right after their effects.
-//! Legality is decided by the same rules the loader uses. A saved state is
+//! Legality is decided by the same rules the loader uses, including feed
+//! membership for reactions. A saved state is
 //! checked against the scenario before it replaces the current one.
 
 mod state;
@@ -21,7 +23,7 @@ pub use step::{ChangeSource, FiredEvent, Outcome, StatChange, StepResult};
 use crate::error::{InvalidActionError, StateError};
 use crate::rng::Rng;
 use crate::scenario::eval;
-use crate::scenario::{Blocker, Scenario, StatusId, StatusIndex};
+use crate::scenario::{Blocker, Effects, Scenario, StatusId, StatusIndex};
 use crate::scenario::{item_index, status_index};
 
 /// Runs episodes of a scenario.
@@ -55,10 +57,11 @@ impl SimulationEngine {
 
     /// Starts a new episode: every stat at its `initial` value, no item
     /// owned, every status inactive, step `0`, the PRNG seeded from `seed`,
-    /// and a running episode.
+    /// with a feed a first feed dealt on that state, and a running episode.
     ///
-    /// Resetting draws nothing from the PRNG, so two resets with the same
-    /// seed give equal states.
+    /// Resetting draws from the PRNG only to deal the feed, so a scenario
+    /// without a feed draws nothing, and two resets with the same seed give
+    /// equal states.
     pub fn reset(&mut self, seed: u64) -> &GameState {
         self.state = GameState::initial(&self.scenario, seed);
         &self.state
@@ -72,10 +75,14 @@ impl SimulationEngine {
     /// every owned count at most the item's `max_owned`, a step counter at
     /// most `max_steps`, an ended episode when the step counter equals
     /// `max_steps`, status values present exactly when the scenario
-    /// declares statuses and one per declared status, and every status
-    /// value within `0..=duration` (`0..=1` for a permanent status). The
-    /// PRNG form is checked when the state is deserialized. A rejected
-    /// state leaves the engine unchanged.
+    /// declares statuses and one per declared status, every status value
+    /// within `0..=duration` (`0..=1` for a permanent status), feed slots
+    /// present exactly when the scenario declares a feed and `feed.size` of
+    /// them, and every feed value within `0..=len(cards)`, with the
+    /// non-zero values strictly increasing and every empty entry (`0`)
+    /// after them. The PRNG
+    /// form is checked when the state is deserialized. A rejected state
+    /// leaves the engine unchanged.
     ///
     /// # Errors
     ///
@@ -89,7 +96,11 @@ impl SimulationEngine {
     /// [`StateError::StatusCount`] when the status values are present or
     /// absent wrongly or have the wrong length, and
     /// [`StateError::StatusOutOfRange`] for the first status value out of
-    /// range.
+    /// range, [`StateError::FeedPresence`] or [`StateError::FeedCount`]
+    /// when the feed slots are present or absent wrongly or have the wrong
+    /// length, [`StateError::FeedValueOutOfRange`] for the first value
+    /// naming no card, and [`StateError::FeedOrder`] for the first value
+    /// out of order.
     pub fn load_state(&mut self, saved: GameState) -> Result<(), StateError> {
         let stats = self.scenario.stats();
         if saved.stats.len() != stats.len() {
@@ -161,14 +172,17 @@ impl SimulationEngine {
                 });
             }
         }
+        check_feed(&self.scenario, saved.feed.as_deref())?;
         self.state = saved;
         Ok(())
     }
 
     /// Returns the observation: the values of the observable stats in
     /// declaration order, followed by the owned counts of the observable
-    /// items in declaration order, then the values of the observable
-    /// statuses in declaration order. Normalization is left to adapters.
+    /// items in declaration order, the values of the observable statuses in
+    /// declaration order, and one value per feed entry in feed order (`0`
+    /// for an empty entry, otherwise `1 +` the card index). Normalization
+    /// and one-hot encoding are left to adapters.
     #[must_use]
     pub fn observation(&self) -> Vec<i64> {
         let stats = self
@@ -196,7 +210,13 @@ impl SimulationEngine {
             .filter(|(status, _)| status.observable())
             // Status values never exceed a `duration`, bounded to 2^53-1.
             .map(|(_, value)| i64::try_from(*value).unwrap_or(i64::MAX));
-        stats.chain(items).chain(statuses).collect()
+        // Feed values are at most 65536.
+        let feed = self
+            .state
+            .feed()
+            .iter()
+            .map(|value| i64::try_from(*value).unwrap_or(i64::MAX));
+        stats.chain(items).chain(statuses).chain(feed).collect()
     }
 
     /// Returns one entry per declared action, in declaration order: `true`
@@ -259,7 +279,7 @@ impl SimulationEngine {
     /// Explains why action `index` is not legal now: every rule of
     /// legality that does not hold, `requires` conditions first (in
     /// declaration order), then the item's `max_owned` and its price (in
-    /// price order). An empty list means the action is legal, matching
+    /// price order), then, for a reaction, its card missing from the feed. An empty list means the action is legal, matching
     /// [`action_mask`](Self::action_mask).
     ///
     /// # Errors
@@ -292,12 +312,13 @@ impl SimulationEngine {
     /// `conditions` hold on the state at that moment (clamped, like any
     /// source). It ticks the timed statuses, except those whose last change
     /// in the step was an apply. Finally it advances the step counter,
-    /// computes the reward from the change of each weighted stat since the
-    /// start of the step, and ends the episode, checking in this order: any
-    /// `failure` condition (failure, adds `failure_penalty`), any `victory`
-    /// condition (victory, adds `victory_bonus`), no legal action (dead end:
-    /// failure, adds `failure_penalty`), and the counter reaching
-    /// `max_steps` (truncation).
+    /// deals a new feed if the scenario declares one, computes the reward
+    /// from the change of each weighted stat since the start of the step,
+    /// and ends the episode, checking in this order: any `failure`
+    /// condition (failure, adds `failure_penalty`), any `victory` condition
+    /// (victory, adds `victory_bonus`), no legal action with the new feed
+    /// (dead end: failure, adds `failure_penalty`), and the counter
+    /// reaching `max_steps` (truncation).
     ///
     /// # Errors
     ///
@@ -310,6 +331,7 @@ impl SimulationEngine {
             stats: values,
             items: owned,
             statuses: status_values,
+            feed,
             step: counter,
             status,
             rng,
@@ -323,7 +345,7 @@ impl SimulationEngine {
         let snapshot = values.clone();
         let mut status_changes = step::StatusChanges::new(status_values);
         let mut changes = Vec::new();
-        let mut apply = |effects, scale, source| {
+        let mut apply = |effects: &Effects, scale: i64, source: ChangeSource| {
             step::apply(stats, values, effects, scale, source, &mut changes);
         };
         let acquired = action.acquires();
@@ -346,33 +368,7 @@ impl SimulationEngine {
             action.apply_statuses(),
             action.clear_statuses(),
         );
-        apply(scenario.per_step_effects(), 1, ChangeSource::PerStep);
-        for (position, (item, &count)) in scenario.items().iter().zip(owned.iter()).enumerate() {
-            if count >= 1 {
-                // `max_owned` is bounded to 2^53-1, so the conversion is
-                // exact; saturating keeps it panic-free.
-                let scale = i64::try_from(count).unwrap_or(i64::MAX);
-                apply(
-                    item.passive_effects(),
-                    scale,
-                    ChangeSource::Passive {
-                        item: item_index(position),
-                    },
-                );
-            }
-        }
-        // Step 6a: the active set, not the current values, decides.
-        for (position, declared_status) in declared.iter().enumerate() {
-            if status_changes.active()[position] {
-                apply(
-                    declared_status.per_step_effects(),
-                    1,
-                    ChangeSource::StatusPassive {
-                        status: status_index(position),
-                    },
-                );
-            }
-        }
+        passive_effects(scenario, owned, status_changes.active(), &mut apply);
         let (events, eligible_events) = roll_events(
             scenario,
             values,
@@ -391,6 +387,14 @@ impl SimulationEngine {
             stats: values,
             items: owned,
             statuses: status_values,
+            feed: &[],
+        };
+        // Step 8a: `None` exactly when the scenario declares no feed. The
+        // termination checks below see the new feed.
+        *feed = state::deal(scenario, current, rng);
+        let current = eval::Values {
+            feed: feed.as_deref().unwrap_or(&[]),
+            ..current
         };
         let (outcome, truncated, reward) = ending(scenario, current, *counter, stat_reward);
         *status = match outcome {
@@ -415,6 +419,90 @@ impl SimulationEngine {
             expired: report(expired),
         })
     }
+}
+
+/// Applies `per_step_effects` (*Step order* step 5), the passive effects
+/// of every owned item scaled by its owned count (step 6), and the
+/// `per_step_effects` of every status of the active set (step 6a), each
+/// through `apply`, in declaration order.
+fn passive_effects(
+    scenario: &Scenario,
+    owned: &[u64],
+    active: &[bool],
+    apply: &mut impl FnMut(&Effects, i64, ChangeSource),
+) {
+    apply(scenario.per_step_effects(), 1, ChangeSource::PerStep);
+    for (position, (item, &count)) in scenario.items().iter().zip(owned).enumerate() {
+        if count >= 1 {
+            // `max_owned` is bounded to 2^53-1, so the conversion is exact;
+            // saturating keeps it panic-free.
+            let scale = i64::try_from(count).unwrap_or(i64::MAX);
+            apply(
+                item.passive_effects(),
+                scale,
+                ChangeSource::Passive {
+                    item: item_index(position),
+                },
+            );
+        }
+    }
+    // Step 6a: the active set, not the current values, decides.
+    for (position, declared) in scenario.statuses().iter().enumerate() {
+        if active[position] {
+            apply(
+                declared.per_step_effects(),
+                1,
+                ChangeSource::StatusPassive {
+                    status: status_index(position),
+                },
+            );
+        }
+    }
+}
+
+/// Checks the feed slots of a saved state (*Saved game state* checks 9 and
+/// 10): present exactly when the scenario declares a feed, `feed.size` of
+/// them, each in `0..=len(cards)`, the non-zero values strictly
+/// increasing, and every empty entry (`0`) after the non-empty ones.
+fn check_feed(scenario: &Scenario, slots: Option<&[u64]>) -> Result<(), StateError> {
+    let (size, slots) = match (scenario.feed(), slots) {
+        (None, None) => return Ok(()),
+        (Some(feed), Some(slots)) => (feed.size(), slots),
+        (feed, _) => {
+            return Err(StateError::FeedPresence {
+                declared: feed.is_some(),
+            });
+        }
+    };
+    if slots.len() != size {
+        return Err(StateError::FeedCount {
+            expected: size,
+            found: slots.len(),
+        });
+    }
+    let cards = scenario.cards().len();
+    // At most 65536 cards, so the conversion is exact.
+    let max = u64::try_from(cards).unwrap_or(u64::MAX);
+    if let Some((position, &value)) = slots.iter().enumerate().find(|&(_, &value)| value > max) {
+        return Err(StateError::FeedValueOutOfRange {
+            position,
+            value,
+            cards,
+        });
+    }
+    let mut previous = None;
+    for (position, &value) in slots.iter().enumerate() {
+        match previous {
+            // Empty slots (`0`) may only be followed by empty slots.
+            Some(0) if value != 0 => return Err(StateError::FeedOrder { position }),
+            Some(before) if value != 0 && value <= before => {
+                return Err(StateError::FeedOrder { position });
+            }
+            _ => {}
+        }
+        previous = Some(value);
+    }
+    Ok(())
 }
 
 /// Rolls every random event in declaration order (*Step order* step 7) and
@@ -443,6 +531,8 @@ fn roll_events(
             stats: values,
             items: owned,
             statuses,
+            // Events read no feed: conditions never name it.
+            feed: &[],
         };
         let eligible = eval::all_hold(event.conditions(), current);
         if eligible {

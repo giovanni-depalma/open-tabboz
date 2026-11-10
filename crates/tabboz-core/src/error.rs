@@ -175,6 +175,12 @@ pub enum ScenarioErrorKind {
     EmptyText,
     /// An array that needs at least one element is empty.
     EmptyArray,
+    /// An array has more elements than allowed, such as more than 65536
+    /// `cards` (spec rule 15).
+    TooManyElements {
+        /// The largest number of elements allowed.
+        max: usize,
+    },
     /// An object that needs at least one entry is empty.
     EmptyObject,
     /// A condition `op` is not one of the six operators.
@@ -231,6 +237,11 @@ pub enum ScenarioErrorKind {
         id: String,
         /// Path of the first entry.
         first: JsonPath,
+    },
+    /// An action `card` does not name a declared card (spec rule 3).
+    UnknownCard {
+        /// The unresolved id.
+        id: String,
     },
     /// An event reference does not name a declared event (spec rule 3).
     UnknownEvent {
@@ -292,6 +303,23 @@ pub enum ScenarioErrorKind {
     AlreadyTrue,
     /// No action is legal in the initial state (spec rule 7).
     NoLegalAction,
+    /// `feed.size` is greater than the number of cards (spec rule 15). The
+    /// path names `feed.size`.
+    FeedLargerThanCards {
+        /// The `feed.size`.
+        size: u64,
+        /// The number of declared cards.
+        cards: usize,
+    },
+    /// A card has no free reaction: no action with that `card`, no
+    /// `requires`, and no `acquires` (spec rule 16). The path names the
+    /// card.
+    NoFreeReaction {
+        /// The card id.
+        card: String,
+    },
+    /// No card is always eligible (spec rule 17). The path names `cards`.
+    NoAlwaysEligibleCard,
     /// Nothing is observable: no stat, item, or status is observable and no
     /// feed is declared (spec rule 8).
     NothingObservable,
@@ -327,6 +355,7 @@ impl fmt::Display for ScenarioErrorKind {
             ),
             Self::EmptyText => f.write_str("must not be empty"),
             Self::EmptyArray => f.write_str("must contain at least one element"),
+            Self::TooManyElements { max } => write!(f, "must contain at most {max} elements"),
             Self::EmptyObject => f.write_str("must contain at least one entry"),
             Self::UnknownOperator { op } => write!(
                 f,
@@ -354,6 +383,7 @@ impl fmt::Display for ScenarioErrorKind {
             Self::DuplicateStatus { id, first } => {
                 write!(f, "duplicate status {id:?} (first listed at {first})")
             }
+            Self::UnknownCard { id } => write!(f, "unknown card {id:?}"),
             Self::UnknownEvent { id } => write!(f, "unknown event {id:?}"),
             Self::DuplicateStat { id, first } => {
                 write!(f, "duplicate stat {id:?} (first listed at {first})")
@@ -383,6 +413,14 @@ impl fmt::Display for ScenarioErrorKind {
             }
             Self::AlreadyTrue => f.write_str("already true in the initial state"),
             Self::NoLegalAction => f.write_str("no action is legal in the initial state"),
+            Self::FeedLargerThanCards { size, cards } => {
+                write!(f, "{size} is greater than the number of cards ({cards})")
+            }
+            Self::NoFreeReaction { card } => write!(
+                f,
+                "no free reaction (an action with card {card:?}, no requires, no acquires)"
+            ),
+            Self::NoAlwaysEligibleCard => f.write_str("no card is always eligible"),
             Self::NothingObservable => f.write_str(
                 "nothing is observable (no observable stat, item, or status, and no feed)",
             ),
@@ -403,7 +441,8 @@ pub enum InvalidActionError {
         /// The number of declared actions.
         count: usize,
     },
-    /// The action is declared but not legal in the current state.
+    /// The action is declared but not legal in the current state (for a
+    /// reaction, this includes its card not being in the feed).
     Illegal {
         /// The requested index.
         index: usize,
@@ -514,6 +553,35 @@ pub enum StateError {
         /// The largest allowed value: the `duration`, or `1`.
         max: u64,
     },
+    /// The `feed` field is present although the scenario declares no feed,
+    /// or absent although it declares one.
+    FeedPresence {
+        /// Whether the scenario declares a feed.
+        declared: bool,
+    },
+    /// The number of feed values differs from the scenario's `feed.size`.
+    FeedCount {
+        /// The scenario's `feed.size`.
+        expected: usize,
+        /// The number of values in the state.
+        found: usize,
+    },
+    /// A feed value is greater than the number of declared cards, so it
+    /// names no card.
+    FeedValueOutOfRange {
+        /// The position of the value in the feed.
+        position: usize,
+        /// The value in the state.
+        value: u64,
+        /// The number of declared cards: the largest allowed value.
+        cards: usize,
+    },
+    /// A feed value breaks the feed order: a dealt card after an empty
+    /// entry, or a card index not greater than the previous one.
+    FeedOrder {
+        /// The position of the first value out of order.
+        position: usize,
+    },
 }
 
 impl fmt::Display for StateError {
@@ -574,6 +642,26 @@ impl fmt::Display for StateError {
                 f,
                 "status {index} ({:?}) is {value}, outside [0, {max}]",
                 id.as_str()
+            ),
+            Self::FeedPresence { declared: true } => {
+                f.write_str("the state has no feed, but the scenario declares one")
+            }
+            Self::FeedPresence { declared: false } => {
+                f.write_str("the state has a feed, but the scenario declares none")
+            }
+            Self::FeedCount { expected, found } => write!(
+                f,
+                "the state has {found} feed values, but the scenario's feed has {expected}"
+            ),
+            Self::FeedValueOutOfRange {
+                position,
+                value,
+                cards,
+            } => write!(f, "feed[{position}] is {value}, outside [0, {cards}]"),
+            Self::FeedOrder { position } => write!(
+                f,
+                "feed[{position}] is out of order (dealt cards must be strictly \
+                 increasing, followed by the empty slots)"
             ),
         }
     }
