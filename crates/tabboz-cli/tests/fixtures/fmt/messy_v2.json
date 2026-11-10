@@ -9,5 +9,6 @@
  "stats": [{"initial": 5, "max": 10, "min": 0, "label": "Umore", "id": "mood"}],
  "actions": [{"clear_statuses": ["online"], "apply_statuses": ["shadowban"], "card": "cat", "tags": ["social"], "effects": {"mood": 1}, "label": "Mi piace", "id": "like"},
    {"card": "rant", "label": "Rispondi", "id": "reply"},
-   {"tags": ["offline"], "id": "walk", "label": "Passeggia", "apply_statuses": ["online"]}],
+   {"tags": ["offline"], "id": "walk", "label": "Passeggia", "apply_statuses": ["online"],
+    "requires": [{"value": 0, "op": "==", "status": "online"}]}],
  "events": [{"clear_statuses": ["shadowban"], "apply_statuses": ["online"], "conditions": [{"op": ">", "value": 0, "status": "shadowban"}], "probability": 0.5, "label": "Notifica", "id": "ping"}]}
