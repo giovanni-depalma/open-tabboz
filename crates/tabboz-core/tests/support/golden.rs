@@ -40,6 +40,7 @@ macro_rules! case {
 /// against the directory, so a new file cannot be skipped by accident.
 pub const GOLDEN: &[GoldenCase] = &[
     case!("dead_end.json", "scenarios/golden_dead_end.json"),
+    case!("feed_dealing.json", "scenarios/golden_feed.json"),
     case!(
         "long_road_truncation.json",
         "scenarios/golden_long_road.json"

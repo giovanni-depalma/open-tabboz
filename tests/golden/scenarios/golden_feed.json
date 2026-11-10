@@ -1,0 +1,95 @@
+{
+  "schema_version": "2",
+  "id": "golden_feed",
+  "name": "Golden feed",
+  "description": "Test fixture: a weighted card feed with conditional cards, weight modifiers on stats and a status, reactions with and without requires, a static action, and an event.",
+  "locale": "en",
+  "max_steps": 20,
+  "stats": [
+    { "id": "hype", "label": "Hype", "min": 0, "max": 20, "initial": 5 },
+    { "id": "outrage", "label": "Outrage", "min": 0, "max": 10, "initial": 0, "observable": false },
+    { "id": "energy", "label": "Energy", "min": 0, "max": 15, "initial": 10 }
+  ],
+  "statuses": [
+    { "id": "trending", "label": "Trending", "duration": 1 }
+  ],
+  "feed": { "size": 3 },
+  "cards": [
+    { "id": "scroll_post", "label": "Scroll post", "weight": 3 },
+    {
+      "id": "rant",
+      "label": "Rant",
+      "weight": 2,
+      "weight_modifiers": [
+        { "conditions": [{ "stat": "outrage", "op": ">=", "value": 2 }], "add": 10 }
+      ]
+    },
+    {
+      "id": "meme",
+      "label": "Meme",
+      "weight": 4,
+      "conditions": [{ "stat": "hype", "op": "<", "value": 15 }]
+    },
+    {
+      "id": "trend_post",
+      "label": "Trend post",
+      "weight": 0,
+      "weight_modifiers": [
+        { "conditions": [{ "status": "trending", "op": ">", "value": 0 }], "add": 70000 }
+      ]
+    },
+    {
+      "id": "doom",
+      "label": "Doom",
+      "weight": 1,
+      "conditions": [{ "stat": "outrage", "op": ">=", "value": 4 }],
+      "weight_modifiers": [
+        { "conditions": [{ "stat": "energy", "op": "<", "value": 5 }], "add": -1 }
+      ]
+    }
+  ],
+  "actions": [
+    { "id": "scroll", "label": "Scroll", "card": "scroll_post", "effects": { "energy": -1 } },
+    {
+      "id": "share_rant",
+      "label": "Share",
+      "card": "rant",
+      "effects": { "outrage": 2, "hype": 2 }
+    },
+    {
+      "id": "reply_rant",
+      "label": "Reply",
+      "card": "rant",
+      "requires": [{ "stat": "energy", "op": ">=", "value": 5 }],
+      "effects": { "hype": 3, "energy": -2 },
+      "apply_statuses": ["trending"]
+    },
+    { "id": "laugh", "label": "Laugh", "card": "meme", "effects": { "energy": 1 } },
+    { "id": "join_trend", "label": "Join", "card": "trend_post", "effects": { "hype": 4 } },
+    { "id": "doomscroll", "label": "Doomscroll", "card": "doom", "effects": { "energy": -3 } },
+    {
+      "id": "rest",
+      "label": "Rest",
+      "requires": [{ "stat": "energy", "op": "<", "value": 8 }],
+      "effects": { "energy": 3 }
+    }
+  ],
+  "events": [
+    {
+      "id": "burnout",
+      "label": "Burnout",
+      "probability": 0.3,
+      "conditions": [{ "stat": "outrage", "op": ">=", "value": 4 }],
+      "effects": { "energy": -2 }
+    }
+  ],
+  "termination": {
+    "failure": [{ "stat": "energy", "op": "<=", "value": 0 }],
+    "victory": [{ "stat": "hype", "op": ">=", "value": 20 }]
+  },
+  "reward": {
+    "stat_weights": { "hype": 1.0 },
+    "victory_bonus": 10.0,
+    "failure_penalty": -5.0
+  }
+}

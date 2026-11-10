@@ -161,6 +161,34 @@ fn applied_then_cleared() -> bool {
     })
 }
 
+/// Whether some running state of a golden file masks out a free reaction (a
+/// `card` action with no `requires` and no `acquires`): only the feed can
+/// make it illegal.
+fn free_reaction_masked_out() -> bool {
+    GOLDEN.iter().any(|case| {
+        let doc = golden::parse(case).unwrap_or_else(|err| panic!("{err}"));
+        let scenario: Value =
+            serde_json::from_str(case.scenario).expect("fixture scenario is JSON");
+        let free: Vec<usize> = scenario["actions"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .enumerate()
+            .filter(|(_, a)| {
+                a.get("card").is_some()
+                    && a.get("acquires").is_none()
+                    && a.get("requires")
+                        .is_none_or(|r| r.as_array().is_some_and(Vec::is_empty))
+            })
+            .map(|(i, _)| i)
+            .collect();
+        std::iter::once(&doc["initial"])
+            .chain(doc["expected"].as_array().into_iter().flatten())
+            .filter(|s| s["state"]["status"] == "running")
+            .any(|s| free.iter().any(|&i| s["action_mask"][i] == false))
+    })
+}
+
 /// Every recorded step of every golden file, with its scenario, the
 /// action taken, and the state before the step.
 fn steps_in_context() -> Vec<(Value, usize, Value, Value)> {
@@ -330,6 +358,23 @@ fn golden_set_covers_engine_features() {
     require(
         "an event fired while an active status scaled it",
         scaled_event_fired(),
+    );
+    // Format version 2 feed.
+    require(
+        "a feed with an empty slot",
+        any(&|s| {
+            s["state"]["feed"]
+                .as_array()
+                .is_some_and(|feed| feed.contains(&json!(0)))
+        }),
+    );
+    require(
+        "a free reaction masked out because its card is not in the feed",
+        free_reaction_masked_out(),
+    );
+    require(
+        "a feed dealt on a step that ends the episode",
+        any(&|s| s["terminated"] == true && s["state"]["feed"].is_array()),
     );
     assert!(
         missing.is_empty(),

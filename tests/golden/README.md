@@ -95,8 +95,10 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   dead end, truncation, and (format v2) status passives and applied,
   cleared, and expired statuses, including a status applied and cleared in
   the same step, action deltas scaled by one and by two active statuses,
-  and an event fired while an active status scaled its probability
-  (`golden_set_covers_engine_features`);
+  and an event fired while an active status scaled its probability, and
+  (format v2) a feed with an empty slot, a free reaction masked out
+  because its card is not in the feed, and a feed dealt on a step that
+  ends the episode (`golden_set_covers_engine_features`);
 - replays every trajectory of a version 1 fixture again with the fixture
   relabeled `"2"`, which must not change anything
   (`golden_trajectories_replay_relabeled_as_version_2`).
@@ -110,6 +112,14 @@ trajectories have none of them.
 whose statuses scale tagged actions (with `applies_to` and two statuses
 stacked in declaration order) and event thresholds (including the cap at
 probability `1`).
+
+`feed_dealing.json` replays the version 2 fixture `golden_feed.json`,
+whose feed is dealt at reset and after every step. Its states have a `feed`
+field and its observations end with the feed slots. Card weights depend on
+stats (conditions and modifiers, one of them clamped above `65535`) and on a
+status, so the trajectory pins that the deal comes after the status tick.
+Some deals leave a slot empty, the static `rest` action is mixed with the
+reactions, and the event draws come before the deal's draws.
 
 The replay code is in `crates/tabboz-core/tests/support/golden.rs`. It
 embeds the files with `include_str!` and does no I/O, so other test targets
