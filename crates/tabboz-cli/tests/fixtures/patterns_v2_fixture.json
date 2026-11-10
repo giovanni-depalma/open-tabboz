@@ -1,0 +1,221 @@
+{
+  "schema_version": "2",
+  "id": "patterns_v2_fixture",
+  "name": "Patterns v2 fixture",
+  "description": "Test data for the version 2 patterns of docs/scenario-patterns.md: reach 40 followers in four days of a two-day week.",
+  "locale": "en",
+  "max_steps": 12,
+  "stats": [
+    { "id": "slot", "label": "Time of day", "min": 0, "max": 3, "initial": 0 },
+    { "id": "weekday", "label": "Weekday", "min": 0, "max": 2, "initial": 0 },
+    { "id": "followers", "label": "Followers", "min": 0, "max": 50, "initial": 5 },
+    { "id": "energy", "label": "Energy", "min": 0, "max": 6, "initial": 6 },
+    { "id": "cash", "label": "Cash", "min": 0, "max": 20, "initial": 10 },
+    { "id": "spam_reports", "label": "Spam reports", "min": 0, "max": 2, "initial": 0 },
+    { "id": "anger", "label": "Anger profile", "min": 0, "max": 3, "initial": 0, "observable": false },
+    { "id": "parked", "label": "Parked badly", "min": 0, "max": 2, "initial": 0, "observable": false },
+    { "id": "parkings", "label": "Parkings", "min": 0, "max": 2, "initial": 0, "observable": false }
+  ],
+  "per_step_effects": { "slot": 1, "parked": -1 },
+  "tags": ["online", "outrage", "drive"],
+  "statuses": [
+    {
+      "id": "shadowban",
+      "label": "Shadowban",
+      "duration": 3,
+      "action_scaling": [
+        { "tags": ["online"], "stats": ["followers"], "percent": 0, "applies_to": "positive" }
+      ]
+    },
+    {
+      "id": "boiler_directive",
+      "label": "Trend: boiler directive",
+      "duration": 3,
+      "action_scaling": [
+        { "tags": ["outrage"], "stats": ["followers"], "percent": 200, "applies_to": "positive" }
+      ]
+    },
+    {
+      "id": "train_strike",
+      "label": "Trend: train strike",
+      "duration": 3,
+      "action_scaling": [
+        { "tags": ["drive"], "stats": ["energy"], "percent": 0, "applies_to": "negative" }
+      ]
+    },
+    {
+      "id": "quantum_parker",
+      "label": "Quantum parker",
+      "event_scaling": [ { "events": ["parking_fine"], "percent": 0 } ]
+    }
+  ],
+  "feed": { "size": 2 },
+  "cards": [
+    {
+      "id": "weather",
+      "label": "Weather forecast",
+      "text": "Sun tomorrow, rain on Sunday.",
+      "weight": 2,
+      "weight_modifiers": [
+        { "conditions": [ { "stat": "anger", "op": ">=", "value": 2 } ], "add": -1 }
+      ]
+    },
+    {
+      "id": "cricket_flour",
+      "label": "Cricket-flour crackers",
+      "text": "The supermarket now sells crackers made with cricket flour.",
+      "weight": 1,
+      "weight_modifiers": [
+        { "conditions": [ { "stat": "anger", "op": ">=", "value": 1 } ], "add": 4 }
+      ]
+    },
+    {
+      "id": "recipe",
+      "label": "Grandma's recipe",
+      "text": "A slow-cooked ragù, step by step.",
+      "weight": 2,
+      "weight_modifiers": [
+        { "conditions": [ { "stat": "anger", "op": ">=", "value": 1 } ], "add": -2 }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "scroll_weather",
+      "label": "Scroll on",
+      "card": "weather",
+      "effects": { "followers": -1 }
+    },
+    {
+      "id": "rage_comment",
+      "label": "Rage comment",
+      "card": "cricket_flour",
+      "tags": ["online", "outrage"],
+      "requires": [ { "stat": "energy", "op": ">=", "value": 1 } ],
+      "effects": { "followers": 3, "energy": -1, "anger": 1 }
+    },
+    {
+      "id": "share_meme",
+      "label": "Share a meme",
+      "card": "cricket_flour",
+      "tags": ["online", "outrage"],
+      "requires": [ { "stat": "energy", "op": ">=", "value": 1 } ],
+      "effects": { "followers": 1, "energy": -1, "anger": 1 }
+    },
+    {
+      "id": "scroll_cricket",
+      "label": "Scroll on",
+      "card": "cricket_flour",
+      "effects": { "followers": -1 }
+    },
+    {
+      "id": "like_recipe",
+      "label": "Save the recipe",
+      "card": "recipe",
+      "effects": { "energy": 1 }
+    },
+    {
+      "id": "rest",
+      "label": "Rest",
+      "requires": [ { "stat": "slot", "op": "==", "value": 2 } ],
+      "effects": { "energy": 3 }
+    },
+    {
+      "id": "watch_talk_show",
+      "label": "Watch a talk show",
+      "requires": [ { "stat": "energy", "op": ">=", "value": 1 } ],
+      "effects": { "energy": -1, "anger": 1 }
+    },
+    {
+      "id": "spam",
+      "label": "Spam the group chats",
+      "tags": ["online"],
+      "requires": [ { "stat": "energy", "op": ">=", "value": 1 } ],
+      "effects": { "followers": 2, "energy": -1, "spam_reports": 1 }
+    },
+    {
+      "id": "buy_fake_account",
+      "label": "Buy a fake account",
+      "requires": [
+        { "status": "shadowban", "op": ">=", "value": 1 },
+        { "stat": "cash", "op": ">=", "value": 5 }
+      ],
+      "effects": { "cash": -5, "followers": -50 },
+      "clear_statuses": ["shadowban"]
+    },
+    {
+      "id": "park",
+      "label": "Park on the crossing",
+      "tags": ["drive"],
+      "requires": [ { "stat": "energy", "op": ">=", "value": 1 } ],
+      "effects": { "energy": -1, "parked": 2, "parkings": 1 }
+    }
+  ],
+  "events": [
+    {
+      "id": "new_day",
+      "label": "A new day",
+      "probability": 1,
+      "conditions": [ { "stat": "slot", "op": ">=", "value": 3 } ],
+      "effects": { "slot": -3, "weekday": 1 }
+    },
+    {
+      "id": "new_week",
+      "label": "A new week",
+      "probability": 1,
+      "conditions": [ { "stat": "weekday", "op": ">=", "value": 2 } ],
+      "effects": { "weekday": -2 }
+    },
+    {
+      "id": "monday_trend",
+      "label": "Trend of the day",
+      "text": "Brussels regulates the colour of boilers. The comments explode.",
+      "probability": 1,
+      "conditions": [
+        { "stat": "slot", "op": "==", "value": 0 },
+        { "stat": "weekday", "op": "==", "value": 0 }
+      ],
+      "apply_statuses": ["boiler_directive"]
+    },
+    {
+      "id": "tuesday_trend",
+      "label": "Trend of the day",
+      "text": "Regional train strike: the roads are yours.",
+      "probability": 1,
+      "conditions": [
+        { "stat": "slot", "op": "==", "value": 0 },
+        { "stat": "weekday", "op": "==", "value": 1 }
+      ],
+      "apply_statuses": ["train_strike"]
+    },
+    {
+      "id": "spam_flagged",
+      "label": "Flagged as spam",
+      "text": "Your posts stop reaching anyone.",
+      "probability": 1,
+      "conditions": [ { "stat": "spam_reports", "op": ">=", "value": 2 } ],
+      "effects": { "spam_reports": -2 },
+      "apply_statuses": ["shadowban"]
+    },
+    {
+      "id": "parking_fine",
+      "label": "Parking fine",
+      "probability": 1,
+      "conditions": [ { "stat": "parked", "op": "==", "value": 1 } ],
+      "effects": { "cash": -3 }
+    },
+    {
+      "id": "quantum_parker_unlocked",
+      "label": "Perk unlocked: quantum parker",
+      "probability": 1,
+      "conditions": [
+        { "stat": "parkings", "op": ">=", "value": 2 },
+        { "status": "quantum_parker", "op": "==", "value": 0 }
+      ],
+      "apply_statuses": ["quantum_parker"]
+    }
+  ],
+  "termination": {
+    "victory": [ { "stat": "followers", "op": ">=", "value": 40 } ]
+  }
+}
