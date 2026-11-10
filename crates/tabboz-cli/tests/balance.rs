@@ -293,3 +293,115 @@ fn rejects_zero_episodes() {
     assert_eq!(output.status.code(), Some(2), "clap usage error");
     assert!(stdout(&output).is_empty());
 }
+
+/// 4 steps, a two-slot feed: `post` is always dealt, `ad` only at a mood
+/// of 7 or more. `like` (on `post`, +1 mood, applies the 2-step `buzz`), `skip`
+/// (on `ad`), and the static `rest` (needs mood >= 6, -1 mood, applies the
+/// hidden permanent `rested`).
+fn feed_fixture() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/balance_feed.json")
+}
+
+/// The `field` of the entry with the given `id` in the policy's `list`.
+fn metric(policy: &Value, list: &str, id: &str, field: &str) -> Value {
+    policy[list]
+        .as_array()
+        .unwrap_or_else(|| panic!("{list} is an array"))
+        .iter()
+        .find(|entry| entry["id"] == id)
+        .unwrap_or_else(|| panic!("no {list} entry {id}"))[field]
+        .clone()
+}
+
+#[test]
+fn reports_deal_rate_uptime_and_constrained_turns_before_each_step() {
+    let report = report_of(&feed_fixture(), &["--episodes", "10"]);
+    // Mood before the four steps: 5, 6, 5, 6. `rest` is illegal at 5, where
+    // `like` is the only legal action: steps 1 and 3 are constrained. Buzz
+    // is active from step 2 on, `rested` from step 3 on; `ad` is never dealt.
+    let rest = policy(&report, "greedy:rest");
+    assert_eq!(rest["steps"], 40);
+    assert_eq!(metric(rest, "cards", "post", "dealt_steps"), 40);
+    assert_eq!(metric(rest, "cards", "post", "deal_rate"), 1.0);
+    assert_eq!(metric(rest, "cards", "ad", "dealt_steps"), 0);
+    assert_eq!(metric(rest, "cards", "ad", "deal_rate"), 0.0);
+    assert_eq!(metric(rest, "statuses", "buzz", "active_steps"), 30);
+    assert_eq!(metric(rest, "statuses", "buzz", "uptime"), 0.75);
+    assert_eq!(metric(rest, "statuses", "rested", "active_steps"), 20);
+    assert_eq!(metric(rest, "statuses", "rested", "uptime"), 0.5);
+    assert_eq!(rest["constrained_steps"], 20);
+    assert_eq!(rest["constrained_rate"], 0.5);
+    // Mood before the four steps: 5, 6, 7, 8. `ad` is dealt at 7 and 8; the
+    // deal after the last step is never seen, so it isn't counted.
+    let like = policy(&report, "greedy:like");
+    assert_eq!(metric(like, "cards", "ad", "dealt_steps"), 20);
+    assert_eq!(metric(like, "cards", "ad", "deal_rate"), 0.5);
+    assert_eq!(metric(like, "statuses", "buzz", "active_steps"), 30);
+    assert_eq!(metric(like, "statuses", "rested", "active_steps"), 0);
+    assert_eq!(like["constrained_steps"], 10);
+    assert_eq!(like["constrained_rate"], 0.25);
+    // Every policy gets the metrics, the random one included.
+    let random = policy(&report, "random");
+    assert_eq!(metric(random, "cards", "post", "dealt_steps"), 40);
+    assert!(random["constrained_steps"].as_u64().expect("count") >= 10);
+}
+
+#[test]
+fn feed_and_status_metrics_appear_only_when_declared() {
+    let v1 = report(&["--episodes", "5"]);
+    for p in v1["policies"].as_array().expect("an array") {
+        for key in ["cards", "statuses", "constrained_steps", "constrained_rate"] {
+            assert!(p.get(key).is_none(), "{key} in a v1 report: {p}");
+        }
+    }
+    let path = fixture();
+    let output = balance(&[path.to_str().expect("UTF-8 path"), "--episodes", "5"]);
+    let text = stdout(&output);
+    for heading in ["Card deal rates", "Status uptime", "Constrained turns"] {
+        assert!(!text.contains(heading), "{heading} in a v1 report: {text}");
+    }
+
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/play_feed.json");
+    let v2 = report_of(&path, &["--episodes", "5"]);
+    let random = policy(&v2, "random");
+    let ids = |list: &str| -> Vec<String> {
+        random[list]
+            .as_array()
+            .unwrap_or_else(|| panic!("{list} is an array"))
+            .iter()
+            .map(|e| e["id"].as_str().expect("an id").to_owned())
+            .collect()
+    };
+    assert_eq!(ids("cards"), ["cat_photo", "gadget_ad", "rumor"]);
+    // Hidden statuses are reported too: this is a designer's tool.
+    assert_eq!(ids("statuses"), ["buzz", "verified", "tracked"]);
+    // The static actions are always legal: no step is constrained.
+    assert_eq!(random["constrained_steps"], 0);
+}
+
+#[test]
+fn markdown_report_has_the_feed_and_status_tables() {
+    let path = feed_fixture();
+    let output = balance(&[path.to_str().expect("UTF-8 path"), "--episodes", "10"]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let text = stdout(&output);
+    assert!(
+        text.contains(
+            "\nCard deal rates (steps with the card in the feed, %):\n\n| Policy | post | ad |\n"
+        ),
+        "{text}"
+    );
+    assert!(text.contains("| greedy:rest | 100.0 | 0.0 |\n"), "{text}");
+    assert!(
+        text.contains(
+            "\nStatus uptime (steps with the status active, %):\n\n| Policy | buzz | rested |\n"
+        ),
+        "{text}"
+    );
+    assert!(text.contains("| greedy:rest | 75.0 | 50.0 |\n"), "{text}");
+    assert!(
+        text.contains("\nConstrained turns (steps where only free reactions are legal):\n\n| Policy | Constrained % |\n"),
+        "{text}"
+    );
+    assert!(text.contains("| greedy:like | 25.0 (10/40) |\n"), "{text}");
+}
