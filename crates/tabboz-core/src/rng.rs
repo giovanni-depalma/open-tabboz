@@ -82,6 +82,53 @@ impl Rng {
         }
     }
 
+    /// Deals up to `size` distinct cards without replacement, as *Dealing*
+    /// in `docs/scenario-format.md` specifies, and returns their indices in
+    /// `weights` in draw order (not sorted).
+    ///
+    /// `weights[i]` is the clamped weight of card `i`; a weight of `0` marks
+    /// a card that cannot be dealt. For each of the `size` cards to deal,
+    /// while the cards not dealt yet have a positive total weight, it takes
+    /// one [bounded integer](Self::next_below) `r` in `0..total` and deals
+    /// the first card, in index order, at which the running sum of the
+    /// remaining weights exceeds `r`. Once the total is `0` it stops without
+    /// drawing, so the result can be shorter than `size`.
+    ///
+    /// Returns `None`, without drawing, when the sum of all the weights is
+    /// `2^32` or more (possible only with more than 65536 cards, which the
+    /// format forbids), because it is then not a valid bound.
+    #[must_use]
+    pub fn deal(&mut self, weights: &[u16], size: usize) -> Option<Vec<usize>> {
+        let sum: u64 = weights.iter().map(|&w| u64::from(w)).sum();
+        let mut total = u32::try_from(sum).ok()?;
+        let mut dealt = vec![false; weights.len()];
+        let mut order = Vec::with_capacity(size.min(weights.len()));
+        while order.len() < size {
+            let Some(bound) = NonZeroU32::new(total) else {
+                break;
+            };
+            let r = self.next_below(bound);
+            let mut running = 0_u32;
+            // `r < total`, the sum of the weights not dealt yet, so some
+            // card is always found.
+            let found = weights.iter().enumerate().find(|&(i, &weight)| {
+                if dealt[i] {
+                    return false;
+                }
+                // The running sum stays at most `total`, so it fits.
+                running += u32::from(weight);
+                running > r
+            });
+            let Some((card, &weight)) = found else {
+                break;
+            };
+            dealt[card] = true;
+            total -= u32::from(weight);
+            order.push(card);
+        }
+        Some(order)
+    }
+
     /// Consumes exactly one draw and returns whether it lies below
     /// `threshold`, i.e. whether an event with that probability fires.
     pub fn roll(&mut self, threshold: Threshold) -> bool {

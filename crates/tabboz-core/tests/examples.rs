@@ -5,6 +5,7 @@ use tabboz_core::{Op, Scenario, Subject, Threshold};
 
 const MINIMAL: &str = include_str!("../../../schemas/examples/minimal.json");
 const FULL: &str = include_str!("../../../schemas/examples/full.json");
+const FULL_V2: &str = include_str!("../../../schemas/examples/v2/full.json");
 
 fn load(text: &str) -> Scenario {
     match Scenario::from_json_str(text) {
@@ -127,4 +128,34 @@ fn model_serializes() {
     assert_eq!(value["events"][0]["threshold"], 429_496_729);
     assert_eq!(value["actions"][3]["requires"][0]["op"], "==");
     assert!(value.get("lookup").is_none());
+}
+
+/// The version 2 example (its `id` is also `full`, like its file stem) loads
+/// with its feed, cards, and reactions in declaration order.
+#[test]
+fn full_v2_example_loads() {
+    let scenario = load(FULL_V2);
+    assert_eq!(scenario.id().as_str(), "full");
+    assert_eq!(scenario.feed().map(tabboz_core::Feed::size), Some(2));
+    let card_ids: Vec<&str> = scenario.cards().iter().map(|c| c.id().as_str()).collect();
+    assert_eq!(
+        card_ids,
+        ["lost_cat_notice", "scandal_notice", "job_notice"]
+    );
+    let scandal = &scenario.cards()[1];
+    assert_eq!(scandal.weight(), 2);
+    assert_eq!(scandal.conditions().len(), 1);
+    assert_eq!(scandal.weight_modifiers()[0].add(), 8);
+    let reactions: Vec<Option<usize>> = scenario
+        .actions()
+        .iter()
+        .map(tabboz_core::Action::card)
+        .collect();
+    assert_eq!(
+        reactions,
+        [Some(0), Some(0), Some(1), Some(1), Some(2), Some(2), None]
+    );
+    let value = serde_json::to_value(&scenario).expect("the model serializes");
+    assert_eq!(value["feed"]["size"], 2);
+    assert_eq!(value["actions"][2]["card"], 1);
 }

@@ -21,9 +21,10 @@ pub(crate) use model::item_index;
 pub(crate) use model::stat_index;
 pub(crate) use model::status_index;
 pub use model::{
-    Action, ActionId, ActionScaling, AppliesTo, Condition, Effects, EventId, EventScaling, Item,
-    ItemId, ItemIndex, Op, RandomEvent, Reward, Scenario, ScenarioId, ScenarioStatus, Stat, StatId,
-    StatIndex, StatMap, StatusId, StatusIndex, Subject, TagId, Termination,
+    Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, Effects, EventId,
+    EventScaling, Feed, Item, ItemId, ItemIndex, Op, RandomEvent, Reward, Scenario, ScenarioId,
+    ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex, Subject, TagId,
+    Termination, WeightModifier,
 };
 
 use crate::error::ScenarioError;
@@ -41,12 +42,17 @@ impl Scenario {
     /// `"1"`, references an undeclared stat, item, tag, status, or event,
     /// declares an id twice in the same collection, lists a tag, a status,
     /// a scaled stat, or a scaled event twice, has an empty scaling list or
-    /// a `percent` outside `0..=10000`, or breaks a semantic rule: a stat
-    /// with `min >= max` or `initial` outside `[min, max]`, a version 2
-    /// event with no outcome, a status
-    /// both applied and cleared by one source, a `failure` or `victory`
-    /// condition already true in the initial state, no legal action in the
-    /// initial state, or nothing observable.
+    /// a `percent` outside `0..=10000`, breaks a feed bound (`feed` without
+    /// `cards` or the reverse, more than 65536 cards, a card `weight`
+    /// outside `0..=65535`, a weight modifier without conditions, or a
+    /// `feed.size` above the number of cards), references an undeclared
+    /// card, or breaks a semantic rule: a stat with `min >= max` or
+    /// `initial` outside `[min, max]`, a version 2 event with no outcome, a
+    /// status both applied and cleared by one source, a `failure` or
+    /// `victory` condition already true in the initial state, no legal
+    /// action in the initial state (without a feed), a card with no free
+    /// reaction or no always-eligible card (with a feed), or nothing
+    /// observable.
     pub fn from_json_str(text: &str) -> Result<Self, ScenarioError> {
         let scenario = decode::scenario(&json::parse(text)?)?;
         validate::initial_state(&scenario)?;

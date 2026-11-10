@@ -3,15 +3,18 @@
 //! It enforces every constraint of `schemas/scenario.schema.json`, unique
 //! ids (spec rule 2), stat bounds (spec rule 4), the version of each field
 //! (spec rule 11), event outcomes (spec rule 12), distinct tag and status
-//! lists (spec rule 13), and statuses never both applied and cleared by one
-//! source (spec rule 14), and resolves stat, item, tag, status, and event
-//! references (spec rule 3), reporting the first violation with its JSON
-//! path. The known fields of an object are checked in a fixed order, so the
+//! lists (spec rule 13), statuses never both applied and cleared by one
+//! source (spec rule 14), and the feed bounds (spec rule 15), and resolves
+//! stat, item, tag, status, event, and card references (spec rule 3),
+//! reporting the first violation with its JSON path. The known fields of an object are checked in a fixed order, so the
 //! reported error does not depend on JSON key order, except for unknown
 //! fields (reported first, in the order they appear in the file) and the
 //! entries of objects keyed by stat id (checked in file order).
 //! The order is informative (`docs/scenario-format.md`, *Loader validation
 //! rules*).
+//!
+//! Cards are decoded after items and statuses, which their conditions may
+//! name, and before actions, whose `card` refers to them.
 //!
 //! Statuses are decoded before actions and events, which refer to them, so
 //! the events of a status `event_scaling` are resolved after the events are
@@ -22,10 +25,10 @@ use std::collections::BTreeMap;
 
 use super::json::{Json, MAX_INT};
 use super::model::{
-    Action, ActionId, ActionScaling, AppliesTo, Condition, EventId, EventScaling, Item, ItemId,
-    ItemIndex, Lookup, Op, RandomEvent, Reward, Scenario, ScenarioId, ScenarioStatus, Stat, StatId,
-    StatIndex, StatMap, StatusId, StatusIndex, Subject, TagId, Termination, item_index, stat_index,
-    status_index,
+    Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, EventId, EventScaling,
+    Feed, Item, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward, Scenario, ScenarioId,
+    ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex, Subject, TagId,
+    Termination, WeightModifier, item_index, stat_index, status_index,
 };
 use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
 use crate::rng::Threshold;
@@ -52,10 +55,8 @@ impl Version {
 }
 
 /// The fields of one kind of object: those every version accepts, those
-/// this loader accepts under version 2, and every field the format defines
-/// only from version 2, in the order spec rule 11 checks them. Version 2
-/// fields that are not in `v2` are not implemented yet, so they are unknown
-/// fields under version 2.
+/// version 2 accepts, and every field the format defines only from version
+/// 2, in the order spec rule 11 checks them.
 struct Fields {
     v1: &'static [&'static str],
     v2: &'static [&'static str],
@@ -89,6 +90,8 @@ const ROOT_FIELDS: Fields = Fields {
         "per_step_effects",
         "tags",
         "statuses",
+        "feed",
+        "cards",
         "actions",
         "items",
         "events",
@@ -115,6 +118,7 @@ const ACTION_FIELDS: Fields = Fields {
         "acquires",
         "effects",
         "tags",
+        "card",
         "apply_statuses",
         "clear_statuses",
     ],
@@ -164,6 +168,19 @@ const ACTION_SCALING_FIELDS: &[&str] = &["tags", "stats", "percent", "applies_to
 const EVENT_SCALING_FIELDS: &[&str] = &["events", "percent"];
 /// Largest *percent* (spec rule 15 and the `percent` schema type).
 const MAX_PERCENT: u32 = 10_000;
+const FEED_FIELDS: &[&str] = &["size"];
+const CARD_FIELDS: &[&str] = &[
+    "id",
+    "label",
+    "text",
+    "weight",
+    "conditions",
+    "weight_modifiers",
+];
+const WEIGHT_MODIFIER_FIELDS: &[&str] = &["conditions", "add"];
+/// Largest number of cards (spec rule 15): with weights of at most
+/// [`u16::MAX`], the total weight of a deal stays below `2^32`.
+const MAX_CARDS: usize = 65_536;
 const CONDITION_FIELDS: &[&str] = &["stat", "item", "status", "op", "value"];
 const TERMINATION_FIELDS: &[&str] = &["failure", "victory"];
 const REWARD_FIELDS: &[&str] = &["stat_weights", "victory_bonus", "failure_penalty"];
@@ -218,6 +235,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
             array(v, p, |i, v, p| decode_item(i, v, p, &mut lookup))
         })?
         .unwrap_or_default();
+    let (feed, cards) = decode_feed_and_cards(&obj, &mut lookup)?;
     let actions = obj.required_with("actions", |v, p| {
         non_empty_array(v, p, |i, v, p| decode_action(version, i, v, p, &mut lookup))
     })?;
@@ -249,6 +267,8 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         per_step_effects,
         tags,
         statuses,
+        feed,
+        cards,
         actions,
         items,
         events,
@@ -256,6 +276,87 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         reward,
         lookup,
     })
+}
+
+/// Decodes `feed`, then `cards`, then checks the rest of spec rule 15:
+/// both present or both absent (the absent one is reported missing) and
+/// `feed.size` at most the number of cards. Cards come before actions,
+/// whose `card` refers to them, and after items and statuses, which their
+/// conditions may name.
+fn decode_feed_and_cards(obj: &Obj<'_>, lookup: &mut Lookup) -> Result<(Option<Feed>, Vec<Card>)> {
+    let size = obj.optional_with("feed", |v, p| {
+        let feed = Obj::new(v, p.clone())?;
+        feed.deny_unknown(FEED_FIELDS)?;
+        feed.required_with("size", positive_int)
+    })?;
+    let cards = obj.optional_with("cards", |v, p| {
+        let cards = non_empty_array(v, p, |i, v, p| decode_card(i, v, p, lookup))?;
+        if cards.len() > MAX_CARDS {
+            return Err(fail(p, Kind::TooManyElements { max: MAX_CARDS }));
+        }
+        Ok(cards)
+    })?;
+    match (size, cards) {
+        (None, None) => Ok((None, Vec::new())),
+        (Some(_), None) => Err(fail(&obj.path.key("cards"), Kind::MissingField)),
+        (None, Some(_)) => Err(fail(&obj.path.key("feed"), Kind::MissingField)),
+        (Some(size), Some(cards)) => match usize::try_from(size) {
+            Ok(size) if size <= cards.len() => Ok((Some(Feed { size }), cards)),
+            _ => Err(fail(
+                &obj.path.key("feed").key("size"),
+                Kind::FeedLargerThanCards {
+                    size,
+                    cards: cards.len(),
+                },
+            )),
+        },
+    }
+}
+
+/// Decodes a declared card (spec rule 2) with its base weight in
+/// `0..=65535` and its weight modifiers, each with at least one condition
+/// (spec rule 15).
+fn decode_card(index: usize, value: &Json, path: &JsonPath, lookup: &mut Lookup) -> Result<Card> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(CARD_FIELDS)?;
+    let id = obj.required_with("id", id_value)?;
+    let card = Card {
+        label: obj.required_with("label", text_value)?,
+        text: obj.optional_with("text", text_value)?,
+        weight: obj.required_with("weight", |v, p| {
+            let i = int(v, p)?;
+            u16::try_from(i).map_err(|_| out_of_range(p, i.to_string(), "0", &u16::MAX.to_string()))
+        })?,
+        conditions: obj
+            .optional_with("conditions", |v, p| conditions(v, p, lookup))?
+            .unwrap_or_default(),
+        weight_modifiers: obj
+            .optional_with("weight_modifiers", |v, p| {
+                array(v, p, |_, v, p| decode_weight_modifier(v, p, lookup))
+            })?
+            .unwrap_or_default(),
+        id: CardId::new(id.clone()),
+    };
+    register(&mut lookup.cards, id, index, path, "cards", |i| i)?;
+    Ok(card)
+}
+
+fn decode_weight_modifier(
+    value: &Json,
+    path: &JsonPath,
+    lookup: &Lookup,
+) -> Result<WeightModifier> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(WEIGHT_MODIFIER_FIELDS)?;
+    let conditions = obj.required_with("conditions", |v, p| {
+        let list = conditions(v, p, lookup)?;
+        if list.is_empty() {
+            return Err(fail(p, Kind::EmptyArray));
+        }
+        Ok(list)
+    })?;
+    let add = obj.required_with("add", int)?;
+    Ok(WeightModifier { conditions, add })
 }
 
 fn decode_stat(
@@ -588,6 +689,14 @@ fn decode_action(
     let tags = obj
         .optional_with("tags", |v, p| tag_list(v, p, lookup))?
         .unwrap_or_default();
+    let card = obj.optional_with("card", |v, p| {
+        let id = id_value(v, p)?;
+        lookup
+            .cards
+            .get(&id)
+            .copied()
+            .ok_or_else(|| fail(p, Kind::UnknownCard { id }))
+    })?;
     let (apply_statuses, clear_statuses) = status_changes(&obj, lookup)?;
     let action = Action {
         id: ActionId::new(id.clone()),
@@ -597,6 +706,7 @@ fn decode_action(
         acquires,
         effects,
         tags,
+        card,
         apply_statuses,
         clear_statuses,
     };

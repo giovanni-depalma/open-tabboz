@@ -852,12 +852,16 @@ checks in a fixed order:
 2. The root is an object; `schema_version` (rule 9); then version-2-only
    (rule 11) and unknown root fields.
 3. The root fields `id`, `name`, `description`, `locale`, `max_steps`,
-   `stats`, `per_step_effects`, `tags`, `statuses`, `items`, `actions`, and
-   `events`, in that order (not the order of the field table).
+   `stats`, `per_step_effects`, `tags`, `statuses`, `items`, `feed`,
+   `cards`, `actions`, and `events`, in that order (not the order of the
+   field table). Right after `cards`, rule 15 checks that `feed` and
+   `cards` are both present (the absent one is reported as a missing
+   field) and that `feed.size` is at most the number of cards.
 4. The `events` of every status `event_scaling`, which can only be resolved
    once `events` is decoded.
 5. `termination`, then `reward`.
-6. Rules 6, 7, and 8, in that order.
+6. Rule 6; then rule 7 without a feed, or rules 16 (cards in declaration
+   order) and 17 with one; then rule 8.
 
 Within an object (after `schema_version` at the root), fields that need
 version 2 under `"1"` (rule 11) are reported first, then unknown fields in

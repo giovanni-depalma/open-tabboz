@@ -123,3 +123,53 @@ pub fn check_bounded() {
         }
     }
 }
+
+/// Expands the run-length `[weight, count]` pairs of a `deals` case.
+fn deal_weights(case: &Value) -> Vec<u16> {
+    let mut weights = Vec::new();
+    for pair in case["weights"].as_array().expect("weights") {
+        let weight = u16::try_from(as_u64(&pair[0]))
+            .unwrap_or_else(|_| panic!("weight in 0..=65535: {pair}"));
+        let count = usize::try_from(as_u64(&pair[1])).expect("count fits in usize");
+        weights.extend(std::iter::repeat_n(weight, count));
+    }
+    weights
+}
+
+/// Counts the draws taken between two generator states, up to `limit`.
+fn draws_between(before: &Rng, after: &Rng, limit: u64) -> Option<u64> {
+    let mut probe = before.clone();
+    for draws in 0..=limit {
+        if &probe == after {
+            return Some(draws);
+        }
+        probe.next_u32();
+    }
+    None
+}
+
+/// Consecutive weighted deals: the dealt cards in draw order, the empty
+/// slots, and the number of draws each deal consumes.
+pub fn check_deals() {
+    let doc = vectors();
+    for case in cases(&doc, "deals") {
+        let mut rng = rng_for(case);
+        let weights = deal_weights(case);
+        let size = usize::try_from(as_u64(&case["size"])).expect("size fits in usize");
+        for (i, expected) in case["deals"].as_array().expect("deals").iter().enumerate() {
+            let before = rng.clone();
+            let dealt = rng
+                .deal(&weights, size)
+                .unwrap_or_else(|| panic!("{case} deal {i}: total weight too large"));
+            let mut slots: Vec<Value> = dealt.iter().map(|&card| Value::from(card)).collect();
+            slots.resize(size, Value::Null);
+            assert_eq!(&Value::from(slots), &expected["slots"], "deal {i} slots");
+            let want = as_u64(&expected["draws"]);
+            assert_eq!(
+                draws_between(&before, &rng, want + 1),
+                Some(want),
+                "deal {i} draws"
+            );
+        }
+    }
+}
