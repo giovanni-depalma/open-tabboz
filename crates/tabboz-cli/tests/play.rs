@@ -326,3 +326,124 @@ fn status_requirements_are_explained() {
         "{out}"
     );
 }
+
+/// A v2 fixture: a two-slot feed (a cat photo with text, a gadget ad), a
+/// rumor card dealt only at low mood, a timed (`Buzz`, 2 steps), a
+/// permanent (`Verified`), and a hidden (`Tracked`) status.
+fn feed_fixture() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/play_feed.json")
+}
+
+/// Applies `Verified`, applies `Buzz` (and the hidden `Tracked`), lets
+/// `Buzz` tick down and expire, then clears `Verified`.
+const FEED_SCRIPT: &str = "verify\nlike\nhide_ad\nhide_ad\nlog_out\n";
+
+/// The text of step `step`, from its header to the next one.
+fn step_screen(text: &str, step: u64) -> &str {
+    let marker = format!("--- Step {step}/");
+    let start = text
+        .find(&marker)
+        .unwrap_or_else(|| panic!("no {marker:?} in:\n{text}"));
+    let rest = &text[start + marker.len()..];
+    let end = rest.find("--- Step ").map_or(rest.len(), |end| end);
+    &text[start..start + marker.len() + end]
+}
+
+#[test]
+fn play_shows_the_feed_and_only_its_reactions() {
+    let path = feed_fixture();
+    let output = run(
+        &["play", path.to_str().expect("UTF-8 path"), "--seed", "3"],
+        "q\n",
+    );
+    let out = stdout(&output);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let first = step_screen(&out, 1);
+    assert!(
+        first.contains(
+            "Feed:\n  - Cat photo\n    A friend posts a photo of a sleeping cat.\n  - Gadget ad\n\nActions:\n"
+        ),
+        "{first}"
+    );
+    assert!(
+        !first.contains("Rumor") && !first.contains("Spread"),
+        "{first}"
+    );
+    assert!(first.contains("  1. Like\n"), "{first}");
+    assert!(
+        first.contains("  3. Buy  (unavailable: needs Mood >= 8)\n"),
+        "{first}"
+    );
+    assert!(first.contains("  5. Verify account\n"), "{first}");
+    // No status is active yet: no status line.
+    assert!(!first.contains("Statuses"), "{first}");
+}
+
+#[test]
+fn play_shows_active_statuses_and_their_changes() {
+    let path = feed_fixture();
+    let output = run(
+        &["play", path.to_str().expect("UTF-8 path"), "--seed", "3"],
+        &format!("{FEED_SCRIPT}q\n"),
+    );
+    let out = stdout(&output);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    assert!(
+        step_screen(&out, 1).contains("You chose: Verify account\nStatuses applied: Verified\n"),
+        "{out}"
+    );
+    let second = step_screen(&out, 2);
+    assert!(
+        second.contains("\nStatuses: Verified (permanent)\n"),
+        "{second}"
+    );
+    assert!(second.contains("Statuses applied: Buzz\n"), "{second}");
+    assert!(
+        step_screen(&out, 3).contains("\nStatuses: Buzz (2 steps left), Verified (permanent)\n"),
+        "{out}"
+    );
+    let fourth = step_screen(&out, 4);
+    assert!(
+        fourth.contains("\nStatuses: Buzz (1 step left), Verified (permanent)\n"),
+        "{fourth}"
+    );
+    assert!(fourth.contains("Statuses expired: Buzz\n"), "{fourth}");
+    let fifth = step_screen(&out, 5);
+    assert!(
+        fifth.contains("\nStatuses: Verified (permanent)\n"),
+        "{fifth}"
+    );
+    assert!(fifth.contains("Statuses cleared: Verified\n"), "{fifth}");
+    assert!(!step_screen(&out, 6).contains("Statuses"), "{out}");
+    // The hidden status is never named, even when applied or expired.
+    assert!(!out.contains("Tracked"), "{out}");
+}
+
+#[test]
+fn replay_shows_the_same_status_changes() {
+    let dir = temp_dir("replay_feed_statuses");
+    let record = dir.join("game.json");
+    let record_arg = record.to_str().expect("UTF-8 path");
+    let path = feed_fixture();
+    let path = path.to_str().expect("UTF-8 path");
+    let played = run(
+        &["play", path, "--seed", "3", "--record", record_arg],
+        &format!("{FEED_SCRIPT}like\nq\n"),
+    );
+    assert!(played.status.success(), "stderr: {}", stderr(&played));
+    let replayed = run(&["replay", path, record_arg], "");
+    assert!(replayed.status.success(), "stderr: {}", stderr(&replayed));
+    let out = stdout(&replayed);
+    for line in [
+        "Statuses applied: Verified\n",
+        "Statuses applied: Buzz\n",
+        "Statuses expired: Buzz\n",
+        "Statuses cleared: Verified\n",
+    ] {
+        assert!(out.contains(line), "{line:?} in:\n{out}");
+    }
+    // The screen after the last recorded step shows the active statuses.
+    let last = after(&out, "The recording stops before the game ends.");
+    assert!(last.contains("\nStatuses: Buzz (2 steps left)\n"), "{last}");
+    assert!(!out.contains("Tracked"), "{out}");
+}

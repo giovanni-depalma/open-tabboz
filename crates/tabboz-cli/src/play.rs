@@ -7,7 +7,14 @@
 //! come from the scenario, in its locale; the rest of the output is English.
 //!
 //! Hidden stats and items (`observable: false`) are not shown while the game
-//! runs; the end screen reveals the hidden stats. An action blocked only by
+//! runs; the end screen reveals the hidden stats. Hidden statuses are never
+//! shown, nor named when a step applies, clears, or expires them.
+//!
+//! In a version 2 scenario each turn also lists the active observable
+//! statuses with their remaining steps (`GameState::statuses`), and the cards
+//! dealt to the feed (`GameState::feed`) with their text. Only the reactions
+//! to dealt cards are listed among the actions. Each block prints nothing
+//! when there is nothing to show, so version 1 output is unchanged. An action blocked only by
 //! requirements on hidden stats or items is left out of the turn's menu;
 //! every action keeps its number (`1` for the first in the scenario), so the
 //! menu may skip numbers.
@@ -23,8 +30,8 @@ use std::io::{self, BufRead, Write};
 
 use serde_json::{Map, Value, json};
 use tabboz_core::{
-    Blocker, GameState, InvalidActionError, Op, Scenario, SimulationEngine, Status, StepResult,
-    Subject,
+    Blocker, GameState, InvalidActionError, Op, Scenario, SimulationEngine, Status, StatusId,
+    StepResult, Subject,
 };
 
 /// Number of characters in a stat bar.
@@ -133,6 +140,8 @@ impl Game {
         )?;
         write_stats(out, scenario, state, false)?;
         write_items(out, scenario, state)?;
+        write_statuses(out, scenario, state)?;
+        write_feed(out, scenario, state)?;
         writeln!(out, "\nActions:")?;
         for (index, action) in scenario.actions().iter().enumerate() {
             let mut line = format!("  {}. {}", index + 1, action.label());
@@ -268,6 +277,7 @@ pub fn replay(scenario: Scenario, record: &Value, out: &mut impl Write) -> Resul
         let engine = &game.engine;
         write_stats(out, engine.scenario(), engine.state(), false).map_err(io)?;
         write_items(out, engine.scenario(), engine.state()).map_err(io)?;
+        write_statuses(out, engine.scenario(), engine.state()).map_err(io)?;
     }
     match parsed.final_state {
         None => {
@@ -419,8 +429,77 @@ fn write_items(out: &mut impl Write, scenario: &Scenario, state: &GameState) -> 
     }
 }
 
-/// Prints the acquired item, the net change of every visible stat, and the
-/// fired events.
+/// Prints the active observable statuses, if any, with their remaining
+/// steps, or `permanent` for a status without a duration.
+fn write_statuses(out: &mut impl Write, scenario: &Scenario, state: &GameState) -> io::Result<()> {
+    let active: Vec<String> = scenario
+        .statuses()
+        .iter()
+        .zip(state.statuses())
+        .filter(|(status, value)| status.observable() && **value > 0)
+        .map(|(status, value)| match (status.duration(), value) {
+            (None, _) => format!("{} (permanent)", status.label()),
+            (Some(_), 1) => format!("{} (1 step left)", status.label()),
+            (Some(_), steps) => format!("{} ({steps} steps left)", status.label()),
+        })
+        .collect();
+    if active.is_empty() {
+        Ok(())
+    } else {
+        writeln!(out, "Statuses: {}", active.join(", "))
+    }
+}
+
+/// Prints the cards dealt to the feed, in feed order, each with its text on
+/// the next line; empty entries are skipped. Prints nothing without a feed.
+fn write_feed(out: &mut impl Write, scenario: &Scenario, state: &GameState) -> io::Result<()> {
+    // A feed value is `0` for an empty entry, otherwise `1 +` the card index.
+    let dealt: Vec<_> = state
+        .feed()
+        .iter()
+        .filter_map(|value| value.checked_sub(1))
+        .filter_map(|index| usize::try_from(index).ok())
+        .filter_map(|index| scenario.cards().get(index))
+        .collect();
+    if dealt.is_empty() {
+        return Ok(());
+    }
+    writeln!(out, "Feed:")?;
+    for card in dealt {
+        writeln!(out, "  - {}", card.label())?;
+        if let Some(text) = card.text() {
+            writeln!(out, "    {text}")?;
+        }
+    }
+    Ok(())
+}
+
+/// Prints `<heading>: <labels>` for the observable statuses among `ids`, or
+/// nothing when there is none.
+fn write_status_changes(
+    out: &mut impl Write,
+    scenario: &Scenario,
+    heading: &str,
+    ids: Option<&[StatusId]>,
+) -> io::Result<()> {
+    let labels: Vec<&str> = ids
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|id| scenario.status_index(id.as_str()))
+        .map(|index| &scenario.statuses()[index.get()])
+        .filter(|status| status.observable())
+        .map(tabboz_core::ScenarioStatus::label)
+        .collect();
+    if labels.is_empty() {
+        Ok(())
+    } else {
+        writeln!(out, "{heading}: {}", labels.join(", "))
+    }
+}
+
+/// Prints the acquired item, the net change of every visible stat, the
+/// fired events, and the observable statuses applied (refreshes included),
+/// cleared, and expired in the step.
 fn write_result(
     out: &mut impl Write,
     scenario: &Scenario,
@@ -459,10 +538,13 @@ fn write_result(
             writeln!(out, "  {text}")?;
         }
     }
-    Ok(())
+    write_status_changes(out, scenario, "Statuses applied", result.applied())?;
+    write_status_changes(out, scenario, "Statuses cleared", result.cleared())?;
+    write_status_changes(out, scenario, "Statuses expired", result.expired())
 }
 
-/// Prints the outcome, the step count, every stat, and the owned items.
+/// Prints the outcome, the step count, every stat, the owned items, and the
+/// active observable statuses.
 fn write_end(out: &mut impl Write, engine: &SimulationEngine) -> io::Result<()> {
     let scenario = engine.scenario();
     let state = engine.state();
@@ -475,7 +557,8 @@ fn write_end(out: &mut impl Write, engine: &SimulationEngine) -> io::Result<()> 
     writeln!(out, "\n=== Game over: {outcome} ===")?;
     writeln!(out, "Steps: {}/{}", state.step(), scenario.max_steps())?;
     write_stats(out, scenario, state, true)?;
-    write_items(out, scenario, state)
+    write_items(out, scenario, state)?;
+    write_statuses(out, scenario, state)
 }
 
 /// Whether `blocker` is a requirement on a hidden stat, item, or status.
@@ -681,6 +764,71 @@ mod tests {
         assert!(
             text.contains("  4. Pay  (unavailable: a hidden cost)\n"),
             "{text}"
+        );
+    }
+
+    /// A two-entry feed with a single eligible card, so one entry stays
+    /// empty, and an active timed, permanent, and hidden status after `boot`.
+    fn feed_and_statuses() -> Game {
+        let scenario = Scenario::from_json_str(
+            r#"{
+                "schema_version": "2", "id": "feed_statuses", "name": "Feed statuses",
+                "locale": "en", "max_steps": 1,
+                "stats": [ { "id": "mood", "label": "Mood", "min": 0, "max": 9, "initial": 5 } ],
+                "statuses": [
+                    { "id": "glow", "label": "Glow", "duration": 3 },
+                    { "id": "fame", "label": "Fame" },
+                    { "id": "watched", "label": "Watched", "duration": 2,
+                      "observable": false }
+                ],
+                "feed": { "size": 2 },
+                "cards": [
+                    { "id": "news", "label": "News", "text": "Rain tomorrow.", "weight": 1 },
+                    { "id": "rare", "label": "Rare", "weight": 1,
+                      "conditions": [ { "stat": "mood", "op": ">", "value": 8 } ] }
+                ],
+                "actions": [
+                    { "id": "read", "label": "Read", "card": "news" },
+                    { "id": "shrug", "label": "Shrug", "card": "rare" },
+                    { "id": "boot", "label": "Boot",
+                      "apply_statuses": [ "glow", "fame", "watched" ] }
+                ]
+            }"#,
+        )
+        .expect("fixture loads");
+        Game::new(scenario, 0)
+    }
+
+    #[test]
+    fn empty_feed_entries_are_skipped() {
+        let game = feed_and_statuses();
+        assert_eq!(game.engine.state().feed(), &[1, 0]);
+        let text = turn(&game, false);
+        assert!(
+            text.contains("Mood  [###########---------]  5/9\nFeed:\n  - News\n    Rain tomorrow.\n\nActions:\n"),
+            "{text}"
+        );
+        assert!(!text.contains("Rare") && !text.contains("Shrug"), "{text}");
+    }
+
+    #[test]
+    fn hidden_statuses_are_not_shown() {
+        let mut game = feed_and_statuses();
+        let mut out = Vec::new();
+        game.take(2, &mut out).expect("boot is legal");
+        let out = String::from_utf8(out).expect("UTF-8");
+        assert!(out.ends_with("Statuses applied: Glow, Fame\n"), "{out}");
+        // The episode ended (one step): the end screen lists the statuses.
+        let mut end = Vec::new();
+        super::write_end(&mut end, &game.engine).expect("writing to a Vec cannot fail");
+        let end = String::from_utf8(end).expect("UTF-8");
+        assert!(
+            end.ends_with("Statuses: Glow (3 steps left), Fame (permanent)\n"),
+            "{end}"
+        );
+        assert!(
+            !out.contains("Watched") && !end.contains("Watched"),
+            "{out}{end}"
         );
     }
 
