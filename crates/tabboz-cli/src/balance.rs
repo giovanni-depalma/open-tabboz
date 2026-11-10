@@ -11,6 +11,13 @@
 //! action `k`, `greedy:<id of k>` (action `k` when legal, otherwise uniform
 //! over the legal actions). This module only chooses actions and counts what
 //! the engine reports; every rule is applied by `tabboz-core`.
+//!
+//! In a scenario with a feed or statuses, each policy also reports, per card,
+//! the steps it was in the feed; per status, the steps it was active; and,
+//! with a feed, the constrained steps, where every legal action is a free
+//! reaction (ADR-0003). These are sampled on the state the policy acts on,
+//! before each step, so the deal after the last step is never counted. They
+//! are measurements only: no check judges them.
 
 use std::fmt::Write as _;
 use std::num::{NonZeroU32, NonZeroU64};
@@ -75,6 +82,12 @@ struct PolicyReport {
     lengths: Vec<u64>,
     stats: Vec<StatTotals>,
     events: Vec<EventTotals>,
+    /// Per card: steps that started with the card in the feed.
+    dealt: Vec<u64>,
+    /// Per status: steps that started with the status active.
+    active: Vec<u64>,
+    /// Steps where every legal action was a free reaction.
+    constrained: u64,
 }
 
 impl PolicyReport {
@@ -123,6 +136,9 @@ pub struct Report {
     max_steps: u64,
     stat_ids: Vec<String>,
     event_ids: Vec<String>,
+    /// Card ids; empty exactly when the scenario declares no feed.
+    card_ids: Vec<String>,
+    status_ids: Vec<String>,
     /// Per stat: whether it has exactly two values (`max - min == 1`), so
     /// it is always at a bound and `stat_not_pinned` doesn't apply.
     stat_two_valued: Vec<bool>,
@@ -229,6 +245,16 @@ pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report
         .iter()
         .map(|e| e.id().as_str().to_owned())
         .collect();
+    let card_ids = scenario
+        .cards()
+        .iter()
+        .map(|c| c.id().as_str().to_owned())
+        .collect();
+    let status_ids = scenario
+        .statuses()
+        .iter()
+        .map(|s| s.id().as_str().to_owned())
+        .collect();
     let stat_two_valued = scenario
         .stats()
         .iter()
@@ -255,6 +281,8 @@ pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report
         max_steps,
         stat_ids,
         event_ids,
+        card_ids,
+        status_ids,
         stat_two_valued,
         event_certain,
         episodes,
@@ -284,13 +312,18 @@ fn play(
         lengths: Vec::new(),
         stats: vec![StatTotals::default(); scenario.stats().len()],
         events: vec![EventTotals::default(); scenario.events().len()],
+        dealt: vec![0; scenario.cards().len()],
+        active: vec![0; scenario.statuses().len()],
+        constrained: 0,
     };
     for episode in 0..episodes {
         let episode_seed = seed.wrapping_add(episode);
         engine.reset(episode_seed);
         let mut rng = Rng::with_stream(episode_seed, POLICY_STREAM);
         while !engine.state().is_ended() {
-            let action = choose(engine, policy, &mut rng)?;
+            let legal = engine.legal_actions();
+            sample(&mut report, &scenario, engine, &legal);
+            let action = choose(engine, policy, &legal, &mut rng)?;
             let result = engine.step(action).map_err(|e| e.to_string())?;
             for &event in result.eligible_events() {
                 report.events[event].eligible += 1;
@@ -324,14 +357,50 @@ fn play(
     Ok(report)
 }
 
-/// Picks the next action of `policy`.
-fn choose(engine: &SimulationEngine, policy: Policy, rng: &mut Rng) -> Result<usize, String> {
+/// Counts the feed, the active statuses, and whether the step is constrained,
+/// on the state the policy is about to act on; `legal` are its legal actions.
+fn sample(
+    report: &mut PolicyReport,
+    scenario: &Scenario,
+    engine: &SimulationEngine,
+    legal: &[usize],
+) {
+    let state = engine.state();
+    for &slot in state.feed() {
+        // `0` is an empty slot, otherwise `1 +` the card index.
+        if let Some(count) = usize::try_from(slot)
+            .ok()
+            .and_then(|v| v.checked_sub(1))
+            .and_then(|card| report.dealt.get_mut(card))
+        {
+            *count += 1;
+        }
+    }
+    for (count, &value) in report.active.iter_mut().zip(state.statuses()) {
+        *count += u64::from(value > 0);
+    }
+    let free_only = !legal.is_empty()
+        && legal.iter().all(|&k| {
+            scenario
+                .actions()
+                .get(k)
+                .is_some_and(tabboz_core::Action::is_free_reaction)
+        });
+    report.constrained += u64::from(free_only);
+}
+
+/// Picks the next action of `policy`; `legal` are the legal actions.
+fn choose(
+    engine: &SimulationEngine,
+    policy: Policy,
+    legal: &[usize],
+    rng: &mut Rng,
+) -> Result<usize, String> {
     if let Policy::Greedy(k) = policy
         && engine.check_action(k).is_ok()
     {
         return Ok(k);
     }
-    let legal = engine.legal_actions();
     let count = u32::try_from(legal.len())
         .ok()
         .and_then(NonZeroU32::new)
@@ -556,7 +625,7 @@ impl Report {
                     Policy::Random => None,
                     Policy::Greedy(k) => Some(k),
                 };
-                json!({
+                let mut policy = json!({
                     "name": p.name,
                     "greedy_action": action,
                     "wins": p.wins,
@@ -570,7 +639,9 @@ impl Report {
                     "median_length": p.median_length(),
                     "stats": stats,
                     "events": events,
-                })
+                });
+                self.extend_json(&mut policy, p);
+                policy
             })
             .collect();
         let checks: Vec<Value> = self
@@ -596,6 +667,51 @@ impl Report {
             "checks": checks,
             "passed": self.checks.iter().all(|c| c.outcome != Outcome::Fail),
         })
+    }
+
+    /// Adds the feed and status metrics of `p` to its JSON entry: `cards`
+    /// and the `constrained_*` keys only when the scenario declares a feed,
+    /// `statuses` only when it declares statuses.
+    fn extend_json(&self, policy: &mut Value, p: &PolicyReport) {
+        let Some(entry) = policy.as_object_mut() else {
+            return;
+        };
+        let steps = p.steps();
+        if !self.card_ids.is_empty() {
+            let cards: Vec<Value> = self
+                .card_ids
+                .iter()
+                .zip(&p.dealt)
+                .map(|(id, &dealt)| {
+                    json!({
+                        "id": id,
+                        "dealt_steps": dealt,
+                        "deal_rate": ratio(dealt, steps),
+                    })
+                })
+                .collect();
+            entry.insert("cards".to_owned(), cards.into());
+            entry.insert("constrained_steps".to_owned(), p.constrained.into());
+            entry.insert(
+                "constrained_rate".to_owned(),
+                ratio(p.constrained, steps).into(),
+            );
+        }
+        if !self.status_ids.is_empty() {
+            let statuses: Vec<Value> = self
+                .status_ids
+                .iter()
+                .zip(&p.active)
+                .map(|(id, &active)| {
+                    json!({
+                        "id": id,
+                        "active_steps": active,
+                        "uptime": ratio(active, steps),
+                    })
+                })
+                .collect();
+            entry.insert("statuses".to_owned(), statuses.into());
+        }
     }
 
     /// The report as Markdown, following the skill's report template.
@@ -669,6 +785,8 @@ impl Report {
             })?;
         }
 
+        self.write_feed_markdown(out)?;
+
         writeln!(out, "\nSteps with the stat at min / max (%):\n")?;
         self.write_table(out, &self.stat_ids, |p, i| {
             let steps = p.steps();
@@ -694,6 +812,47 @@ impl Report {
                 c.outcome.markdown(),
                 c.detail
             )?;
+        }
+        Ok(())
+    }
+
+    /// Writes the card deal rate, status uptime, and constrained turn
+    /// tables; each only when the scenario declares cards or statuses.
+    fn write_feed_markdown(&self, out: &mut String) -> std::fmt::Result {
+        if !self.card_ids.is_empty() {
+            writeln!(
+                out,
+                "\nCard deal rates (steps with the card in the feed, %):\n"
+            )?;
+            self.write_table(out, &self.card_ids, |p, i| {
+                percent(ratio(p.dealt[i], p.steps()))
+            })?;
+        }
+
+        if !self.status_ids.is_empty() {
+            writeln!(out, "\nStatus uptime (steps with the status active, %):\n")?;
+            self.write_table(out, &self.status_ids, |p, i| {
+                percent(ratio(p.active[i], p.steps()))
+            })?;
+        }
+
+        if !self.card_ids.is_empty() {
+            writeln!(
+                out,
+                "\nConstrained turns (steps where only free reactions are legal):\n"
+            )?;
+            writeln!(out, "| Policy | Constrained % |")?;
+            writeln!(out, "|--------|---------------|")?;
+            for p in &self.policies {
+                writeln!(
+                    out,
+                    "| {} | {} ({}/{}) |",
+                    p.name,
+                    percent(ratio(p.constrained, p.steps())),
+                    p.constrained,
+                    p.steps()
+                )?;
+            }
         }
         Ok(())
     }
@@ -744,6 +903,9 @@ mod tests {
             lengths: vec![length; usize::try_from(wins + losses).expect("small")],
             stats: vec![StatTotals::default()],
             events: vec![EventTotals::default()],
+            dealt: Vec::new(),
+            active: Vec::new(),
+            constrained: 0,
         }
     }
 
@@ -754,6 +916,8 @@ mod tests {
             max_steps: 10,
             stat_ids: vec!["s".to_owned()],
             event_ids: vec!["e".to_owned()],
+            card_ids: Vec::new(),
+            status_ids: Vec::new(),
             stat_two_valued: vec![false],
             event_certain: vec![None],
             episodes: random.episodes(),
@@ -869,6 +1033,46 @@ mod tests {
             pinned_max: 4,
         };
         assert_eq!(outcome(&r, "stat_not_pinned:s"), Outcome::NotApplicable);
+    }
+
+    #[test]
+    fn feed_and_status_metrics_are_rates_over_steps_and_only_when_declared() {
+        // 2 episodes of 5 steps: 10 steps per policy.
+        let mut r = report(policy("random", 0, 2, 5), policy("greedy:a", 0, 2, 5));
+        let json = r.to_json();
+        for key in ["cards", "statuses", "constrained_steps", "constrained_rate"] {
+            assert!(json["policies"][0].get(key).is_none(), "{key}: {json}");
+        }
+        assert!(!r.to_markdown().contains("Constrained"));
+
+        r.card_ids = vec!["c".to_owned(), "d".to_owned()];
+        r.status_ids = vec!["s".to_owned()];
+        for p in &mut r.policies {
+            p.dealt = vec![10, 0];
+            p.active = vec![3];
+            p.constrained = 4;
+        }
+        let json = r.to_json();
+        let random = &json["policies"][0];
+        assert_eq!(random["cards"][0]["id"], "c");
+        assert_eq!(random["cards"][0]["dealt_steps"], 10);
+        assert_eq!(random["cards"][0]["deal_rate"], 1.0);
+        assert_eq!(random["cards"][1]["deal_rate"], 0.0);
+        assert_eq!(random["statuses"][0]["active_steps"], 3);
+        assert_eq!(random["statuses"][0]["uptime"], 0.3);
+        assert_eq!(random["constrained_steps"], 4);
+        assert_eq!(random["constrained_rate"], 0.4);
+        let text = r.to_markdown();
+        assert!(text.contains("| random | 100.0 | 0.0 |\n"), "{text}");
+        assert!(text.contains("| random | 30.0 |\n"), "{text}");
+        assert!(text.contains("| greedy:a | 40.0 (4/10) |\n"), "{text}");
+
+        // Statuses without a feed: no card or constrained metrics.
+        r.card_ids.clear();
+        let json = r.to_json();
+        assert!(json["policies"][0].get("cards").is_none());
+        assert!(json["policies"][0].get("constrained_steps").is_none());
+        assert!(json["policies"][0].get("statuses").is_some());
     }
 
     #[test]
