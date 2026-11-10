@@ -129,6 +129,13 @@ cargo run --release -p tabboz-cli -- balance scenarios/<file>.json --episodes 10
 
 Report, per policy: mean/median episode length, win rate, loss rate,
 truncation rate, mean final value of each stat, and per-event trigger rate.
+For a v2 scenario, also report, per policy: each card's deal rate (share of
+steps with the card in the feed), each status's uptime (share of steps with
+the status active, hidden ones included), and, with a feed, the share of
+**constrained turns** (steps where every legal action is a free reaction,
+ADR-0003). They are sampled on the state the policy acts on, before each
+step. These are informational: no threshold judges them yet, but explain a
+high constrained share in the report.
 
 `tabboz balance` prints all of this as Markdown (add `--json` for machine
 use), evaluates every threshold below, and prints PASS, FAIL, or N/A per
