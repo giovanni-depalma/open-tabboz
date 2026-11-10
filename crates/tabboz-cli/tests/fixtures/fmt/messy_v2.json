@@ -1,0 +1,13 @@
+{"cards": [{"weight_modifiers": [{"add": -1, "conditions": [{"value": 0, "op": ">", "status": "online"}]}], "weight": 2, "text": "Un gatto che dorme.", "label": "Gatto", "id": "cat"},
+   {"conditions": [{"value": 3, "stat": "mood", "op": "<"}], "id": "rant", "weight": 1, "label": "Sfogo"}],
+ "feed": {"size": 1}, "tags": ["social", "offline"],
+ "statuses": [{"event_scaling": [{"percent": 50, "events": ["ping"]}], "observable": false,
+   "action_scaling": [{"applies_to": "positive", "percent": 0, "stats": ["mood"], "tags": ["social"]}],
+   "per_step_effects": {"mood": -1}, "duration": 3, "description": "Nessuno ti vede.", "label": "Oscurato", "id": "shadowban"},
+   {"label": "In linea", "id": "online"}],
+ "schema_version": "2", "name": "Bolla", "id": "messy_v2", "max_steps": 10, "locale": "it",
+ "stats": [{"initial": 5, "max": 10, "min": 0, "label": "Umore", "id": "mood"}],
+ "actions": [{"clear_statuses": ["online"], "apply_statuses": ["shadowban"], "card": "cat", "tags": ["social"], "effects": {"mood": 1}, "label": "Mi piace", "id": "like"},
+   {"card": "rant", "label": "Rispondi", "id": "reply"},
+   {"tags": ["offline"], "id": "walk", "label": "Passeggia", "apply_statuses": ["online"]}],
+ "events": [{"clear_statuses": ["shadowban"], "apply_statuses": ["online"], "conditions": [{"op": ">", "value": 0, "status": "shadowban"}], "probability": 0.5, "label": "Notifica", "id": "ping"}]}
