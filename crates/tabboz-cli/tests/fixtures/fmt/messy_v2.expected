@@ -114,6 +114,13 @@
     {
       "id": "walk",
       "label": "Passeggia",
+      "requires": [
+        {
+          "status": "online",
+          "op": "==",
+          "value": 0
+        }
+      ],
       "tags": [
         "offline"
       ],

@@ -7,17 +7,20 @@
 //! come from the scenario, in its locale; the rest of the output is English.
 //!
 //! Hidden stats and items (`observable: false`) are not shown while the game
-//! runs; the end screen reveals the hidden stats. Hidden statuses are never
-//! shown, nor named when a step applies, clears, or expires them.
-//!
-//! In a version 2 scenario each turn also lists the active observable
-//! statuses with their remaining steps (`GameState::statuses`), and the cards
-//! dealt to the feed (`GameState::feed`) with their text. Only the reactions
-//! to dealt cards are listed among the actions. Each block prints nothing
-//! when there is nothing to show, so version 1 output is unchanged. An action blocked only by
+//! runs; the end screen reveals the hidden stats. An action blocked only by
 //! requirements on hidden stats or items is left out of the turn's menu;
 //! every action keeps its number (`1` for the first in the scenario), so the
-//! menu may skip numbers.
+//! menu may skip numbers. Hidden statuses are never shown, nor named when a
+//! step applies, clears, or expires them.
+//!
+//! In a version 2 scenario each turn of `play` also lists the active
+//! observable statuses with their remaining steps (`GameState::statuses`)
+//! and the cards dealt to the feed (`GameState::feed`) with their text; only
+//! the reactions to dealt cards are listed among the actions. `play` and
+//! `replay` print the statuses applied, cleared, and expired by each step,
+//! and the screen after the last step shows the active statuses (and, when
+//! a replay stops before the end, the feed). Each block prints nothing when
+//! there is nothing to show, so version 1 output is unchanged.
 //!
 //! A record (`--record`) is a JSON object: `format` (`1`), `scenario` (the
 //! scenario id, checked on replay), `seed` (a decimal string, like the
@@ -278,6 +281,7 @@ pub fn replay(scenario: Scenario, record: &Value, out: &mut impl Write) -> Resul
         write_stats(out, engine.scenario(), engine.state(), false).map_err(io)?;
         write_items(out, engine.scenario(), engine.state()).map_err(io)?;
         write_statuses(out, engine.scenario(), engine.state()).map_err(io)?;
+        write_feed(out, engine.scenario(), engine.state()).map_err(io)?;
     }
     match parsed.final_state {
         None => {

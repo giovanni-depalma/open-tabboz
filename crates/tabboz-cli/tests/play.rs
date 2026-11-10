@@ -444,6 +444,9 @@ fn replay_shows_the_same_status_changes() {
     }
     // The screen after the last recorded step shows the active statuses.
     let last = after(&out, "The recording stops before the game ends.");
-    assert!(last.contains("\nStatuses: Buzz (2 steps left)\n"), "{last}");
+    assert!(
+        last.contains("\nStatuses: Buzz (2 steps left)\nFeed:\n  - Cat photo\n"),
+        "{last}"
+    );
     assert!(!out.contains("Tracked"), "{out}");
 }
