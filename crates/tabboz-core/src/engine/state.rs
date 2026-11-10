@@ -168,7 +168,9 @@ pub(crate) fn deal(scenario: &Scenario, values: Values<'_>, rng: &mut Rng) -> Op
         .collect();
     // The loader allows at most 65536 cards of weight at most 65535, so the
     // total weight is below 2^32 and `Rng::deal` always returns a list.
-    let mut dealt = rng.deal(&weights, feed.size()).unwrap_or_default();
+    let dealt = rng.deal(&weights, feed.size());
+    debug_assert!(dealt.is_some(), "the loader bounds the total weight");
+    let mut dealt = dealt.unwrap_or_default();
     dealt.sort_unstable();
     let mut slots: Vec<u64> = dealt.into_iter().map(eval::feed_value).collect();
     slots.resize(feed.size(), 0);
