@@ -1,0 +1,775 @@
+{
+  "format": 1,
+  "scenario_path": "scenarios/golden_feed.json",
+  "seed": "2",
+  "actions": [1,1,5,2,4,6,6,6,2,4],
+  "initial": {
+    "action_mask": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "state": {
+      "feed": [
+        1,
+        2,
+        3
+      ],
+      "items": [],
+      "rng": {
+        "inc": "000000000000006d",
+        "state": "b2f66495df670c7b"
+      },
+      "stats": [
+        5,
+        0,
+        10
+      ],
+      "status": "running",
+      "statuses": [
+        0
+      ],
+      "step": 0
+    }
+  },
+  "expected": [
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 7,
+          "before": 5,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 2,
+          "before": 0,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        7,
+        10,
+        0,
+        1,
+        2,
+        3
+      ],
+      "outcome": "none",
+      "reward": 2.0,
+      "state": {
+        "feed": [
+          1,
+          2,
+          3
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "8cd6f5be6587c147"
+        },
+        "stats": [
+          7,
+          2,
+          10
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 1
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 9,
+          "before": 7,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 4,
+          "before": 2,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        9,
+        10,
+        0,
+        2,
+        3,
+        5
+      ],
+      "outcome": "none",
+      "reward": 2.0,
+      "state": {
+        "feed": [
+          2,
+          3,
+          5
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "2e59978c6ebb2ad3"
+        },
+        "stats": [
+          9,
+          4,
+          10
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 2
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 7,
+          "before": 10,
+          "delta": -3,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 2
+        },
+        {
+          "after": 5,
+          "before": 7,
+          "delta": -2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 2
+        }
+      ],
+      "cleared": [],
+      "events": [
+        {
+          "id": "burnout",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        9,
+        5,
+        0,
+        1,
+        2,
+        3
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "feed": [
+          1,
+          2,
+          3
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "3cb8fb4a0bd3151f"
+        },
+        "stats": [
+          9,
+          4,
+          5
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 3
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true
+      ],
+      "applied": [
+        "trending"
+      ],
+      "changes": [
+        {
+          "after": 12,
+          "before": 9,
+          "delta": 3,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 3,
+          "before": 5,
+          "delta": -2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 2
+        },
+        {
+          "after": 1,
+          "before": 3,
+          "delta": -2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 2
+        }
+      ],
+      "cleared": [],
+      "events": [
+        {
+          "id": "burnout",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        12,
+        1,
+        1,
+        2,
+        3,
+        4
+      ],
+      "outcome": "none",
+      "reward": 3.0,
+      "state": {
+        "feed": [
+          2,
+          3,
+          4
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "3f42e722e8260c2b"
+        },
+        "stats": [
+          12,
+          4,
+          1
+        ],
+        "status": "running",
+        "statuses": [
+          1
+        ],
+        "step": 4
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 16,
+          "before": 12,
+          "delta": 4,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "events": [],
+      "expired": [
+        "trending"
+      ],
+      "observation": [
+        16,
+        1,
+        0,
+        1,
+        2,
+        0
+      ],
+      "outcome": "none",
+      "reward": 4.0,
+      "state": {
+        "feed": [
+          1,
+          2,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "187060c4cc5b8ff2"
+        },
+        "stats": [
+          16,
+          4,
+          1
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 5
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 4,
+          "before": 1,
+          "delta": 3,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 2
+        },
+        {
+          "after": 2,
+          "before": 4,
+          "delta": -2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 2
+        }
+      ],
+      "cleared": [],
+      "events": [
+        {
+          "id": "burnout",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        16,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "feed": [
+          1,
+          2,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "69eb0364b9ecc565"
+        },
+        "stats": [
+          16,
+          4,
+          2
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 6
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 5,
+          "before": 2,
+          "delta": 3,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 2
+        },
+        {
+          "after": 3,
+          "before": 5,
+          "delta": -2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 2
+        }
+      ],
+      "cleared": [],
+      "events": [
+        {
+          "id": "burnout",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        16,
+        3,
+        0,
+        1,
+        2,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "feed": [
+          1,
+          2,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "14090c1735dde474"
+        },
+        "stats": [
+          16,
+          4,
+          3
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 7
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 6,
+          "before": 3,
+          "delta": 3,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 2
+        }
+      ],
+      "cleared": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        16,
+        6,
+        0,
+        1,
+        2,
+        5
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "feed": [
+          1,
+          2,
+          5
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "e38347648698e6d0"
+        },
+        "stats": [
+          16,
+          4,
+          6
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 8
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true
+      ],
+      "applied": [
+        "trending"
+      ],
+      "changes": [
+        {
+          "after": 19,
+          "before": 16,
+          "delta": 3,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 4,
+          "before": 6,
+          "delta": -2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 2
+        },
+        {
+          "after": 2,
+          "before": 4,
+          "delta": -2,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 2
+        }
+      ],
+      "cleared": [],
+      "events": [
+        {
+          "id": "burnout",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        19,
+        2,
+        1,
+        1,
+        2,
+        4
+      ],
+      "outcome": "none",
+      "reward": 3.0,
+      "state": {
+        "feed": [
+          1,
+          2,
+          4
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "c12523a533bc56ec"
+        },
+        "stats": [
+          19,
+          4,
+          2
+        ],
+        "status": "running",
+        "statuses": [
+          1
+        ],
+        "step": 9
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 20,
+          "before": 19,
+          "delta": 4,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "events": [],
+      "expired": [
+        "trending"
+      ],
+      "observation": [
+        20,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      "outcome": "victory",
+      "reward": 11.0,
+      "state": {
+        "feed": [
+          1,
+          2,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "9ba5429fdec442a7"
+        },
+        "stats": [
+          20,
+          4,
+          2
+        ],
+        "status": "victory",
+        "statuses": [
+          0
+        ],
+        "step": 10
+      },
+      "terminated": true,
+      "truncated": false
+    }
+  ]
+}
