@@ -86,7 +86,8 @@ The easy, high-impact engine work. Decisions are in
 `outrage_bubble` now ships the feed, the profile, the shadowban, the trends of
 the day, and the perks. What it still can't express (an action with several
 weighted outcomes, an event deck without repeats, losing an item) is
-proposed for the next format version in #109.
+proposed for format version 3 in
+[ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md) (#109).
 
 Content examples:
 
