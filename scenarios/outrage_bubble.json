@@ -1,8 +1,8 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
   "id": "outrage_bubble",
   "name": "La bolla dell'indignazione",
-  "description": "Novanta giorni da pensionato in prima linea su Urlami: scala la bolla a colpi di indignazione prima che cedano il cuore, il portafoglio o la famiglia. Ogni nome, marchio e prodotto è inventato.",
+  "description": "Novanta giorni da pensionato in prima linea su Urlami, tra tappi attaccati, monopattini e direttive europee. Reagisci ai post che l'algoritmo sceglie per te e scala la bolla fino alla candidatura, prima che cedano il cuore, il portafoglio, la famiglia o la dignità. Più ti indigni, più il feed si stringe. Le tendenze del giorno partono dal secondo giorno. Ogni nome, marchio e prodotto è inventato.",
   "locale": "it",
   "max_steps": 270,
   "stats": [
@@ -31,7 +31,7 @@
       "id": "followers",
       "label": "Follower su Urlami (migliaia)",
       "min": 0,
-      "max": 120,
+      "max": 250,
       "initial": 3
     },
     {
@@ -56,11 +56,32 @@
       "initial": 0
     },
     {
+      "id": "spam_reports",
+      "label": "Segnalazioni ricevute",
+      "min": 0,
+      "max": 4,
+      "initial": 0
+    },
+    {
+      "id": "ridicule",
+      "label": "Figuracce pubbliche",
+      "min": 0,
+      "max": 10,
+      "initial": 0
+    },
+    {
       "id": "slot",
       "label": "Fascia oraria (0 mattina, 1 pomeriggio, 2 sera)",
       "min": 0,
       "max": 3,
       "initial": 0
+    },
+    {
+      "id": "weekday",
+      "label": "Giorno della settimana (0 lunedì, 6 domenica)",
+      "min": 0,
+      "max": 7,
+      "initial": 1
     },
     {
       "id": "day_of_month",
@@ -70,13 +91,6 @@
       "initial": 1
     },
     {
-      "id": "ban",
-      "label": "Giorni di ban da Urlami",
-      "min": 0,
-      "max": 15,
-      "initial": 0
-    },
-    {
       "id": "tax_notice",
       "label": "Cartella del bollo auto",
       "min": 0,
@@ -84,10 +98,18 @@
       "initial": 0
     },
     {
+      "id": "outrage_profile",
+      "label": "Profilo di indignazione",
+      "min": 0,
+      "max": 40,
+      "initial": 0,
+      "observable": false
+    },
+    {
       "id": "pending",
       "label": "Incontro in corso",
       "min": 0,
-      "max": 4,
+      "max": 13,
       "initial": 0,
       "observable": false
     },
@@ -95,7 +117,7 @@
       "id": "ending_code",
       "label": "Finale",
       "min": 0,
-      "max": 4,
+      "max": 7,
       "initial": 0,
       "observable": false
     },
@@ -114,19 +136,4612 @@
       "max": 2,
       "initial": 0,
       "observable": false
+    },
+    {
+      "id": "parkings",
+      "label": "Parcheggi creativi",
+      "min": 0,
+      "max": 5,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "rage_count",
+      "label": "Commenti in maiuscolo",
+      "min": 0,
+      "max": 20,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "niece_timer",
+      "label": "Ritorno della nipote",
+      "min": 0,
+      "max": 12,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "echo",
+      "label": "Eco",
+      "min": 0,
+      "max": 3,
+      "initial": 0,
+      "observable": false
     }
   ],
   "per_step_effects": {
     "patriotic_fervor": -2,
     "slot": 1,
     "turns": 1,
-    "parked_badly": -1
+    "parked_badly": -1,
+    "niece_timer": -1
   },
+  "tags": [
+    "online",
+    "outrage",
+    "eu",
+    "street",
+    "drive",
+    "fake",
+    "quarrel",
+    "tv"
+  ],
+  "statuses": [
+    {
+      "id": "quantum_parker",
+      "label": "Perk: parcheggiatore quantistico",
+      "description": "Dopo cinque parcheggi creativi la tua auto è contemporaneamente in sosta e non in sosta: le multe arrivano più di rado.",
+      "event_scaling": [
+        {
+          "events": [
+            "parking_fine"
+          ],
+          "percent": 60
+        }
+      ]
+    },
+    {
+      "id": "life_degree",
+      "label": "Perk: laurea all'Università della Vita",
+      "description": "Venti commenti in maiuscolo valgono una triennale: chi prova a smentirti nei commenti si stanca prima.",
+      "event_scaling": [
+        {
+          "events": [
+            "debunk_minor"
+          ],
+          "percent": 50
+        }
+      ]
+    },
+    {
+      "id": "whatabout_master",
+      "label": "Perk: «E allora gli altri?»",
+      "description": "La mossa finale di ogni discussione. Gli scontri a voce ti costano metà delle coronarie.",
+      "action_scaling": [
+        {
+          "tags": [
+            "quarrel"
+          ],
+          "stats": [
+            "coronary_resilience"
+          ],
+          "percent": 50,
+          "applies_to": "negative"
+        }
+      ]
+    },
+    {
+      "id": "tight_bubble",
+      "label": "Bolla stretta",
+      "description": "Urlami ti mostra quasi solo ciò che ti fa arrabbiare. La bolla ti tiene caldo, e ti tiene dentro."
+    },
+    {
+      "id": "trend_brussels",
+      "label": "Tendenza: lunedì delle direttive",
+      "description": "Oggi tutti parlano di Bruxelles: i contenuti contro l'Europa portano il doppio dei follower.",
+      "duration": 3,
+      "action_scaling": [
+        {
+          "tags": [
+            "eu"
+          ],
+          "stats": [
+            "followers"
+          ],
+          "percent": 200,
+          "applies_to": "positive"
+        }
+      ]
+    },
+    {
+      "id": "trend_scooters",
+      "label": "Tendenza: mercoledì del monopattino",
+      "description": "Un monopattino ha urtato un carrello della spesa: strade, ciclabili e parcheggi rendono il doppio di fervore e follower.",
+      "duration": 3,
+      "action_scaling": [
+        {
+          "tags": [
+            "street"
+          ],
+          "stats": [
+            "patriotic_fervor",
+            "followers"
+          ],
+          "percent": 200,
+          "applies_to": "positive"
+        }
+      ]
+    },
+    {
+      "id": "trend_fact_check",
+      "label": "Tendenza: venerdì della verifica",
+      "description": "Le redazioni controllano tutto: oggi ogni bufala condivisa pesa il doppio sul rischio sbufalamento.",
+      "duration": 3,
+      "action_scaling": [
+        {
+          "tags": [
+            "fake"
+          ],
+          "stats": [
+            "debunk_risk"
+          ],
+          "percent": 200,
+          "applies_to": "positive"
+        }
+      ]
+    },
+    {
+      "id": "trend_car_free",
+      "label": "Tendenza: domenica ecologica",
+      "description": "Blocco del traffico: ogni gesto al volante vale doppio fervore, e i vigili sono tutti in strada.",
+      "duration": 3,
+      "action_scaling": [
+        {
+          "tags": [
+            "drive"
+          ],
+          "stats": [
+            "patriotic_fervor"
+          ],
+          "percent": 200,
+          "applies_to": "positive"
+        }
+      ],
+      "event_scaling": [
+        {
+          "events": [
+            "parking_fine"
+          ],
+          "percent": 200
+        }
+      ]
+    },
+    {
+      "id": "shadowban",
+      "label": "Shadowban",
+      "description": "Quattro segnalazioni in una settimana: per tre giorni i tuoi post non arrivano a nessuno. Online non guadagni follower.",
+      "duration": 9,
+      "action_scaling": [
+        {
+          "tags": [
+            "online"
+          ],
+          "stats": [
+            "followers"
+          ],
+          "percent": 0,
+          "applies_to": "positive"
+        }
+      ]
+    },
+    {
+      "id": "suspended",
+      "label": "Sospeso da Urlami",
+      "description": "Sette giorni di sola lettura: puoi scorrere, non puoi commentare né condividere.",
+      "duration": 21
+    }
+  ],
+  "feed": {
+    "size": 3
+  },
+  "cards": [
+    {
+      "id": "boiler_colours",
+      "label": "Il Tamburo del Mattino: «Bruxelles decide il colore delle caldaie»",
+      "text": "«Dal 2031 solo caldaie grigio perla.» La fonte è un funzionario che preferisce restare anonimo, come il giornalista.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "tethered_caps_post",
+      "label": "Gianfranco 🦅: foto di un tappo attaccato alla bottiglia",
+      "text": "«Mi sono rovesciato la gassosa sulla camicia buona. GRAZIE EUROPA.» Trecentododici faccine arrabbiate.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ragu_ban",
+      "label": "Catena inoltrata: «Bruxelles vieta il ragù della domenica»",
+      "text": "«Dal primo del mese cottura massima quaranta minuti, per risparmiare gas. FATE GIRARE prima che lo cancellino.»",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "cricket_flour_post",
+      "label": "Ivano_Patriota58: «Nei grissini c'è il GRILLO»",
+      "text": "Foto sfocata di un'etichetta. Ingrandendo si legge: «può contenere tracce di frutta a guscio».",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "clam_size",
+      "label": "Il Tamburo del Mattino: «L'Europa misura le vongole col righello»",
+      "text": "«Sotto i venticinque millimetri, niente spaghetto.» L'articolo è vero, ed è questo che ti manda fuori di testa.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "bidet_ban",
+      "label": "Meme: «Vogliono toglierci il bidet»",
+      "text": "Un bidet avvolto nel tricolore e la scritta «NON PASSERANNO». Nessuna fonte, quattromila condivisioni.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "heat_pump_poll",
+      "label": "Sondaggio di TeleBalcone: «Pompa di calore: sì o no?»",
+      "text": "Le due risposte possibili sono «NO» e «ASSOLUTAMENTE NO». Finora ha votato il 104% degli spettatori.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "gas_hob",
+      "label": "Il Tamburo del Mattino: «Addio fornello a gas, ce lo chiede l'Europa»",
+      "text": "Alla dodicesima riga: «la proposta non riguarda le cucine esistenti». Finora nessun lettore è arrivato alla dodicesima riga.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "scooter_sidewalk",
+      "label": "Sei di Borgo Ringhiera se…: monopattino sul marciapiede",
+      "text": "Un monopattino a noleggio sdraiato davanti a un passo carrabile. Didascalia: «E POI DICONO A NOI».",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "new_bike_lane_post",
+      "label": "Comune di Borgo Ringhiera: «Inaugurata la ciclabile di via Garibaldi»",
+      "text": "L'assessora taglia il nastro. Sullo sfondo, dove c'erano undici parcheggi, undici rastrelliere vuote.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "zone_30",
+      "label": "Il Tamburo del Mattino: «Zona 30, il centro a passo di lumaca»",
+      "text": "«In seconda la macchina si ingolfa», dichiara un residente che, a guardare bene la firma, è l'autore dell'articolo.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "electric_car_video",
+      "label": "Video: «Auto elettrica si ferma in salita»",
+      "text": "Dura nove secondi. A guardarlo tutto, l'auto sta parcheggiando.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "cargo_bike_photo",
+      "label": "Foto: cargo bike in doppia fila",
+      "text": "«Loro sì e noi no?» Quarantadue commenti, tutti di tuoi coetanei, tutti con le quattro frecce accese.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ltz_notice",
+      "label": "Avviso del Comune: nuovo varco ZTL in piazza",
+      "text": "«Dal primo del mese telecamere accese. Euro 3 e inferiori: accesso vietato.» La tua Rombax è Euro «quasi 3».",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "begonias_render",
+      "label": "L'urbanista del Comune: «Più begonie, meno lamiere»",
+      "text": "Il rendering di una piazza senza auto. I pensionati disegnati sorridono. Nessuno li ha interpellati.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "scooter_trio_video",
+      "label": "Video virale: in tre su un monopattino",
+      "text": "Contromano, senza casco; quello dietro regge una pizza. Sotto, la gente discute della pizza.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ad_anti5g",
+      "label": "Sponsorizzato · Televendite Aquila d'Oro: lo Scudo Anti-5G",
+      "text": "«Magnete certificato, testato in laboratorio (il nostro). Solo 49 euro: ne restano tre!» Ne restano tre da marzo.",
+      "weight": 2,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ad_vigorosan",
+      "label": "Sponsorizzato · Vigorosan, «per il cuore dei veri patrioti»",
+      "text": "Zucchero, colorante e un bugiardino stampato storto. «Il mio cardiologo è furioso!», giura un attore in camice.",
+      "weight": 2,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ad_chemtrail",
+      "label": "Comitato Nuvole Libere: colletta per il drone filtrante",
+      "text": "«Mancano solo 100 euro al traguardo!» Il traguardo si sposta ogni settimana, l'IBAN anche.",
+      "weight": 2,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ad_premium",
+      "label": "Urlami Premium: «Fatti sentire di più»",
+      "text": "«Con il bollino dorato i tuoi post raggiungono il 300% di persone in più*.» L'asterisco porta a una pagina che non si carica.",
+      "weight": 2,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ad_academy",
+      "label": "TeleBalcone Academy: «Diventa opinionista in sette giorni»",
+      "text": "Videocorso a 199 euro. Modulo 1: interrompere. Modulo 2: interrompere più forte. Modulo 3: «mi faccia finire».",
+      "weight": 2,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ad_tie",
+      "label": "Sponsorizzato · Aquila d'Oro: cravatta tricolore «pura seta artigianale»",
+      "text": "Ottantanove euro, «pochi pezzi». Nelle recensioni qualcuno scrive che stinge; il venditore risponde che è «patina».",
+      "weight": 2,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ad_gold_coin",
+      "label": "Sponsorizzato · Moneta commemorativa «Italia Sovrana», placcata oro*",
+      "text": "«Un investimento sicuro, da lasciare ai nipoti!» *Placcatura di spessore simbolico.",
+      "weight": 2,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": 2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "buongiornissimo",
+      "label": "Nonna Iole: «Buongiornissimo!!! Kaffèèè?»",
+      "text": "Una tazzina fumante, una rosa coi brillantini e un cucciolo con gli occhioni. Trentotto cuori.",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "kittens",
+      "label": "Loredana: i gattini della cantina",
+      "text": "Quattro micetti in una cassetta di mele. «Cercano casa, astenersi perditempo.»",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "label": "La cucina di zia Pina: pasta al forno della domenica",
+      "text": "Ragù, besciamella, tre formaggi e la nota: «le dosi sono a occhio, come la vita».",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "label": "Meteo Ringhiera: sole fino a giovedì",
+      "text": "«Venerdì qualche nuvola.» Nei commenti c'è già chi chiede chi le manda.",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "bocce_tournament",
+      "label": "Bocciofila Aurora: torneo sociale di sabato",
+      "text": "«Iscrizione cinque euro, premi in natura.» L'anno scorso il primo premio era un prosciutto, il secondo anche.",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "polenta_fair",
+      "label": "Pro Loco: Sagra della Polenta Taragna",
+      "text": "Tre giorni di polenta, liscio e pesca di beneficenza. «Ampio parcheggio», promette il volantino.",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "lost_dog",
+      "label": "Smarrito cane Birillo",
+      "text": "Meticcio, taglia media, collare rosso. «Risponde solo se chiamato con voce arrabbiata.»",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "bar_tullio",
+      "label": "Bar Sport da Tullio: «Stasera briscola e bianchino»",
+      "text": "La foto è del 2016, il tavolo è lo stesso, anche il mazzo.",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 24
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "granddaughter_recital",
+      "label": "Paola (tua figlia): il saggio di Matilde",
+      "text": "La nipotina vestita da girasole. Sotto, Paola ha scritto: «Papà, questa guardala e basta».",
+      "weight": 6,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 32
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "niece_graduation",
+      "label": "Giada (tua nipote): «110 e lode in Scienze Ambientali»",
+      "text": "Titolo della tesi: «L'impronta idrica degli insaccati». La dedica è «al nonno, che mi ha ispirata».",
+      "weight": 6,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 32
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "brother_in_law_ev",
+      "label": "Remo (tuo cognato): foto con l'auto elettrica nuova",
+      "text": "«Zero emissioni, zero pensieri!» L'ha presa a rate. Dietro si vede la colonnina, occupata da un furgone.",
+      "weight": 6,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 32
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "wife_post",
+      "label": "Marisa (tua moglie): «Qualcuno sa come si toglie il telefono a un marito?»",
+      "text": "Quattordici risate, tre consigli pratici e un «coraggio» della vicina del terzo piano.",
+      "weight": 6,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 16
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 32
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "fact_checker_column",
+      "label": "Bufale un Tanto al Chilo: «Il caso del pensionato di Borgo Ringhiera»",
+      "text": "Una rubrica di verifica analizza tre tuoi post, con le frecce rosse e i cerchietti.",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "radio_clip",
+      "label": "Radio Ringhiera: il tuo intervento di lunedì",
+      "text": "Hanno tagliato tutto tranne «e allora i monopattini?». Ora è la sigla del programma.",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "no_lane_committee",
+      "label": "Comitato «No Ciclabile, Sì Parcheggio»: raccolta firme",
+      "text": "Servono cinquecento firme. Finora sono sessantuno, di cui nove tue.",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "councillor_post",
+      "label": "L'assessora alla Mobilità Dolce risponde ai cittadini",
+      "text": "«Le rastrelliere si riempiranno.» Sotto ci sono duecento commenti, centoquaranta con la tua foto profilo.",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "tv_clip",
+      "label": "TeleBalcone: «Il meglio di ieri sera»",
+      "text": "Sei tu, terza fila a sinistra, che urli «VERGOGNA» fuori tempo. Il conduttore ride, il pubblico applaude te.",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "hater_meme",
+      "label": "Meme: «Il Signor Tappo»",
+      "text": "La tua faccia paonazza con una bottiglia in mano. Due milioni di visualizzazioni, nessuna a tuo favore.",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "rival_list",
+      "label": "Lista Begonie Civiche: «Una circoscrizione a misura di pedone»",
+      "text": "Il loro candidato va ai comizi in monopattino. Col casco, e questo ti toglie pure la battuta.",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "journalist_message",
+      "label": "Messaggio dal Corriere di Ringhiera",
+      "text": "«Vorremmo capire chi c'è dietro il fenomeno.» Dietro il fenomeno ci sei tu, sul balcone, in ciabatte.",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "campaign_flyer",
+      "label": "Tipografia Lampo: la bozza del tuo santino elettorale",
+      "text": "Lo slogan è «Prima il parcheggio». Hanno sbagliato il cognome, e nella foto hai gli occhi chiusi.",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 4
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "memory_caps",
+      "label": "Urlami · Accadde oggi: il tuo post su i tappi",
+      "text": "«Scrivevi: VERGOGNA!!! (3 anni fa)» Urlami ti chiede se vuoi ricondividerlo. Sotto ci sono solo commenti tuoi.",
+      "weight": 1,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 32
+            }
+          ],
+          "add": 6
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": 1000
+        }
+      ]
+    },
+    {
+      "id": "memory_scooters",
+      "label": "Urlami · Accadde oggi: il tuo post su i monopattini",
+      "text": "«Scrivevi: E POI DICONO A NOI!!! (2 anni fa)» Urlami ti chiede se vuoi ricondividerlo. Sotto ci sono solo commenti tuoi.",
+      "weight": 1,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 32
+            }
+          ],
+          "add": 6
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": 1000
+        }
+      ]
+    },
+    {
+      "id": "memory_parking",
+      "label": "Urlami · Accadde oggi: il tuo post su il parcheggio",
+      "text": "«Scrivevi: UNDICI POSTI. LI HO CONTATI. (ieri)» Urlami ti chiede se vuoi ricondividerlo. Sotto ci sono solo commenti tuoi.",
+      "weight": 1,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 32
+            }
+          ],
+          "add": 6
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 40
+            }
+          ],
+          "add": 1000
+        }
+      ]
+    }
+  ],
   "actions": [
+    {
+      "id": "boiler_rage",
+      "label": "Caldaie: commentare «LA CALDAIA È MIA E LA VERNICIO IO!!!»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "eu"
+      ],
+      "card": "boiler_colours"
+    },
+    {
+      "id": "boiler_share",
+      "label": "Caldaie: condividere senza leggere",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "eu",
+        "fake"
+      ],
+      "card": "boiler_colours"
+    },
+    {
+      "id": "boiler_verify",
+      "label": "Caldaie: cercare la direttiva vera",
+      "description": "Quaranta minuti dopo scopri che riguarda le etichette energetiche. Lo scrivi nel gruppo: tre like, due insulti.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "boiler_colours"
+    },
+    {
+      "id": "boiler_scroll",
+      "label": "Caldaie: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "boiler_colours"
+    },
+    {
+      "id": "caps_rage",
+      "label": "Tappi: commentare «IO LO STRAPPO COI DENTI»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "eu"
+      ],
+      "card": "tethered_caps_post"
+    },
+    {
+      "id": "caps_share",
+      "label": "Tappi: condividere con la foto della tua camicia",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "eu"
+      ],
+      "card": "tethered_caps_post"
+    },
+    {
+      "id": "caps_scroll",
+      "label": "Tappi: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "tethered_caps_post"
+    },
+    {
+      "id": "ragu_rage",
+      "label": "Ragù: commentare «IL MIO SOBBOLLE DAL 1987»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "eu"
+      ],
+      "card": "ragu_ban"
+    },
+    {
+      "id": "ragu_share",
+      "label": "Ragù: far girare prima che lo cancellino",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "eu",
+        "fake"
+      ],
+      "card": "ragu_ban"
+    },
+    {
+      "id": "ragu_verify",
+      "label": "Ragù: chiedere «scusate, ma la fonte?»",
+      "description": "La fonte era un sito di satira. Te lo dicono in sei, e nessuno con gentilezza.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "ragu_ban"
+    },
+    {
+      "id": "ragu_scroll",
+      "label": "Ragù: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ragu_ban"
+    },
+    {
+      "id": "cricket_rage",
+      "label": "Grilli: commentare «IO MANGIO SOLO COSE CON QUATTRO ZAMPE»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "eu"
+      ],
+      "card": "cricket_flour_post"
+    },
+    {
+      "id": "cricket_share",
+      "label": "Grilli: condividere con sei punti esclamativi",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "eu",
+        "fake"
+      ],
+      "card": "cricket_flour_post"
+    },
+    {
+      "id": "cricket_verify",
+      "label": "Grilli: ingrandire l'etichetta",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "cricket_flour_post"
+    },
+    {
+      "id": "cricket_scroll",
+      "label": "Grilli: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "cricket_flour_post"
+    },
+    {
+      "id": "clam_rage",
+      "label": "Vongole: commentare «GIÙ LE MANI DALLO SPAGHETTO»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "coronary_resilience": -3,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "eu"
+      ],
+      "card": "clam_size"
+    },
+    {
+      "id": "clam_share",
+      "label": "Vongole: condividere con la foto di un righello",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "eu"
+      ],
+      "card": "clam_size"
+    },
+    {
+      "id": "clam_scroll",
+      "label": "Vongole: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "clam_size"
+    },
+    {
+      "id": "bidet_rage",
+      "label": "Bidet: commentare «PRIMA DOVRANNO PASSARE SUL MIO»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "eu"
+      ],
+      "card": "bidet_ban"
+    },
+    {
+      "id": "bidet_share",
+      "label": "Bidet: condividere, non si sa mai",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "eu",
+        "fake"
+      ],
+      "card": "bidet_ban"
+    },
+    {
+      "id": "bidet_verify",
+      "label": "Bidet: cercare chi vorrebbe toglierlo",
+      "description": "Nessuno. Non c'è nessuno. Resti un po' deluso.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "bidet_ban"
+    },
+    {
+      "id": "bidet_scroll",
+      "label": "Bidet: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "bidet_ban"
+    },
+    {
+      "id": "pump_vote",
+      "label": "Pompa di calore: votare «ASSOLUTAMENTE NO» sei volte",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -1,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "eu"
+      ],
+      "card": "heat_pump_poll"
+    },
+    {
+      "id": "pump_share",
+      "label": "Pompa di calore: girare il sondaggio alla chat della bocciofila",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "eu"
+      ],
+      "card": "heat_pump_poll"
+    },
+    {
+      "id": "pump_scroll",
+      "label": "Pompa di calore: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "heat_pump_poll"
+    },
+    {
+      "id": "hob_rage",
+      "label": "Fornello: commentare fermandosi al titolo",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "coronary_resilience": -3,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "eu"
+      ],
+      "card": "gas_hob"
+    },
+    {
+      "id": "hob_share",
+      "label": "Fornello: condividere il titolo",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "eu",
+        "fake"
+      ],
+      "card": "gas_hob"
+    },
+    {
+      "id": "hob_read",
+      "label": "Fornello: leggere fino alla dodicesima riga",
+      "description": "Un'esperienza nuova. Non sai bene a chi raccontarla.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "coronary_resilience": 1,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "gas_hob"
+    },
+    {
+      "id": "hob_scroll",
+      "label": "Fornello: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "gas_hob"
+    },
+    {
+      "id": "scooter_rage",
+      "label": "Monopattino: commentare «AI MIEI TEMPI SI ANDAVA A PIEDI, IN MACCHINA»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "scooter_sidewalk"
+    },
+    {
+      "id": "scooter_share",
+      "label": "Monopattino: condividere taggando il sindaco",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street"
+      ],
+      "card": "scooter_sidewalk"
+    },
+    {
+      "id": "scooter_scroll",
+      "label": "Monopattino: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "scooter_sidewalk"
+    },
+    {
+      "id": "lane_rage",
+      "label": "Ciclabile: commentare «UNDICI POSTI. LI HO CONTATI.»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "coronary_resilience": -3,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "new_bike_lane_post"
+    },
+    {
+      "id": "lane_share",
+      "label": "Ciclabile: condividere cerchiando in rosso le rastrelliere",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street"
+      ],
+      "card": "new_bike_lane_post"
+    },
+    {
+      "id": "lane_scroll",
+      "label": "Ciclabile: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "new_bike_lane_post"
+    },
+    {
+      "id": "zone30_rage",
+      "label": "Zona 30: commentare «A TRENTA ALL'ORA SI INVECCHIA»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "zone_30"
+    },
+    {
+      "id": "zone30_share",
+      "label": "Zona 30: condividere con il tuo record personale sulla tangenziale",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "ridicule": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street"
+      ],
+      "card": "zone_30"
+    },
+    {
+      "id": "zone30_scroll",
+      "label": "Zona 30: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "zone_30"
+    },
+    {
+      "id": "ecar_rage",
+      "label": "Auto elettrica: commentare «E LA CORRENTE CHI LA PAGA?»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "electric_car_video"
+    },
+    {
+      "id": "ecar_share",
+      "label": "Auto elettrica: condividere i primi quattro secondi",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street",
+        "fake"
+      ],
+      "card": "electric_car_video"
+    },
+    {
+      "id": "ecar_verify",
+      "label": "Auto elettrica: guardare tutti e nove i secondi",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "electric_car_video"
+    },
+    {
+      "id": "ecar_scroll",
+      "label": "Auto elettrica: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "electric_car_video"
+    },
+    {
+      "id": "cargo_rage",
+      "label": "Cargo bike: commentare «LA TARGA! DOV'È LA TARGA?»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "cargo_bike_photo"
+    },
+    {
+      "id": "cargo_share",
+      "label": "Cargo bike: condividere chiedendo il bollo per le biciclette",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street"
+      ],
+      "card": "cargo_bike_photo"
+    },
+    {
+      "id": "cargo_scroll",
+      "label": "Cargo bike: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "cargo_bike_photo"
+    },
+    {
+      "id": "ltz_rage",
+      "label": "ZTL: commentare «LA PIAZZA L'ABBIAMO ASFALTATA NOI»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "coronary_resilience": -3,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "ltz_notice"
+    },
+    {
+      "id": "ltz_share",
+      "label": "ZTL: condividere la mappa dei vicoli senza telecamere",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "debunk_risk": 1,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street"
+      ],
+      "card": "ltz_notice"
+    },
+    {
+      "id": "ltz_scroll",
+      "label": "ZTL: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ltz_notice"
+    },
+    {
+      "id": "begonia_rage",
+      "label": "Begonie: commentare «IO NEL DISEGNO NON CI SONO»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "begonias_render"
+    },
+    {
+      "id": "begonia_share",
+      "label": "Begonie: condividere aggiungendo le auto col pennarello",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street"
+      ],
+      "card": "begonias_render"
+    },
+    {
+      "id": "begonia_scroll",
+      "label": "Begonie: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "begonias_render"
+    },
+    {
+      "id": "trio_rage",
+      "label": "In tre sul monopattino: commentare «E SE ERA MIO NIPOTE?»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "scooter_trio_video"
+    },
+    {
+      "id": "trio_share",
+      "label": "In tre sul monopattino: condividere con «NO COMMENT» e poi commentare",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street"
+      ],
+      "card": "scooter_trio_video"
+    },
+    {
+      "id": "trio_scroll",
+      "label": "In tre sul monopattino: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "scooter_trio_video"
+    },
+    {
+      "id": "anti5g_buy",
+      "label": "Scudo Anti-5G: ordinarlo subito",
+      "description": "Arriva un magnete da frigo con un'aquila stampata. Non scherma niente, ma il venditore era così sicuro di sé.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 49
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "money": -49,
+        "family_ties": -1,
+        "outrage_profile": 1
+      },
+      "card": "ad_anti5g"
+    },
+    {
+      "id": "anti5g_review",
+      "label": "Scudo Anti-5G: scrivere «A ME HA TOLTO LA CERVICALE»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 1,
+        "debunk_risk": 1,
+        "outrage_profile": 1
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "ad_anti5g"
+    },
+    {
+      "id": "anti5g_scroll",
+      "label": "Scudo Anti-5G: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ad_anti5g"
+    },
+    {
+      "id": "vigorosan_buy",
+      "label": "Vigorosan: ordinare la confezione famiglia",
+      "description": "Al cuore non fanno nulla, al conto sì.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 39
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "money": -39,
+        "outrage_profile": 1
+      },
+      "card": "ad_vigorosan"
+    },
+    {
+      "id": "vigorosan_scroll",
+      "label": "Vigorosan: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ad_vigorosan"
+    },
+    {
+      "id": "chemtrail_donate",
+      "label": "Nuvole Libere: donare 100 euro con orgoglio",
+      "description": "Ti ringraziano con un attestato in PDF. Il drone, per ora, resta un disegno.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 6,
+        "money": -100,
+        "followers": 1,
+        "outrage_profile": 1
+      },
+      "card": "ad_chemtrail"
+    },
+    {
+      "id": "chemtrail_scroll",
+      "label": "Nuvole Libere: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ad_chemtrail"
+    },
+    {
+      "id": "premium_buy",
+      "label": "Urlami Premium: pagare 30 euro per il bollino",
+      "description": "Il bollino dura un mese. I nuovi follower hanno tutti lo stesso nome seguito da otto cifre.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 30
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 1,
+        "money": -30,
+        "followers": 1,
+        "outrage_profile": 1
+      },
+      "card": "ad_premium"
+    },
+    {
+      "id": "premium_scroll",
+      "label": "Urlami Premium: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ad_premium"
+    },
+    {
+      "id": "academy_buy",
+      "label": "Academy: iscriversi al videocorso",
+      "description": "L'attestato finale è firmato dal conduttore, con una firma che è chiaramente un timbro.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 199
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "money": -199,
+        "followers": 2,
+        "outrage_profile": 1
+      },
+      "card": "ad_academy"
+    },
+    {
+      "id": "academy_scroll",
+      "label": "Academy: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ad_academy"
+    },
+    {
+      "id": "buy_tricolor_tie",
+      "label": "Cravatta tricolore: ordinarla",
+      "description": "Arriva in poliestere, cucita storta. Al primo lavaggio il bianco diventa rosa.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "acquires": "tricolor_tie",
+      "effects": {
+        "outrage_profile": 1
+      },
+      "card": "ad_tie"
+    },
+    {
+      "id": "tie_scroll",
+      "label": "Cravatta tricolore: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ad_tie"
+    },
+    {
+      "id": "coin_buy",
+      "label": "Moneta sovrana: comprarne una per nipote",
+      "description": "I nipoti ringraziano. Uno chiede se si può scambiare con una ricarica.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 79
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "money": -79,
+        "outrage_profile": 1
+      },
+      "card": "ad_gold_coin"
+    },
+    {
+      "id": "coin_scroll",
+      "label": "Moneta sovrana: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ad_gold_coin"
+    },
+    {
+      "id": "buongiorno_heart",
+      "label": "Buongiornissimo: rispondere con un cuore",
+      "effects": {
+        "coronary_resilience": 1,
+        "outrage_profile": -1
+      },
+      "card": "buongiornissimo"
+    },
+    {
+      "id": "buongiorno_share",
+      "label": "Buongiornissimo: rilanciarlo ai tuoi follower",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "coronary_resilience": 1,
+        "followers": 1,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "buongiornissimo"
+    },
+    {
+      "id": "kittens_look",
+      "label": "Gattini: guardarli per un minuto buono",
+      "effects": {
+        "coronary_resilience": 1,
+        "outrage_profile": -1
+      },
+      "card": "kittens"
+    },
+    {
+      "id": "kittens_polemic",
+      "label": "Gattini: commentare «E I PENSIONATI CHI LI ADOTTA?»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "family_ties": -1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "kittens"
+    },
+    {
+      "id": "recipe_save",
+      "label": "Pasta al forno: salvare la ricetta",
+      "effects": {
+        "coronary_resilience": 1,
+        "outrage_profile": -1
+      },
+      "card": "recipe"
+    },
+    {
+      "id": "recipe_polemic",
+      "label": "Pasta al forno: commentare «CON LA BESCIAMELLA?! VERGOGNA»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "recipe"
+    },
+    {
+      "id": "weather_check",
+      "label": "Meteo: controllare se piove domenica",
+      "effects": {
+        "outrage_profile": -1
+      },
+      "card": "weather"
+    },
+    {
+      "id": "weather_polemic",
+      "label": "Meteo: commentare «IL TEMPO LO DECIDONO LORO»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "debunk_risk": 1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "fake"
+      ],
+      "card": "weather"
+    },
+    {
+      "id": "bocce_thumb",
+      "label": "Bocciofila: mettere un pollice",
+      "effects": {
+        "outrage_profile": -1
+      },
+      "card": "bocce_tournament"
+    },
+    {
+      "id": "bocce_join",
+      "label": "Bocciofila: iscriversi al torneo",
+      "description": "Due ore senza telefono. Perdi ai quarti contro un novantenne, e stai benissimo.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 5
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 3,
+        "money": -5,
+        "outrage_profile": -2
+      },
+      "card": "bocce_tournament"
+    },
+    {
+      "id": "fair_note",
+      "label": "Sagra: segnarsi la data",
+      "effects": {
+        "outrage_profile": -1
+      },
+      "card": "polenta_fair"
+    },
+    {
+      "id": "fair_politics",
+      "label": "Sagra: annunciare che ci vai «a dire due cose»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 1,
+        "family_ties": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "polenta_fair"
+    },
+    {
+      "id": "dog_look",
+      "label": "Birillo: guardare dal balcone se passa",
+      "effects": {
+        "outrage_profile": -1
+      },
+      "card": "lost_dog"
+    },
+    {
+      "id": "dog_share",
+      "label": "Birillo: condividere l'appello",
+      "description": "Per una volta condividi una cosa vera. Fa uno strano effetto.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "coronary_resilience": 1,
+        "followers": 1,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "lost_dog"
+    },
+    {
+      "id": "tullio_thumb",
+      "label": "Bar Sport: mettere un pollice",
+      "effects": {
+        "outrage_profile": -1
+      },
+      "card": "bar_tullio"
+    },
+    {
+      "id": "tullio_go",
+      "label": "Bar Sport: rispondere «TENETEMI IL POSTO»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 1,
+        "coronary_resilience": 2,
+        "money": -3,
+        "outrage_profile": -1
+      },
+      "card": "bar_tullio"
+    },
+    {
+      "id": "recital_watch",
+      "label": "Saggio di Matilde: guardarlo e basta",
+      "effects": {
+        "coronary_resilience": 1,
+        "family_ties": 1,
+        "outrage_profile": -1
+      },
+      "card": "granddaughter_recital"
+    },
+    {
+      "id": "recital_polemic",
+      "label": "Saggio di Matilde: commentare che ai tuoi tempi si cantava l'inno",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "family_ties": -2,
+        "outrage_profile": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "granddaughter_recital"
+    },
+    {
+      "id": "graduation_bravo",
+      "label": "Laurea di Giada: scrivere «Brava» e nient'altro",
+      "effects": {
+        "patriotic_fervor": -1,
+        "family_ties": 1
+      },
+      "card": "niece_graduation"
+    },
+    {
+      "id": "graduation_polemic",
+      "label": "Laurea di Giada: chiedere quanto è costata allo Stato",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "family_ties": -3,
+        "outrage_profile": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "niece_graduation"
+    },
+    {
+      "id": "remo_like",
+      "label": "Auto di Remo: mettere un like a denti stretti",
+      "effects": {
+        "patriotic_fervor": -1,
+        "family_ties": 1
+      },
+      "card": "brother_in_law_ev"
+    },
+    {
+      "id": "remo_rage",
+      "label": "Auto di Remo: commentare «FINO AL PRIMO BLACKOUT»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "followers": 1,
+        "family_ties": -1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "brother_in_law_ev"
+    },
+    {
+      "id": "wife_ignore",
+      "label": "Post di Marisa: fare finta di non averlo visto",
+      "effects": {
+        "coronary_resilience": -1
+      },
+      "card": "wife_post"
+    },
+    {
+      "id": "wife_reply",
+      "label": "Post di Marisa: rispondere pubblicamente, punto per punto",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "family_ties": -2,
+        "ridicule": 1,
+        "outrage_profile": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "wife_post"
+    },
+    {
+      "id": "wife_phone_down",
+      "label": "Post di Marisa: posare il telefono fino a domani",
+      "description": "Dura fino a domani mattina alle sei e dieci.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -4,
+        "coronary_resilience": 2,
+        "family_ties": 2,
+        "outrage_profile": -2
+      },
+      "card": "wife_post"
+    },
+    {
+      "id": "checker_rage",
+      "label": "Rubrica di verifica: commentare «SIETE PAGATI DA BRUXELLES»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -3,
+        "followers": 1,
+        "debunk_risk": 2,
+        "ridicule": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "fact_checker_column"
+    },
+    {
+      "id": "checker_fix",
+      "label": "Rubrica di verifica: correggere i post in silenzio",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "debunk_risk": -3,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "fact_checker_column"
+    },
+    {
+      "id": "checker_scroll",
+      "label": "Rubrica di verifica: scorrere oltre",
+      "effects": {
+        "coronary_resilience": -1
+      },
+      "card": "fact_checker_column"
+    },
+    {
+      "id": "radio_share",
+      "label": "Clip della radio: condividere la sigla con orgoglio",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "radio_clip"
+    },
+    {
+      "id": "radio_rage",
+      "label": "Clip della radio: pretendere la versione integrale di quaranta minuti",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2,
+        "followers": 0,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "radio_clip"
+    },
+    {
+      "id": "radio_scroll",
+      "label": "Clip della radio: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "radio_clip"
+    },
+    {
+      "id": "committee_sign",
+      "label": "Comitato: firmare per la decima volta",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "debunk_risk": 1,
+        "outrage_profile": 1
+      },
+      "tags": [
+        "online",
+        "street"
+      ],
+      "card": "no_lane_committee"
+    },
+    {
+      "id": "committee_share",
+      "label": "Comitato: rilanciare la raccolta firme",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street"
+      ],
+      "card": "no_lane_committee"
+    },
+    {
+      "id": "committee_scroll",
+      "label": "Comitato: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "no_lane_committee"
+    },
+    {
+      "id": "councillor_rage",
+      "label": "Assessora: scrivere il commento numero centoquarantuno",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -3,
+        "followers": 2,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "councillor_post"
+    },
+    {
+      "id": "councillor_meeting",
+      "label": "Assessora: chiedere un incontro di persona",
+      "description": "Ti riceve giovedì. È gentile, e questo ti disorienta per due giorni.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": -1,
+        "followers": 2,
+        "ridicule": -1,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "councillor_post"
+    },
+    {
+      "id": "councillor_scroll",
+      "label": "Assessora: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "councillor_post"
+    },
+    {
+      "id": "tvclip_share",
+      "label": "Clip di TeleBalcone: condividerla a tutti i contatti",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 3,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "tv_clip"
+    },
+    {
+      "id": "tvclip_fix",
+      "label": "Clip di TeleBalcone: spiegare che eri «a tempo, erano gli altri in ritardo»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "followers": 1,
+        "ridicule": 1,
+        "outrage_profile": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "tv_clip"
+    },
+    {
+      "id": "tvclip_scroll",
+      "label": "Clip di TeleBalcone: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "tv_clip"
+    },
+    {
+      "id": "meme_lawsuit",
+      "label": "Signor Tappo: minacciare querele a tutti, uno per uno",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -4,
+        "ridicule": 2,
+        "outrage_profile": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "quarrel"
+      ],
+      "card": "hater_meme"
+    },
+    {
+      "id": "meme_tshirts",
+      "label": "Signor Tappo: stamparlo sulle magliette e venderle",
+      "description": "Quaranta euro di stampa. Le comprano soprattutto quelli che ti prendono in giro: sono follower anche loro.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 40
+        }
+      ],
+      "effects": {
+        "money": -40,
+        "followers": 3,
+        "ridicule": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "hater_meme"
+    },
+    {
+      "id": "meme_ignore",
+      "label": "Signor Tappo: fingere di non averlo visto",
+      "effects": {
+        "coronary_resilience": -1
+      },
+      "card": "hater_meme"
+    },
+    {
+      "id": "rival_rage",
+      "label": "Begonie Civiche: commentare «A MISURA DI PEDONE CHI? IO HO IL MENISCO»",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "coronary_resilience": -3,
+        "followers": 2,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "rival_list"
+    },
+    {
+      "id": "rival_share",
+      "label": "Begonie Civiche: condividere il manifesto coi baffi disegnati",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "ridicule": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street"
+      ],
+      "card": "rival_list"
+    },
+    {
+      "id": "rival_scroll",
+      "label": "Begonie Civiche: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "rival_list"
+    },
+    {
+      "id": "journalist_interview",
+      "label": "Corriere: rilasciare l'intervista",
+      "description": "Titolo: «Il pensionato che fa tremare la circoscrizione». Nel testo, tra virgolette, tutte le tue virgolette.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "followers": 3,
+        "debunk_risk": 1,
+        "ridicule": 1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "journalist_message"
+    },
+    {
+      "id": "journalist_no_comment",
+      "label": "Corriere: rispondere «NO COMMENT», in maiuscolo, quattro volte",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "outrage_profile": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "journalist_message"
+    },
+    {
+      "id": "journalist_scroll",
+      "label": "Corriere: lasciare il messaggio non letto",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "journalist_message"
+    },
+    {
+      "id": "flyer_print",
+      "label": "Santino: ordinarne cinquemila lo stesso",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 120
+        }
+      ],
+      "effects": {
+        "money": -120,
+        "followers": 4,
+        "ridicule": 1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "campaign_flyer"
+    },
+    {
+      "id": "flyer_fix",
+      "label": "Santino: pretendere la correzione al telefono",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2,
+        "followers": 2
+      },
+      "tags": [
+        "online",
+        "quarrel"
+      ],
+      "card": "campaign_flyer"
+    },
+    {
+      "id": "flyer_scroll",
+      "label": "Santino: scorrere oltre",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "campaign_flyer"
+    },
+    {
+      "id": "memory_caps_reread",
+      "label": "Tuo post su i tappi: rileggerti con approvazione",
+      "effects": {
+        "patriotic_fervor": 1
+      },
+      "card": "memory_caps"
+    },
+    {
+      "id": "memory_caps_reshare",
+      "label": "Tuo post su i tappi: ricondividere te stesso",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 1,
+        "spam_reports": 1,
+        "outrage_profile": 3
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "memory_caps"
+    },
+    {
+      "id": "memory_scooters_reread",
+      "label": "Tuo post su i monopattini: rileggerti con approvazione",
+      "effects": {
+        "patriotic_fervor": 1
+      },
+      "card": "memory_scooters"
+    },
+    {
+      "id": "memory_scooters_reshare",
+      "label": "Tuo post su i monopattini: ricondividere te stesso",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 1,
+        "spam_reports": 1,
+        "outrage_profile": 3
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "memory_scooters"
+    },
+    {
+      "id": "memory_parking_reread",
+      "label": "Tuo post su il parcheggio: rileggerti con approvazione",
+      "effects": {
+        "patriotic_fervor": 1
+      },
+      "card": "memory_parking"
+    },
+    {
+      "id": "memory_parking_reshare",
+      "label": "Tuo post su il parcheggio: ricondividere te stesso",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 1,
+        "spam_reports": 1,
+        "outrage_profile": 3
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "memory_parking"
+    },
     {
       "id": "watch_patriotic_tv",
       "label": "Guardare TeleBalcone sul divano",
-      "description": "Il talk show della sera prima, in replica: urlano tutti, tu annuisci e ti appisoli. Il cuore ringrazia, il fervore tiene.",
+      "description": "Il talk show di ieri sera, in replica: urlano tutti, tu annuisci e ti appisoli. Il cuore ringrazia, il fervore tiene.",
       "requires": [
         {
           "stat": "pending",
@@ -137,12 +4752,15 @@
       "effects": {
         "patriotic_fervor": 1,
         "coronary_resilience": 2
-      }
+      },
+      "tags": [
+        "tv"
+      ]
     },
     {
       "id": "bar_press_review",
       "label": "Rassegna stampa al bar sport",
-      "description": "Caffè ristretto da un euro e dieci e i titoli del Tamburo del Mattino letti ad alta voce al tavolo della briscola. I pensionati si infiammano, tu pure.",
+      "description": "Caffè ristretto da un euro e dieci e i titoli del Tamburo del Mattino letti ad alta voce al tavolo della briscola.",
       "requires": [
         {
           "stat": "pending",
@@ -167,79 +4785,6 @@
       }
     },
     {
-      "id": "comment_trenches",
-      "label": "Trincea dei commenti",
-      "description": "Un pomeriggio intero sotto gli articoli online, TUTTO IN MAIUSCOLO, con tre punti esclamativi e nessuna virgola. Qualcuno ti segue, tua figlia ti silenzia.",
-      "requires": [
-        {
-          "stat": "pending",
-          "op": "==",
-          "value": 0
-        },
-        {
-          "stat": "ban",
-          "op": "==",
-          "value": 0
-        },
-        {
-          "stat": "slot",
-          "op": "==",
-          "value": 1
-        }
-      ],
-      "effects": {
-        "patriotic_fervor": 3,
-        "coronary_resilience": -2,
-        "followers": 1,
-        "family_ties": -1
-      }
-    },
-    {
-      "id": "share_fake_news",
-      "label": "Condividere la notizia bomba",
-      "description": "\"Lo dicono anche in Svizzera!\": un fotomontaggio sgranato, rilanciato senza leggere. Va fortissimo, ma qualcuno prima o poi controllerà.",
-      "requires": [
-        {
-          "stat": "pending",
-          "op": "==",
-          "value": 0
-        },
-        {
-          "stat": "ban",
-          "op": "==",
-          "value": 0
-        }
-      ],
-      "effects": {
-        "patriotic_fervor": 2,
-        "followers": 2,
-        "family_ties": -1,
-        "debunk_risk": 2
-      }
-    },
-    {
-      "id": "verify_source",
-      "label": "Verificare la fonte",
-      "description": "Mezz'ora a cercare l'articolo originale. Scopri che era satira, lo scrivi nel gruppo e prendi più insulti che like. Però il tuo profilo è un po' più pulito.",
-      "requires": [
-        {
-          "stat": "pending",
-          "op": "==",
-          "value": 0
-        },
-        {
-          "stat": "ban",
-          "op": "==",
-          "value": 0
-        }
-      ],
-      "effects": {
-        "patriotic_fervor": -1,
-        "followers": 1,
-        "debunk_risk": -2
-      }
-    },
-    {
       "id": "go_live",
       "label": "Diretta dal balcone",
       "description": "Sera, telefono in verticale, bandiera dietro le spalle: venti minuti contro Bruxelles e i monopattini. Le visualizzazioni salgono, la pressione anche.",
@@ -250,7 +4795,7 @@
           "value": 0
         },
         {
-          "stat": "ban",
+          "status": "suspended",
           "op": "==",
           "value": 0
         },
@@ -268,14 +4813,19 @@
       "effects": {
         "patriotic_fervor": 4,
         "coronary_resilience": -4,
-        "followers": 3,
-        "debunk_risk": 1
-      }
+        "followers": 2,
+        "debunk_risk": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ]
     },
     {
       "id": "hazard_light_parking",
       "label": "Parcheggio con le quattro frecce",
-      "description": "Sulle strisce, in doppia fila o sulla ciclabile: \"due minuti, prendo le sigarette\". Ti senti libero. Il vigile, forse, la pensa diversamente.",
+      "description": "Sulle strisce, in doppia fila o sulla ciclabile: «due minuti, prendo le sigarette». Ti senti libero. Il vigile, forse, la pensa diversamente.",
       "requires": [
         {
           "stat": "pending",
@@ -291,18 +4841,28 @@
       "effects": {
         "patriotic_fervor": 4,
         "coronary_resilience": -1,
-        "parked_badly": 2
-      }
+        "parked_badly": 2,
+        "parkings": 1
+      },
+      "tags": [
+        "drive",
+        "street"
+      ]
     },
     {
       "id": "sunday_lunch",
-      "label": "Pranzo dai parenti",
-      "description": "Lasagne, arrosto e la promessa solenne di non parlare di politica. Regge fino al caffè, più o meno.",
+      "label": "Pranzo della domenica dai parenti",
+      "description": "Lasagne, arrosto e la promessa solenne di non parlare di politica. Regge fino al caffè, più o meno. Il telefono resta nel cappotto.",
       "requires": [
         {
           "stat": "pending",
           "op": "==",
           "value": 0
+        },
+        {
+          "stat": "weekday",
+          "op": "==",
+          "value": 6
         },
         {
           "stat": "slot",
@@ -318,13 +4878,14 @@
       "effects": {
         "patriotic_fervor": -2,
         "coronary_resilience": -1,
-        "family_ties": 3
+        "family_ties": 4,
+        "outrage_profile": -4
       }
     },
     {
-      "id": "teleshop_amulet",
-      "label": "Ordinare lo Scudo Anti-5G",
-      "description": "Televendite Aquila d'Oro: un magnete di plastica con un'aquila stampata, \"testato in laboratorio\". Non scherma niente, ma il venditore era così sicuro di sé.",
+      "id": "call_daughter",
+      "label": "Telefonare a Paola",
+      "description": "Le chiedi di Matilde, lei ti chiede se hai preso le pastiglie. Per dieci minuti nessuno nomina Bruxelles.",
       "requires": [
         {
           "stat": "pending",
@@ -337,21 +4898,39 @@
           "value": 2
         },
         {
-          "stat": "money",
+          "stat": "family_ties",
           "op": ">=",
-          "value": 49
+          "value": 1
         }
       ],
       "effects": {
-        "patriotic_fervor": 2,
-        "money": -49,
-        "family_ties": -1
+        "patriotic_fervor": -2,
+        "coronary_resilience": 1,
+        "family_ties": 1,
+        "outrage_profile": -2
       }
     },
     {
-      "id": "teleshop_supplements",
-      "label": "Ordinare gli integratori Vigorosan",
-      "description": "Pastiglie \"per il cuore dei veri patrioti\": zucchero, colorante e un bugiardino stampato storto. Al cuore non fanno nulla, al conto sì.",
+      "id": "walk_in_park",
+      "label": "Due passi ai giardini senza telefono",
+      "description": "Panchina, piccioni, un signore che dà ragione a tutti. Senza notifiche il cuore rallenta, e il fervore pure.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "coronary_resilience": 3,
+        "outrage_profile": -3
+      }
+    },
+    {
+      "id": "cardiologist",
+      "label": "Visita dal cardiologo",
+      "description": "Elettrocardiogramma, ottanta euro e una predica: meno telefono, meno sale, meno urla. Esci più calmo e un po' umiliato.",
       "requires": [
         {
           "stat": "pending",
@@ -360,51 +4939,25 @@
         },
         {
           "stat": "slot",
-          "op": "==",
-          "value": 2
+          "op": "<=",
+          "value": 1
         },
         {
           "stat": "money",
           "op": ">=",
-          "value": 39
+          "value": 80
         }
       ],
       "effects": {
-        "patriotic_fervor": 1,
-        "money": -39
-      }
-    },
-    {
-      "id": "antichemtrail_collection",
-      "label": "Donare alla colletta anti-scie chimiche",
-      "description": "Il Comitato Nuvole Libere raccoglie fondi per un \"drone filtrante\" che nessuno ha mai visto. L'IBAN cambia ogni settimana. Tu doni lo stesso, con orgoglio.",
-      "requires": [
-        {
-          "stat": "pending",
-          "op": "==",
-          "value": 0
-        },
-        {
-          "stat": "slot",
-          "op": "==",
-          "value": 0
-        },
-        {
-          "stat": "money",
-          "op": ">=",
-          "value": 100
-        }
-      ],
-      "effects": {
-        "patriotic_fervor": 6,
-        "money": -100,
-        "followers": 1
+        "patriotic_fervor": -3,
+        "coronary_resilience": 12,
+        "money": -80
       }
     },
     {
       "id": "pay_car_tax",
       "label": "Pagare il bollo arretrato",
-      "description": "Code alla ricevitoria, sbuffi e un \"ladri!\" sussurrato al tabaccaio. La cartella però sparisce.",
+      "description": "Coda alla ricevitoria, sbuffi e un «ladri!» sussurrato al tabaccaio. La cartella però sparisce.",
       "requires": [
         {
           "stat": "pending",
@@ -429,9 +4982,9 @@
       }
     },
     {
-      "id": "cardiologist",
-      "label": "Visita dal cardiologo",
-      "description": "Elettrocardiogramma, sessanta euro e una predica: meno telefono, meno sale, meno urla. Esci più calmo e un po' umiliato.",
+      "id": "public_apology",
+      "label": "Chiedere scusa nel gruppo",
+      "description": "«Forse ho esagerato.» Tre parole che ti costano più del bollo. Le figuracce però sbiadiscono.",
       "requires": [
         {
           "stat": "pending",
@@ -439,21 +4992,161 @@
           "value": 0
         },
         {
-          "stat": "slot",
-          "op": "<=",
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "ridicule",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -5,
+        "followers": -2,
+        "ridicule": -3,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ]
+    },
+    {
+      "id": "buy_fake_account",
+      "label": "Aprire un profilo di riserva",
+      "description": "«Gianfranco_Aquila_bis», cinquanta euro a un cugino «che ci capisce». Lo shadowban sparisce, e con lui i follower che non ti ritrovano.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "shadowban",
+          "op": ">=",
           "value": 1
         },
         {
           "stat": "money",
           "op": ">=",
-          "value": 60
+          "value": 50
         }
       ],
       "effects": {
-        "patriotic_fervor": -3,
-        "coronary_resilience": 15,
-        "money": -60
-      }
+        "money": -50,
+        "followers": -5
+      },
+      "clear_statuses": [
+        "shadowban"
+      ]
+    },
+    {
+      "id": "radio_call",
+      "label": "Telefonare in diretta a Radio Ringhiera",
+      "description": "Il lunedì mattina la linea è tua. Parti dai tappi, arrivi alle ciclabili, ti sfumano con la pubblicità di un mobilificio.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "stat": "weekday",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -3,
+        "followers": 3
+      },
+      "tags": [
+        "outrage",
+        "eu"
+      ]
+    },
+    {
+      "id": "tv_studio",
+      "label": "Serata in studio a TeleBalcone",
+      "description": "Terza fila a sinistra, con il compito di urlare al momento giusto. Il parcheggio dello studio costa venti euro e non c'è.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 2
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 20
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -5,
+        "money": -20,
+        "followers": 4
+      },
+      "tags": [
+        "tv",
+        "outrage",
+        "quarrel"
+      ]
+    },
+    {
+      "id": "market_rally",
+      "label": "Comizio al mercato rionale",
+      "description": "In piedi su una cassetta di arance, megafono preso in prestito dall'arrotino. Si fermano in dodici, sei per le arance.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 4
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "coronary_resilience": -4,
+        "followers": 4,
+        "family_ties": -1
+      },
+      "tags": [
+        "outrage",
+        "street",
+        "quarrel"
+      ]
     },
     {
       "id": "buy_methane_hatchback",
@@ -550,25 +5243,6 @@
       "effects": {}
     },
     {
-      "id": "buy_tricolor_tie",
-      "label": "Ordinare la cravatta tricolore",
-      "description": "Televendite Aquila d'Oro: \"pura seta artigianale\" a 89 euro. Arriva in poliestere, cucita storta, e il tricolore stinge al primo lavaggio.",
-      "requires": [
-        {
-          "stat": "pending",
-          "op": "==",
-          "value": 0
-        },
-        {
-          "stat": "slot",
-          "op": "==",
-          "value": 2
-        }
-      ],
-      "acquires": "tricolor_tie",
-      "effects": {}
-    },
-    {
       "id": "horn_blast",
       "label": "Suonare il clacson a oltranza",
       "description": "Clacson a tavoletta, in faccia al ciclista. Lui ti mostra un dito, tu ti senti un leone.",
@@ -584,12 +5258,16 @@
         "coronary_resilience": -3,
         "followers": 1,
         "pending": -1
-      }
+      },
+      "tags": [
+        "quarrel",
+        "drive"
+      ]
     },
     {
       "id": "rev_in_neutral",
       "label": "Sgasare in folle",
-      "description": "Marmitta aperta e motore al limitatore, fermo al semaforo. Il ciclista tossisce e riparte. Tu bruci mezzo pieno.",
+      "description": "Marmitta aperta e motore al limitatore, da fermo. Il ciclista tossisce e riparte. Tu bruci mezzo pieno.",
       "requires": [
         {
           "stat": "pending",
@@ -607,12 +5285,32 @@
         "coronary_resilience": -1,
         "money": -10,
         "pending": -1
+      },
+      "tags": [
+        "drive"
+      ]
+    },
+    {
+      "id": "move_the_car",
+      "label": "Spostare la macchina borbottando",
+      "description": "Tre metri più avanti, sulle strisce. È una questione di principio.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "coronary_resilience": 1,
+        "pending": -1
       }
     },
     {
       "id": "milk_and_steak_speech",
-      "label": "Il discorso \"sei cresciuta a latte e bistecche\"",
-      "description": "Venti minuti di arringa sul salame di tre chili e sui nonni contadini. Applaude solo lo zio. Tua nipote se ne va prima del dolce.",
+      "label": "Il discorso «sei cresciuta a latte e bistecche»",
+      "description": "Venti minuti di arringa sul salame e sui nonni contadini. Applaude solo lo zio. Giada se ne va prima del dolce.",
       "requires": [
         {
           "stat": "pending",
@@ -625,12 +5323,15 @@
         "coronary_resilience": -4,
         "family_ties": -3,
         "pending": -2
-      }
+      },
+      "tags": [
+        "quarrel"
+      ]
     },
     {
       "id": "fake_veggie_parmigiana",
       "label": "Spacciare la parmigiana per vegetariana",
-      "description": "Strutto, polpette nascoste sotto la mozzarella e una faccia d'angelo. Tua nipote fa il bis; tua moglie ti guarda e tace. Per oggi si mangia in pace.",
+      "description": "Strutto, polpette nascoste sotto la mozzarella e una faccia d'angelo. Giada fa il bis; Marisa ti guarda e tace.",
       "requires": [
         {
           "stat": "pending",
@@ -648,7 +5349,7 @@
     {
       "id": "slam_the_door",
       "label": "Sbattere la porta in faccia all'ispettore",
-      "description": "\"Questa casa l'ha costruita mio padre con le sue mani!\" La porta trema, il tablet registra tutto.",
+      "description": "«Questa casa l'ha costruita mio padre con le sue mani!» La porta trema, il tablet registra tutto.",
       "requires": [
         {
           "stat": "pending",
@@ -660,12 +5361,15 @@
         "patriotic_fervor": 6,
         "coronary_resilience": -6,
         "pending": -3
-      }
+      },
+      "tags": [
+        "quarrel"
+      ]
     },
     {
       "id": "sign_heat_pump_loan",
       "label": "Firmare il finanziamento della pompa di calore",
-      "description": "Novantamila euro in centoventi rate. Tuo figlio è contento, tu non dormi per una settimana.",
+      "description": "Centoventi rate. Tuo figlio è contento, tu non dormi per una settimana.",
       "requires": [
         {
           "stat": "pending",
@@ -687,9 +5391,26 @@
       }
     },
     {
+      "id": "offer_inspector_coffee",
+      "label": "Offrirgli un caffè e prendere tempo",
+      "description": "Parlate del tempo per mezz'ora. Se ne va con un «ci risentiamo» che non promette niente di buono.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 3
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": -2,
+        "pending": -3
+      }
+    },
+    {
       "id": "demand_robusta",
       "label": "Pretendere il robusta bruciato",
-      "description": "\"Un caffè normale, da un euro e dieci, come Dio comanda!\" Te lo fa, con disprezzo. Lo bevi trionfante e un po' tachicardico.",
+      "description": "«Un caffè normale, da un euro e dieci, come Dio comanda!» Te lo fa, con disprezzo. Lo bevi trionfante e un po' tachicardico.",
       "requires": [
         {
           "stat": "pending",
@@ -707,12 +5428,15 @@
         "coronary_resilience": -2,
         "money": -1,
         "pending": -4
-      }
+      },
+      "tags": [
+        "quarrel"
+      ]
     },
     {
       "id": "pay_for_filter",
       "label": "Prendere il filtro monorigine",
-      "description": "Quattro euro e cinquanta per un caffè anaerobico senza zucchero che sa di tè ai frutti rossi. Qualcuno ti fotografa: la storia gira nel gruppo.",
+      "description": "Quattro euro e cinquanta per un caffè che sa di tè ai frutti rossi. Qualcuno ti fotografa: la storia gira nel gruppo.",
       "requires": [
         {
           "stat": "pending",
@@ -729,6 +5453,7 @@
         "patriotic_fervor": -3,
         "money": -5,
         "followers": -1,
+        "ridicule": 1,
         "pending": -4
       }
     },
@@ -748,6 +5473,519 @@
         "coronary_resilience": -1,
         "pending": -4
       }
+    },
+    {
+      "id": "chase_scooter_filming",
+      "label": "Inseguirlo a piedi filmando col telefono",
+      "description": "Trenta metri di corsa, un video mosso e il fiatone fino a sera. Il video però va forte.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 5
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -4,
+        "followers": 2,
+        "pending": -5
+      },
+      "tags": [
+        "street",
+        "quarrel"
+      ]
+    },
+    {
+      "id": "recite_highway_code",
+      "label": "Urlargli dietro il codice della strada",
+      "description": "Articolo, comma e sanzione, a memoria. Loro sono già al semaforo dopo. Ti ascolta una signora col carrello, e annuisce.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 5
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "pending": -5
+      },
+      "tags": [
+        "street",
+        "quarrel"
+      ]
+    },
+    {
+      "id": "count_to_ten",
+      "label": "Contare fino a dieci e lasciar perdere",
+      "description": "Arrivi a sette. È comunque un record personale.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 5
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 1,
+        "pending": -5
+      }
+    },
+    {
+      "id": "park_on_the_lane",
+      "label": "Parcheggiarci sopra, per principio",
+      "description": "Di traverso, con le quattro frecce e un biglietto sul cruscotto: «RESIDENTE DAL 1974».",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 6
+        },
+        {
+          "item": "methane_hatchback",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "coronary_resilience": -1,
+        "pending": -6,
+        "parked_badly": 2,
+        "parkings": 1
+      },
+      "tags": [
+        "drive",
+        "street"
+      ]
+    },
+    {
+      "id": "landing_petition",
+      "label": "Raccogliere firme sul pianerottolo",
+      "description": "Campanello per campanello. Firmano in quattro; la signora del secondo piano firma purché tu te ne vada.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 6
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "pending": -6
+      },
+      "tags": [
+        "street"
+      ]
+    },
+    {
+      "id": "park_far_away",
+      "label": "Parcheggiare a ottocento metri",
+      "description": "Ottocento metri contati a passi, ad alta voce, perché il quartiere sappia.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 6
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -1,
+        "coronary_resilience": -3,
+        "pending": -6
+      }
+    },
+    {
+      "id": "drive_through_gate",
+      "label": "Passare lo stesso, a testa alta",
+      "description": "Ottanta euro di multa, recapitati con una foto in cui si vede benissimo che sorridi.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 7
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 80
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "money": -80,
+        "pending": -7
+      },
+      "tags": [
+        "drive",
+        "street"
+      ]
+    },
+    {
+      "id": "tape_the_plate",
+      "label": "Coprire la targa col nastro da pacchi",
+      "description": "La telecamera non legge la targa. Legge benissimo te, che scendi con il nastro in mano: il video è già nel gruppo del quartiere.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 7
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "followers": 1,
+        "ridicule": 2,
+        "pending": -7
+      },
+      "tags": [
+        "drive",
+        "street"
+      ]
+    },
+    {
+      "id": "take_the_bus",
+      "label": "Lasciare l'auto e prendere l'autobus",
+      "description": "Timbri il biglietto al contrario. Un ragazzo ti cede il posto, e questo è l'affronto peggiore.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 7
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "coronary_resilience": -2,
+        "outrage_profile": -1,
+        "pending": -7
+      }
+    },
+    {
+      "id": "wire_the_money",
+      "label": "Fare subito il bonifico",
+      "description": "«Ai nipoti non si dice di no.» Il numero sparisce dopo dieci minuti, i quattrocento euro anche.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 8
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 400
+        }
+      ],
+      "effects": {
+        "coronary_resilience": -3,
+        "money": -400,
+        "ridicule": 1,
+        "pending": -8
+      }
+    },
+    {
+      "id": "check_with_daughter",
+      "label": "Telefonare a Paola per controllare",
+      "description": "Paola ride per un minuto intero, poi ti ringrazia di aver chiamato. È la telefonata migliore del mese.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 8
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "family_ties": 1,
+        "pending": -8
+      }
+    },
+    {
+      "id": "lecture_the_scammer",
+      "label": "Rispondere con un vocale di sette minuti sull'Europa",
+      "description": "Al quarto minuto il truffatore ti blocca. La consideri una vittoria.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 8
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -1,
+        "pending": -8
+      }
+    },
+    {
+      "id": "seven_minute_voice_message",
+      "label": "Mandare un vocale di sette minuti",
+      "description": "Parti dal monopattino, passi per l'amministratore, chiudi sull'Europa. Dopo il terzo minuto non lo ascolta nessuno.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 9
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "family_ties": -1,
+        "pending": -9
+      },
+      "tags": [
+        "quarrel"
+      ]
+    },
+    {
+      "id": "lift_notice",
+      "label": "Attaccare un cartello in ascensore",
+      "description": "Pennarello rosso, tre sottolineature, firma «UN CONDOMINO ONESTO». Tutti riconoscono la calligrafia.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 9
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 1,
+        "pending": -9
+      }
+    },
+    {
+      "id": "mute_condo_chat",
+      "label": "Silenziare la chat per otto ore",
+      "description": "Otto ore di pace. Il monopattino era dell'amministratore.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 9
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -1,
+        "coronary_resilience": 2,
+        "pending": -9
+      }
+    },
+    {
+      "id": "block_niece",
+      "label": "Bloccare Giada",
+      "description": "Un tocco e sparisce. A pranzo, domenica, sarà più complicato.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 10
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "family_ties": -3,
+        "pending": -10,
+        "niece_timer": 12
+      }
+    },
+    {
+      "id": "thank_niece",
+      "label": "Ringraziarla a denti stretti",
+      "description": "«Grazie tesoro.» Lo scrivi, lo cancelli, lo riscrivi. Il post lo correggi di nascosto.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 10
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "family_ties": 1,
+        "debunk_risk": -2,
+        "pending": -10
+      }
+    },
+    {
+      "id": "out_of_context_screenshot",
+      "label": "Risponderle con uno screenshot fuori contesto",
+      "description": "Un titolo del 2011 su tutt'altro argomento. Tre dei tuoi mettono like, Giada risponde con un altro link.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 10
+        }
+      ],
+      "effects": {
+        "coronary_resilience": -1,
+        "followers": 1,
+        "family_ties": -1,
+        "debunk_risk": 1,
+        "pending": -10
+      }
+    },
+    {
+      "id": "block_niece_again",
+      "label": "Bloccare anche il profilo nuovo",
+      "description": "Ne aprirà un terzo. Ha ventitré anni e tutto il tempo del mondo.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 11
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "family_ties": -3,
+        "ridicule": 1,
+        "pending": -11,
+        "niece_timer": 12
+      }
+    },
+    {
+      "id": "unblock_and_invite",
+      "label": "Sbloccarla e invitarla a pranzo",
+      "description": "Porta un hummus. Lo assaggi, dici che «non è male», e in casa cala il silenzio.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 11
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -4,
+        "family_ties": 3,
+        "outrage_profile": -3,
+        "pending": -11,
+        "niece_timer": -12
+      }
+    },
+    {
+      "id": "agree_with_reptiles",
+      "label": "Dargli ragione: è pur sempre un voto",
+      "description": "«Non lo escludo.» La frase finisce su tre testate di verifica.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 12
+        }
+      ],
+      "effects": {
+        "followers": 3,
+        "debunk_risk": 3,
+        "ridicule": 1,
+        "pending": -12
+      }
+    },
+    {
+      "id": "distance_from_reptiles",
+      "label": "Prendere le distanze con garbo",
+      "description": "«Io parlavo solo dei parcheggi.» Qualcuno nella bolla ti dà del moderato.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 12
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "followers": -1,
+        "debunk_risk": -1,
+        "pending": -12
+      }
+    },
+    {
+      "id": "and_what_about_lanes",
+      "label": "Cambiare discorso: «E ALLORA LE CICLABILI?»",
+      "description": "Funziona sempre. Nessuno ricorda più la domanda.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 12
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -1,
+        "pending": -12
+      },
+      "tags": [
+        "quarrel"
+      ]
+    },
+    {
+      "id": "shout_over_everyone",
+      "label": "Urlare sopra a tutti",
+      "description": "Venti secondi che diventano novanta. Ti tolgono l'audio, continui a labbra.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 13
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -6,
+        "followers": 4,
+        "pending": -13
+      },
+      "tags": [
+        "quarrel",
+        "tv"
+      ]
+    },
+    {
+      "id": "read_the_note",
+      "label": "Leggere il foglietto con le mani che tremano",
+      "description": "Leggi anche la lista della spesa sul retro. In studio applaudono «pane, latte, Vigorosan».",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 13
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "ridicule": 1,
+        "pending": -13
+      },
+      "tags": [
+        "tv"
+      ]
+    },
+    {
+      "id": "yield_the_floor",
+      "label": "Cedere la parola al vicino di sedia",
+      "description": "Lui la prende e non la restituisce più. Ora in terza fila la star è lui.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 13
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "coronary_resilience": 1,
+        "pending": -13
+      }
     }
   ],
   "items": [
@@ -765,7 +6003,7 @@
     {
       "id": "turbodiesel_wagon",
       "label": "Rombax Carovana TD rimappata",
-      "description": "Station wagon turbodiesel con xeno accecanti e fumo nero. Rispetto alla Puledra dà un punto di fervore al turno, e ogni tanto un selfie.",
+      "description": "Station wagon turbodiesel con xeno accecanti e fumo nero. Dà un punto di fervore al turno, e ogni tanto un selfie.",
       "price": {
         "money": 500
       },
@@ -776,7 +6014,7 @@
     {
       "id": "chrome_suv",
       "label": "Rombax Mastodonte 3.0",
-      "description": "SUV 3.0 con calandra cromata e clacson bitonale. Rispetto alla Carovana costa un euro in più al turno; in cambio fa notizia ovunque parcheggi.",
+      "description": "SUV 3.0 con calandra cromata e clacson bitonale. Costa un euro in più al turno; in cambio fa notizia ovunque parcheggi.",
       "price": {
         "money": 900
       },
@@ -825,6 +6063,22 @@
   ],
   "events": [
     {
+      "id": "someone_is_waiting",
+      "label": "Ti stanno aspettando",
+      "text": "Scorri il telefono, ma la faccenda è ancora lì davanti a te che aspetta una risposta.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "coronary_resilience": -2
+      }
+    },
+    {
       "id": "new_day",
       "label": "Un nuovo giorno",
       "probability": 1,
@@ -838,9 +6092,171 @@
       "effects": {
         "followers": -1,
         "slot": -3,
+        "weekday": 1,
         "day_of_month": 1,
-        "ban": -1
+        "outrage_profile": -3
       }
+    },
+    {
+      "id": "short_memory_local",
+      "label": "Il pubblico dimentica",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "effects": {
+        "followers": -1
+      }
+    },
+    {
+      "id": "short_memory_national",
+      "label": "Il pubblico dimentica in fretta",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "effects": {
+        "followers": -1
+      }
+    },
+    {
+      "id": "short_memory_candidate",
+      "label": "Il pubblico vuole sempre di più",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 4
+        }
+      ],
+      "effects": {
+        "followers": -1
+      }
+    },
+    {
+      "id": "new_week",
+      "label": "Una nuova settimana",
+      "text": "Lunedì mattina Urlami azzera il conto delle segnalazioni della settimana.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "weekday",
+          "op": ">=",
+          "value": 7
+        }
+      ],
+      "effects": {
+        "spam_reports": -4,
+        "weekday": -7
+      }
+    },
+    {
+      "id": "monday_trend",
+      "label": "Tendenza del giorno",
+      "text": "Lunedì: nella notte Bruxelles ha pubblicato quattrocento pagine di allegati tecnici. Nessuno le ha lette, tutti ne parlano.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "weekday",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "trend_brussels"
+      ]
+    },
+    {
+      "id": "wednesday_trend",
+      "label": "Tendenza del giorno",
+      "text": "Mercoledì: un monopattino ha urtato un carrello della spesa davanti al discount. Il Tamburo del Mattino esce in edizione straordinaria.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "weekday",
+          "op": "==",
+          "value": 2
+        }
+      ],
+      "apply_statuses": [
+        "trend_scooters"
+      ]
+    },
+    {
+      "id": "friday_trend",
+      "label": "Tendenza del giorno",
+      "text": "Venerdì: le rubriche di verifica pubblicano la classifica settimanale delle bufale. Chi condivide oggi finisce in classifica.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "weekday",
+          "op": "==",
+          "value": 4
+        }
+      ],
+      "apply_statuses": [
+        "trend_fact_check"
+      ]
+    },
+    {
+      "id": "sunday_trend",
+      "label": "Tendenza del giorno",
+      "text": "Domenica ecologica: blocco del traffico dalle nove alle diciotto. In strada ci sono solo vigili, biciclette e te.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "weekday",
+          "op": "==",
+          "value": 6
+        }
+      ],
+      "apply_statuses": [
+        "trend_car_free"
+      ]
     },
     {
       "id": "pension_day",
@@ -861,10 +6277,151 @@
       }
     },
     {
+      "id": "quantum_parker_unlocked",
+      "label": "Perk sbloccato: parcheggiatore quantistico",
+      "text": "Quinto parcheggio creativo: ormai la tua auto occupa uno stato indeterminato tra la sosta e la fermata. I vigili esitano.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "parkings",
+          "op": ">=",
+          "value": 5
+        },
+        {
+          "status": "quantum_parker",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "quantum_parker"
+      ]
+    },
+    {
+      "id": "life_degree_unlocked",
+      "label": "Perk sbloccato: laurea all'Università della Vita",
+      "text": "Ventesimo commento in maiuscolo. Aggiorni il profilo: «Ha studiato presso: Università della Vita».",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "rage_count",
+          "op": ">=",
+          "value": 20
+        },
+        {
+          "status": "life_degree",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "life_degree"
+      ]
+    },
+    {
+      "id": "whatabout_unlocked",
+      "label": "Perk sbloccato: «E allora gli altri?»",
+      "text": "In studio scopri la mossa che chiude ogni discussione senza vincerla. Da oggi litigare stanca la metà.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "status": "whatabout_master",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "whatabout_master"
+      ]
+    },
+    {
+      "id": "bubble_tightens",
+      "label": "La bolla si stringe",
+      "text": "Notifica di Urlami: «Ti mostriamo più contenuti come quelli su cui ti soffermi». Ricette, meteo e gattini sono spariti dal feed.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "outrage_profile",
+          "op": ">=",
+          "value": 24
+        },
+        {
+          "status": "tight_bubble",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "tight_bubble"
+      ]
+    },
+    {
+      "id": "bubble_loosens",
+      "label": "La bolla si allenta",
+      "text": "Nel feed ricompare un gattino. Lo guardi con sospetto.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "outrage_profile",
+          "op": "<=",
+          "value": 15
+        },
+        {
+          "status": "tight_bubble",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "clear_statuses": [
+        "tight_bubble"
+      ]
+    },
+    {
+      "id": "echo_grows",
+      "label": "L'eco",
+      "text": "Nel feed ci sei solo tu: i tuoi post di ieri, dell'anno scorso, di tre anni fa. Ti dai ragione.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "outrage_profile",
+          "op": ">=",
+          "value": 40
+        }
+      ],
+      "effects": {
+        "echo": 1
+      }
+    },
+    {
+      "id": "echo_fades",
+      "label": "L'eco si spegne",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "outrage_profile",
+          "op": "<=",
+          "value": 35
+        },
+        {
+          "stat": "echo",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "echo": -3
+      }
+    },
+    {
       "id": "lycra_cyclist",
       "label": "Il ciclista in lycra",
-      "text": "Un ciclista in tutina fluorescente bussa sul cofano: \"Sei sulla ciclabile!\"",
-      "probability": 0.04,
+      "text": "Un ciclista in tutina fluorescente bussa sul cofano: «Guardi che è sulla ciclabile!»",
+      "probability": 0.03,
       "conditions": [
         {
           "stat": "pending",
@@ -894,7 +6451,7 @@
     {
       "id": "vegan_niece",
       "label": "La nipote vegana",
-      "text": "A tavola tua nipote, fuorisede a Scienze Ambientali, chiede quanta acqua serve per un salame di tre chili. Tutti guardano te.",
+      "text": "A tavola Giada chiede quanta acqua serve per fare un salame di tre chili. Tutti guardano te.",
       "probability": 0.03,
       "conditions": [
         {
@@ -931,7 +6488,7 @@
       "id": "energy_inspector",
       "label": "L'ispettore energetico",
       "text": "Un ispettore con tablet e metro laser misura la villetta a schiera del '74: o una pompa di calore da novantamila euro, o la casa scende di classe.",
-      "probability": 0.01,
+      "probability": 0.013,
       "conditions": [
         {
           "stat": "pending",
@@ -956,8 +6513,8 @@
     {
       "id": "third_wave_barista",
       "label": "Il barista della terza ondata",
-      "text": "Il bar sotto casa ha cambiato gestione. Il nuovo barista, barba curata e grembiule di tela, si rifiuta di servirti il robusta: \"Le propongo un filtro monorigine\".",
-      "probability": 0.04,
+      "text": "Il bar sotto casa ha cambiato gestione. Il nuovo barista, barba curata e grembiule di tela, non serve il robusta: «Le propongo un filtro monorigine».",
+      "probability": 0.03,
       "conditions": [
         {
           "stat": "pending",
@@ -985,10 +6542,319 @@
       }
     },
     {
+      "id": "scooter_cutoff",
+      "label": "Il monopattino che ti taglia la strada",
+      "text": "Un monopattino elettrico ti taglia la strada contromano: sopra sono in due, senza casco, e quello dietro sta mandando un vocale.",
+      "probability": 0.04,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        }
+      ],
+      "effects": {
+        "pending": 5
+      }
+    },
+    {
+      "id": "bike_lane_overnight",
+      "label": "La ciclabile spuntata di notte",
+      "text": "Stamattina, sotto casa, al posto dei parcheggi c'è una striscia rossa con le biciclettine disegnate. Ieri sera non c'era, giuri.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        }
+      ],
+      "effects": {
+        "pending": 6
+      }
+    },
+    {
+      "id": "ltz_gate",
+      "label": "Il varco ZTL",
+      "text": "Davanti a te il varco della zona a basse emissioni lampeggia: «ACCESSO VIETATO EURO 3». La farmacia è cinquanta metri oltre.",
+      "probability": 0.02,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "item": "methane_hatchback",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "pending": 7
+      }
+    },
+    {
+      "id": "fake_grandchild_scam",
+      "label": "Il finto nipote",
+      "text": "Messaggio da un numero sconosciuto: «Ciao nonno, ho cambiato telefono, mi servono 400 euro per il dentista. Non dirlo alla mamma.» Matilde ha otto anni.",
+      "probability": 0.03,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "patriotic_fervor",
+          "op": ">=",
+          "value": 50
+        }
+      ],
+      "effects": {
+        "pending": 8
+      }
+    },
+    {
+      "id": "condo_chat",
+      "label": "La chat del condominio",
+      "text": "Chat «Condominio via Garibaldi 14»: «CHI ha lasciato il monopattino nell'androne???» Seguono undici messaggi con scritto solo «?».",
+      "probability": 0.03,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        }
+      ],
+      "effects": {
+        "pending": 9
+      }
+    },
+    {
+      "id": "niece_fact_check",
+      "label": "Giada controlla le fonti",
+      "text": "Sotto il tuo ultimo post Giada incolla il link alla fonte originale. Con la faccina che saluta.",
+      "probability": 0.1,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "debunk_risk",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "stat": "niece_timer",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "pending": 10
+      }
+    },
+    {
+      "id": "niece_returns",
+      "label": "Giada torna con un altro profilo",
+      "text": "Richiesta di amicizia da «giada_quella_vera_2». Primo messaggio: «Nonno, la fonte era sempre quella».",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "niece_timer",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "niece_timer",
+          "op": "<=",
+          "value": 3
+        }
+      ],
+      "effects": {
+        "pending": 11
+      }
+    },
+    {
+      "id": "radio_listener",
+      "label": "L'ascoltatore di Radio Ringhiera",
+      "text": "In diretta un ascoltatore chiama per darti ragione: sostiene che i monopattini li guidano i rettiliani.",
+      "probability": 0.04,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "effects": {
+        "pending": 12
+      }
+    },
+    {
+      "id": "tv_cue",
+      "label": "Venti secondi in studio",
+      "text": "A TeleBalcone il conduttore ti indica: «Venti secondi al signore in terza fila!» La lucina rossa è accesa.",
+      "probability": 0.05,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "effects": {
+        "pending": 13
+      }
+    },
+    {
+      "id": "scooter_obstacle",
+      "label": "Il monopattino di traverso",
+      "text": "Un monopattino a noleggio è sdraiato di traverso sul marciapiede. Lo sposti di peso, ti parte la schiena, lo fotografi da sei angolazioni.",
+      "probability": 0.025,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -3,
+        "followers": 1
+      }
+    },
+    {
+      "id": "scooters_at_garage",
+      "label": "I monopattini davanti al box",
+      "text": "Due monopattini parcheggiati davanti alla serranda del tuo box. Su un manubrio c'è un adesivo: «Sorridi».",
+      "probability": 0.02,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2
+      }
+    },
+    {
       "id": "electric_car_crawl",
       "label": "L'auto elettrica a 78 all'ora",
-      "text": "In autostrada, a luglio, dietro ai camion: un'auto elettrica a 78 all'ora, finestrini chiusi, aria spenta. Al casello il conducente ti spiega il risparmio al chilometro.",
-      "probability": 0.03,
+      "text": "In autostrada, dietro ai camion: un'auto elettrica a 78 all'ora, finestrini chiusi, aria spenta. All'autogrill il conducente ti spiega il risparmio al chilometro.",
+      "probability": 0.02,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -1007,10 +6873,77 @@
       }
     },
     {
+      "id": "cargo_bike_overtake",
+      "label": "Il sorpasso della cargo bike",
+      "text": "In salita una cargo bike con tre bambini e la spesa ti sorpassa. Il più piccolo ti saluta con la mano.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "methane_hatchback",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -3
+      }
+    },
+    {
+      "id": "speed_camera_30",
+      "label": "L'autovelox in Zona 30",
+      "text": "Fotografato a 34 all'ora, in discesa, col motore spento «per risparmiare». Quarantacinque euro.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "methane_hatchback",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2,
+        "money": -45
+      }
+    },
+    {
+      "id": "app_only_parking",
+      "label": "Il parchimetro senza monete",
+      "text": "Il parchimetro non prende più le monete: «Scarica l'app». Dopo venti minuti hai scaricato tre app, nessuna giusta.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "methane_hatchback",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -3
+      }
+    },
+    {
       "id": "fifteen_minute_city",
       "label": "La città dei quindici minuti",
       "text": "L'urbanista del Comune ha sostituito quattordici parcheggi con panchine e begonie. Ci passi davanti tre volte, per protesta.",
-      "probability": 0.02,
+      "probability": 0.015,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -1020,14 +6953,14 @@
       ],
       "effects": {
         "patriotic_fervor": 3,
-        "coronary_resilience": -5
+        "coronary_resilience": -4
       }
     },
     {
       "id": "tethered_caps",
       "label": "I tappi attaccati",
       "text": "Al supermercato il tappo della minerale resta attaccato alla bottiglia. Ti bagni la camicia e maledici l'Europa.",
-      "probability": 0.03,
+      "probability": 0.025,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -1044,7 +6977,7 @@
       "id": "cricket_crackers",
       "label": "I cracker di farina di grillo",
       "text": "Sullo scaffale, accanto ai grissini, cracker alla farina di grillo. Li fotografi e li posti con sei punti esclamativi.",
-      "probability": 0.03,
+      "probability": 0.02,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -1061,8 +6994,8 @@
     {
       "id": "eu_directive",
       "label": "La nuova direttiva europea",
-      "text": "Il Tamburo del Mattino titola: \"Bruxelles vieta il ragù della domenica\". È falso, ma il cuore non lo sa.",
-      "probability": 0.03,
+      "text": "Il Tamburo del Mattino titola: «Ce lo chiede l'Europa: tosaerba silenziosi entro il 2030». Il tuo fa il rumore di un elicottero, ed è il suo bello.",
+      "probability": 0.02,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -1072,7 +7005,186 @@
       ],
       "effects": {
         "patriotic_fervor": 3,
-        "coronary_resilience": -4
+        "coronary_resilience": -3
+      }
+    },
+    {
+      "id": "paper_straw",
+      "label": "La cannuccia di carta",
+      "text": "Allo spritz ti danno la cannuccia di carta. Al terzo sorso è un cannellone.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -1
+      }
+    },
+    {
+      "id": "recycling_sticker",
+      "label": "L'adesivo rosso sul bidone",
+      "text": "Hai messo fuori l'umido nel giorno del vetro. L'operatore lascia sul bidone un adesivo rosso, in vista di tutto il condominio.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -2
+      }
+    },
+    {
+      "id": "oat_milk",
+      "label": "Il cappuccino all'avena",
+      "text": "«Il cappuccino lo vuole con avena, soia o mandorla?» «Vaccino», rispondi. La barista ti guarda preoccupata.",
+      "probability": 0.02,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -2
+      }
+    },
+    {
+      "id": "self_checkout",
+      "label": "La cassa automatica",
+      "text": "«Oggetto inatteso nell'area di imbustamento.» Dopo quattro tentativi capisci che l'oggetto inatteso sei tu.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 1,
+        "coronary_resilience": -2
+      }
+    },
+    {
+      "id": "qr_menu",
+      "label": "Il menù col codice QR",
+      "text": "In trattoria il menù è un quadratino sul tavolo. Inquadri per dieci minuti il centrotavola.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -1
+      }
+    },
+    {
+      "id": "app_update",
+      "label": "L'aggiornamento di Urlami",
+      "text": "Urlami si aggiorna nella notte: il tasto «Condividi» ora è dove c'era «Segnala». Ti segnali da solo due volte.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "coronary_resilience": -1,
+        "spam_reports": 1
+      }
+    },
+    {
+      "id": "solar_neighbour",
+      "label": "Il vicino coi pannelli",
+      "text": "Il vicino ha messo i pannelli sul tetto, e ogni mattina dal balcone ti comunica quanti chilowatt ha prodotto.",
+      "probability": 0.015,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -2
+      }
+    },
+    {
+      "id": "tullio_coffee",
+      "label": "Il caffè di Tullio",
+      "text": "Al bar Tullio ti offre il caffè «per l'ultima briscola». Robusta, bruciato, perfetto.",
+      "probability": 0.025,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "coronary_resilience": 3
+      }
+    },
+    {
+      "id": "matilde_drawing",
+      "label": "Il disegno di Matilde",
+      "text": "Matilde ti manda un disegno: tu, il balcone e il sole. Ti ha disegnato senza telefono.",
+      "probability": 0.02,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 8
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 3,
+        "family_ties": 1
+      }
+    },
+    {
+      "id": "pension_adjustment",
+      "label": "Il conguaglio",
+      "text": "L'ente pensioni ti accredita 140 euro di conguaglio. Nella causale c'è scritto «errore nostro»: la stampi e la incornici.",
+      "probability": 0.013,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "money": 140
       }
     },
     {
@@ -1160,6 +7272,30 @@
       }
     },
     {
+      "id": "spam_flagged",
+      "label": "Segnalato come spam",
+      "text": "Quattro segnalazioni in una settimana. Urlami non ti avvisa: semplicemente, i tuoi post non arrivano più a nessuno.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "spam_reports",
+          "op": ">=",
+          "value": 4
+        },
+        {
+          "status": "shadowban",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "spam_reports": -4
+      },
+      "apply_statuses": [
+        "shadowban"
+      ]
+    },
+    {
       "id": "debunk_minor",
       "label": "Sbufalato nei commenti",
       "text": "Un utente posta il link alla fonte originale sotto la tua notizia bomba. Venti risposte con la faccina che ride.",
@@ -1180,27 +7316,36 @@
         "patriotic_fervor": -2,
         "coronary_resilience": -2,
         "followers": -3,
-        "debunk_risk": -2
+        "debunk_risk": -2,
+        "ridicule": 1
       }
     },
     {
       "id": "debunk_major",
       "label": "Sospeso da Urlami",
-      "text": "Una testata di verifica dedica un articolo alle tue condivisioni. Urlami ti sospende per 10 giorni: \"contenuti fuorvianti ripetuti\".",
+      "text": "Una testata di verifica dedica un articolo alle tue condivisioni. Urlami ti sospende per sette giorni: «contenuti fuorvianti ripetuti».",
       "probability": 0.25,
       "conditions": [
         {
           "stat": "debunk_risk",
           "op": ">=",
           "value": 6
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
         }
       ],
       "effects": {
         "coronary_resilience": -3,
         "followers": -8,
         "debunk_risk": -5,
-        "ban": 10
-      }
+        "ridicule": 2
+      },
+      "apply_statuses": [
+        "suspended"
+      ]
     },
     {
       "id": "viral_rant",
@@ -1209,7 +7354,7 @@
       "probability": 0.03,
       "conditions": [
         {
-          "stat": "ban",
+          "status": "suspended",
           "op": "==",
           "value": 0
         },
@@ -1224,9 +7369,26 @@
       }
     },
     {
+      "id": "remix_song",
+      "label": "La canzone coi tuoi vocali",
+      "text": "Uno studente ricuce i tuoi vocali in una canzone. È orecchiabile, la fischietta anche il postino.",
+      "probability": 0.03,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "effects": {
+        "followers": 2,
+        "ridicule": 1
+      }
+    },
+    {
       "id": "bar_counter_fame",
       "label": "Il personaggio del bancone",
-      "text": "Occhiali a specchio al chiuso, gomito sul bancone: un ragazzo ti fotografa \"per ridere\". La foto gira, e qualcuno ti prende sul serio.",
+      "text": "Occhiali a specchio al chiuso, gomito sul bancone: un ragazzo ti fotografa «per ridere». La foto gira, e qualcuno ti prende sul serio.",
       "probability": 0.1,
       "conditions": [
         {
@@ -1281,7 +7443,7 @@
     {
       "id": "promotion_group_admin",
       "label": "Amministratore del gruppo",
-      "text": "Ti nominano amministratore di \"Orgoglio di Quartiere - Quelli Veri\". Ora puoi bannare anche tu.",
+      "text": "Ti nominano amministratore di «Orgoglio di Quartiere - Quelli Veri». Ora puoi bannare anche tu.",
       "probability": 0.2,
       "conditions": [
         {
@@ -1307,7 +7469,7 @@
     {
       "id": "promotion_local_voice",
       "label": "Voce del territorio",
-      "text": "La radio locale Radio Ringhiera ti invita a telefonare in diretta ogni lunedì.",
+      "text": "Radio Ringhiera ti invita a telefonare in diretta ogni lunedì mattina. Inizia il secondo atto.",
       "probability": 0.2,
       "conditions": [
         {
@@ -1318,7 +7480,7 @@
         {
           "stat": "followers",
           "op": ">=",
-          "value": 30
+          "value": 40
         },
         {
           "stat": "patriotic_fervor",
@@ -1333,7 +7495,7 @@
     {
       "id": "promotion_talk_guest",
       "label": "Ospite dei talk",
-      "text": "TeleBalcone ti vuole in studio, terza fila a sinistra, a urlare al momento giusto.",
+      "text": "TeleBalcone ti vuole in studio, terza fila a sinistra, a urlare al momento giusto. Inizia il terzo atto.",
       "probability": 0.2,
       "conditions": [
         {
@@ -1344,7 +7506,7 @@
         {
           "stat": "followers",
           "op": ">=",
-          "value": 55
+          "value": 90
         },
         {
           "stat": "patriotic_fervor",
@@ -1370,7 +7532,7 @@
         {
           "stat": "followers",
           "op": ">=",
-          "value": 80
+          "value": 150
         },
         {
           "stat": "patriotic_fervor",
@@ -1400,7 +7562,7 @@
         }
       ],
       "effects": {
-        "ending_code": 2
+        "ending_code": 3
       }
     },
     {
@@ -1431,7 +7593,7 @@
         }
       ],
       "effects": {
-        "ending_code": 3
+        "ending_code": 4
       }
     },
     {
@@ -1451,7 +7613,7 @@
           "value": 0
         },
         {
-          "stat": "ban",
+          "status": "suspended",
           "op": ">=",
           "value": 1
         },
@@ -1462,19 +7624,71 @@
         }
       ],
       "effects": {
-        "ending_code": 4
+        "ending_code": 5
+      }
+    },
+    {
+      "id": "echo_chamber",
+      "label": "La camera dell'eco",
+      "text": "Da tre giorni il feed mostra solo i tuoi vecchi post, ricondivisi da te e commentati da te. Hai centoventi notifiche: sono tutte tue. Non hai mai avuto così ragione, né così poca compagnia.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "echo",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "ending_code": 6
+      }
+    },
+    {
+      "id": "national_meme",
+      "label": "Il Signor Tappo",
+      "text": "Sei diventato un meme nazionale. Ti fermano per strada, ma per farsi un selfie con «quello del tappo». TeleBalcone ti sostituisce in terza fila con un pappagallo che dice «VERGOGNA» a tempo.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "ridicule",
+          "op": ">=",
+          "value": 10
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "ending_code": 7
       }
     },
     {
       "id": "sovereign_victory",
       "label": "La vittoria sovrana",
-      "text": "Centomila follower, la prima serata su TeleBalcone come \"vera voce del popolo\" e un santino elettorale col tuo faccione. Il consiglio di circoscrizione ti aspetta, simbolicamente.",
+      "text": "Duecentomila follower, la prima serata su TeleBalcone come «vera voce del popolo» e un santino elettorale col tuo faccione. Il consiglio di circoscrizione ti aspetta, simbolicamente.",
       "probability": 1,
       "conditions": [
         {
           "stat": "followers",
           "op": ">=",
-          "value": 100
+          "value": 200
         },
         {
           "stat": "rank",
@@ -1489,6 +7703,47 @@
       ],
       "effects": {
         "ending_code": 1
+      }
+    },
+    {
+      "id": "out_of_the_bubble",
+      "label": "Fuori dalla bolla",
+      "text": "Una mattina ti accorgi che non apri Urlami da una settimana. Giada ti insegna il pesto di anacardi, Matilde ti batte a briscola. Per la bolla sei un traditore; a tavola, per la prima volta da anni, ti passano il sale senza paura.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 20
+        },
+        {
+          "stat": "outrage_profile",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "patriotic_fervor",
+          "op": "<=",
+          "value": 10
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "ending_code": 2
       }
     },
     {
@@ -1518,7 +7773,7 @@
       {
         "stat": "ending_code",
         "op": ">=",
-        "value": 2
+        "value": 3
       }
     ],
     "victory": [
@@ -1526,13 +7781,18 @@
         "stat": "ending_code",
         "op": "==",
         "value": 1
+      },
+      {
+        "stat": "ending_code",
+        "op": "==",
+        "value": 2
       }
     ]
   },
   "reward": {
     "stat_weights": {
       "patriotic_fervor": 0.01,
-      "followers": 0.05,
+      "followers": 0.025,
       "rank": 1.0
     },
     "victory_bonus": 20.0,

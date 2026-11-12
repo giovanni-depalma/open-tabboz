@@ -11,7 +11,7 @@ Ideas are grouped by what they need:
 | Group | Needs | Status |
 |-------|-------|--------|
 | [A. Scenario content](#a-scenario-content-format-v1) | Only scenario JSON, format v1 | Ready to pick up |
-| [B. Format v2 mechanics](#b-format-v2-mechanics-adr-0003) | Tags, statuses, feed | Accepted in [ADR-0003](adr/0003-format-v2-feed-statuses-tags.md) |
+| [B. Format v2 mechanics](#b-format-v2-mechanics-adr-0003) | Tags, statuses, feed | Implemented ([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)); `outrage_bubble` uses them (#88) |
 | [C. Presentation and tooling](#c-presentation-and-tooling) | Adapters only (web, CLI), no format change | After the web MVP (#24) |
 | [D. Ambitious ideas](#d-ambitious-ideas) | New engine concepts or architecture | Tracked only, not planned |
 
@@ -82,6 +82,11 @@ A 17-year-old in the provinces today, the Gen Z counterpart of
 
 The easy, high-impact engine work. Decisions are in
 [ADR-0003](adr/0003-format-v2-feed-statuses-tags.md). Content examples:
+
+`outrage_bubble` now ships the feed, the profile, the shadowban, the trends of
+the day, and the perks. What it still can't express (an action with several
+weighted outcomes, an event deck without repeats, losing an item) is
+proposed for the next format version in #109.
 
 - **Algorithmic feed instead of a static menu.** Each turn the screen shows a
   feed of 3 randomly dealt posts. Example card: a post about cricket-flour
