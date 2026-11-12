@@ -234,7 +234,10 @@
     {
       "id": "tight_bubble",
       "label": "Bolla stretta",
-      "description": "Urlami ti mostra quasi solo ciò che ti fa arrabbiare. La bolla ti tiene caldo, e ti tiene dentro."
+      "description": "Urlami ti mostra quasi solo ciò che ti fa arrabbiare. La bolla ti tiene caldo (un punto di fervore al turno), e ti tiene dentro.",
+      "per_step_effects": {
+        "patriotic_fervor": 1
+      }
     },
     {
       "id": "trend_brussels",
@@ -843,7 +846,7 @@
     {
       "id": "ltz_notice",
       "label": "Avviso del Comune: nuovo varco ZTL in piazza",
-      "text": "«Dal primo del mese telecamere accese. Euro 3 e inferiori: accesso vietato.» La tua Rombax è Euro «quasi 3».",
+      "text": "«Dal primo del mese telecamere accese. Euro 3 e inferiori: accesso vietato.» Sotto, centododici commenti e nessuna domanda.",
       "weight": 5,
       "weight_modifiers": [
         {
@@ -1251,7 +1254,7 @@
     },
     {
       "id": "ad_gold_coin",
-      "label": "Sponsorizzato · Moneta commemorativa «Italia Sovrana», placcata oro*",
+      "label": "Sponsorizzato · Moneta commemorativa «Tricolore Eterno», placcata oro*",
       "text": "«Un investimento sicuro, da lasciare ai nipoti!» *Placcatura di spessore simbolico.",
       "weight": 2,
       "weight_modifiers": [
@@ -1298,7 +1301,7 @@
       ]
     },
     {
-      "id": "buongiornissimo",
+      "id": "good_morning_post",
       "label": "Nonna Iole: «Buongiornissimo!!! Kaffèèè?»",
       "text": "Una tazzina fumante, una rosa coi brillantini e un cucciolo con gli occhioni. Trentotto cuori.",
       "weight": 8,
@@ -1835,7 +1838,7 @@
     },
     {
       "id": "fact_checker_column",
-      "label": "Bufale un Tanto al Chilo: «Il caso del pensionato di Borgo Ringhiera»",
+      "label": "Fonti alla Mano: «Il caso del pensionato di Borgo Ringhiera»",
       "text": "Una rubrica di verifica analizza tre tuoi post, con le frecce rosse e i cerchietti.",
       "weight": 8,
       "conditions": [
@@ -2060,7 +2063,7 @@
     },
     {
       "id": "memory_caps",
-      "label": "Urlami · Accadde oggi: il tuo post su i tappi",
+      "label": "Urlami · Accadde oggi: il tuo post sui tappi",
       "text": "«Scrivevi: VERGOGNA!!! (3 anni fa)» Urlami ti chiede se vuoi ricondividerlo. Sotto ci sono solo commenti tuoi.",
       "weight": 1,
       "weight_modifiers": [
@@ -2088,7 +2091,7 @@
     },
     {
       "id": "memory_scooters",
-      "label": "Urlami · Accadde oggi: il tuo post su i monopattini",
+      "label": "Urlami · Accadde oggi: il tuo post sui monopattini",
       "text": "«Scrivevi: E POI DICONO A NOI!!! (2 anni fa)» Urlami ti chiede se vuoi ricondividerlo. Sotto ci sono solo commenti tuoi.",
       "weight": 1,
       "weight_modifiers": [
@@ -2116,7 +2119,7 @@
     },
     {
       "id": "memory_parking",
-      "label": "Urlami · Accadde oggi: il tuo post su il parcheggio",
+      "label": "Urlami · Accadde oggi: il tuo post sul parcheggio",
       "text": "«Scrivevi: UNDICI POSTI. LI HO CONTATI. (ieri)» Urlami ti chiede se vuoi ricondividerlo. Sotto ci sono solo commenti tuoi.",
       "weight": 1,
       "weight_modifiers": [
@@ -3469,6 +3472,9 @@
         "followers": 1,
         "outrage_profile": 1
       },
+      "tags": [
+        "online"
+      ],
       "card": "ad_chemtrail"
     },
     {
@@ -3506,6 +3512,9 @@
         "followers": 1,
         "outrage_profile": 1
       },
+      "tags": [
+        "online"
+      ],
       "card": "ad_premium"
     },
     {
@@ -3543,6 +3552,9 @@
         "followers": 2,
         "outrage_profile": 1
       },
+      "tags": [
+        "online"
+      ],
       "card": "ad_academy"
     },
     {
@@ -3585,7 +3597,7 @@
     },
     {
       "id": "coin_buy",
-      "label": "Moneta sovrana: comprarne una per nipote",
+      "label": "Moneta commemorativa: comprarne una per nipote",
       "description": "I nipoti ringraziano. Uno chiede se si può scambiare con una ricarica.",
       "requires": [
         {
@@ -3613,23 +3625,23 @@
     },
     {
       "id": "coin_scroll",
-      "label": "Moneta sovrana: scorrere oltre",
+      "label": "Moneta commemorativa: scorrere oltre",
       "effects": {
         "patriotic_fervor": -1
       },
       "card": "ad_gold_coin"
     },
     {
-      "id": "buongiorno_heart",
+      "id": "good_morning_heart",
       "label": "Buongiornissimo: rispondere con un cuore",
       "effects": {
         "coronary_resilience": 1,
         "outrage_profile": -1
       },
-      "card": "buongiornissimo"
+      "card": "good_morning_post"
     },
     {
-      "id": "buongiorno_share",
+      "id": "good_morning_share",
       "label": "Buongiornissimo: rilanciarlo ai tuoi follower",
       "requires": [
         {
@@ -3651,7 +3663,7 @@
       "tags": [
         "online"
       ],
-      "card": "buongiornissimo"
+      "card": "good_morning_post"
     },
     {
       "id": "kittens_look",
@@ -4176,7 +4188,7 @@
       "effects": {
         "patriotic_fervor": 3,
         "coronary_resilience": -2,
-        "followers": 0,
+        "followers": 1,
         "outrage_profile": 2,
         "rage_count": 1
       },
@@ -4638,7 +4650,7 @@
     },
     {
       "id": "memory_caps_reread",
-      "label": "Tuo post su i tappi: rileggerti con approvazione",
+      "label": "Tuo post sui tappi: rileggerti con approvazione",
       "effects": {
         "patriotic_fervor": 1
       },
@@ -4646,7 +4658,7 @@
     },
     {
       "id": "memory_caps_reshare",
-      "label": "Tuo post su i tappi: ricondividere te stesso",
+      "label": "Tuo post sui tappi: ricondividere te stesso",
       "requires": [
         {
           "stat": "pending",
@@ -4672,7 +4684,7 @@
     },
     {
       "id": "memory_scooters_reread",
-      "label": "Tuo post su i monopattini: rileggerti con approvazione",
+      "label": "Tuo post sui monopattini: rileggerti con approvazione",
       "effects": {
         "patriotic_fervor": 1
       },
@@ -4680,7 +4692,7 @@
     },
     {
       "id": "memory_scooters_reshare",
-      "label": "Tuo post su i monopattini: ricondividere te stesso",
+      "label": "Tuo post sui monopattini: ricondividere te stesso",
       "requires": [
         {
           "stat": "pending",
@@ -4706,7 +4718,7 @@
     },
     {
       "id": "memory_parking_reread",
-      "label": "Tuo post su il parcheggio: rileggerti con approvazione",
+      "label": "Tuo post sul parcheggio: rileggerti con approvazione",
       "effects": {
         "patriotic_fervor": 1
       },
@@ -4714,7 +4726,7 @@
     },
     {
       "id": "memory_parking_reshare",
-      "label": "Tuo post su il parcheggio: ricondividere te stesso",
+      "label": "Tuo post sul parcheggio: ricondividere te stesso",
       "requires": [
         {
           "stat": "pending",
@@ -5035,7 +5047,8 @@
       ],
       "effects": {
         "money": -50,
-        "followers": -5
+        "followers": -5,
+        "spam_reports": -4
       },
       "clear_statuses": [
         "shadowban"
@@ -5492,6 +5505,7 @@
         "pending": -5
       },
       "tags": [
+        "online",
         "street",
         "quarrel"
       ]
@@ -5584,9 +5598,9 @@
       ]
     },
     {
-      "id": "park_far_away",
-      "label": "Parcheggiare a ottocento metri",
-      "description": "Ottocento metri contati a passi, ad alta voce, perché il quartiere sappia.",
+      "id": "walk_around_the_block",
+      "label": "Fare tre giri dell'isolato per protesta",
+      "description": "Tre giri contando ad alta voce i posti che non ci sono più, perché il quartiere sappia.",
       "requires": [
         {
           "stat": "pending",
@@ -5831,7 +5845,10 @@
         "family_ties": -1,
         "debunk_risk": 1,
         "pending": -10
-      }
+      },
+      "tags": [
+        "online"
+      ]
     },
     {
       "id": "block_niece_again",
@@ -6160,7 +6177,6 @@
     {
       "id": "new_week",
       "label": "Una nuova settimana",
-      "text": "Lunedì mattina Urlami azzera il conto delle segnalazioni della settimana.",
       "probability": 1,
       "conditions": [
         {
@@ -6189,6 +6205,11 @@
           "stat": "weekday",
           "op": "==",
           "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
         }
       ],
       "apply_statuses": [
@@ -6210,6 +6231,11 @@
           "stat": "weekday",
           "op": "==",
           "value": 2
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
         }
       ],
       "apply_statuses": [
@@ -6231,6 +6257,11 @@
           "stat": "weekday",
           "op": "==",
           "value": 4
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
         }
       ],
       "apply_statuses": [
@@ -6252,6 +6283,11 @@
           "stat": "weekday",
           "op": "==",
           "value": 6
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
         }
       ],
       "apply_statuses": [
@@ -6268,6 +6304,11 @@
           "stat": "day_of_month",
           "op": ">=",
           "value": 31
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
         }
       ],
       "effects": {
@@ -6369,7 +6410,7 @@
         {
           "stat": "outrage_profile",
           "op": "<=",
-          "value": 15
+          "value": 23
         },
         {
           "status": "tight_bubble",
@@ -6421,7 +6462,7 @@
       "id": "lycra_cyclist",
       "label": "Il ciclista in lycra",
       "text": "Un ciclista in tutina fluorescente bussa sul cofano: «Guardi che è sulla ciclabile!»",
-      "probability": 0.03,
+      "probability": 0.015,
       "conditions": [
         {
           "stat": "pending",
@@ -6487,7 +6528,7 @@
     {
       "id": "energy_inspector",
       "label": "L'ispettore energetico",
-      "text": "Un ispettore con tablet e metro laser misura la villetta a schiera del '74: o una pompa di calore da novantamila euro, o la casa scende di classe.",
+      "text": "Un ispettore con tablet e metro laser misura l'appartamento del '74: o una pompa di calore da novantamila euro, o la casa scende di classe.",
       "probability": 0.013,
       "conditions": [
         {
@@ -6514,7 +6555,7 @@
       "id": "third_wave_barista",
       "label": "Il barista della terza ondata",
       "text": "Il bar sotto casa ha cambiato gestione. Il nuovo barista, barba curata e grembiule di tela, non serve il robusta: «Le propongo un filtro monorigine».",
-      "probability": 0.03,
+      "probability": 0.02,
       "conditions": [
         {
           "stat": "pending",
@@ -6545,7 +6586,7 @@
       "id": "scooter_cutoff",
       "label": "Il monopattino che ti taglia la strada",
       "text": "Un monopattino elettrico ti taglia la strada contromano: sopra sono in due, senza casco, e quello dietro sta mandando un vocale.",
-      "probability": 0.04,
+      "probability": 0.02,
       "conditions": [
         {
           "stat": "pending",
@@ -6628,7 +6669,7 @@
       "id": "fake_grandchild_scam",
       "label": "Il finto nipote",
       "text": "Messaggio da un numero sconosciuto: «Ciao nonno, ho cambiato telefono, mi servono 400 euro per il dentista. Non dirlo alla mamma.» Matilde ha otto anni.",
-      "probability": 0.03,
+      "probability": 0.015,
       "conditions": [
         {
           "stat": "pending",
@@ -6659,7 +6700,7 @@
       "id": "condo_chat",
       "label": "La chat del condominio",
       "text": "Chat «Condominio via Garibaldi 14»: «CHI ha lasciato il monopattino nell'androne???» Seguono undici messaggi con scritto solo «?».",
-      "probability": 0.03,
+      "probability": 0.015,
       "conditions": [
         {
           "stat": "pending",
@@ -6685,7 +6726,7 @@
       "id": "niece_fact_check",
       "label": "Giada controlla le fonti",
       "text": "Sotto il tuo ultimo post Giada incolla il link alla fonte originale. Con la faccina che saluta.",
-      "probability": 0.1,
+      "probability": 0.05,
       "conditions": [
         {
           "stat": "pending",
@@ -6757,7 +6798,7 @@
       "id": "radio_listener",
       "label": "L'ascoltatore di Radio Ringhiera",
       "text": "In diretta un ascoltatore chiama per darti ragione: sostiene che i monopattini li guidano i rettiliani.",
-      "probability": 0.04,
+      "probability": 0.02,
       "conditions": [
         {
           "stat": "pending",
@@ -6788,7 +6829,7 @@
       "id": "tv_cue",
       "label": "Venti secondi in studio",
       "text": "A TeleBalcone il conduttore ti indica: «Venti secondi al signore in terza fila!» La lucina rossa è accesa.",
-      "probability": 0.05,
+      "probability": 0.025,
       "conditions": [
         {
           "stat": "pending",
@@ -6819,7 +6860,7 @@
       "id": "scooter_obstacle",
       "label": "Il monopattino di traverso",
       "text": "Un monopattino a noleggio è sdraiato di traverso sul marciapiede. Lo sposti di peso, ti parte la schiena, lo fotografi da sei angolazioni.",
-      "probability": 0.025,
+      "probability": 0.015,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -6837,7 +6878,7 @@
       "id": "scooters_at_garage",
       "label": "I monopattini davanti al box",
       "text": "Due monopattini parcheggiati davanti alla serranda del tuo box. Su un manubrio c'è un adesivo: «Sorridi».",
-      "probability": 0.02,
+      "probability": 0.015,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -6960,7 +7001,7 @@
       "id": "tethered_caps",
       "label": "I tappi attaccati",
       "text": "Al supermercato il tappo della minerale resta attaccato alla bottiglia. Ti bagni la camicia e maledici l'Europa.",
-      "probability": 0.025,
+      "probability": 0.015,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -7101,7 +7142,7 @@
     {
       "id": "app_update",
       "label": "L'aggiornamento di Urlami",
-      "text": "Urlami si aggiorna nella notte: il tasto «Condividi» ora è dove c'era «Segnala». Ti segnali da solo due volte.",
+      "text": "Urlami si aggiorna nella notte: il tasto «Condividi» ora è dove c'era «Segnala». Ti segnali da solo.",
       "probability": 0.015,
       "conditions": [
         {
@@ -7136,7 +7177,7 @@
       "id": "tullio_coffee",
       "label": "Il caffè di Tullio",
       "text": "Al bar Tullio ti offre il caffè «per l'ultima briscola». Robusta, bruciato, perfetto.",
-      "probability": 0.025,
+      "probability": 0.015,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -7354,6 +7395,11 @@
       "probability": 0.03,
       "conditions": [
         {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
           "status": "suspended",
           "op": "==",
           "value": 0
@@ -7375,6 +7421,11 @@
       "probability": 0.03,
       "conditions": [
         {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
           "stat": "rank",
           "op": ">=",
           "value": 2
@@ -7391,6 +7442,11 @@
       "text": "Occhiali a specchio al chiuso, gomito sul bancone: un ragazzo ti fotografa «per ridere». La foto gira, e qualcuno ti prende sul serio.",
       "probability": 0.1,
       "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
         {
           "item": "indoor_mirror_shades",
           "op": ">=",
@@ -7414,6 +7470,11 @@
       "probability": 0.08,
       "conditions": [
         {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
           "item": "turbodiesel_wagon",
           "op": ">=",
           "value": 1
@@ -7429,6 +7490,11 @@
       "text": "Parcheggi il Mastodonte di traverso sul marciapiede davanti al municipio. Un video indignato ti rende famoso a tutti gli effetti.",
       "probability": 0.1,
       "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
         {
           "item": "chrome_suv",
           "op": ">=",
@@ -7446,6 +7512,11 @@
       "text": "Ti nominano amministratore di «Orgoglio di Quartiere - Quelli Veri». Ora puoi bannare anche tu.",
       "probability": 0.2,
       "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
         {
           "stat": "rank",
           "op": "==",
@@ -7473,6 +7544,11 @@
       "probability": 0.2,
       "conditions": [
         {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
           "stat": "rank",
           "op": "==",
           "value": 1
@@ -7499,6 +7575,11 @@
       "probability": 0.2,
       "conditions": [
         {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
           "stat": "rank",
           "op": "==",
           "value": 2
@@ -7524,6 +7605,11 @@
       "text": "La Lista Civica Orgoglio di Quartiere ti mette in lista per il consiglio di circoscrizione. Simbolicamente, s'intende.",
       "probability": 0.2,
       "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
         {
           "stat": "rank",
           "op": "==",
@@ -7630,7 +7716,7 @@
     {
       "id": "echo_chamber",
       "label": "La camera dell'eco",
-      "text": "Da tre giorni il feed mostra solo i tuoi vecchi post, ricondivisi da te e commentati da te. Hai centoventi notifiche: sono tutte tue. Non hai mai avuto così ragione, né così poca compagnia.",
+      "text": "Da stamattina il feed mostra solo i tuoi vecchi post, ricondivisi da te e commentati da te. Hai centoventi notifiche: sono tutte tue. Non hai mai avuto così ragione, né così poca compagnia.",
       "probability": 1,
       "conditions": [
         {

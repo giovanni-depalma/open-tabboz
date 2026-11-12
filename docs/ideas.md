@@ -81,12 +81,14 @@ A 17-year-old in the provinces today, the Gen Z counterpart of
 ## B. Format v2 mechanics (ADR-0003)
 
 The easy, high-impact engine work. Decisions are in
-[ADR-0003](adr/0003-format-v2-feed-statuses-tags.md). Content examples:
+[ADR-0003](adr/0003-format-v2-feed-statuses-tags.md).
 
 `outrage_bubble` now ships the feed, the profile, the shadowban, the trends of
 the day, and the perks. What it still can't express (an action with several
 weighted outcomes, an event deck without repeats, losing an item) is
 proposed for the next format version in #109.
+
+Content examples:
 
 - **Algorithmic feed instead of a static menu.** Each turn the screen shows a
   feed of 3 randomly dealt posts. Example card: a post about cricket-flour
