@@ -99,6 +99,10 @@ The project intends to maintain only version 3 in the long run (ADR-0004,
 *Converging on version 3*). Dropping versions 1 and 2 is a separate change;
 until then this document describes all three.
 
+Version 3 is specified here before `tabboz-core` implements it (issues
+#115 to #117). Until those land, the core rejects `"3"` as an unsupported
+version, although the schema accepts it.
+
 General rules:
 
 - The loader **must** reject a file whose `schema_version` it does not
@@ -324,7 +328,7 @@ their clamp) and before its status changes.
 | `id` | *id* | yes | — | Unique among events. |
 | `label` | *text* | yes | — | |
 | `text` | *text* | no | none | Narrative shown when the event fires. |
-| `probability` | *number* | v1, v2: yes; v3: one of `probability` / `deck` | — | In `[0, 1]`. Chance of firing at a step where `conditions` hold. An event with a `probability` is an **independent event**. |
+| `probability` | *number* | v1, v2: yes; v3: one of `probability` / `deck` | — | In `[0, 1]`. Chance of firing at a step where `conditions` hold (and, in v3, the event is not on cooldown). An event with a `probability` is an **independent event**. |
 | `deck` | *id* | one of `probability` / `deck` | — | **v3.** A declared [deck](#decks): the event is a **deck event**, a member of that deck, and has no probability of its own. |
 | `weight` | *int* | with `deck`: yes | — | **v3.** Base weight in `1..=65535`. Required with `deck`, not allowed without. |
 | `conditions` | *conditions* | no | `[]` | All must hold for the event to fire. |
@@ -793,9 +797,9 @@ The **observation** is an integer vector, in this order:
 4. one integer per feed slot, in slot order: `0` for an empty slot,
    otherwise `1 +` the declaration index of the card (v2).
 
-Version 3 adds nothing to the observation: item effects change the owned
-counts already listed, and cooldown values are hidden. Its length is fixed
-for a scenario. Normalization (for example dividing an
+The observation's length is fixed for a scenario. Version 3 adds nothing
+to it: item effects change the owned counts already listed, and cooldown
+values are hidden. Normalization (for example dividing an
 owned count by `max_owned`) and one-hot encoding of the feed slots belong to
 the Python environment, not to the core.
 
@@ -1141,15 +1145,18 @@ so the probability of the entry differs from `w / total` by less than
 - With `bound = 2^32` (action outcomes, and outcomes of deck events) the
   error is below `2^-32`.
 - With a threshold as bound (outcomes of independent events, and deck
-  members) the error is below `1 / threshold`, that is `2^-32 / p` for a
-  probability `p`. For `p = 0.001` it is below `2.4e-7`.
+  members) the error is below `1 / threshold`, about `2^-32 / p` for a
+  probability `p`. For `p = 0.001` it is below `2.4e-7`. For an
+  independent event the threshold is the one after
+  [event scaling](#event-scaling), so a status that scales the event down
+  to a hundredth makes the error a hundred times larger.
 - When `total > bound`, some entries can never be chosen. For example, with
   `bound = 4` and ten entries of weight `1`, only the entries `0`, `2`,
   `5`, and `7` can be. The loader does not reject this. An author keeps the
   total weight far below the threshold: with `total <= threshold / 1000`,
   every probability is within a thousandth of the smallest possible share
   (`1 / total`). Small weights with any realistic probability satisfy this:
-  a total of `100` is enough for every `p >= 0.0001`.
+  a total of `100` is enough for every (scaled) `p >= 0.0001`.
 
 The error is far below what a player or a balance run can measure. What
 matters is that every implementation computes the same `r`.
@@ -1402,8 +1409,10 @@ These decisions settle the open questions of version 1.
    conditions see the effects of earlier events of the same step. Version 3
    adds [decks](#decks) for exclusive, weighted choices; independent events
    are unchanged.
-4. **PRNG draws.** Every event consumes exactly one draw per step, whatever
-   its conditions or probability, including `0` and `1`. Trajectories thus
+4. **PRNG draws.** Every independent event consumes exactly one draw per
+   step, whatever its conditions or probability, including `0` and `1`. (In
+   version 3 a deck event takes no draw of its own: its deck takes two
+   draws per step, whatever its members.) Trajectories thus
    stay aligned when a condition changes. The roll procedure is in
    [Probability rolls](#probability-rolls).
 5. **Reward.** Per-step reward is `Σ w[s]·Δs` over clamped end-of-step
@@ -1532,7 +1541,9 @@ points the ADR left to this specification.
     states that one (see [Proportional choice](#proportional-choice)). When
     the total weight is above the bound some entries can't be chosen; the
     loader accepts it, because the bound of an event depends on statuses
-    through `event_scaling` and is not known at load time.
+    through `event_scaling` and is not known at load time. A deck's bound
+    is known at load time, but decks follow the same rule so that the two
+    uses of the mapping stay uniform.
 24. **Deck size.** A deck has at most 65536 members, like `cards`, so its
     total weight stays below `2^32` and the product of the mapping fits in
     64 bits. A deck with no member is rejected: it would take two draws per
