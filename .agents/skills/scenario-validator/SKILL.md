@@ -20,13 +20,14 @@ schema) unless the issue explicitly asks for an engine or schema change.
   If they disagree with the summary below, they win. Update this skill in the
   same PR that changes the format.
 
-## Scenario format summary (schema_version "1" and "2")
+## Scenario format summary (schema_version "1", "2", and "3")
 
 Read `docs/scenario-format.md` before editing a scenario; this is only a
-reminder. `schemas/examples/full.json` shows every version 1 field, and
-`schemas/examples/v2/full.json` every field added by version 2.
+reminder. `schemas/examples/full.json` shows every version 1 field,
+`schemas/examples/v2/full.json` every field added by version 2, and
+`schemas/examples/v3/full.json` every field added by version 3.
 
-- Top level: `schema_version` (`"1"` or `"2"`), `id` (equals the file stem), `name`,
+- Top level: `schema_version` (`"1"`, `"2"`, or `"3"`), `id` (equals the file stem), `name`,
   optional `description`, `locale`, `max_steps` (required, `>= 1`), `stats`,
   optional `per_step_effects`, `actions`, optional `items`, `events`,
   `termination` (`failure` / `victory` lists), `reward` (`stat_weights`,
@@ -62,6 +63,27 @@ reminder. `schemas/examples/full.json` shows every version 1 field, and
     a free reaction (no `requires`, no `acquires`), and one card must be
     always eligible (no `conditions`, base weight plus its negative `add`s
     `>= 1`).
+- Version 3 only (rejected under `"1"` and `"2"`):
+  - `item_effects` on actions, events, and outcomes: item id → non-zero
+    delta on the owned count, clamped to `0..=max_owned`. It never affects
+    legality and never charges a price (`acquires` is still the only way
+    to buy), so a selling action also needs `requires` on the item;
+  - `outcomes` on actions and events: 2 to 256 entries with `weight`
+    (`1..=65535`), optional `weight_modifiers`, `text`, `effects`,
+    `item_effects`, `apply_statuses`, `clear_statuses`. One is chosen by
+    weight after the source's own content and applied as a separate
+    source; an action's outcome is scaled like the action. Addressed by
+    index, no ids;
+  - event memory: `once: true` (fires at most once per episode) or
+    `cooldown: n` (can't fire for `n` steps after firing), never both.
+    Hidden: conditions can't read it;
+  - top-level `decks` (`id`, `probability`, optional `conditions`) and deck
+    events: an event has `deck` and `weight` (`1..=65535`, optional
+    `weight_modifiers`) instead of `probability`. At most one member of a
+    deck fires per step. Every deck needs a member, and `event_scaling`
+    can't name a deck event;
+  - an event needs some content: non-empty `effects`, `item_effects`,
+    `apply_statuses`, or `clear_statuses`, or `outcomes`.
 - All stat values, bounds, deltas, prices, and condition values are integers
   within `±(2^53-1)`. Only `probability` and the `reward` numbers are floats.
 
@@ -75,6 +97,14 @@ feed → `failure` → `victory` → no legal action (failure) → `max_steps`
 truncation. Every stat is clamped to
 `[min, max]` after each source. Reward is `Σ w·Δstat` in stat declaration
 order, plus the bonus or penalty on termination only.
+
+Version 3 adds to this order: every source applies `effects`, then
+`item_effects`, then its status changes, then its chosen outcome; the
+decks are processed after the independent events and before the status
+tick (two PRNG draws per deck, always); the tick also counts down the
+cooldowns. A scenario with at least one action that has `outcomes` takes
+one more draw per step, so adding the first one shifts every later roll:
+rerun the balance report.
 
 ## Phase 1 — Structural validation
 
@@ -94,18 +124,25 @@ Verify each item and record pass/fail in the report:
 - [ ] Every stat referenced in `effects`, `requires`, `conditions`,
       `per_step_effects`, `price`, `passive_effects`, `termination`, and
       `reward.stat_weights` is declared in `stats`.
-- [ ] Every item referenced in `acquires` and in condition `item` fields is
-      declared in `items`.
+- [ ] Every item referenced in `acquires`, in condition `item` fields, and
+      (v3) in `item_effects` is declared in `items`.
 - [ ] No JSON object has duplicate keys (rejected by `tabboz validate` and
       `tabboz fmt`).
 - [ ] At least one stat or item is observable.
 - [ ] For every stat, `min < max` and `min <= initial <= max`.
 - [ ] Every event `probability` lies in `[0, 1]` and every event has a
       non-empty `effects` object, or in v2 a non-empty `apply_statuses` or
-      `clear_statuses` (all enforced by the schema).
+      `clear_statuses`, or in v3 a non-empty `item_effects` or an `outcomes`
+      list (all enforced by the schema).
 - [ ] v2: every tag, status, card, and scaled event referenced is declared;
       every card has a free reaction and at least one card is always
       eligible.
+- [ ] v3: every event has exactly one of `probability` and `deck`, and
+      never both `once` and `cooldown`; every deck is declared and has at
+      least one member; no `event_scaling` names a deck event; every
+      `outcomes` list has 2 to 256 entries; outcome weights are small
+      compared with the event's probability (total weight at most a
+      thousandth of `probability * 2^32`).
 - [ ] No failure condition is already true in the initial state; no victory
       condition is already true in the initial state.
 - [ ] At least one action is legal in the initial state (without a feed;
