@@ -228,8 +228,8 @@ def test_v2_event_needs_an_outcome(event: dict[str, Any], tmp_path: Path) -> Non
 
 
 def test_unsupported_version_is_rejected(tmp_path: Path) -> None:
-    """Only ``"1"`` and ``"2"`` are accepted."""
-    assert not is_valid(minimal("3"), tmp_path)
+    """Only ``"1"``, ``"2"``, and ``"3"`` are accepted."""
+    assert not is_valid(minimal("4"), tmp_path)
 
 
 def test_feed_requires_cards_and_cards_require_feed(tmp_path: Path) -> None:

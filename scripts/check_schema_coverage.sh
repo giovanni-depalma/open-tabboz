@@ -8,13 +8,14 @@
 # `schemas/scenario.schema.json` must:
 #   1. have a field-table row in `docs/scenario-format.md`, i.e. a line
 #      starting with "| `<name>` |";
-#   2. appear as an object key somewhere in `schemas/examples/full.json` or
-#      `schemas/examples/v2/full.json` (format v1 forbids the v2 fields, so
-#      they are exemplified only in the v2 example).
+#   2. appear as an object key somewhere in `schemas/examples/full.json`,
+#      `schemas/examples/v2/full.json`, or `schemas/examples/v3/full.json`
+#      (each format version forbids the fields of the later ones, so those
+#      are exemplified only in the example of their own version).
 # Map keys (stat ids in `effects`, ...) also count for rule 2, so a property
 # that shares its name with a stat id of an example would slip through. So
-# would a v2 property sharing its name with a property at another level
-# (`tags`, `conditions`, `text`); review remains the authority. Every gap is reported before exiting with
+# would a v2 or v3 property sharing its name with a property at another level
+# (`tags`, `conditions`, `text`, `weight`); review remains the authority. Every gap is reported before exiting with
 # status 1. Requires `jq`.
 set -euo pipefail
 
@@ -23,6 +24,7 @@ schema="$root/schemas/scenario.schema.json"
 doc="$root/docs/scenario-format.md"
 full="$root/schemas/examples/full.json"
 full_v2="$root/schemas/examples/v2/full.json"
+full_v3="$root/schemas/examples/v3/full.json"
 status=0
 
 fail() {
@@ -30,7 +32,7 @@ fail() {
     status=1
 }
 
-for file in "$schema" "$doc" "$full" "$full_v2"; do
+for file in "$schema" "$doc" "$full" "$full_v2" "$full_v3"; do
     if [[ ! -f "$file" ]]; then
         printf 'schema-coverage: FAIL: %s does not exist\n' "$file" >&2
         exit 1
@@ -42,7 +44,7 @@ if ! command -v jq >/dev/null; then
 fi
 
 properties="$(jq -r '[.. | objects | .properties? | objects | keys[]] | unique[]' "$schema")"
-example_keys="$(jq -rs '[.[] | .. | objects | keys[]] | unique[]' "$full" "$full_v2")"
+example_keys="$(jq -rs '[.[] | .. | objects | keys[]] | unique[]' "$full" "$full_v2" "$full_v3")"
 
 while IFS= read -r name; do
     [[ -z "$name" ]] && continue
@@ -51,7 +53,8 @@ while IFS= read -r name; do
     fi
     if ! grep -qxF -- "$name" <<<"$example_keys"; then
         fail "property \"$name\" is missing from" \
-            "schemas/examples/full.json and schemas/examples/v2/full.json"
+            "schemas/examples/full.json, schemas/examples/v2/full.json," \
+            "and schemas/examples/v3/full.json"
     fi
 done <<<"$properties"
 
