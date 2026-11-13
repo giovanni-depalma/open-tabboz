@@ -45,6 +45,45 @@ DEAL_CASES: list[tuple[int, list[tuple[int, int]], int]] = [
     (11, [(MAX_WEIGHT, 32770)], 4),
 ]
 
+# Proportional choice cases (format v3): (bound, run-length encoded weights, draws). Each draw
+# is below its bound. A weight of 0 marks an entry that is never chosen.
+MAPPING_CASES: list[tuple[int, list[tuple[int, int]], list[int]]] = [
+    # Two equal weights over the full range: the two halves of the draws.
+    (2**32, [(1, 2)], [0, 2**31 - 1, 2**31, 2**32 - 1]),
+    # Unequal weights: the draws around each boundary (r = 5 | 6 and r = 8 | 9).
+    (
+        2**32,
+        [(6, 1), (3, 1), (1, 1)],
+        [0, 2576980377, 2576980378, 3865470566, 3865470567, 2**32 - 1],
+    ),
+    # Zero weights are skipped, also in first and last position.
+    (2**32, [(0, 1), (5, 1), (0, 1), (2, 1), (0, 1)], [0, 3067833782, 3067833783, 2**32 - 1]),
+    # Every weight is 0: nothing is chosen.
+    (2**32, [(0, 3)], [0, 2**32 - 1]),
+    # A threshold as bound (probability 0.1), not a multiple of the total.
+    (429496729, [(1, 1), (2, 1), (3, 1)], [0, 71582788, 71582789, 214748364, 214748365, 429496728]),
+    # The bound is below the total: only entries 0, 2, 5, and 7 are ever chosen.
+    (4, [(1, 10)], [0, 1, 2, 3]),
+    # The smallest bound: the only draw is 0.
+    (1, [(3, 1), (4, 1)], [0]),
+    # The largest outcome list: 256 entries of weight 65535.
+    (2**32, [(MAX_WEIGHT, 256)], [0, 2**24 - 1, 2**24, 2**31, 2**32 - 1]),
+    # The largest deck: 65536 members of weight 65535. The product needs all 64 bits.
+    (2**32, [(MAX_WEIGHT, 65536)], [0, 65536, 65537, 2**32 - 1]),
+]
+
+# Seeded choices (format v3): (seed, probability, run-length encoded weights). One draw per
+# result: the roll fails or, with the threshold as bound, the same draw chooses an entry.
+# Probability 1 gives the bound 2**32 of action outcomes. Every total weight is positive.
+PICK_CASES: list[tuple[int, float, list[tuple[int, int]]]] = [
+    (42, 1.0, [(6, 1), (3, 1), (1, 1)]),
+    (7, 0.5, [(1, 2)]),
+    (2024, 0.75, [(1, 1), (0, 1), (2, 1), (3, 1)]),
+    (11, 0.9, [(MAX_WEIGHT, 256)]),
+    (99, 0.0, [(1, 2)]),
+]
+PICK_LENGTH = 20
+
 
 class Pcg32:
     """PCG-XSH-RR 64/32, matching ``pcg32_srandom_r`` and ``pcg32_random_r``."""
@@ -151,6 +190,32 @@ def deal(rng: Pcg32, weights: list[int], size: int) -> tuple[list[int | None], i
     return slots, rng.draws - start
 
 
+def pick(draw: int, bound: int, weights: list[int]) -> tuple[int | None, int | None]:
+    """Chooses an entry by weight, following "Proportional choice" in the format spec.
+
+    Args:
+        draw: A value uniform in ``[0, bound)``.
+        bound: Exclusive upper bound of ``draw``, in ``[1, 2**32]``.
+        weights: Weight of every entry in list order; an entry of weight ``0`` is never chosen.
+
+    Returns:
+        ``r = floor(draw * total / bound)`` and the index of the first entry at which the
+        running sum of the weights exceeds ``r``; ``(None, None)`` when every weight is ``0``.
+    """
+    assert 0 <= draw < bound <= 2**32, (draw, bound)
+    total = sum(weights)
+    assert total < 2**32, total
+    if total == 0:
+        return None, None
+    r = draw * total // bound
+    running = 0
+    for index, weight in enumerate(weights):
+        running += weight
+        if running > r:
+            return r, index
+    raise AssertionError("r is below the total weight")
+
+
 def threshold(probability: float) -> int:
     """Converts a probability to its integer threshold.
 
@@ -213,6 +278,31 @@ def build_vectors() -> dict[str, Any]:
                 "deals": results,
             }
         )
+    mappings = []
+    for bound, runs, sample_draws in MAPPING_CASES:
+        weights = expand_weights(runs)
+        picks = []
+        for draw in sample_draws:
+            r, index = pick(draw, bound, weights)
+            picks.append({"draw": draw, "r": r, "index": index})
+        mappings.append({"bound": bound, "weights": [list(run) for run in runs], "picks": picks})
+    seeded_picks = []
+    for seed, probability, runs in PICK_CASES:
+        rng = Pcg32(seed)
+        weights = expand_weights(runs)
+        limit = threshold(probability)
+        indexes: list[int | None] = []
+        for _ in range(PICK_LENGTH):
+            draw = rng.next_u32()
+            indexes.append(pick(draw, limit, weights)[1] if draw < limit else None)
+        seeded_picks.append(
+            {
+                "seed": str(seed),
+                "probability": probability,
+                "weights": [list(run) for run in runs],
+                "results": indexes,
+            }
+        )
     return {
         "description": (
             "Cross-language test vectors for the open-tabboz PRNG (PCG32, PCG-XSH-RR 64/32). "
@@ -227,6 +317,8 @@ def build_vectors() -> dict[str, Any]:
         "rolls": rolls,
         "bounded": bounded,
         "deals": deals,
+        "mappings": mappings,
+        "picks": seeded_picks,
     }
 
 
@@ -298,6 +390,84 @@ def test_deal_cases_cover_edge_rules() -> None:
     assert any(0 in weights for weights in all_weights)
     assert any(len(weights) == 1 for weights in all_weights)
     assert any(len(weights) > 1 and len(set(weights)) == 1 for weights in all_weights)
+
+
+def test_mapping_is_a_cumulative_walk() -> None:
+    """Every published choice has a positive weight and ``r`` inside its cumulative range."""
+    for case in build_vectors()["mappings"]:
+        weights = expand_weights([(w, c) for w, c in case["weights"]])
+        total = sum(weights)
+        for result in case["picks"]:
+            assert 0 <= result["draw"] < case["bound"]
+            if total == 0:
+                assert result["r"] is None and result["index"] is None
+                continue
+            index = result["index"]
+            assert weights[index] > 0
+            assert 0 <= result["r"] < total
+            assert sum(weights[:index]) <= result["r"] < sum(weights[: index + 1])
+            # Unsigned 64-bit arithmetic is enough for the product.
+            assert result["draw"] * total < 2**64
+
+
+def test_mapping_error_is_below_one_draw() -> None:
+    """Over all draws, an entry of weight w is chosen within one draw of w * bound / total."""
+    for bound, weights in [(4, [1] * 10), (1000, [6, 3, 1]), (997, [1, 2, 3, 0, 5]), (64, [7, 9])]:
+        total = sum(weights)
+        counts = [0] * len(weights)
+        for draw in range(bound):
+            _, index = pick(draw, bound, weights)
+            assert index is not None
+            counts[index] += 1
+        assert sum(counts) == bound
+        for weight, count in zip(weights, counts, strict=True):
+            # |count - weight * bound / total| < 1, in integers.
+            assert abs(count * total - weight * bound) < total
+            assert weight > 0 or count == 0
+
+
+def test_mapping_cases_cover_edge_rules() -> None:
+    """The mapping vectors cover the limits and the special cases of the specification."""
+    cases = build_vectors()["mappings"]
+    expanded = [expand_weights([(w, c) for w, c in case["weights"]]) for case in cases]
+    totals = [sum(weights) for weights in expanded]
+    bounds = [case["bound"] for case in cases]
+    assert any(total == 0 for total in totals)
+    assert any(0 in weights and total > 0 for weights, total in zip(expanded, totals, strict=True))
+    assert any(bound < total for bound, total in zip(bounds, totals, strict=True))
+    assert any(bound == 1 for bound in bounds)
+    assert any(
+        bound < 2**32 and total and bound % total
+        for bound, total in zip(bounds, totals, strict=True)
+    )
+    assert any(weights == [MAX_WEIGHT] * 256 for weights in expanded)
+    assert any(weights == [MAX_WEIGHT] * 65536 for weights in expanded)
+    assert any(
+        result["draw"] * total >= 2**63
+        for case, total in zip(cases, totals, strict=True)
+        for result in case["picks"]
+    )
+    for case in cases:
+        draws = [result["draw"] for result in case["picks"]]
+        assert 0 in draws
+        assert case["bound"] - 1 in draws
+
+
+def test_pick_cases_cover_failed_and_successful_rolls() -> None:
+    """The seeded choices include failed rolls and every entry with a positive weight."""
+    cases = build_vectors()["picks"]
+    assert any(None in case["results"] for case in cases)
+    for case in cases:
+        weights = expand_weights([(w, c) for w, c in case["weights"]])
+        assert sum(weights) > 0
+        chosen = {index for index in case["results"] if index is not None}
+        assert all(weights[index] > 0 for index in chosen)
+        if case["probability"] == 0.0:
+            assert not chosen
+        if case["probability"] == 1.0:
+            assert None not in case["results"]
+        if len(weights) <= 4 and case["probability"] >= 0.5:
+            assert chosen == {index for index, weight in enumerate(weights) if weight > 0}
 
 
 if __name__ == "__main__":
