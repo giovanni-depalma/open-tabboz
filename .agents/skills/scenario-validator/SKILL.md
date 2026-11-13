@@ -140,9 +140,11 @@ Verify each item and record pass/fail in the report:
 - [ ] v3: every event has exactly one of `probability` and `deck`, and
       never both `once` and `cooldown`; every deck is declared and has at
       least one member; no `event_scaling` names a deck event; every
-      `outcomes` list has 2 to 256 entries; outcome weights are small
-      compared with the event's probability (total weight at most a
-      thousandth of `probability * 2^32`).
+      `outcomes` list has 2 to 256 entries; the total weight of an
+      independent event's outcomes, and of a deck's members, is at most a
+      thousandth of `probability * 2^32` (for an event, after any
+      `event_scaling`). Outcomes of actions and of deck events have no
+      such limit.
 - [ ] No failure condition is already true in the initial state; no victory
       condition is already true in the initial state.
 - [ ] At least one action is legal in the initial state (without a feed;
