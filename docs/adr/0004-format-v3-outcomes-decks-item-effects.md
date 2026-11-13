@@ -1,6 +1,6 @@
 # 0004. Scenario format v3: weighted outcomes, event memory, decks, and item effects
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-13
 - **Issue:** #109 (the limits were found while rewriting `outrage_bubble` in
   #88)
@@ -56,6 +56,22 @@ new concepts, and it plays identically.
 The field tables, loader rules, and step order will be written in a v3
 revision of `docs/scenario-format.md` and in the JSON Schema, which change
 together. This ADR fixes the decisions that cross component boundaries.
+
+### Converging on version 3
+
+The project intends to maintain **only version 3** in the long run. Because
+each version is a strict superset of the previous one, a v1 or v2 document
+becomes a v3 document by changing its `schema_version`, and it plays
+identically. Once v3 is implemented:
+
+- the shipped scenarios, the examples, and the golden scenarios are
+  relabeled `"3"`, and the golden trajectories must pass unchanged;
+- the loader may then stop accepting `"1"` and `"2"`, and the specification
+  may drop the per-version rules (for example "v1 events need a non-empty
+  `effects`").
+
+Dropping the older versions is a separate change with its own issue. Until
+then the loader accepts all three.
 
 ### Item effects
 
@@ -226,7 +242,8 @@ Positive:
 
 Negative:
 
-- A third format version to specify, validate, and keep reproducing.
+- A third format version to specify and validate. The cost of reproducing
+  three versions is temporary (see *Converging on version 3*).
 - The proportional mapping is a second way to turn a draw into a choice,
   next to the bounded integers of the deal. It needs its own test vectors,
   and its probabilities are approximate (within `w / bound` per outcome).
@@ -257,6 +274,9 @@ Follow-up work (to be opened as an epic with sub-issues, in the style of
 6. `[P3 Scenarios]` v3 patterns in `docs/scenario-patterns.md`, then a
    content pass on `outrage_bubble`: surprises moved into decks with
    several texts each, a tow truck, and posts that go viral or flop.
+
+7. `[P1 Format]` Relabel every shipped document to `"3"` and drop versions
+   1 and 2 from the loader, the schema, and the specification.
 
 WASM and PyO3 exposure follows the adapters' own issues, as for v2.
 

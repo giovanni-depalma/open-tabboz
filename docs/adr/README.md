@@ -83,4 +83,4 @@ Each option that was considered and rejected, and why.
 | [0001](0001-rust-core-wasm-pyo3.md) | Single Rust core with WASM and PyO3 adapters | Accepted |
 | 0002 | Frontend stack | Reserved by #22 |
 | [0003](0003-format-v2-feed-statuses-tags.md) | Scenario format v2: action feed, statuses, and tags | Accepted |
-| [0004](0004-format-v3-outcomes-decks-item-effects.md) | Scenario format v3: weighted outcomes, event memory, decks, and item effects | Proposed |
+| [0004](0004-format-v3-outcomes-decks-item-effects.md) | Scenario format v3: weighted outcomes, event memory, decks, and item effects | Accepted |
