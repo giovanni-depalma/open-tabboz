@@ -22,6 +22,8 @@ format spec. Every case starts from a fresh generator seeded with
 | `rolls`      | `seed`, `probability`, and the `results` of consecutive rolls (one draw each). |
 | `bounded`    | `seed`, `bound`, and consecutive unbiased `outputs` in `0..bound`. |
 | `deals`      | `seed`, `weights`, `size`, and consecutive feed `deals` from one generator (see below). |
+| `mappings`   | `bound`, `weights`, and `picks`: proportional choices for fixed draws (see below). |
+| `picks`      | `seed`, `probability`, `weights`, and the `results` of consecutive rolls that also choose an entry (see below). |
 
 Each `deals` case follows [Dealing](../../docs/scenario-format.md#dealing)
 (format v2) over fixed weights, so the state doesn't matter:
@@ -36,6 +38,26 @@ Each `deals` case follows [Dealing](../../docs/scenario-format.md#dealing)
   the number of raw 32-bit draws consumed (an empty slot consumes none, and
   a rejected bounded draw counts).
 
+The `mappings` and `picks` cases follow
+[Proportional choice](../../docs/scenario-format.md#proportional-choice)
+(format v3), which chooses an outcome or a deck member by weight. Their
+`weights` use the same run-length encoding as `deals`, and an entry of
+weight `0` is never chosen.
+
+- A `mappings` case needs no generator. Each entry of `picks` has a `draw`
+  below `bound`, the value `r = floor(draw * total / bound)`, and the
+  `index` of the chosen entry; `r` and `index` are `null` when every weight
+  is `0`. The cases cover the boundaries between entries, a bound that is a
+  threshold and not a multiple of the total, a bound below the total, the
+  bound `1`, and the two size limits (256 outcomes and 65536 deck members
+  of weight `65535`), where the product needs all 64 bits.
+- A `picks` case takes one draw per entry of `results` from one generator.
+  The draw is rolled against the threshold of `probability`; the result is
+  `null` when the roll fails, and otherwise the index chosen from the same
+  draw with the threshold as `bound`. Probability `1` gives the bound
+  `2^32` of action outcomes. Every case has a positive total weight, so
+  `null` always means a failed roll.
+
 Seeds are **decimal strings**, because a `u64` doesn't fit in a JavaScript
 number; every other number is exact as a double.
 
@@ -46,6 +68,10 @@ Checked by:
   `wasm32-unknown-unknown`, in Node, in the CI `wasm` job);
 - `tests/test_prng_vectors.py`, an independent pure-Python reference that
   also regenerates the file (`python tests/test_prng_vectors.py --write`).
+
+`mappings` and `picks` are checked by the Python reference only until the
+core implements outcomes (#116); its tests then replay them on both Rust
+targets.
 
 The reference demo output for seed `42`, stream `54` is also asserted
 directly in the Rust and Python tests, so the vectors are anchored to the
