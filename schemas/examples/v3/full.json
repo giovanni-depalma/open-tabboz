@@ -1,0 +1,179 @@
+{
+  "schema_version": "3",
+  "id": "full",
+  "name": "The night market stall",
+  "description": "Run a stall at the night market: sell, haggle, and keep your handcart away from the wardens.",
+  "locale": "en",
+  "max_steps": 80,
+  "stats": [
+    { "id": "coins", "label": "Coins", "min": 0, "max": 500, "initial": 30 },
+    { "id": "goodwill", "label": "Goodwill", "min": 0, "max": 100, "initial": 50 },
+    { "id": "notoriety", "label": "Notoriety", "min": 0, "max": 20, "initial": 0, "observable": false }
+  ],
+  "per_step_effects": { "coins": -1 },
+  "statuses": [
+    {
+      "id": "soaked",
+      "label": "Soaked",
+      "description": "Wet stock sells badly.",
+      "duration": 3,
+      "per_step_effects": { "goodwill": -1 }
+    },
+    {
+      "id": "regulars",
+      "label": "Regular customers",
+      "per_step_effects": { "coins": 1 }
+    }
+  ],
+  "actions": [
+    {
+      "id": "sell_wares",
+      "label": "Sell your wares",
+      "effects": { "coins": 4 },
+      "outcomes": [
+        { "weight": 6, "text": "A quiet evening." },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            { "conditions": [ { "item": "handcart", "op": ">=", "value": 1 } ], "add": 4 },
+            { "conditions": [ { "status": "soaked", "op": ">", "value": 0 } ], "add": -3 }
+          ],
+          "text": "A crowd gathers around the stall.",
+          "effects": { "coins": 12, "goodwill": 1 }
+        },
+        {
+          "weight": 1,
+          "text": "A customer with no coins pays with a lucky charm.",
+          "item_effects": { "lucky_charm": 1 }
+        }
+      ]
+    },
+    {
+      "id": "haggle",
+      "label": "Haggle hard",
+      "description": "More coins tonight, or a worse name tomorrow.",
+      "effects": { "notoriety": 1 },
+      "outcomes": [
+        {
+          "weight": 5,
+          "text": "They pay up, and come back with friends.",
+          "effects": { "coins": 10 },
+          "apply_statuses": ["regulars"]
+        },
+        {
+          "weight": 3,
+          "text": "They walk away and tell the whole market.",
+          "effects": { "goodwill": -4 },
+          "clear_statuses": ["regulars"]
+        }
+      ]
+    },
+    {
+      "id": "buy_handcart",
+      "label": "Buy a handcart",
+      "acquires": "handcart"
+    },
+    {
+      "id": "sell_handcart",
+      "label": "Sell the handcart",
+      "requires": [ { "item": "handcart", "op": ">=", "value": 1 } ],
+      "effects": { "coins": 25 },
+      "item_effects": { "handcart": -1 }
+    }
+  ],
+  "items": [
+    {
+      "id": "handcart",
+      "label": "Handcart",
+      "description": "Carries twice the stock.",
+      "price": { "coins": 40 },
+      "passive_effects": { "coins": 2 }
+    },
+    {
+      "id": "lucky_charm",
+      "label": "Lucky charm",
+      "passive_effects": { "goodwill": 1 },
+      "max_owned": 3
+    }
+  ],
+  "decks": [
+    { "id": "passers_by", "probability": 0.35 },
+    {
+      "id": "wardens",
+      "probability": 0.1,
+      "conditions": [ { "stat": "notoriety", "op": ">=", "value": 5 } ]
+    }
+  ],
+  "events": [
+    {
+      "id": "downpour",
+      "label": "Downpour",
+      "probability": 0.08,
+      "cooldown": 5,
+      "effects": { "coins": -2 },
+      "apply_statuses": ["soaked"],
+      "outcomes": [
+        { "weight": 3, "text": "You pull the awning down in time." },
+        { "weight": 1, "text": "The awning tears.", "effects": { "coins": -8 } }
+      ]
+    },
+    {
+      "id": "street_musician",
+      "label": "Street musician",
+      "text": "A fiddler sets up next to your stall and the crowd lingers.",
+      "deck": "passers_by",
+      "weight": 5,
+      "weight_modifiers": [
+        { "conditions": [ { "status": "soaked", "op": ">", "value": 0 } ], "add": -5 }
+      ],
+      "effects": { "goodwill": 2 }
+    },
+    {
+      "id": "generous_tourist",
+      "label": "Generous tourist",
+      "text": "A tourist pays three times the asking price.",
+      "deck": "passers_by",
+      "weight": 2,
+      "cooldown": 10,
+      "effects": { "coins": 15 }
+    },
+    {
+      "id": "old_friend",
+      "label": "An old friend",
+      "text": "An old friend stops by and leaves you a charm for luck.",
+      "deck": "passers_by",
+      "weight": 1,
+      "once": true,
+      "item_effects": { "lucky_charm": 1 }
+    },
+    {
+      "id": "warden_fine",
+      "label": "Fined by a warden",
+      "deck": "wardens",
+      "weight": 4,
+      "effects": { "coins": -10, "notoriety": -2 }
+    },
+    {
+      "id": "cart_seized",
+      "label": "Handcart seized",
+      "text": "The wardens wheel your handcart away.",
+      "deck": "wardens",
+      "weight": 1,
+      "conditions": [ { "item": "handcart", "op": ">=", "value": 1 } ],
+      "effects": { "notoriety": -5 },
+      "item_effects": { "handcart": -1 }
+    }
+  ],
+  "termination": {
+    "failure": [
+      { "stat": "coins", "op": "<=", "value": 0 },
+      { "stat": "goodwill", "op": "<=", "value": 0 }
+    ],
+    "victory": [ { "stat": "coins", "op": ">=", "value": 300 } ]
+  },
+  "reward": {
+    "stat_weights": { "coins": 0.01, "goodwill": 0.005 },
+    "victory_bonus": 10.0,
+    "failure_penalty": -10.0
+  }
+}

@@ -2,14 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/giovanni-depalma/open-tabboz/main/schemas/scenario.schema.json",
   "title": "open-tabboz scenario",
-  "description": "Scenario file, format versions 1 and 2. Normative specification: docs/scenario-format.md. Rules this schema cannot express (references, bounds, duplicate keys, feed rules) are enforced by the tabboz-core loader.",
+  "description": "Scenario file, format versions 1, 2, and 3. Normative specification: docs/scenario-format.md. Rules this schema cannot express (references, bounds, duplicate keys, feed rules, deck rules) are enforced by the tabboz-core loader.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "id", "name", "locale", "max_steps", "stats", "actions"],
   "properties": {
     "schema_version": {
-      "description": "Format version: \"1\" or \"2\". Version \"1\" forbids the fields introduced by version \"2\" (see the allOf branch below); a status condition is rejected by the loader instead, as an unknown status.",
-      "enum": ["1", "2"]
+      "description": "Format version: \"1\", \"2\", or \"3\". Each version forbids the fields introduced by the later ones (see the allOf branches below); under \"1\" a status condition is rejected by the loader instead, as an unknown status.",
+      "enum": ["1", "2", "3"]
     },
     "id": { "$ref": "#/$defs/id" },
     "name": { "$ref": "#/$defs/text" },
@@ -56,6 +56,12 @@
       "items": { "$ref": "#/$defs/item" },
       "default": []
     },
+    "decks": {
+      "description": "Event decks (v3): at most one member event of a deck fires per step. Declaration order is the processing order.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/deck" },
+      "default": []
+    },
     "events": {
       "type": "array",
       "items": { "$ref": "#/$defs/event" },
@@ -96,6 +102,59 @@
                 "clear_statuses": false,
                 "effects": { "minProperties": 1 }
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "Versions \"1\" and \"2\" forbid the fields introduced by version \"3\", and every event has a probability, as before.",
+      "if": {
+        "properties": { "schema_version": { "enum": ["1", "2"] } },
+        "required": ["schema_version"]
+      },
+      "then": {
+        "properties": {
+          "decks": false,
+          "actions": {
+            "items": {
+              "properties": {
+                "item_effects": false,
+                "outcomes": false
+              }
+            }
+          },
+          "events": {
+            "items": {
+              "required": ["probability"],
+              "properties": {
+                "deck": false,
+                "weight": false,
+                "weight_modifiers": false,
+                "once": false,
+                "cooldown": false,
+                "item_effects": false,
+                "outcomes": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "Version \"3\": an event is either independent (probability) or a member of a deck (deck), never both.",
+      "if": {
+        "properties": { "schema_version": { "const": "3" } },
+        "required": ["schema_version"]
+      },
+      "then": {
+        "properties": {
+          "events": {
+            "items": {
+              "oneOf": [
+                { "required": ["probability"] },
+                { "required": ["deck"] }
+              ]
             }
           }
         }
@@ -161,6 +220,12 @@
       "propertyNames": { "$ref": "#/$defs/id" },
       "additionalProperties": { "$ref": "#/$defs/int" }
     },
+    "item_effects": {
+      "description": "Map from item id to a non-zero integer delta on the owned count (v3).",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/int", "not": { "const": 0 } }
+    },
     "condition": {
       "description": "Compares one stat value, one item's owned count, or one status's remaining steps with an integer.",
       "type": "object",
@@ -207,6 +272,11 @@
         "requires": { "$ref": "#/$defs/conditions", "default": [] },
         "acquires": { "$ref": "#/$defs/id" },
         "effects": { "$ref": "#/$defs/effects", "default": {} },
+        "item_effects": {
+          "description": "Applied right after the action's effects (v3). Never affects legality.",
+          "$ref": "#/$defs/item_effects",
+          "default": {}
+        },
         "tags": {
           "description": "Tags of this action (v2).",
           "$ref": "#/$defs/id_list",
@@ -217,7 +287,11 @@
           "$ref": "#/$defs/id"
         },
         "apply_statuses": { "$ref": "#/$defs/id_list", "default": [] },
-        "clear_statuses": { "$ref": "#/$defs/id_list", "default": [] }
+        "clear_statuses": { "$ref": "#/$defs/id_list", "default": [] },
+        "outcomes": {
+          "description": "Alternative results (v3): one is chosen by weight after the action's own content.",
+          "$ref": "#/$defs/outcomes"
+        }
       }
     },
     "item": {
@@ -241,24 +315,66 @@
       }
     },
     "event": {
-      "description": "Random event. Under version \"2\" it needs at least one of non-empty effects, apply_statuses, and clear_statuses.",
+      "description": "Random event: independent (with a probability) or, in version \"3\", a member of a deck (with a deck and a weight); the allOf branches of the root require one or the other by version. Under version \"2\" it needs at least one of non-empty effects, apply_statuses, and clear_statuses; version \"3\" also counts non-empty item_effects, and outcomes.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "label", "probability"],
+      "required": ["id", "label"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "label": { "$ref": "#/$defs/text" },
         "text": { "$ref": "#/$defs/text" },
         "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "deck": {
+          "description": "Deck this event belongs to (v3), instead of a probability.",
+          "$ref": "#/$defs/id"
+        },
+        "weight": {
+          "description": "Base weight of a deck event (v3).",
+          "$ref": "#/$defs/positive_weight"
+        },
         "conditions": { "$ref": "#/$defs/conditions", "default": [] },
+        "weight_modifiers": {
+          "description": "Summed onto the weight of a deck event (v3).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/weight_modifier" },
+          "default": []
+        },
+        "once": {
+          "description": "true: the event fires at most once per episode (v3).",
+          "type": "boolean",
+          "default": false
+        },
+        "cooldown": {
+          "description": "Steps during which the event cannot fire again after it fires (v3).",
+          "$ref": "#/$defs/positive_int"
+        },
         "effects": { "$ref": "#/$defs/effects", "default": {} },
+        "item_effects": {
+          "description": "Applied right after the event's effects, when it fires (v3).",
+          "$ref": "#/$defs/item_effects",
+          "default": {}
+        },
         "apply_statuses": { "$ref": "#/$defs/id_list", "default": [] },
-        "clear_statuses": { "$ref": "#/$defs/id_list", "default": [] }
+        "clear_statuses": { "$ref": "#/$defs/id_list", "default": [] },
+        "outcomes": {
+          "description": "Alternative results (v3): one is chosen by weight after the event's own content.",
+          "$ref": "#/$defs/outcomes"
+        }
       },
+      "dependentRequired": {
+        "deck": ["weight"],
+        "weight": ["deck"],
+        "weight_modifiers": ["deck"]
+      },
+      "not": { "required": ["once", "cooldown"] },
       "anyOf": [
         {
           "required": ["effects"],
           "properties": { "effects": { "minProperties": 1 } }
+        },
+        {
+          "required": ["item_effects"],
+          "properties": { "item_effects": { "minProperties": 1 } }
         },
         {
           "required": ["apply_statuses"],
@@ -267,8 +383,51 @@
         {
           "required": ["clear_statuses"],
           "properties": { "clear_statuses": { "minItems": 1 } }
-        }
+        },
+        { "required": ["outcomes"] }
       ]
+    },
+    "outcomes": {
+      "description": "List of 2 to 256 alternative results of one action or event (v3).",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 256,
+      "items": { "$ref": "#/$defs/outcome" }
+    },
+    "outcome": {
+      "description": "One alternative result of an action or an event (v3). It may be empty apart from its weight.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["weight"],
+      "properties": {
+        "weight": { "$ref": "#/$defs/positive_weight" },
+        "weight_modifiers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/weight_modifier" },
+          "default": []
+        },
+        "text": { "$ref": "#/$defs/text" },
+        "effects": { "$ref": "#/$defs/effects", "default": {} },
+        "item_effects": { "$ref": "#/$defs/item_effects", "default": {} },
+        "apply_statuses": { "$ref": "#/$defs/id_list", "default": [] },
+        "clear_statuses": { "$ref": "#/$defs/id_list", "default": [] }
+      }
+    },
+    "deck": {
+      "description": "Group of events of which at most one fires per step, chosen by weight (v3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "probability"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "probability": {
+          "description": "Chance that the deck deals one of its events at a step where its conditions hold.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "conditions": { "$ref": "#/$defs/conditions", "default": [] }
+      }
     },
     "status": {
       "description": "Named modifier (v2). Active while its remaining steps are > 0.",
@@ -358,13 +517,19 @@
       }
     },
     "weight": {
-      "description": "Base deal weight in [0, 65535].",
+      "description": "Base deal weight of a card, in [0, 65535].",
       "type": "integer",
       "minimum": 0,
       "maximum": 65535
     },
+    "positive_weight": {
+      "description": "Base weight of an outcome or a deck event, in [1, 65535] (v3).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
     "weight_modifier": {
-      "description": "Added to the card's weight while all its conditions hold.",
+      "description": "Added to the weight of its card, deck event, or outcome while all its conditions hold.",
       "type": "object",
       "additionalProperties": false,
       "required": ["conditions", "add"],

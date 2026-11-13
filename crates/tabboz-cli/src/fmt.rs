@@ -8,7 +8,8 @@
 //!   `docs/scenario-format.md`);
 //! - the keys of stat-keyed maps (`per_step_effects`, `effects`, `price`,
 //!   `passive_effects`, `stat_weights`, and a status's `per_step_effects`)
-//!   in stat declaration order;
+//!   in stat declaration order, and the keys of `item_effects` maps in item
+//!   declaration order;
 //! - strings in UTF-8, escaping only what JSON requires;
 //! - every non-empty object and array expanded, one member per line; empty
 //!   ones written as `{}` and `[]`;
@@ -58,8 +59,14 @@ enum Shape {
     Termination,
     /// The `reward` object.
     Reward,
+    /// An element of `decks`.
+    Deck,
+    /// An element of an action's or an event's `outcomes`.
+    Outcome,
     /// A map keyed by stat id.
     StatMap,
+    /// A map keyed by item id (`item_effects`).
+    ItemMap,
     /// Anything else: no key order is defined.
     Scalar,
 }
@@ -79,6 +86,7 @@ const ROOT_KEYS: &[&str] = &[
     "cards",
     "actions",
     "items",
+    "decks",
     "events",
     "termination",
     "reward",
@@ -91,10 +99,12 @@ const ACTION_KEYS: &[&str] = &[
     "requires",
     "acquires",
     "effects",
+    "item_effects",
     "tags",
     "card",
     "apply_statuses",
     "clear_statuses",
+    "outcomes",
 ];
 const ITEM_KEYS: &[&str] = &[
     "id",
@@ -110,11 +120,28 @@ const EVENT_KEYS: &[&str] = &[
     "label",
     "text",
     "probability",
+    "deck",
+    "weight",
     "conditions",
+    "weight_modifiers",
+    "once",
+    "cooldown",
     "effects",
+    "item_effects",
+    "apply_statuses",
+    "clear_statuses",
+    "outcomes",
+];
+const OUTCOME_KEYS: &[&str] = &[
+    "weight",
+    "weight_modifiers",
+    "text",
+    "effects",
+    "item_effects",
     "apply_statuses",
     "clear_statuses",
 ];
+const DECK_KEYS: &[&str] = &["id", "probability", "conditions"];
 const STATUS_KEYS: &[&str] = &[
     "id",
     "label",
@@ -142,8 +169,8 @@ const TERMINATION_KEYS: &[&str] = &["failure", "victory"];
 const REWARD_KEYS: &[&str] = &["stat_weights", "victory_bonus", "failure_penalty"];
 
 impl Shape {
-    /// The key order of an object of this shape. Empty for `StatMap` (whose
-    /// order comes from the document) and `Scalar`.
+    /// The key order of an object of this shape. Empty for `StatMap` and
+    /// `ItemMap` (whose order comes from the document) and `Scalar`.
     fn keys(self) -> &'static [&'static str] {
         match self {
             Self::Root => ROOT_KEYS,
@@ -160,7 +187,9 @@ impl Shape {
             Self::Condition => CONDITION_KEYS,
             Self::Termination => TERMINATION_KEYS,
             Self::Reward => REWARD_KEYS,
-            Self::StatMap | Self::Scalar => &[],
+            Self::Deck => DECK_KEYS,
+            Self::Outcome => OUTCOME_KEYS,
+            Self::StatMap | Self::ItemMap | Self::Scalar => &[],
         }
     }
 
@@ -177,15 +206,18 @@ impl Shape {
             (Self::Root, "cards") => Self::Card,
             (Self::Status, "action_scaling") => Self::ActionScaling,
             (Self::Status, "event_scaling") => Self::EventScaling,
-            (Self::Card, "weight_modifiers") => Self::WeightModifier,
+            (Self::Root, "decks") => Self::Deck,
+            (Self::Action | Self::Event, "outcomes") => Self::Outcome,
+            (Self::Card | Self::Event | Self::Outcome, "weight_modifiers") => Self::WeightModifier,
             (Self::Root, "termination") => Self::Termination,
             (Self::Root, "reward") => Self::Reward,
             (Self::Root | Self::Status, "per_step_effects")
-            | (Self::Action | Self::Event, "effects")
+            | (Self::Action | Self::Event | Self::Outcome, "effects")
             | (Self::Item, "price" | "passive_effects")
             | (Self::Reward, "stat_weights") => Self::StatMap,
+            (Self::Action | Self::Event | Self::Outcome, "item_effects") => Self::ItemMap,
             (Self::Action, "requires")
-            | (Self::Event | Self::Card | Self::WeightModifier, "conditions")
+            | (Self::Event | Self::Card | Self::WeightModifier | Self::Deck, "conditions")
             | (Self::Termination, "failure" | "victory") => Self::Condition,
             _ => Self::Scalar,
         }
@@ -198,29 +230,39 @@ impl Shape {
 /// value it still returns an equivalent document, with unknown keys sorted
 /// alphabetically after the known ones.
 pub fn canonical(document: &Value) -> String {
-    let stat_ids: Vec<&str> = document
-        .get("stats")
-        .and_then(Value::as_array)
-        .map(|stats| {
-            stats
-                .iter()
-                .filter_map(|stat| stat.get("id").and_then(Value::as_str))
-                .collect()
-        })
-        .unwrap_or_default();
+    let stat_ids = declared_ids(document, "stats");
+    let item_ids = declared_ids(document, "items");
     let mut writer = Writer {
         out: String::new(),
         stat_ids: &stat_ids,
+        item_ids: &item_ids,
     };
     writer.value(document, Shape::Root, 0);
     writer.out.push('\n');
     writer.out
 }
 
+/// The ids of the elements of the top-level array `key`, in declaration
+/// order.
+fn declared_ids<'d>(document: &'d Value, key: &str) -> Vec<&'d str> {
+    document
+        .get(key)
+        .and_then(Value::as_array)
+        .map(|elements| {
+            elements
+                .iter()
+                .filter_map(|element| element.get("id").and_then(Value::as_str))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 struct Writer<'a> {
     out: String,
     /// Stat ids in declaration order: the key order of a `StatMap`.
     stat_ids: &'a [&'a str],
+    /// Item ids in declaration order: the key order of an `ItemMap`.
+    item_ids: &'a [&'a str],
 }
 
 impl Writer<'_> {
@@ -259,13 +301,14 @@ impl Writer<'_> {
 
     /// The keys of `members`: the known ones of `shape` first, in order, then
     /// any other key. After validation there are no other keys (the schema
-    /// forbids unknown fields and stat-map keys must be declared stats); they
-    /// are still written rather than dropped, so formatting never loses data.
+    /// forbids unknown fields, and the keys of stat and item maps must be
+    /// declared); they are still written rather than dropped, so formatting
+    /// never loses data.
     fn ordered_keys<'m>(&self, members: &'m Map<String, Value>, shape: Shape) -> Vec<&'m str> {
-        let known: &[&str] = if shape == Shape::StatMap {
-            self.stat_ids
-        } else {
-            shape.keys()
+        let known: &[&str] = match shape {
+            Shape::StatMap => self.stat_ids,
+            Shape::ItemMap => self.item_ids,
+            _ => shape.keys(),
         };
         let mut keys: Vec<&str> = known
             .iter()
@@ -321,7 +364,14 @@ mod tests {
         (Shape::Condition, "/$defs/condition/properties"),
         (Shape::Termination, "/$defs/termination/properties"),
         (Shape::Reward, "/$defs/reward/properties"),
+        (Shape::Deck, "/$defs/deck/properties"),
+        (Shape::Outcome, "/$defs/outcome/properties"),
     ];
+
+    /// The schema definition of the maps keyed by item id. Like a stat map,
+    /// it is an object with `additionalProperties`, so only its pointer tells
+    /// the two apart.
+    const ITEM_MAP: &str = "/$defs/item_effects";
 
     /// A JSON value that keeps object keys in document order.
     enum Ordered {
@@ -418,6 +468,9 @@ mod tests {
             let pointer = reference
                 .strip_prefix('#')
                 .expect("schema references are local");
+            if pointer == ITEM_MAP {
+                return Shape::ItemMap;
+            }
             if let Some((shape, _)) = OBJECT_SHAPES
                 .iter()
                 .find(|(_, properties)| *properties == format!("{pointer}/properties"))
@@ -486,6 +539,41 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// Format v3: `item_effects` follows the item declaration order, on
+    /// actions, events, and outcomes, and the new objects use the key order
+    /// of the schema.
+    #[test]
+    fn v3_objects_are_ordered() {
+        let document = serde_json::json!({
+            "items": [ { "id": "zebra" }, { "id": "apple" } ],
+            "decks": [ { "conditions": [], "probability": 0.5, "id": "street" } ],
+            "events": [ {
+                "outcomes": [
+                    { "item_effects": { "apple": 1, "zebra": -1 }, "text": "t", "weight": 1 },
+                ],
+                "item_effects": { "apple": -1, "zebra": 1 },
+                "weight": 2,
+                "deck": "street",
+            } ],
+        });
+        let text = canonical(&document);
+        let position = |needle: &str| {
+            text.find(needle)
+                .unwrap_or_else(|| panic!("{needle} is in:\n{text}"))
+        };
+        // The event's own map, then the outcome's.
+        assert!(position("\"zebra\": 1") < position("\"apple\": -1"));
+        assert!(position("\"zebra\": -1") < position("\"apple\": 1"));
+        // Deck: id, probability, conditions.
+        assert!(position("\"id\": \"street\"") < position("\"probability\""));
+        assert!(position("\"probability\"") < position("\"conditions\""));
+        // Event: deck, weight, item_effects, outcomes; outcome: weight, text.
+        assert!(position("\"deck\"") < position("\"weight\": 2"));
+        assert!(position("\"weight\": 2") < position("\"item_effects\""));
+        assert!(position("\"weight\": 1") < position("\"text\""));
+        assert!(position("\"zebra\": 1") < position("\"outcomes\""));
     }
 
     #[test]
