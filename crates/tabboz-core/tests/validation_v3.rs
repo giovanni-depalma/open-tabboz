@@ -154,97 +154,87 @@ fn earlier_documents_relabeled_load() {
     }
 }
 
+/// The base document as `version`, without its version 3 content, with
+/// `value` inserted at `pointer` when one is given.
+fn as_version(version: &str, change: Option<(&str, Value)>) -> String {
+    edited(|doc| {
+        doc["schema_version"] = json!(version);
+        for action in doc["actions"].as_array_mut().expect("array") {
+            let action = action.as_object_mut().expect("object");
+            action.remove("item_effects");
+        }
+        for event in doc["events"].as_array_mut().expect("array") {
+            let event = event.as_object_mut().expect("object");
+            event.remove("once");
+            event.remove("cooldown");
+            event.remove("item_effects");
+            event.insert("effects".into(), json!({ "alpha": 1 }));
+        }
+        if let Some((pointer, value)) = change {
+            let (parent, key) = pointer.rsplit_once('/').expect("pointer has a parent");
+            let parent = doc.pointer_mut(parent).and_then(Value::as_object_mut);
+            parent
+                .expect("parent is an object")
+                .insert(key.to_owned(), value);
+        }
+    })
+}
+
 #[test]
 fn earlier_versions_reject_version_3_fields() {
-    let as_version = |version: &str, edit: fn(&mut Value)| {
-        edited(|doc| {
-            doc["schema_version"] = json!(version);
-            // Strip the v3 content of the base so only `edit` adds some.
-            for action in doc["actions"].as_array_mut().expect("array") {
-                action
-                    .as_object_mut()
-                    .expect("object")
-                    .remove("item_effects");
-            }
-            for event in doc["events"].as_array_mut().expect("array") {
-                let event = event.as_object_mut().expect("object");
-                event.remove("once");
-                event.remove("cooldown");
-                event.remove("item_effects");
-                event.insert("effects".into(), json!({ "alpha": 1 }));
-            }
-            edit(doc);
-        })
-    };
-    let requires = |field: &str| format!(r#"{field}: requires schema_version "3""#);
-    check(&[
-        ("v2 base", as_version("2", |_| {}), "loaded successfully"),
-        ("v1 base", as_version("1", |_| {}), "loaded successfully"),
+    let cases = [
+        ("2", "/decks", json!([]), "decks"),
         (
-            "v2 decks",
-            as_version("2", |d| d["decks"] = json!([])),
-            &requires("decks"),
+            "2",
+            "/actions/0/item_effects",
+            json!({ "token": 1 }),
+            "actions[0].item_effects",
+        ),
+        ("2", "/actions/0/outcomes", json!([]), "actions[0].outcomes"),
+        ("2", "/events/1/once", json!(true), "events[1].once"),
+        ("2", "/events/1/cooldown", json!(2), "events[1].cooldown"),
+        (
+            "2",
+            "/events/0/item_effects",
+            json!({ "token": 1 }),
+            "events[0].item_effects",
+        ),
+        ("2", "/events/0/deck", json!("street"), "events[0].deck"),
+        ("2", "/events/0/weight", json!(1), "events[0].weight"),
+        (
+            "2",
+            "/events/0/weight_modifiers",
+            json!([]),
+            "events[0].weight_modifiers",
+        ),
+        ("2", "/events/0/outcomes", json!([]), "events[0].outcomes"),
+        ("1", "/events/1/once", json!(true), "events[1].once"),
+        ("1", "/decks", json!([]), "decks"),
+    ];
+    let mut owned: Vec<(String, String, String)> = vec![
+        (
+            "v2 base".into(),
+            as_version("2", None),
+            "loaded successfully".into(),
         ),
         (
-            "v2 action item_effects",
-            as_version("2", |d| {
-                d["actions"][0]["item_effects"] = json!({ "token": 1 })
-            }),
-            &requires("actions[0].item_effects"),
+            "v1 base".into(),
+            as_version("1", None),
+            "loaded successfully".into(),
         ),
+    ];
+    owned.extend(cases.into_iter().map(|(version, pointer, value, path)| {
         (
-            "v2 action outcomes",
-            as_version("2", |d| d["actions"][0]["outcomes"] = json!([])),
-            &requires("actions[0].outcomes"),
-        ),
-        (
-            "v2 event once",
-            as_version("2", |d| d["events"][1]["once"] = json!(true)),
-            &requires("events[1].once"),
-        ),
-        (
-            "v2 event cooldown",
-            as_version("2", |d| d["events"][1]["cooldown"] = json!(2)),
-            &requires("events[1].cooldown"),
-        ),
-        (
-            "v2 event item_effects",
-            as_version("2", |d| {
-                d["events"][0]["item_effects"] = json!({ "token": 1 })
-            }),
-            &requires("events[0].item_effects"),
-        ),
-        (
-            "v2 event deck",
-            as_version("2", |d| d["events"][0]["deck"] = json!("street")),
-            &requires("events[0].deck"),
-        ),
-        (
-            "v2 event weight",
-            as_version("2", |d| d["events"][0]["weight"] = json!(1)),
-            &requires("events[0].weight"),
-        ),
-        (
-            "v2 event weight_modifiers",
-            as_version("2", |d| d["events"][0]["weight_modifiers"] = json!([])),
-            &requires("events[0].weight_modifiers"),
-        ),
-        (
-            "v2 event outcomes",
-            as_version("2", |d| d["events"][0]["outcomes"] = json!([])),
-            &requires("events[0].outcomes"),
-        ),
-        (
-            "v1 event once",
-            as_version("1", |d| d["events"][1]["once"] = json!(true)),
-            &requires("events[1].once"),
-        ),
-        (
-            "v1 decks",
-            as_version("1", |d| d["decks"] = json!([])),
-            &requires("decks"),
-        ),
-    ]);
+            format!("v{version} {pointer}"),
+            as_version(version, Some((pointer, value))),
+            format!(r#"{path}: requires schema_version "3""#),
+        )
+    }));
+    let cases: Vec<(&str, String, &str)> = owned
+        .iter()
+        .map(|(name, text, expected)| (name.as_str(), text.clone(), expected.as_str()))
+        .collect();
+    check(&cases);
 }
 
 #[test]

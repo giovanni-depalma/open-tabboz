@@ -265,6 +265,10 @@ fn saved_cooldowns_round_trip() {
     assert_eq!(other.state().cooldowns(), &[3, 1]);
 }
 
+/// A restore case: the saved `cooldowns` (absent for `None`), a check of
+/// the error variant, and the expected message.
+type RestoreCase = (Option<Value>, fn(&StateError) -> bool, &'static str);
+
 #[test]
 fn restoring_checks_the_cooldowns() {
     let mut engine = engine(&memory_fixture());
@@ -277,7 +281,7 @@ fn restoring_checks_the_cooldowns() {
         };
         serde_json::from_value::<GameState>(saved).expect("well-formed state")
     };
-    let cases: [(Option<Value>, fn(&StateError) -> bool, &str); 4] = [
+    let cases: [RestoreCase; 4] = [
         (
             None,
             |e| matches!(e, StateError::CooldownsPresence { declared: true }),
