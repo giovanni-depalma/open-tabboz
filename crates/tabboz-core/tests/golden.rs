@@ -376,6 +376,24 @@ fn golden_set_covers_engine_features() {
         "a feed dealt on a step that ends the episode",
         any(&|s| s["terminated"] == true && s["state"]["feed"].is_array()),
     );
+    assert!(
+        missing.is_empty(),
+        "golden set does not cover: {}",
+        missing.join(", ")
+    );
+}
+
+/// The format version 3 part of the coverage check, on consecutive states:
+/// item effects lower an owned count (no earlier version can), and a
+/// cooldown value is set by a fired event and later ticked down.
+#[test]
+fn golden_set_covers_version_3_features() {
+    let mut missing = Vec::new();
+    let mut require = |feature: &str, covered: bool| {
+        if !covered {
+            missing.push(feature.to_owned());
+        }
+    };
     let transitions = state_transitions();
     let lowered = |field: &str, before: &Value, after: &Value| {
         let (Some(before), Some(after)) = (before[field].as_array(), after[field].as_array())
@@ -400,15 +418,15 @@ fn golden_set_covers_engine_features() {
             .any(|(b, a)| b.as_u64() == Some(0) && a.as_u64() > Some(0))
     };
     require(
-        "(format v3) an owned count lowered by item effects",
+        "an owned count lowered by item effects",
         transitions.iter().any(|(b, a)| lowered("items", b, a)),
     );
     require(
-        "(format v3) a cooldown value set by an event that fired",
+        "a cooldown value set by an event that fired",
         transitions.iter().any(|(b, a)| raised_from_zero(b, a)),
     );
     require(
-        "(format v3) a cooldown value ticked down",
+        "a cooldown value ticked down",
         transitions.iter().any(|(b, a)| lowered("cooldowns", b, a)),
     );
     assert!(

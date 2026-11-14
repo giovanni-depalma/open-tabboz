@@ -124,9 +124,10 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   and an event fired while an active status scaled its probability, and
   (format v2) a feed with an empty slot, a free reaction masked out
   because its card is not in the feed, and a feed dealt on a step that
-  ends the episode, and (format v3) an owned count lowered by item effects,
-  a cooldown value set by a fired event, and a cooldown value ticked down
-  (`golden_set_covers_engine_features`);
+  ends the episode (`golden_set_covers_engine_features`), and (format v3)
+  an owned count lowered by item effects, a cooldown value set by a fired
+  event, and a cooldown value ticked down
+  (`golden_set_covers_version_3_features`);
 - replays every trajectory of a version 1 fixture again with the fixture
   relabeled `"2"`, and every trajectory of a version 1 or 2 fixture with
   the fixture relabeled `"3"`, which must not change anything
