@@ -37,3 +37,13 @@ fn bounded() {
 fn deals() {
     prng_vectors::check_deals();
 }
+
+#[test]
+fn mappings() {
+    prng_vectors::check_mappings();
+}
+
+#[test]
+fn picks() {
+    prng_vectors::check_picks();
+}

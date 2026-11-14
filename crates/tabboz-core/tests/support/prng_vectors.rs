@@ -7,7 +7,7 @@
 use std::num::NonZeroU32;
 
 use serde_json::Value;
-use tabboz_core::{Rng, Threshold};
+use tabboz_core::{Rng, Threshold, proportional_choice};
 
 /// The published vectors, embedded at compile time (no I/O at run time).
 const VECTORS: &str = include_str!("../../../../tests/golden/prng_vectors.json");
@@ -169,6 +169,67 @@ pub fn check_deals() {
                 draws_between(&before, &rng, want + 1),
                 Some(want),
                 "deal {i} draws"
+            );
+        }
+    }
+}
+
+/// Asserts `value` is `null` or a non-negative integer, and returns it.
+fn optional_u64(value: &Value) -> Option<u64> {
+    if value.is_null() {
+        None
+    } else {
+        Some(as_u64(value))
+    }
+}
+
+/// Proportional choices for fixed draws: the index chosen for each `draw`
+/// below `bound`, or `null` when every weight is `0`.
+pub fn check_mappings() {
+    let doc = vectors();
+    for case in cases(&doc, "mappings") {
+        let bound = as_u64(&case["bound"]);
+        let weights = deal_weights(case);
+        for (i, pick) in case["picks"].as_array().expect("picks").iter().enumerate() {
+            let draw = as_u64(&pick["draw"]);
+            let expected = optional_u64(&pick["index"]);
+            let chosen = proportional_choice(draw, bound, &weights);
+            assert_eq!(
+                chosen.map(|index| u64::try_from(index).expect("index fits in u64")),
+                expected,
+                "bound {bound} pick {i}: {pick}"
+            );
+        }
+    }
+}
+
+/// Consecutive rolls that also choose an entry from the same draw, with the
+/// threshold as the bound: `null` when the roll fails, the index otherwise.
+pub fn check_picks() {
+    let doc = vectors();
+    for case in cases(&doc, "picks") {
+        let mut rng = rng_for(case);
+        let threshold = threshold_of(case);
+        let weights = deal_weights(case);
+        for (i, expected) in case["results"]
+            .as_array()
+            .expect("results")
+            .iter()
+            .enumerate()
+        {
+            let before = rng.clone();
+            let result = rng
+                .roll_draw(threshold)
+                .map(|draw| {
+                    proportional_choice(u64::from(draw), threshold.get(), &weights)
+                        .unwrap_or_else(|| panic!("{case} roll {i}: positive total weight"))
+                })
+                .map(|index| u64::try_from(index).expect("index fits in u64"));
+            assert_eq!(result, optional_u64(expected), "{case} roll {i}");
+            assert_eq!(
+                draws_between(&before, &rng, 2),
+                Some(1),
+                "{case} roll {i} draws"
             );
         }
     }
