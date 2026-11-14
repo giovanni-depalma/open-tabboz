@@ -183,15 +183,24 @@ fn optional_u64(value: &Value) -> Option<u64> {
     }
 }
 
-/// Proportional choices for fixed draws: the index chosen for each `draw`
-/// below `bound`, or `null` when every weight is `0`.
+/// Proportional choices for fixed draws: the value `r` and the index chosen
+/// for each `draw` below `bound`, both `null` when every weight is `0`.
 pub fn check_mappings() {
     let doc = vectors();
     for case in cases(&doc, "mappings") {
         let bound = as_u64(&case["bound"]);
         let weights = deal_weights(case);
+        let total: u64 = weights.iter().map(|&w| u64::from(w)).sum();
         for (i, pick) in case["picks"].as_array().expect("picks").iter().enumerate() {
             let draw = as_u64(&pick["draw"]);
+            // `r` is published so a reimplementation can check its
+            // arithmetic; recompute it from the specified formula.
+            let r = (total > 0).then(|| draw * total / bound);
+            assert_eq!(
+                r,
+                optional_u64(&pick["r"]),
+                "bound {bound} pick {i} r: {pick}"
+            );
             let expected = optional_u64(&pick["index"]);
             let chosen = proportional_choice(draw, bound, &weights);
             assert_eq!(
