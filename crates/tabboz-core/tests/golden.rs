@@ -376,11 +376,69 @@ fn golden_set_covers_engine_features() {
         "a feed dealt on a step that ends the episode",
         any(&|s| s["terminated"] == true && s["state"]["feed"].is_array()),
     );
+    let transitions = state_transitions();
+    let lowered = |field: &str, before: &Value, after: &Value| {
+        let (Some(before), Some(after)) = (before[field].as_array(), after[field].as_array())
+        else {
+            return false;
+        };
+        before
+            .iter()
+            .zip(after)
+            .any(|(b, a)| a.as_u64() < b.as_u64())
+    };
+    let raised_from_zero = |before: &Value, after: &Value| {
+        let (Some(before), Some(after)) = (
+            before["cooldowns"].as_array(),
+            after["cooldowns"].as_array(),
+        ) else {
+            return false;
+        };
+        before
+            .iter()
+            .zip(after)
+            .any(|(b, a)| b.as_u64() == Some(0) && a.as_u64() > Some(0))
+    };
+    require(
+        "(format v3) an owned count lowered by item effects",
+        transitions.iter().any(|(b, a)| lowered("items", b, a)),
+    );
+    require(
+        "(format v3) a cooldown value set by an event that fired",
+        transitions.iter().any(|(b, a)| raised_from_zero(b, a)),
+    );
+    require(
+        "(format v3) a cooldown value ticked down",
+        transitions.iter().any(|(b, a)| lowered("cooldowns", b, a)),
+    );
     assert!(
         missing.is_empty(),
         "golden set does not cover: {}",
         missing.join(", ")
     );
+}
+
+/// The state before and after every recorded step of every golden file.
+fn state_transitions() -> Vec<(Value, Value)> {
+    GOLDEN
+        .iter()
+        .flat_map(|case| {
+            let doc = golden::parse(case).unwrap_or_else(|err| panic!("{err}"));
+            let states: Vec<Value> = std::iter::once(doc["initial"]["state"].clone())
+                .chain(
+                    doc["expected"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(|step| step["state"].clone()),
+                )
+                .collect();
+            states
+                .windows(2)
+                .map(|pair| (pair[0].clone(), pair[1].clone()))
+                .collect::<Vec<_>>()
+        })
+        .collect()
 }
 
 #[test]
@@ -504,23 +562,39 @@ fn bless() {
 /// unchanged.
 #[test]
 fn golden_trajectories_replay_relabeled_as_version_2() {
-    let version_1: Vec<(&golden::GoldenCase, Value)> = GOLDEN
+    let replayed = replay_relabeled(&["1"], "2");
+    assert!(replayed >= 6, "the version 1 goldens are still replayed");
+}
+
+/// The same holds for a version 1 or 2 document relabeled `"3"`: every
+/// golden trajectory of such a scenario replays unchanged.
+#[test]
+fn golden_trajectories_replay_relabeled_as_version_3() {
+    let replayed = replay_relabeled(&["1", "2"], "3");
+    assert!(
+        replayed >= 9,
+        "the version 1 and 2 goldens are still replayed"
+    );
+}
+
+/// Replays every golden trajectory whose scenario has one of the versions
+/// `from`, with the scenario relabeled `to`, and returns how many were
+/// replayed. Panics with every difference found.
+fn replay_relabeled(from: &[&str], to: &str) -> usize {
+    let cases: Vec<(&golden::GoldenCase, Value)> = GOLDEN
         .iter()
         .map(|case| {
             let scenario: Value =
                 serde_json::from_str(case.scenario).expect("fixture scenario is JSON");
             (case, scenario)
         })
-        .filter(|(_, scenario)| scenario["schema_version"] == "1")
+        .filter(|(_, scenario)| from.iter().any(|v| scenario["schema_version"] == *v))
         .collect();
-    assert!(
-        version_1.len() >= 6,
-        "the version 1 goldens are still replayed"
-    );
-    let failures: Vec<String> = version_1
+    let replayed = cases.len();
+    let failures: Vec<String> = cases
         .into_iter()
         .filter_map(|(case, mut scenario)| {
-            scenario["schema_version"] = json!("2");
+            scenario["schema_version"] = json!(to);
             let relabeled = golden::GoldenCase {
                 scenario: Box::leak(scenario.to_string().into_boxed_str()),
                 ..*case
@@ -532,7 +606,8 @@ fn golden_trajectories_replay_relabeled_as_version_2() {
         .collect();
     assert!(
         failures.is_empty(),
-        "relabeled golden trajectories differ:\n{}",
+        "golden trajectories relabeled as {to:?} differ:\n{}",
         failures.join("\n")
     );
+    replayed
 }

@@ -1,0 +1,911 @@
+{
+  "format": 1,
+  "scenario_path": "scenarios/golden_memory.json",
+  "seed": "11",
+  "actions": [1,0,1,2,3,3,3,4,4,1,0,0,0,0],
+  "initial": {
+    "action_mask": [
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    "state": {
+      "cooldowns": [
+        0,
+        0,
+        0
+      ],
+      "items": [
+        0,
+        0
+      ],
+      "rng": {
+        "inc": "000000000000006d",
+        "state": "666a753be6139d85"
+      },
+      "stats": [
+        10,
+        0
+      ],
+      "status": "running",
+      "step": 0
+    }
+  },
+  "expected": [
+    {
+      "acquired": 0,
+      "action_mask": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 5,
+          "before": 10,
+          "delta": -5,
+          "source": {
+            "item": 0,
+            "kind": "price"
+          },
+          "stat": 0
+        },
+        {
+          "after": 1,
+          "before": 0,
+          "delta": 1,
+          "source": {
+            "item": 0,
+            "kind": "passive"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "tow",
+          "index": 0,
+          "text": "The scooter is towed away."
+        }
+      ],
+      "observation": [
+        5,
+        1,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "cooldowns": [
+          2,
+          0,
+          0
+        ],
+        "items": [
+          0,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "88ad7696056fbb14"
+        },
+        "stats": [
+          5,
+          1
+        ],
+        "status": "running",
+        "step": 1
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 6,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 0,
+          "before": 1,
+          "delta": -1,
+          "source": {
+            "event": 2,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "drizzle",
+          "index": 2,
+          "text": null
+        }
+      ],
+      "observation": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": -0.4,
+      "state": {
+        "cooldowns": [
+          1,
+          0,
+          1
+        ],
+        "items": [
+          0,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "0680b9e7e0e15cef"
+        },
+        "stats": [
+          6,
+          0
+        ],
+        "status": "running",
+        "step": 2
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": 0,
+      "action_mask": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 1,
+          "before": 6,
+          "delta": -5,
+          "source": {
+            "item": 0,
+            "kind": "price"
+          },
+          "stat": 0
+        },
+        {
+          "after": 1,
+          "before": 0,
+          "delta": 1,
+          "source": {
+            "item": 0,
+            "kind": "passive"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "cooldowns": [
+          0,
+          0,
+          0
+        ],
+        "items": [
+          1,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "42aa81e810927b86"
+        },
+        "stats": [
+          1,
+          1
+        ],
+        "status": "running",
+        "step": 3
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 5,
+          "before": 1,
+          "delta": 4,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 0,
+          "before": 1,
+          "delta": -1,
+          "source": {
+            "event": 2,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "drizzle",
+          "index": 2,
+          "text": null
+        }
+      ],
+      "observation": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": -0.09999999999999998,
+      "state": {
+        "cooldowns": [
+          0,
+          0,
+          1
+        ],
+        "items": [
+          0,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "0b8f4da78baf5a09"
+        },
+        "stats": [
+          5,
+          0
+        ],
+        "status": "running",
+        "step": 4
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "changes": [],
+      "events": [],
+      "observation": [
+        5,
+        0,
+        0,
+        1
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "cooldowns": [
+          0,
+          0,
+          0
+        ],
+        "items": [
+          0,
+          1
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "3508980ae003c568"
+        },
+        "stats": [
+          5,
+          0
+        ],
+        "status": "running",
+        "step": 5
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 15,
+          "before": 5,
+          "delta": 10,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 0
+        },
+        {
+          "after": -1,
+          "before": 0,
+          "delta": -1,
+          "source": {
+            "event": 2,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "jackpot",
+          "index": 1,
+          "text": null
+        },
+        {
+          "id": "drizzle",
+          "index": 2,
+          "text": null
+        }
+      ],
+      "observation": [
+        15,
+        -1,
+        0,
+        2
+      ],
+      "outcome": "none",
+      "reward": 0.5,
+      "state": {
+        "cooldowns": [
+          0,
+          1,
+          1
+        ],
+        "items": [
+          0,
+          2
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "c13ec0c518505f53"
+        },
+        "stats": [
+          15,
+          -1
+        ],
+        "status": "running",
+        "step": 6
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "changes": [],
+      "events": [],
+      "observation": [
+        15,
+        -1,
+        0,
+        2
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "cooldowns": [
+          0,
+          1,
+          0
+        ],
+        "items": [
+          0,
+          2
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "32afb5ad56a3653a"
+        },
+        "stats": [
+          15,
+          -1
+        ],
+        "status": "running",
+        "step": 7
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 0,
+          "before": -1,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": -1,
+          "before": 0,
+          "delta": -1,
+          "source": {
+            "event": 2,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "drizzle",
+          "index": 2,
+          "text": null
+        }
+      ],
+      "observation": [
+        15,
+        -1,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "cooldowns": [
+          0,
+          1,
+          1
+        ],
+        "items": [
+          0,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "26d656bc2d67234d"
+        },
+        "stats": [
+          15,
+          -1
+        ],
+        "status": "running",
+        "step": 8
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 0,
+          "before": -1,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        15,
+        0,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.5,
+      "state": {
+        "cooldowns": [
+          0,
+          1,
+          0
+        ],
+        "items": [
+          0,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "379e4738bb2e037c"
+        },
+        "stats": [
+          15,
+          0
+        ],
+        "status": "running",
+        "step": 9
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": 0,
+      "action_mask": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 10,
+          "before": 15,
+          "delta": -5,
+          "source": {
+            "item": 0,
+            "kind": "price"
+          },
+          "stat": 0
+        },
+        {
+          "after": 1,
+          "before": 0,
+          "delta": 1,
+          "source": {
+            "item": 0,
+            "kind": "passive"
+          },
+          "stat": 1
+        },
+        {
+          "after": 0,
+          "before": 1,
+          "delta": -1,
+          "source": {
+            "event": 2,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "drizzle",
+          "index": 2,
+          "text": null
+        }
+      ],
+      "observation": [
+        10,
+        0,
+        1,
+        0
+      ],
+      "outcome": "none",
+      "reward": -0.5,
+      "state": {
+        "cooldowns": [
+          0,
+          1,
+          1
+        ],
+        "items": [
+          1,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "75ebfee85254e877"
+        },
+        "stats": [
+          10,
+          0
+        ],
+        "status": "running",
+        "step": 10
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 11,
+          "before": 10,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 1,
+          "before": 0,
+          "delta": 1,
+          "source": {
+            "item": 0,
+            "kind": "passive"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [],
+      "observation": [
+        11,
+        1,
+        1,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.6,
+      "state": {
+        "cooldowns": [
+          0,
+          1,
+          0
+        ],
+        "items": [
+          1,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "c10855586c9c44ae"
+        },
+        "stats": [
+          11,
+          1
+        ],
+        "status": "running",
+        "step": 11
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 12,
+          "before": 11,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 2,
+          "before": 1,
+          "delta": 1,
+          "source": {
+            "item": 0,
+            "kind": "passive"
+          },
+          "stat": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "tow",
+          "index": 0,
+          "text": "The scooter is towed away."
+        }
+      ],
+      "observation": [
+        12,
+        2,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.6,
+      "state": {
+        "cooldowns": [
+          2,
+          1,
+          0
+        ],
+        "items": [
+          0,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "b746e4930b431d51"
+        },
+        "stats": [
+          12,
+          2
+        ],
+        "status": "running",
+        "step": 12
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "changes": [
+        {
+          "after": 13,
+          "before": 12,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        }
+      ],
+      "events": [],
+      "observation": [
+        13,
+        2,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.1,
+      "state": {
+        "cooldowns": [
+          1,
+          1,
+          0
+        ],
+        "items": [
+          0,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "38487d805858e950"
+        },
+        "stats": [
+          13,
+          2
+        ],
+        "status": "running",
+        "step": 13
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "changes": [
+        {
+          "after": 14,
+          "before": 13,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        }
+      ],
+      "events": [],
+      "observation": [
+        14,
+        2,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.1,
+      "state": {
+        "cooldowns": [
+          0,
+          1,
+          0
+        ],
+        "items": [
+          0,
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "f9934a2e0feffc5b"
+        },
+        "stats": [
+          14,
+          2
+        ],
+        "status": "truncated",
+        "step": 14
+      },
+      "terminated": false,
+      "truncated": true
+    }
+  ]
+}

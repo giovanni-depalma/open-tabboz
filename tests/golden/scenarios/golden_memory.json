@@ -1,0 +1,69 @@
+{
+  "schema_version": "3",
+  "id": "golden_memory",
+  "name": "Golden fixture: item effects and event memory",
+  "description": "Test fixture for the golden trajectories: actions and events change owned counts, and events fire once or wait for a cooldown.",
+  "locale": "en",
+  "max_steps": 14,
+  "stats": [
+    { "id": "cash", "label": "Cash", "min": 0, "max": 50, "initial": 10 },
+    { "id": "mood", "label": "Mood", "min": -5, "max": 5, "initial": 0 }
+  ],
+  "items": [
+    {
+      "id": "scooter",
+      "label": "Scooter",
+      "price": { "cash": 5 },
+      "passive_effects": { "mood": 1 }
+    },
+    { "id": "coupon", "label": "Coupon", "max_owned": 2 }
+  ],
+  "actions": [
+    { "id": "rest", "label": "Rest", "effects": { "cash": 1 } },
+    { "id": "buy_scooter", "label": "Buy a scooter", "acquires": "scooter" },
+    {
+      "id": "sell_scooter",
+      "label": "Sell the scooter",
+      "requires": [ { "item": "scooter", "op": ">=", "value": 1 } ],
+      "effects": { "cash": 4 },
+      "item_effects": { "scooter": -1 }
+    },
+    { "id": "collect_coupon", "label": "Collect a coupon", "item_effects": { "coupon": 1 } },
+    {
+      "id": "spend_coupons",
+      "label": "Spend the coupons",
+      "effects": { "mood": 1 },
+      "item_effects": { "coupon": -3 }
+    }
+  ],
+  "events": [
+    {
+      "id": "tow",
+      "label": "Tow truck",
+      "text": "The scooter is towed away.",
+      "probability": 0.5,
+      "cooldown": 2,
+      "conditions": [ { "item": "scooter", "op": ">=", "value": 1 } ],
+      "item_effects": { "scooter": -1 }
+    },
+    {
+      "id": "jackpot",
+      "label": "Jackpot",
+      "probability": 0.3,
+      "once": true,
+      "effects": { "cash": 10 },
+      "item_effects": { "coupon": 1 }
+    },
+    {
+      "id": "drizzle",
+      "label": "Drizzle",
+      "probability": 0.6,
+      "cooldown": 1,
+      "effects": { "mood": -1 }
+    }
+  ],
+  "termination": {
+    "failure": [ { "stat": "mood", "op": "<=", "value": -5 } ]
+  },
+  "reward": { "stat_weights": { "cash": 0.1, "mood": 0.5 } }
+}
