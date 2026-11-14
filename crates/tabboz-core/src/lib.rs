@@ -19,7 +19,7 @@ pub use engine::{
 pub use error::{
     InvalidActionError, JsonPath, PathSegment, ScenarioError, ScenarioErrorKind, StateError,
 };
-pub use rng::{DEFAULT_STREAM, Rng, RngStateError, Threshold};
+pub use rng::{DEFAULT_STREAM, Rng, RngStateError, Threshold, proportional_choice};
 pub use scenario::{
     Action, ActionId, ActionScaling, AppliesTo, Blocker, Card, CardId, Condition, Effects, EventId,
     EventScaling, Feed, Item, ItemEffects, ItemId, ItemIndex, Op, RandomEvent, Reward, Scenario,

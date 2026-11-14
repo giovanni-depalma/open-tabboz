@@ -132,12 +132,63 @@ impl Rng {
     /// Consumes exactly one draw and returns whether it lies below
     /// `threshold`, i.e. whether an event with that probability fires.
     pub fn roll(&mut self, threshold: Threshold) -> bool {
-        u64::from(self.next_u32()) < threshold.get()
+        self.roll_draw(threshold).is_some()
+    }
+
+    /// Consumes exactly one draw and returns it when it lies below
+    /// `threshold` (the roll succeeds), or `None` when the roll fails.
+    ///
+    /// A returned draw is uniform in `0..threshold`, so it can choose an
+    /// entry with [`proportional_choice`] using the threshold as the bound.
+    pub fn roll_draw(&mut self, threshold: Threshold) -> Option<u32> {
+        let draw = self.next_u32();
+        (u64::from(draw) < threshold.get()).then_some(draw)
     }
 
     fn advance(&mut self) {
         self.state = self.state.wrapping_mul(MULTIPLIER).wrapping_add(self.inc);
     }
+}
+
+/// Chooses an entry by weight from a draw, as *Proportional choice* in
+/// `docs/scenario-format.md` specifies. Takes no draw of its own.
+///
+/// `d` is a draw uniform in `0..bound` and `weights[i]` the weight of entry
+/// `i`. With `total` the sum of the weights, it computes
+/// `r = floor(d * total / bound)` (one `u64` multiplication and one
+/// truncating division) and returns the index of the first entry, in list
+/// order, at which the running sum of the weights exceeds `r`. An entry of
+/// weight `0` is never chosen.
+///
+/// Callers guarantee `1 <= bound <= 2^32`, `d < bound`, and
+/// `total < 2^32` (the format limits the number of outcomes and deck
+/// members), so the product fits in a `u64` and `r < total`.
+///
+/// Returns `None` when `total` is `0`. Out-of-contract input never panics:
+/// it returns `None` when `bound` is `0` or the product overflows, and the
+/// last entry of positive weight when `d >= bound`.
+#[must_use]
+pub fn proportional_choice(d: u64, bound: u64, weights: &[u16]) -> Option<usize> {
+    let total: u64 = weights.iter().map(|&w| u64::from(w)).sum();
+    if total == 0 {
+        return None;
+    }
+    let r = d.checked_mul(total)?.checked_div(bound)?;
+    let mut running = 0_u64;
+    let mut last_positive = None;
+    for (index, &weight) in weights.iter().enumerate() {
+        if weight == 0 {
+            continue;
+        }
+        // The running sum stays at most `total`, which fits in a `u64`.
+        running += u64::from(weight);
+        if running > r {
+            return Some(index);
+        }
+        last_positive = Some(index);
+    }
+    // Reached only when `d >= bound`, outside the contract.
+    last_positive
 }
 
 /// PCG XSH-RR output function applied to a pre-advance state.
@@ -273,7 +324,7 @@ impl std::error::Error for RngStateError {}
 
 #[cfg(test)]
 mod tests {
-    use super::{Rng, RngStateError, Threshold};
+    use super::{Rng, RngStateError, Threshold, proportional_choice};
     use std::num::NonZeroU32;
 
     /// First outputs of the PCG reference demo (`pcg32-demo`, round 1) for
@@ -404,5 +455,34 @@ mod tests {
             assert!(err.to_string().starts_with(message), "{json}: {err}");
         }
         assert_eq!(RngStateError::EvenIncrement.to_string(), "inc: must be odd");
+    }
+
+    #[test]
+    fn roll_draw_returns_the_draw_of_a_successful_roll() {
+        let mut rolled = Rng::new(5);
+        let mut plain = Rng::new(5);
+        let half = Threshold::from_probability(0.5).expect("valid probability");
+        for _ in 0..200 {
+            let draw = plain.next_u32();
+            let expected = (u64::from(draw) < half.get()).then_some(draw);
+            assert_eq!(rolled.roll_draw(half), expected);
+        }
+        assert_eq!(rolled, plain);
+        assert_eq!(Rng::new(5).roll_draw(Threshold::NEVER), None);
+        assert!(Rng::new(5).roll_draw(Threshold::ALWAYS).is_some());
+    }
+
+    #[test]
+    fn proportional_choice_skips_zero_weights_and_handles_bad_input() {
+        let weights = [0, 2, 0, 1, 0];
+        assert_eq!(proportional_choice(0, 3, &weights), Some(1));
+        assert_eq!(proportional_choice(1, 3, &weights), Some(1));
+        assert_eq!(proportional_choice(2, 3, &weights), Some(3));
+        assert_eq!(proportional_choice(0, 1, &[0, 0]), None);
+        assert_eq!(proportional_choice(0, 1, &[]), None);
+        // Out of contract: no panic.
+        assert_eq!(proportional_choice(0, 0, &weights), None);
+        assert_eq!(proportional_choice(9, 3, &weights), Some(3));
+        assert_eq!(proportional_choice(u64::MAX, u64::MAX, &weights), None);
     }
 }

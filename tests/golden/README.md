@@ -69,9 +69,7 @@ Checked by:
 - `tests/test_prng_vectors.py`, an independent pure-Python reference that
   also regenerates the file (`python tests/test_prng_vectors.py --write`).
 
-`mappings` and `picks` are checked by the Python reference only until the
-core implements outcomes (#116); its tests then replay them on both Rust
-targets.
+All the sets, `mappings` and `picks` included, are checked by all three.
 
 The reference demo output for seed `42`, stream `54` is also asserted
 directly in the Rust and Python tests, so the vectors are anchored to the
