@@ -991,6 +991,7 @@ impl RandomEvent {
     pub fn item_effects(&self) -> &[(ItemIndex, i64)] {
         &self.item_effects
     }
+
     /// Returns the event id.
     #[must_use]
     pub fn id(&self) -> &EventId {

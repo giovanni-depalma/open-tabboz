@@ -309,16 +309,20 @@ impl SimulationEngine {
     /// Takes action `index` (*Step order* in `docs/scenario-format.md`):
     /// checks it and records the active set of statuses, pays the price and
     /// acquires the item if it has `acquires`, then applies the action's
-    /// `effects` and its status changes, `per_step_effects`, the
+    /// `effects`, its `item_effects` (owned counts clamped to
+    /// `0..=max_owned`), and its status changes, `per_step_effects`, the
     /// `passive_effects` of every owned item in declaration order (each
     /// multiplied by its owned count), and the `per_step_effects` of every
     /// status of the active set in declaration order, clamping after each
     /// source. It then rolls every random event in declaration order,
-    /// drawing exactly once from the PRNG per event, and applies the effects
-    /// and status changes of each event whose roll succeeds and whose
-    /// `conditions` hold on the state at that moment (clamped, like any
-    /// source). It ticks the timed statuses, except those whose last change
-    /// in the step was an apply. Finally it advances the step counter,
+    /// drawing exactly once from the PRNG per event, and applies the effects,
+    /// item effects, and status changes of each event whose roll succeeds,
+    /// whose `conditions` hold on the state at that moment, and whose
+    /// cooldown value, if it has memory, is `0` (clamped, like any source);
+    /// a fired event with memory then sets its cooldown value. It ticks the
+    /// timed statuses, except those whose last change in the step was an
+    /// apply, and the cooldown values of `cooldown` events that were `> 0`
+    /// before the events. Finally it advances the step counter,
     /// deals a new feed if the scenario declares one, computes the reward
     /// from the change of each weighted stat since the start of the step,
     /// and ends the episode, checking in this order: any `failure`

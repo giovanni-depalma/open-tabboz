@@ -137,10 +137,11 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
 `memory_item_effects.json` replays the version 3 fixture
 `golden_memory.json`. Its states have a `cooldowns` field (one value per
 event with `once` or `cooldown`). The tow truck takes the scooter right
-after the scooter's passive (step 1), can't fire again during its cooldown
-(steps 2 and 3, while a new scooter is owned), and fires again later; an
-action sells an item with `item_effects`; a `once` event fires a single
-time, and item effects are clamped at `max_owned` and at `0`.
+after the scooter's passive (step 1) and again later (step 12); an action
+sells an item with `item_effects`. Event memory blocks successful rolls:
+`drizzle` (`cooldown: 1`) in steps 3 and 5, and the `once` event
+`jackpot` after it fired in step 6. Item effects are clamped at
+`max_owned` and at `0`.
 
 `statuses_mixed.json` replays the version 2 fixture `golden_statuses.json`.
 Its scenario declares statuses, so its states have a `statuses` field and

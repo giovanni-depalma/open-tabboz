@@ -186,9 +186,10 @@ impl StepResult {
     }
 
     /// Returns the positions in [`Scenario::events`](crate::Scenario::events)
-    /// of the events whose `conditions` held when they were rolled (*Step
-    /// order* step 7), in declaration order, whether or not the roll
-    /// succeeded. Every fired event is eligible.
+    /// of the events whose `conditions` held when they were rolled and, for
+    /// an event with memory (format version 3), whose cooldown value was
+    /// `0` (*Step order* step 7), in declaration order, whether or not the
+    /// roll succeeded. Every fired event is eligible.
     ///
     /// This is a diagnostic for balance tooling (an event's trigger rate
     /// over the steps where it could fire). It is not part of the
