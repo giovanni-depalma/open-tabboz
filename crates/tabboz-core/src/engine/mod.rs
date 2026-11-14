@@ -591,7 +591,7 @@ fn roll_events(
     let mut fired = Vec::new();
     let mut eligible_events = Vec::new();
     // The position in `cooldowns` of the next event with memory.
-    let mut slot = 0;
+    let mut next_memory = 0;
     for (index, event) in scenario.events().iter().enumerate() {
         // One draw per event, whatever the scaled threshold.
         let active = status_changes.active();
@@ -606,8 +606,8 @@ fn roll_events(
             feed: &[],
         };
         let memory = event.memory().map(|max| {
-            slot += 1;
-            (slot - 1, max)
+            next_memory += 1;
+            (next_memory - 1, max)
         });
         let available = memory.is_none_or(|(position, _)| cooldowns[position] == 0);
         let eligible = available && eval::all_hold(event.conditions(), current);
