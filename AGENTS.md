@@ -183,7 +183,7 @@ check-jsonschema --check-metaschema schemas/scenario.schema.json
 scripts/check_schema_coverage.sh   # every schema field documented and in a full.json example (v1, v2/, v3/)
 (shopt -s nullglob; cargo run -p tabboz-cli -- validate \
   schemas/examples/*.json schemas/examples/v2/*.json tests/golden/scenarios/*.json \
-  scenarios/*.json)   # schema + core loader + id = file stem; v3/ joins when the core loads "3" (#115-#117)
+  scenarios/*.json)   # schema + core loader + id = file stem; v3/ joins when the core loads outcomes and decks (#116, #117)
 (shopt -s nullglob; files=(scenarios/*.json); if ((${#files[@]})); then \
   cargo run -p tabboz-cli -- fmt --check "${files[@]}"; fi)   # canonical layout
 

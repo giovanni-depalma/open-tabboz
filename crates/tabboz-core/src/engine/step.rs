@@ -5,7 +5,7 @@ use serde::{Serialize, Serializer};
 
 use crate::rng::Threshold;
 use crate::scenario::{
-    Action, Effects, EventId, ItemIndex, MAX_INT, ScenarioStatus, Stat, StatIndex, StatMap,
+    Action, Effects, EventId, Item, ItemIndex, MAX_INT, ScenarioStatus, Stat, StatIndex, StatMap,
     StatusId, StatusIndex,
 };
 
@@ -461,6 +461,22 @@ pub(crate) fn apply(
             before,
             after,
         });
+    }
+}
+
+/// Applies the `item_effects` of one source to the owned counts (*Item
+/// effects* in the format spec): each delta is added exactly and the count
+/// clamped to `0..=max_owned`. Item effects are never scaled.
+pub(crate) fn apply_item_effects(items: &[Item], owned: &mut [u64], effects: &[(ItemIndex, i64)]) {
+    for &(item, delta) in effects {
+        let index = item.get();
+        let max = items[index].max_owned();
+        // Exact in `i128`: counts are at most `max_owned <= 2^53-1` and
+        // deltas within `±(2^53-1)`.
+        let count = (i128::from(owned[index]) + i128::from(delta)).clamp(0, i128::from(max));
+        // The clamp keeps the count within `0..=max_owned`, so the
+        // conversion cannot fail; the fallback keeps it panic-free.
+        owned[index] = u64::try_from(count).unwrap_or(max);
     }
 }
 

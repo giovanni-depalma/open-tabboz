@@ -99,9 +99,12 @@ The project intends to maintain only version 3 in the long run (ADR-0004,
 *Converging on version 3*). Dropping versions 1 and 2 is a separate change;
 until then this document describes all three.
 
-Version 3 is specified here before `tabboz-core` implements it (issues
-#115 to #117). Until those land, the core rejects `"3"` as an unsupported
-version, although the schema accepts it.
+`tabboz-core` implements version 3 in parts (issues #115 to #117). It
+loads `"3"` with item effects and event memory; until outcomes (#116) and
+decks (#117) land, it rejects `outcomes`, `decks`, and the event fields
+`deck`, `weight`, and `weight_modifiers` with
+`<path>: not supported yet by this engine`, although the schema accepts
+them.
 
 General rules:
 

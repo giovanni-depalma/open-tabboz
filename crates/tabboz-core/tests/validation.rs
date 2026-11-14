@@ -499,8 +499,8 @@ fn unknown_fields_are_rejected() {
         ),
         (
             "event",
-            set("/events/0/weight", json!(1)),
-            "events[0].weight: unknown field (expected one of: id, label, text, probability, conditions, effects)",
+            set("/events/0/chance", json!(1)),
+            "events[0].chance: unknown field (expected one of: id, label, text, probability, conditions, effects)",
         ),
         (
             "condition",
@@ -722,9 +722,9 @@ fn collection_sizes_and_conditions() {
 fn schema_version_is_checked_first() {
     check(&[
         (
-            "version 3",
-            set("/schema_version", json!("3")),
-            r#"schema_version: unsupported version "3" (supported: "1", "2")"#,
+            "version 4",
+            set("/schema_version", json!("4")),
+            r#"schema_version: unsupported version "4" (supported: "1", "2", "3")"#,
         ),
         (
             "version as integer",
@@ -734,17 +734,17 @@ fn schema_version_is_checked_first() {
         (
             "version 1.0",
             set("/schema_version", json!("1.0")),
-            r#"schema_version: unsupported version "1.0" (supported: "1", "2")"#,
+            r#"schema_version: unsupported version "1.0" (supported: "1", "2", "3")"#,
         ),
         (
             "unknown field in a newer version",
             {
                 let mut doc = base();
-                doc["schema_version"] = json!("3");
+                doc["schema_version"] = json!("4");
                 doc["new_field"] = json!(true);
                 doc.to_string()
             },
-            r#"schema_version: unsupported version "3" (supported: "1", "2")"#,
+            r#"schema_version: unsupported version "4" (supported: "1", "2", "3")"#,
         ),
     ]);
 }
@@ -861,9 +861,9 @@ fn schema_parity_invalid_variants() {
             "events[0].effects: must contain at least one entry",
         ),
         (
-            "schema_version \"3\"",
-            set("/schema_version", json!("3")),
-            r#"schema_version: unsupported version "3" (supported: "1", "2")"#,
+            "schema_version \"4\"",
+            set("/schema_version", json!("4")),
+            r#"schema_version: unsupported version "4" (supported: "1", "2", "3")"#,
         ),
         (
             "1e999",
@@ -1075,8 +1075,8 @@ fn spec_example_messages() {
     check(&[
         (
             "version",
-            set("/schema_version", json!("3")),
-            r#"schema_version: unsupported version "3" (supported: "1", "2")"#,
+            set("/schema_version", json!("4")),
+            r#"schema_version: unsupported version "4" (supported: "1", "2", "3")"#,
         ),
         (
             "bounds",

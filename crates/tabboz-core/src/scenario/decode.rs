@@ -2,9 +2,11 @@
 //!
 //! It enforces every constraint of `schemas/scenario.schema.json`, unique
 //! ids (spec rule 2), stat bounds (spec rule 4), the version of each field
-//! (spec rule 11), event outcomes (spec rule 12), distinct tag and status
-//! lists (spec rule 13), statuses never both applied and cleared by one
-//! source (spec rule 14), and the feed bounds (spec rule 15), and resolves
+//! (spec rules 11 and 18), event content (spec rules 12 and 21), distinct
+//! tag and status lists (spec rule 13), statuses never both applied and
+//! cleared by one source (spec rule 14), the feed bounds (spec rule 15),
+//! the event source and memory (spec rules 19 and 20), and non-zero item
+//! deltas (spec rule 22), and resolves
 //! stat, item, tag, status, event, and card references (spec rule 3),
 //! reporting the first violation with its JSON path. The known fields of
 //! an object are checked in a fixed order, so the reported error does not
@@ -27,9 +29,9 @@ use std::collections::BTreeMap;
 use super::json::{Json, MAX_INT};
 use super::model::{
     Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, EventId, EventScaling,
-    Feed, Item, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward, Scenario, ScenarioId,
-    ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex, Subject, TagId,
-    Termination, WeightModifier, item_index, stat_index, status_index,
+    Feed, Item, ItemEffects, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward, Scenario,
+    ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex, Subject,
+    TagId, Termination, WeightModifier, item_index, stat_index, status_index,
 };
 use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
 use crate::rng::Threshold;
@@ -43,6 +45,7 @@ const MAX_ID_LEN: usize = 64;
 enum Version {
     V1,
     V2,
+    V3,
 }
 
 impl Version {
@@ -50,18 +53,23 @@ impl Version {
         match text {
             "1" => Some(Self::V1),
             "2" => Some(Self::V2),
+            "3" => Some(Self::V3),
             _ => None,
         }
     }
 }
 
-/// The fields of one kind of object: those every version accepts, those
-/// version 2 accepts, and every field the format defines only from version
-/// 2, in the order spec rule 11 checks them.
+/// The fields of one kind of object: those each version accepts, the
+/// fields the format defines only from version 2 and only from version 3
+/// (in the order spec rules 11 and 18 check them), and the version 3
+/// fields this engine does not implement yet (outcomes and decks).
 struct Fields {
     v1: &'static [&'static str],
     v2: &'static [&'static str],
+    v3: &'static [&'static str],
     v2_only: &'static [&'static str],
+    v3_only: &'static [&'static str],
+    unsupported: &'static [&'static str],
 }
 
 const ROOT_FIELDS: Fields = Fields {
@@ -99,7 +107,29 @@ const ROOT_FIELDS: Fields = Fields {
         "termination",
         "reward",
     ],
+    v3: &[
+        "schema_version",
+        "id",
+        "name",
+        "description",
+        "locale",
+        "max_steps",
+        "stats",
+        "per_step_effects",
+        "tags",
+        "statuses",
+        "feed",
+        "cards",
+        "actions",
+        "items",
+        "decks",
+        "events",
+        "termination",
+        "reward",
+    ],
     v2_only: &["tags", "statuses", "feed", "cards"],
+    v3_only: &["decks"],
+    unsupported: &["decks"],
 };
 const STAT_FIELDS: &[&str] = &["id", "label", "min", "max", "initial", "observable"];
 const ACTION_FIELDS: Fields = Fields {
@@ -123,7 +153,23 @@ const ACTION_FIELDS: Fields = Fields {
         "apply_statuses",
         "clear_statuses",
     ],
+    v3: &[
+        "id",
+        "label",
+        "description",
+        "requires",
+        "acquires",
+        "effects",
+        "item_effects",
+        "tags",
+        "card",
+        "apply_statuses",
+        "clear_statuses",
+        "outcomes",
+    ],
     v2_only: &["tags", "card", "apply_statuses", "clear_statuses"],
+    v3_only: &["item_effects", "outcomes"],
+    unsupported: &["outcomes"],
 };
 const ITEM_FIELDS: &[&str] = &[
     "id",
@@ -153,7 +199,34 @@ const EVENT_FIELDS: Fields = Fields {
         "apply_statuses",
         "clear_statuses",
     ],
+    v3: &[
+        "id",
+        "label",
+        "text",
+        "probability",
+        "deck",
+        "weight",
+        "conditions",
+        "weight_modifiers",
+        "once",
+        "cooldown",
+        "effects",
+        "item_effects",
+        "apply_statuses",
+        "clear_statuses",
+        "outcomes",
+    ],
     v2_only: &["apply_statuses", "clear_statuses"],
+    v3_only: &[
+        "deck",
+        "weight",
+        "weight_modifiers",
+        "once",
+        "cooldown",
+        "item_effects",
+        "outcomes",
+    ],
+    unsupported: &["deck", "weight", "weight_modifiers", "outcomes"],
 };
 const STATUS_FIELDS: &[&str] = &[
     "id",
@@ -687,6 +760,9 @@ fn decode_action(
     let effects = obj
         .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
         .unwrap_or_default();
+    let item_effects = obj
+        .optional_with("item_effects", |v, p| item_effects(v, p, lookup))?
+        .unwrap_or_default();
     let tags = obj
         .optional_with("tags", |v, p| tag_list(v, p, lookup))?
         .unwrap_or_default();
@@ -706,6 +782,7 @@ fn decode_action(
         requires,
         acquires,
         effects,
+        item_effects,
         tags,
         card,
         apply_statuses,
@@ -727,10 +804,24 @@ fn decode_event(
     let id = obj.required_with("id", id_value)?;
     let label = obj.required_with("label", text_value)?;
     let text = obj.optional_with("text", text_value)?;
+    // Spec rule 19: decks are rejected as unsupported above, so a version 3
+    // event needs its `probability` too, reported at the event.
+    if version == Version::V3 && obj.optional("probability").is_none() {
+        return Err(fail(path, Kind::EventSource));
+    }
     let (probability, threshold) = obj.required_with("probability", probability)?;
     let conditions = obj
         .optional_with("conditions", |v, p| conditions(v, p, lookup))?
         .unwrap_or_default();
+    let once = obj.optional_with("once", boolean)?.unwrap_or(false);
+    // Spec rule 20: the exclusion is on the presence of both keys.
+    if obj.optional("once").is_some() && obj.optional("cooldown").is_some() {
+        return Err(fail(
+            &path.key("cooldown"),
+            Kind::NotAllowedWith { other: "once" },
+        ));
+    }
+    let cooldown = obj.optional_with("cooldown", positive_int)?;
     let effects = match version {
         // Version 1 keeps its rule: `effects` is required and non-empty.
         Version::V1 => obj.required_with("effects", |v, p| {
@@ -739,15 +830,27 @@ fn decode_event(
             }
             stat_map(v, p, lookup, int)
         })?,
-        Version::V2 => obj
+        Version::V2 | Version::V3 => obj
             .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
             .unwrap_or_default(),
     };
+    let item_effects = obj
+        .optional_with("item_effects", |v, p| item_effects(v, p, lookup))?
+        .unwrap_or_default();
     let (apply_statuses, clear_statuses) = status_changes(&obj, lookup)?;
-    // Spec rule 12. Under version 1 the status lists are always empty and
-    // `effects` is non-empty, so this never fires there.
-    if effects.is_empty() && apply_statuses.is_empty() && clear_statuses.is_empty() {
-        return Err(fail(path, Kind::NoEventOutcome));
+    // Spec rules 12 (version 2) and 21 (version 3). Under version 1 the
+    // status lists are always empty and `effects` is non-empty, so this
+    // never fires there; under versions 1 and 2 `item_effects` is empty.
+    if effects.is_empty()
+        && item_effects.is_empty()
+        && apply_statuses.is_empty()
+        && clear_statuses.is_empty()
+    {
+        let kind = match version {
+            Version::V3 => Kind::NoEventContent,
+            Version::V1 | Version::V2 => Kind::NoEventOutcome,
+        };
+        return Err(fail(path, kind));
     }
     register(&mut lookup.events, id.clone(), index, path, "events", |i| i)?;
     Ok(RandomEvent {
@@ -757,10 +860,41 @@ fn decode_event(
         probability,
         threshold,
         conditions,
+        once,
+        cooldown,
         effects,
+        item_effects,
         apply_statuses,
         clear_statuses,
     })
+}
+
+/// Decodes an `item_effects` object (spec rules 3 and 22): every key is a
+/// declared item and every delta a non-zero *int*, checked one entry at a
+/// time in file order, then sorted into item declaration order.
+fn item_effects(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<ItemEffects> {
+    let Json::Object(members) = value else {
+        return Err(wrong_type(value, path, "an object"));
+    };
+    let mut entries = Vec::with_capacity(members.len());
+    for (key, member) in members {
+        let member_path = path.key(key);
+        check_id(key, &member_path)?;
+        let delta = int(member, &member_path)?;
+        let item = lookup
+            .items
+            .get(key)
+            .copied()
+            .ok_or_else(|| fail(&member_path, Kind::UnknownItem { id: key.clone() }))?;
+        if delta == 0 {
+            return Err(fail(&member_path, Kind::ZeroItemDelta));
+        }
+        entries.push((item, delta));
+    }
+    // Keys are unique (the reader rejects duplicates) and item ids are
+    // unique, so each item appears at most once.
+    entries.sort_by_key(|&(item, _)| item);
+    Ok(entries)
 }
 
 /// Spec rule 4: `min < max` and `min <= initial <= max`.
@@ -942,24 +1076,40 @@ impl<'a> Obj<'a> {
     }
 
     /// Under version 1, rejects the first field of `fields.v2_only` present
-    /// (spec rule 11, in list order); then rejects the first member, in
-    /// document order, not accepted under `version`.
+    /// (spec rule 11, in list order), and under versions 1 and 2 the first
+    /// field of `fields.v3_only` (spec rule 18); then rejects the first
+    /// member, in document order, not accepted under `version`. Under
+    /// version 3, last rejects the first field of `fields.unsupported`
+    /// present, in list order.
     fn check_fields(&self, version: Version, fields: &Fields) -> Result<()> {
-        match version {
-            Version::V1 => {
-                if let Some(name) = fields
-                    .v2_only
-                    .iter()
-                    .find(|name| self.optional(name).is_some())
-                {
-                    return Err(fail(
-                        &self.path.key(name),
-                        Kind::RequiresVersion { version: "2" },
-                    ));
-                }
-                self.deny_unknown(fields.v1)
+        let first_present = |names: &[&'static str]| {
+            names
+                .iter()
+                .copied()
+                .find(|name| self.optional(name).is_some())
+        };
+        let later = [
+            (fields.v2_only, "2", version == Version::V1),
+            (fields.v3_only, "3", version != Version::V3),
+        ];
+        for (names, required, applies) in later {
+            if let Some(name) = first_present(names).filter(|_| applies) {
+                return Err(fail(
+                    &self.path.key(name),
+                    Kind::RequiresVersion { version: required },
+                ));
             }
-            Version::V2 => self.deny_unknown(fields.v2),
+        }
+        self.deny_unknown(match version {
+            Version::V1 => fields.v1,
+            Version::V2 => fields.v2,
+            Version::V3 => fields.v3,
+        })?;
+        match first_present(fields.unsupported) {
+            Some(name) if version == Version::V3 => {
+                Err(fail(&self.path.key(name), Kind::Unsupported))
+            }
+            _ => Ok(()),
         }
     }
 
@@ -1229,24 +1379,52 @@ fn out_of_range(path: &JsonPath, value: String, min: &str, max: &str) -> Scenari
 mod tests {
     use super::{ACTION_FIELDS, EVENT_FIELDS, Fields, ROOT_FIELDS};
 
-    /// Every v1 field is accepted under v2, in the same relative order (the
-    /// unknown-field message lists them), and every field v2 adds is a
-    /// declared v2-only field.
+    /// Checks that `newer` keeps every field of `older` in the same relative
+    /// order (the unknown-field message lists them) and adds exactly the
+    /// fields of `only`.
+    fn extends(name: &str, older: &[&str], newer: &[&str], only: &[&str]) {
+        let common: Vec<&str> = newer
+            .iter()
+            .copied()
+            .filter(|f| older.contains(f))
+            .collect();
+        assert_eq!(
+            common, older,
+            "{name}: must keep every older field in order"
+        );
+        for field in newer.iter().filter(|f| !older.contains(f)) {
+            assert!(only.contains(field), "{name}: {field} is not declared new");
+        }
+        for field in only {
+            assert!(
+                !older.contains(field),
+                "{name}: {field} is also an older field"
+            );
+            assert!(newer.contains(field), "{name}: {field} is not accepted");
+        }
+    }
+
+    /// Each version accepts every field of the previous one and adds only
+    /// its own fields; the unsupported fields are version 3 fields.
     #[test]
-    fn version_2_fields_extend_version_1() {
+    fn each_version_extends_the_previous_one() {
         for (name, fields) in [
             ("root", &ROOT_FIELDS),
             ("action", &ACTION_FIELDS),
             ("event", &EVENT_FIELDS),
         ] {
-            let Fields { v1, v2, v2_only } = fields;
-            let common: Vec<&str> = v2.iter().copied().filter(|f| v1.contains(f)).collect();
-            assert_eq!(&common, v1, "{name}: v2 must keep every v1 field in order");
-            for field in v2.iter().filter(|f| !v1.contains(f)) {
-                assert!(v2_only.contains(field), "{name}: {field} is not v2-only");
-            }
-            for field in *v2_only {
-                assert!(!v1.contains(field), "{name}: {field} is also a v1 field");
+            let Fields {
+                v1,
+                v2,
+                v3,
+                v2_only,
+                v3_only,
+                unsupported,
+            } = fields;
+            extends(name, v1, v2, v2_only);
+            extends(name, v2, v3, v3_only);
+            for field in *unsupported {
+                assert!(v3_only.contains(field), "{name}: {field} is not v3-only");
             }
         }
     }

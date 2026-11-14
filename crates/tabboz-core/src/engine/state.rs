@@ -35,9 +35,10 @@ impl Status {
 ///
 /// Stats, items, and statuses are indexed by declaration order in the
 /// scenario that produced the state. The serialized `statuses` field is
-/// present exactly when the scenario declares at least one status, and the
-/// `feed` field exactly when it declares a feed, so a scenario with neither
-/// has the version 1 saved-state form.
+/// present exactly when the scenario declares at least one status, the
+/// `feed` field exactly when it declares a feed, and the `cooldowns` field
+/// exactly when at least one event has memory (`once` or `cooldown`), so a
+/// scenario with none of them has the version 1 saved-state form.
 ///
 /// A deserialized state is checked only for its shape (field names, types,
 /// and the PRNG form); it is checked against a scenario by
@@ -52,6 +53,8 @@ pub struct GameState {
     pub(crate) statuses: Option<Vec<u64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) feed: Option<Vec<u64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) cooldowns: Option<Vec<u64>>,
     pub(crate) step: u64,
     pub(crate) rng: Rng,
     pub(crate) status: Status,
@@ -59,16 +62,19 @@ pub struct GameState {
 
 impl GameState {
     /// Builds the state returned by `reset(seed)`: every stat at its
-    /// `initial` value, no item owned, every status inactive (`0`), step
-    /// `0`, a freshly seeded PRNG, with a feed a first feed dealt from it on
-    /// that state, and a running episode. Without a feed nothing is drawn.
+    /// `initial` value, no item owned, every status inactive (`0`), every
+    /// cooldown value `0`, step `0`, a freshly seeded PRNG, with a feed a
+    /// first feed dealt from it on that state, and a running episode.
+    /// Without a feed nothing is drawn.
     pub(crate) fn initial(scenario: &Scenario, seed: u64) -> Self {
         let statuses = scenario.statuses().len();
+        let memory = memory_events(scenario).count();
         let mut state = Self {
             stats: scenario.stats().iter().map(Stat::initial).collect(),
             items: vec![0; scenario.items().len()],
             statuses: (statuses > 0).then(|| vec![0; statuses]),
             feed: None,
+            cooldowns: (memory > 0).then(|| vec![0; memory]),
             step: 0,
             rng: Rng::new(seed),
             status: Status::Running,
@@ -118,6 +124,16 @@ impl GameState {
         self.feed.as_deref().unwrap_or(&[])
     }
 
+    /// Returns the cooldown value of every event with memory (`once` or
+    /// `cooldown`), in event declaration order: `0` when the event can
+    /// fire, otherwise the remaining steps (`1` for a spent `once` event).
+    /// Empty when no event has memory. These values are hidden: they are
+    /// not part of the observation.
+    #[must_use]
+    pub fn cooldowns(&self) -> &[u64] {
+        self.cooldowns.as_deref().unwrap_or(&[])
+    }
+
     /// Returns the number of steps taken since the last reset.
     #[must_use]
     pub fn step(&self) -> u64 {
@@ -151,6 +167,18 @@ impl GameState {
             feed: self.feed(),
         }
     }
+}
+
+/// Returns the events with memory, in declaration order, each with its
+/// position in [`Scenario::events`] and its largest cooldown value
+/// (*Event memory* in the format spec). The `n`-th item owns the `n`-th
+/// cooldown value of the state.
+pub(crate) fn memory_events(scenario: &Scenario) -> impl Iterator<Item = (usize, u64)> + '_ {
+    scenario
+        .events()
+        .iter()
+        .enumerate()
+        .filter_map(|(index, event)| event.memory().map(|max| (index, max)))
 }
 
 /// Deals a new feed on `values` (`docs/scenario-format.md`, *Dealing*),
