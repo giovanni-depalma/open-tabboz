@@ -9,7 +9,7 @@
 
 use std::fmt;
 
-use crate::scenario::{ActionId, ItemId, StatId, StatusId};
+use crate::scenario::{ActionId, EventId, ItemId, StatId, StatusId};
 
 /// One step of a [`JsonPath`]: an object member or an array element.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -323,9 +323,34 @@ pub enum ScenarioErrorKind {
     /// Nothing is observable: no stat, item, or status is observable and no
     /// feed is declared (spec rule 8).
     NothingObservable,
+    /// A version 3 event has neither a `probability` nor a `deck`, or both
+    /// (spec rule 19). The path names the event.
+    EventSource,
+    /// A field is present together with another field it excludes, such as
+    /// an event `cooldown` with `once` (spec rule 20). The path names the
+    /// field.
+    NotAllowedWith {
+        /// The excluded field already present.
+        other: &'static str,
+    },
+    /// A version 3 event has no non-empty `effects`, `item_effects`,
+    /// `apply_statuses`, or `clear_statuses`, and no `outcomes` (spec rule
+    /// 21). The path names the event.
+    NoEventContent,
+    /// A delta of an `item_effects` object is `0` (spec rule 22). The path
+    /// names the entry.
+    ZeroItemDelta,
+    /// A version 3 field that this engine does not implement yet:
+    /// `outcomes` and `decks`, with the event fields `deck`, `weight`, and
+    /// `weight_modifiers`. The path names the field.
+    Unsupported,
 }
 
 impl fmt::Display for ScenarioErrorKind {
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one short match arm per error kind; splitting it would only scatter the messages"
+    )]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Syntax { message } => write!(f, "invalid JSON: {message}"),
@@ -367,7 +392,7 @@ impl fmt::Display for ScenarioErrorKind {
             Self::UnsupportedVersion { version } => {
                 write!(
                     f,
-                    "unsupported version {version:?} (supported: \"1\", \"2\")"
+                    "unsupported version {version:?} (supported: \"1\", \"2\", \"3\")"
                 )
             }
             Self::RequiresVersion { version } => {
@@ -424,6 +449,16 @@ impl fmt::Display for ScenarioErrorKind {
             Self::NothingObservable => f.write_str(
                 "nothing is observable (no observable stat, item, or status, and no feed)",
             ),
+            Self::EventSource => {
+                f.write_str("exactly one of \"probability\" and \"deck\" is required")
+            }
+            Self::NotAllowedWith { other } => write!(f, "not allowed with {other:?}"),
+            Self::NoEventContent => f.write_str(
+                "no content (expected a non-empty effects, item_effects, apply_statuses, or \
+                 clear_statuses, or outcomes)",
+            ),
+            Self::ZeroItemDelta => f.write_str("the delta must not be 0"),
+            Self::Unsupported => f.write_str("not supported yet by this engine"),
         }
     }
 }
@@ -582,6 +617,32 @@ pub enum StateError {
         /// The position of the first value out of order.
         position: usize,
     },
+    /// The `cooldowns` field is present although no event of the scenario
+    /// has memory (`once` or `cooldown`), or absent although some has.
+    CooldownsPresence {
+        /// Whether at least one event of the scenario has memory.
+        declared: bool,
+    },
+    /// The number of cooldown values differs from the number of events
+    /// with memory.
+    CooldownCount {
+        /// The number of events with memory.
+        expected: usize,
+        /// The number of values in the state.
+        found: usize,
+    },
+    /// A cooldown value is outside `0..=cooldown`, or outside `0..=1` for
+    /// an event with `once`.
+    CooldownOutOfRange {
+        /// The event's declaration index.
+        index: usize,
+        /// The event's id.
+        id: EventId,
+        /// The value in the state.
+        value: u64,
+        /// The largest allowed value: the `cooldown`, or `1`.
+        max: u64,
+    },
 }
 
 impl fmt::Display for StateError {
@@ -662,6 +723,27 @@ impl fmt::Display for StateError {
                 f,
                 "feed[{position}] is out of order (dealt cards must be strictly \
                  increasing, followed by the empty slots)"
+            ),
+            Self::CooldownsPresence { declared: true } => f.write_str(
+                "the state has no cooldown values, but the scenario declares events with memory",
+            ),
+            Self::CooldownsPresence { declared: false } => f.write_str(
+                "the state has cooldown values, but no event of the scenario has memory",
+            ),
+            Self::CooldownCount { expected, found } => write!(
+                f,
+                "the state has {found} cooldown values, but the scenario declares \
+                 {expected} events with memory"
+            ),
+            Self::CooldownOutOfRange {
+                index,
+                id,
+                value,
+                max,
+            } => write!(
+                f,
+                "event {index} ({:?}) has cooldown value {value}, outside [0, {max}]",
+                id.as_str()
             ),
         }
     }

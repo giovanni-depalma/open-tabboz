@@ -181,6 +181,10 @@ impl<T> Default for StatMap<T> {
 /// Integer deltas applied to stats, in stat declaration order.
 pub type Effects = StatMap<i64>;
 
+/// Non-zero deltas applied to owned counts (format version 3 `item_effects`),
+/// one entry per item, in item declaration order.
+pub type ItemEffects = Vec<(ItemIndex, i64)>;
+
 /// A complete, validated scenario.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Scenario {
@@ -784,6 +788,8 @@ pub struct Action {
     pub(crate) acquires: Option<ItemIndex>,
     pub(crate) effects: Effects,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) item_effects: ItemEffects,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) tags: Vec<TagId>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) card: Option<usize>,
@@ -828,6 +834,14 @@ impl Action {
     #[must_use]
     pub fn effects(&self) -> &Effects {
         &self.effects
+    }
+
+    /// Returns the deltas applied to owned counts right after the effects,
+    /// in item declaration order; empty before format version 3. They never
+    /// affect legality.
+    #[must_use]
+    pub fn item_effects(&self) -> &[(ItemIndex, i64)] {
+        &self.item_effects
     }
 
     /// Returns the declared tags the action carries, distinct and in the
@@ -933,7 +947,13 @@ pub struct RandomEvent {
     pub(crate) probability: f64,
     pub(crate) threshold: Threshold,
     pub(crate) conditions: Vec<Condition>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) once: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) cooldown: Option<u64>,
     pub(crate) effects: Effects,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) item_effects: ItemEffects,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) apply_statuses: Vec<StatusIndex>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -941,6 +961,36 @@ pub struct RandomEvent {
 }
 
 impl RandomEvent {
+    /// Returns whether the event fires at most once per episode (format
+    /// version 3 `once`). Never `true` together with a
+    /// [`cooldown`](Self::cooldown).
+    #[must_use]
+    pub fn once(&self) -> bool {
+        self.once
+    }
+
+    /// Returns the number of steps during which the event can't fire again
+    /// after it fires (format version 3 `cooldown`), if any.
+    #[must_use]
+    pub fn cooldown(&self) -> Option<u64> {
+        self.cooldown
+    }
+
+    /// Returns the largest cooldown value of an event with memory: its
+    /// `cooldown`, or `1` for `once`. `None` when the event has no memory,
+    /// so it has no cooldown value.
+    #[must_use]
+    pub fn memory(&self) -> Option<u64> {
+        if self.once { Some(1) } else { self.cooldown }
+    }
+
+    /// Returns the deltas applied to owned counts right after the effects
+    /// when the event fires, in item declaration order; empty before
+    /// format version 3.
+    #[must_use]
+    pub fn item_effects(&self) -> &[(ItemIndex, i64)] {
+        &self.item_effects
+    }
     /// Returns the event id.
     #[must_use]
     pub fn id(&self) -> &EventId {
@@ -978,8 +1028,8 @@ impl RandomEvent {
     }
 
     /// Returns the effects applied when the event fires. Never empty in a
-    /// version 1 scenario; in version 2 it may be empty when the event
-    /// applies or clears a status.
+    /// version 1 scenario; from version 2 it may be empty when the event
+    /// has other content (status changes, or in version 3 item effects).
     #[must_use]
     pub fn effects(&self) -> &Effects {
         &self.effects

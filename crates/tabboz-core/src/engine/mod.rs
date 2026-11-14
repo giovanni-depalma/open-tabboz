@@ -80,7 +80,9 @@ impl SimulationEngine {
     /// present exactly when the scenario declares a feed and `feed.size` of
     /// them, and every feed value within `0..=len(cards)`, with the
     /// non-zero values strictly increasing and every empty entry (`0`)
-    /// after them. The PRNG form is checked when the state is
+    /// after them, cooldown values present exactly when an event has
+    /// memory and one per such event, each within `0..=cooldown` (`0..=1`
+    /// for `once`). The PRNG form is checked when the state is
     /// deserialized. A rejected state leaves the engine unchanged.
     ///
     /// # Errors
@@ -98,8 +100,12 @@ impl SimulationEngine {
     /// range, [`StateError::FeedPresence`] or [`StateError::FeedCount`]
     /// when the feed slots are present or absent wrongly or have the wrong
     /// length, [`StateError::FeedValueOutOfRange`] for the first value
-    /// naming no card, and [`StateError::FeedOrder`] for the first value
-    /// out of order.
+    /// naming no card, [`StateError::FeedOrder`] for the first value
+    /// out of order, [`StateError::CooldownsPresence`] or
+    /// [`StateError::CooldownCount`] when the cooldown values are present
+    /// or absent wrongly or have the wrong length, and
+    /// [`StateError::CooldownOutOfRange`] for the first cooldown value out
+    /// of range.
     pub fn load_state(&mut self, saved: GameState) -> Result<(), StateError> {
         let stats = self.scenario.stats();
         if saved.stats.len() != stats.len() {
@@ -172,6 +178,7 @@ impl SimulationEngine {
             }
         }
         check_feed(&self.scenario, saved.feed.as_deref())?;
+        check_cooldowns(&self.scenario, saved.cooldowns.as_deref())?;
         self.state = saved;
         Ok(())
     }
@@ -332,11 +339,13 @@ impl SimulationEngine {
             items: owned,
             statuses: status_values,
             feed,
+            cooldowns,
             step: counter,
             status,
             rng,
         } = &mut self.state;
         let status_values: &mut [u64] = status_values.as_deref_mut().unwrap_or(&mut []);
+        let cooldowns: &mut [u64] = cooldowns.as_deref_mut().unwrap_or(&mut []);
         let stats = scenario.stats();
         let declared = scenario.statuses();
         let action = &scenario.actions()[index];
@@ -362,6 +371,7 @@ impl SimulationEngine {
         // Step 4: only these deltas are ever scaled by the active set.
         let effects = step::scaled_action_effects(declared, status_changes.active(), action);
         apply(&effects, 1, ChangeSource::Action);
+        step::apply_item_effects(scenario.items(), owned, action.item_effects());
         status_changes.apply_source(
             declared,
             status_values,
@@ -369,17 +379,32 @@ impl SimulationEngine {
             action.clear_statuses(),
         );
         passive_effects(scenario, owned, status_changes.active(), &mut apply);
+        // Step 7a ticks the timed cooldown values that were `> 0` before the
+        // events: an event fires only from `0`, so this skips the events
+        // fired in this step.
+        let ticking: Vec<bool> = state::memory_events(scenario)
+            .zip(cooldowns.iter())
+            .map(|((index, _), &value)| value > 0 && scenario.events()[index].cooldown().is_some())
+            .collect();
         let (events, eligible_events) = roll_events(
             scenario,
-            values,
-            owned,
-            status_values,
+            EventState {
+                values,
+                owned,
+                statuses: status_values,
+                cooldowns,
+            },
             rng,
             &mut status_changes,
             &mut changes,
         );
         // Step 7a.
         let expired = status_changes.tick(declared, status_values);
+        for (value, ticks) in cooldowns.iter_mut().zip(ticking) {
+            if ticks {
+                *value -= 1;
+            }
+        }
         // A running state is below `max_steps`, so this cannot overflow.
         *counter = counter.saturating_add(1);
         let stat_reward = step::stat_reward(&snapshot, values, scenario.reward().stat_weights());
@@ -505,22 +530,68 @@ fn check_feed(scenario: &Scenario, slots: Option<&[u64]>) -> Result<(), StateErr
     Ok(())
 }
 
+/// The parts of the state that the random events of a step read and
+/// change: stat values, owned counts, status values, and cooldown values.
+struct EventState<'a> {
+    values: &'a mut [i64],
+    owned: &'a mut [u64],
+    statuses: &'a mut [u64],
+    cooldowns: &'a mut [u64],
+}
+
+/// Checks the cooldown values of a saved state (*Saved game state* checks
+/// 11 and 12): present exactly when an event has memory, one per such
+/// event, each within `0..=cooldown`, or `0..=1` for `once`.
+fn check_cooldowns(scenario: &Scenario, values: Option<&[u64]>) -> Result<(), StateError> {
+    let memory: Vec<(usize, u64)> = state::memory_events(scenario).collect();
+    let values = match (values, memory.is_empty()) {
+        (None, true) => return Ok(()),
+        (Some(values), false) => values,
+        (_, empty) => return Err(StateError::CooldownsPresence { declared: !empty }),
+    };
+    if values.len() != memory.len() {
+        return Err(StateError::CooldownCount {
+            expected: memory.len(),
+            found: values.len(),
+        });
+    }
+    for (&(index, max), &value) in memory.iter().zip(values) {
+        if value > max {
+            return Err(StateError::CooldownOutOfRange {
+                index,
+                id: scenario.events()[index].id().clone(),
+                value,
+                max,
+            });
+        }
+    }
+    Ok(())
+}
+
 /// Rolls every random event in declaration order (*Step order* step 7) and
-/// returns the fired events and the positions of the eligible ones. Every
-/// event draws exactly once, whether or not it can fire, and its conditions
-/// see the effects and status changes of the earlier events. The thresholds
-/// are scaled by the active set of step 2.
+/// returns the fired events and the positions of the eligible ones: those
+/// whose conditions hold and, for an event with memory, whose cooldown
+/// value is `0`. Every event draws exactly once, whether or not it can
+/// fire, and its conditions see the effects, item effects, and status
+/// changes of the earlier events. The thresholds are scaled by the active
+/// set of step 2. A fired event with memory sets its cooldown value last.
 fn roll_events(
     scenario: &Scenario,
-    values: &mut [i64],
-    owned: &[u64],
-    statuses: &mut [u64],
+    state: EventState<'_>,
     rng: &mut Rng,
     status_changes: &mut step::StatusChanges,
     changes: &mut Vec<StatChange>,
 ) -> (Vec<FiredEvent>, Vec<usize>) {
+    let EventState {
+        values,
+        owned,
+        statuses,
+        cooldowns,
+    } = state;
     let mut fired = Vec::new();
     let mut eligible_events = Vec::new();
+    // The position in `cooldowns` of the next event with memory.
+    let mut slot = 0;
     for (index, event) in scenario.events().iter().enumerate() {
         // One draw per event, whatever the scaled threshold.
         let active = status_changes.active();
@@ -534,7 +605,12 @@ fn roll_events(
             // Events read no feed: conditions never name it.
             feed: &[],
         };
-        let eligible = eval::all_hold(event.conditions(), current);
+        let memory = event.memory().map(|max| {
+            slot += 1;
+            (slot - 1, max)
+        });
+        let available = memory.is_none_or(|(position, _)| cooldowns[position] == 0);
+        let eligible = available && eval::all_hold(event.conditions(), current);
         if eligible {
             eligible_events.push(index);
         }
@@ -547,12 +623,16 @@ fn roll_events(
                 ChangeSource::Event { event: index },
                 changes,
             );
+            step::apply_item_effects(scenario.items(), owned, event.item_effects());
             status_changes.apply_source(
                 scenario.statuses(),
                 statuses,
                 event.apply_statuses(),
                 event.clear_statuses(),
             );
+            if let Some((position, max)) = memory {
+                cooldowns[position] = max;
+            }
             fired.push(FiredEvent {
                 index,
                 id: event.id().clone(),
