@@ -1,8 +1,8 @@
 //! Loader validation of format version 3 (docs/scenario-format.md, *Loader
-//! validation rules* 9 and 18 to 22): the v3 fields this engine implements
-//! (`item_effects`, `once`, `cooldown`), the strictness of versions 1 and 2,
-//! and the v3 fields not implemented yet (outcomes and decks), which are
-//! rejected rather than ignored.
+//! validation rules* 9 and 18 to 23): the v3 fields this engine implements
+//! (`item_effects`, `once`, `cooldown`, event `outcomes`), the strictness of
+//! versions 1 and 2, and the v3 fields not implemented yet (action outcomes
+//! and decks), which are rejected rather than ignored.
 //!
 //! Fixtures are built by editing a small valid base document, so each case
 //! breaks exactly one constraint.
@@ -335,8 +335,8 @@ fn version_3_events_need_a_source_and_content() {
     ]);
 }
 
-/// Outcomes and decks are part of version 3 but not implemented yet
-/// (#116, #117): the loader rejects them instead of ignoring them.
+/// Action outcomes and decks are part of version 3 but not implemented yet
+/// (#125, #117): the loader rejects them instead of ignoring them.
 #[test]
 fn unimplemented_version_3_fields_are_rejected() {
     let unsupported = |field: &str| format!("{field}: not supported yet by this engine");
@@ -346,11 +346,6 @@ fn unimplemented_version_3_fields_are_rejected() {
             "action outcomes",
             set("/actions/0/outcomes", json!([])),
             &unsupported("actions[0].outcomes"),
-        ),
-        (
-            "event outcomes",
-            set("/events/0/outcomes", json!([])),
-            &unsupported("events[0].outcomes"),
         ),
         (
             "event deck",
@@ -392,5 +387,221 @@ fn version_3_error_kinds_are_exposed() {
     assert_eq!(
         kind(&set("/decks", json!([]))),
         ScenarioErrorKind::Unsupported
+    );
+}
+
+/// Two valid outcomes, the second with every optional field but statuses.
+fn two_outcomes() -> Value {
+    json!([
+        { "weight": 3 },
+        {
+            "weight": 1,
+            "weight_modifiers": [
+                { "conditions": [ { "stat": "alpha", "op": ">", "value": 4 } ], "add": 2 }
+            ],
+            "text": "Lucky twice",
+            "effects": { "alpha": 2 },
+            "item_effects": { "token": 1 }
+        }
+    ])
+}
+
+/// The base document with statuses, so outcomes can apply and clear them.
+fn with_statuses(outcomes: Value) -> String {
+    edited(|d| {
+        d["statuses"] = json!([
+            { "id": "calm", "label": "Calm" },
+            { "id": "dazed", "label": "Dazed", "duration": 2 }
+        ]);
+        d["events"][0]["outcomes"] = outcomes;
+    })
+}
+
+#[test]
+fn event_outcomes_load_with_every_field() {
+    let text = with_statuses(json!([
+        { "weight": 3 },
+        {
+            "weight": 65535,
+            "weight_modifiers": [
+                { "conditions": [ { "stat": "alpha", "op": ">", "value": 4 } ], "add": -2 }
+            ],
+            "text": "Lucky twice",
+            "effects": { "alpha": 2 },
+            "item_effects": { "token": 1 },
+            "apply_statuses": ["dazed"],
+            "clear_statuses": ["calm"]
+        }
+    ]));
+    let scenario = Scenario::from_json_str(&text).expect("valid");
+    let token = scenario.item_index("token").expect("declared");
+    let alpha = scenario.stat_index("alpha").expect("declared");
+    let calm = scenario.status_index("calm").expect("declared");
+    let dazed = scenario.status_index("dazed").expect("declared");
+    let [empty, full] = scenario.events()[0].outcomes() else {
+        panic!("two outcomes");
+    };
+    assert_eq!(empty.weight(), 3);
+    assert!(empty.weight_modifiers().is_empty());
+    assert_eq!(empty.text(), None);
+    assert!(empty.effects().is_empty() && empty.item_effects().is_empty());
+    assert!(empty.apply_statuses().is_empty() && empty.clear_statuses().is_empty());
+    assert_eq!(full.weight(), 65535);
+    assert_eq!(full.weight_modifiers().len(), 1);
+    assert_eq!(full.weight_modifiers()[0].add(), -2);
+    assert_eq!(full.text(), Some("Lucky twice"));
+    assert_eq!(full.effects().get(alpha), Some(&2));
+    assert_eq!(full.item_effects(), &[(token, 1)]);
+    assert_eq!(full.apply_statuses(), &[dazed]);
+    assert_eq!(full.clear_statuses(), &[calm]);
+    assert!(scenario.events()[1].outcomes().is_empty());
+}
+
+#[test]
+fn an_event_with_only_outcomes_has_content() {
+    let text = edited(|d| {
+        let event = d["events"][0].as_object_mut().expect("object");
+        event.remove("effects");
+        event.insert("outcomes".into(), two_outcomes());
+    });
+    let scenario = Scenario::from_json_str(&text).expect("outcomes are content (rule 21)");
+    assert!(scenario.events()[0].effects().is_empty());
+    assert_eq!(scenario.events()[0].outcomes().len(), 2);
+}
+
+#[test]
+fn event_outcomes_are_checked() {
+    let outcomes = |count: usize| {
+        set(
+            "/events/0/outcomes",
+            Value::Array(vec![json!({ "weight": 1 }); count]),
+        )
+    };
+    let with = |index: usize, key: &str, value: Value| {
+        edited(|d| {
+            d["events"][0]["outcomes"] = two_outcomes();
+            d["events"][0]["outcomes"][index][key] = value;
+        })
+    };
+    check(&[
+        ("256 outcomes", outcomes(256), "loaded successfully"),
+        (
+            "no outcome",
+            outcomes(0),
+            "events[0].outcomes: 0 outcomes (expected 2 to 256)",
+        ),
+        (
+            "one outcome",
+            outcomes(1),
+            "events[0].outcomes: 1 outcome (expected 2 to 256)",
+        ),
+        (
+            "257 outcomes",
+            outcomes(257),
+            "events[0].outcomes: 257 outcomes (expected 2 to 256)",
+        ),
+        (
+            "not an array",
+            set("/events/0/outcomes", json!({})),
+            "events[0].outcomes: expected an array, found object",
+        ),
+        (
+            "weight 0",
+            with(1, "weight", json!(0)),
+            "events[0].outcomes[1].weight: 0 is outside [1, 65535]",
+        ),
+        (
+            "weight 65536",
+            with(0, "weight", json!(65536)),
+            "events[0].outcomes[0].weight: 65536 is outside [1, 65535]",
+        ),
+        (
+            "no weight",
+            edited(|d| {
+                d["events"][0]["outcomes"] = json!([{ "weight": 1 }, { "text": "Hi" }]);
+            }),
+            "events[0].outcomes[1].weight: missing required field",
+        ),
+        (
+            "modifier without conditions",
+            with(
+                1,
+                "weight_modifiers",
+                json!([ { "conditions": [], "add": 1 } ]),
+            ),
+            "events[0].outcomes[1].weight_modifiers[0].conditions: must contain at least \
+             one element",
+        ),
+        (
+            "unknown stat",
+            with(1, "effects", json!({ "beta": 1 })),
+            "events[0].outcomes[1].effects.beta: unknown stat \"beta\"",
+        ),
+        (
+            "unknown item",
+            with(1, "item_effects", json!({ "widget": 1 })),
+            "events[0].outcomes[1].item_effects.widget: unknown item \"widget\"",
+        ),
+        (
+            "zero item delta",
+            with(1, "item_effects", json!({ "token": 0 })),
+            "events[0].outcomes[1].item_effects.token: the delta must not be 0",
+        ),
+        (
+            "empty text",
+            with(0, "text", json!("")),
+            "events[0].outcomes[0].text: must not be empty",
+        ),
+        (
+            "applied and cleared",
+            with_statuses(json!([
+                { "weight": 1 },
+                { "weight": 1, "apply_statuses": ["calm"], "clear_statuses": ["dazed", "calm"] }
+            ])),
+            "events[0].outcomes[1].clear_statuses[1]: status \"calm\" is also in \
+             apply_statuses",
+        ),
+        (
+            "unknown status",
+            with_statuses(json!([{ "weight": 1 }, { "weight": 1, "apply_statuses": ["sad"] }])),
+            "events[0].outcomes[1].apply_statuses[0]: unknown status \"sad\"",
+        ),
+        (
+            "unknown field",
+            with(0, "id", json!("first")),
+            "events[0].outcomes[0].id: unknown field (expected one of: weight, \
+             weight_modifiers, text, effects, item_effects, apply_statuses, clear_statuses)",
+        ),
+        (
+            "requires version 3",
+            edited(|d| {
+                d["schema_version"] = json!("2");
+                d["actions"][0]
+                    .as_object_mut()
+                    .expect("object")
+                    .remove("item_effects");
+                d["actions"][1]
+                    .as_object_mut()
+                    .expect("object")
+                    .remove("item_effects");
+                d["events"] = json!([{
+                    "id": "lucky",
+                    "label": "Lucky",
+                    "probability": 0.5,
+                    "effects": { "alpha": 1 },
+                    "outcomes": two_outcomes()
+                }]);
+            }),
+            "events[0].outcomes: requires schema_version \"3\"",
+        ),
+    ]);
+}
+
+#[test]
+fn outcome_count_error_kind_is_exposed() {
+    let text = set("/events/0/outcomes", json!([{ "weight": 1 }]));
+    assert_eq!(
+        Scenario::from_json_str(&text).expect_err("rejected").kind,
+        ScenarioErrorKind::OutcomeCount { count: 1 }
     );
 }

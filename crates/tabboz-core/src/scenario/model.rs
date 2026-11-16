@@ -958,9 +958,19 @@ pub struct RandomEvent {
     pub(crate) apply_statuses: Vec<StatusIndex>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) clear_statuses: Vec<StatusIndex>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) outcomes: Vec<WeightedOutcome>,
 }
 
 impl RandomEvent {
+    /// Returns the alternative results of the event (format version 3
+    /// `outcomes`), 2 to 256 of them, or none. When the event fires, at most
+    /// one is chosen by weight and applied after the event's own content.
+    #[must_use]
+    pub fn outcomes(&self) -> &[WeightedOutcome] {
+        &self.outcomes
+    }
+
     /// Returns whether the event fires at most once per episode (format
     /// version 3 `once`). Never `true` together with a
     /// [`cooldown`](Self::cooldown).
@@ -1046,6 +1056,76 @@ impl RandomEvent {
     /// Returns the statuses cleared right after `apply_statuses`, distinct,
     /// in the order listed, and none of them in `apply_statuses`; empty in
     /// a version 1 scenario.
+    #[must_use]
+    pub fn clear_statuses(&self) -> &[StatusIndex] {
+        &self.clear_statuses
+    }
+}
+
+/// One of several alternative results of an action or an event, chosen by
+/// weight (format version 3, `docs/scenario-format.md`, *Outcomes*).
+///
+/// Named `WeightedOutcome` so that it does not clash with
+/// [`Outcome`](crate::Outcome), how an episode ended.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct WeightedOutcome {
+    pub(crate) weight: u16,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) weight_modifiers: Vec<WeightModifier>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) text: Option<String>,
+    pub(crate) effects: Effects,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) item_effects: ItemEffects,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) apply_statuses: Vec<StatusIndex>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) clear_statuses: Vec<StatusIndex>,
+}
+
+impl WeightedOutcome {
+    /// Returns the base weight, in `1..=65535`.
+    #[must_use]
+    pub fn weight(&self) -> u16 {
+        self.weight
+    }
+
+    /// Returns the modifiers summed onto the base weight while their
+    /// conditions hold, as for a card.
+    #[must_use]
+    pub fn weight_modifiers(&self) -> &[WeightModifier] {
+        &self.weight_modifiers
+    }
+
+    /// Returns the narrative shown when the outcome is chosen, if any.
+    #[must_use]
+    pub fn text(&self) -> Option<&str> {
+        self.text.as_deref()
+    }
+
+    /// Returns the effects applied when the outcome is chosen; may be
+    /// empty.
+    #[must_use]
+    pub fn effects(&self) -> &Effects {
+        &self.effects
+    }
+
+    /// Returns the item effects applied right after the effects, in item
+    /// declaration order; may be empty.
+    #[must_use]
+    pub fn item_effects(&self) -> &[(ItemIndex, i64)] {
+        &self.item_effects
+    }
+
+    /// Returns the statuses applied right after the item effects, distinct
+    /// and in the order listed.
+    #[must_use]
+    pub fn apply_statuses(&self) -> &[StatusIndex] {
+        &self.apply_statuses
+    }
+
+    /// Returns the statuses cleared right after `apply_statuses`, distinct,
+    /// in the order listed, and none of them in `apply_statuses`.
     #[must_use]
     pub fn clear_statuses(&self) -> &[StatusIndex] {
         &self.clear_statuses

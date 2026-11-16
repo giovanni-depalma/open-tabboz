@@ -31,7 +31,7 @@ use super::model::{
     Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, EventId, EventScaling,
     Feed, Item, ItemEffects, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward, Scenario,
     ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex, Subject,
-    TagId, Termination, WeightModifier, item_index, stat_index, status_index,
+    TagId, Termination, WeightModifier, WeightedOutcome, item_index, stat_index, status_index,
 };
 use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
 use crate::rng::Threshold;
@@ -226,7 +226,7 @@ const EVENT_FIELDS: Fields = Fields {
         "item_effects",
         "outcomes",
     ],
-    unsupported: &["deck", "weight", "weight_modifiers", "outcomes"],
+    unsupported: &["deck", "weight", "weight_modifiers"],
 };
 const STATUS_FIELDS: &[&str] = &[
     "id",
@@ -252,6 +252,17 @@ const CARD_FIELDS: &[&str] = &[
     "weight_modifiers",
 ];
 const WEIGHT_MODIFIER_FIELDS: &[&str] = &["conditions", "add"];
+const OUTCOME_FIELDS: &[&str] = &[
+    "weight",
+    "weight_modifiers",
+    "text",
+    "effects",
+    "item_effects",
+    "apply_statuses",
+    "clear_statuses",
+];
+/// The number of entries an `outcomes` list may have (spec rule 23).
+const OUTCOME_COUNT: std::ops::RangeInclusive<usize> = 2..=256;
 /// Largest number of cards (spec rule 15): with weights of at most
 /// [`u16::MAX`], the total weight of a deal stays below `2^32`.
 const MAX_CARDS: usize = 65_536;
@@ -838,13 +849,18 @@ fn decode_event(
         .optional_with("item_effects", |v, p| item_effects(v, p, lookup))?
         .unwrap_or_default();
     let (apply_statuses, clear_statuses) = status_changes(&obj, lookup)?;
+    let outcomes = obj
+        .optional_with("outcomes", |v, p| outcomes(v, p, lookup))?
+        .unwrap_or_default();
     // Spec rules 12 (version 2) and 21 (version 3). Under version 1 the
     // status lists are always empty and `effects` is non-empty, so this
-    // never fires there; under versions 1 and 2 `item_effects` is empty.
+    // never fires there; under versions 1 and 2 `item_effects` and
+    // `outcomes` are empty.
     if effects.is_empty()
         && item_effects.is_empty()
         && apply_statuses.is_empty()
         && clear_statuses.is_empty()
+        && outcomes.is_empty()
     {
         let kind = match version {
             Version::V3 => Kind::NoEventContent,
@@ -862,6 +878,54 @@ fn decode_event(
         conditions,
         once,
         cooldown,
+        effects,
+        item_effects,
+        apply_statuses,
+        clear_statuses,
+        outcomes,
+    })
+}
+
+/// Decodes an `outcomes` list (spec rule 23): every outcome, then the
+/// number of them, 2 to 256.
+fn outcomes(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Vec<WeightedOutcome>> {
+    let list = array(value, path, |_, v, p| decode_outcome(v, p, lookup))?;
+    if !OUTCOME_COUNT.contains(&list.len()) {
+        return Err(fail(path, Kind::OutcomeCount { count: list.len() }));
+    }
+    Ok(list)
+}
+
+/// Decodes one outcome (spec rule 23): a base weight in `1..=65535`, weight
+/// modifiers with at least one condition each, and the content of a source
+/// (spec rules 3, 13, 14, and 22).
+fn decode_outcome(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<WeightedOutcome> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(OUTCOME_FIELDS)?;
+    let weight = obj.required_with("weight", |v, p| {
+        let i = int(v, p)?;
+        u16::try_from(i)
+            .ok()
+            .filter(|&w| w >= 1)
+            .ok_or_else(|| out_of_range(p, i.to_string(), "1", &u16::MAX.to_string()))
+    })?;
+    let weight_modifiers = obj
+        .optional_with("weight_modifiers", |v, p| {
+            array(v, p, |_, v, p| decode_weight_modifier(v, p, lookup))
+        })?
+        .unwrap_or_default();
+    let text = obj.optional_with("text", text_value)?;
+    let effects = obj
+        .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
+        .unwrap_or_default();
+    let item_effects = obj
+        .optional_with("item_effects", |v, p| item_effects(v, p, lookup))?
+        .unwrap_or_default();
+    let (apply_statuses, clear_statuses) = status_changes(&obj, lookup)?;
+    Ok(WeightedOutcome {
+        weight,
+        weight_modifiers,
+        text,
         effects,
         item_effects,
         apply_statuses,
