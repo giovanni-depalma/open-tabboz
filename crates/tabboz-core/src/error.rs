@@ -346,9 +346,9 @@ pub enum ScenarioErrorKind {
         /// The number of entries found.
         count: usize,
     },
-    /// A version 3 field that this engine does not implement yet: action
-    /// `outcomes` and `decks`, with the event fields `deck`, `weight`, and
-    /// `weight_modifiers`. The path names the field.
+    /// A version 3 field that this engine does not implement yet: `decks`,
+    /// with the event fields `deck`, `weight`, and `weight_modifiers`. The
+    /// path names the field.
     Unsupported,
 }
 

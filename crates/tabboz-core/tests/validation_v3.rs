@@ -1,8 +1,8 @@
 //! Loader validation of format version 3 (docs/scenario-format.md, *Loader
 //! validation rules* 9 and 18 to 23): the v3 fields this engine implements
-//! (`item_effects`, `once`, `cooldown`, event `outcomes`), the strictness of
-//! versions 1 and 2, and the v3 fields not implemented yet (action outcomes
-//! and decks), which are rejected rather than ignored.
+//! (`item_effects`, `once`, `cooldown`, `outcomes` on actions and events),
+//! the strictness of versions 1 and 2, and the v3 fields not implemented yet
+//! (decks), which are rejected rather than ignored.
 //!
 //! Fixtures are built by editing a small valid base document, so each case
 //! breaks exactly one constraint.
@@ -335,18 +335,13 @@ fn version_3_events_need_a_source_and_content() {
     ]);
 }
 
-/// Action outcomes and decks are part of version 3 but not implemented yet
-/// (#125, #117): the loader rejects them instead of ignoring them.
+/// Decks are part of version 3 but not implemented yet (#117): the loader
+/// rejects them instead of ignoring them.
 #[test]
 fn unimplemented_version_3_fields_are_rejected() {
     let unsupported = |field: &str| format!("{field}: not supported yet by this engine");
     check(&[
         ("decks", set("/decks", json!([])), &unsupported("decks")),
-        (
-            "action outcomes",
-            set("/actions/0/outcomes", json!([])),
-            &unsupported("actions[0].outcomes"),
-        ),
         (
             "event deck",
             set("/events/0/deck", json!("street")),
@@ -455,6 +450,110 @@ fn event_outcomes_load_with_every_field() {
     assert_eq!(full.apply_statuses(), &[dazed]);
     assert_eq!(full.clear_statuses(), &[calm]);
     assert!(scenario.events()[1].outcomes().is_empty());
+}
+
+#[test]
+fn action_outcomes_load_with_every_field() {
+    let text = edited(|d| {
+        d["statuses"] = json!([
+            { "id": "calm", "label": "Calm" },
+            { "id": "dazed", "label": "Dazed", "duration": 2 }
+        ]);
+        let mut outcomes = two_outcomes();
+        outcomes[1]["apply_statuses"] = json!(["dazed"]);
+        outcomes[1]["clear_statuses"] = json!(["calm"]);
+        d["actions"][1]["outcomes"] = outcomes;
+    });
+    let scenario = Scenario::from_json_str(&text).expect("valid");
+    assert!(scenario.declares_outcomes());
+    assert!(scenario.actions()[0].outcomes().is_empty());
+    let [empty, full] = scenario.actions()[1].outcomes() else {
+        panic!("two outcomes");
+    };
+    assert_eq!(empty.weight(), 3);
+    assert_eq!(full.weight(), 1);
+    assert_eq!(full.text(), Some("Lucky twice"));
+    assert_eq!(full.weight_modifiers().len(), 1);
+    let token = scenario.item_index("token").expect("declared");
+    assert_eq!(full.item_effects(), &[(token, 1)]);
+    let calm = scenario.status_index("calm").expect("declared");
+    let dazed = scenario.status_index("dazed").expect("declared");
+    assert_eq!(full.apply_statuses(), &[dazed]);
+    assert_eq!(full.clear_statuses(), &[calm]);
+}
+
+#[test]
+fn declares_outcomes_covers_actions_and_events() {
+    let declares = |text: &str| {
+        Scenario::from_json_str(text)
+            .expect("valid")
+            .declares_outcomes()
+    };
+    assert!(!declares(&base().to_string()));
+    assert!(declares(&set("/actions/0/outcomes", two_outcomes())));
+    assert!(declares(&set("/events/0/outcomes", two_outcomes())));
+}
+
+#[test]
+fn action_outcomes_are_checked_like_event_outcomes() {
+    let with = |index: usize, key: &str, value: Value| {
+        edited(|d| {
+            d["actions"][0]["outcomes"] = two_outcomes();
+            d["actions"][0]["outcomes"][index][key] = value;
+        })
+    };
+    check(&[
+        (
+            "one outcome",
+            set("/actions/0/outcomes", json!([{ "weight": 1 }])),
+            "actions[0].outcomes: 1 outcome (expected 2 to 256)",
+        ),
+        (
+            "257 outcomes",
+            set(
+                "/actions/0/outcomes",
+                Value::Array(vec![json!({ "weight": 1 }); 257]),
+            ),
+            "actions[0].outcomes: 257 outcomes (expected 2 to 256)",
+        ),
+        (
+            "weight 0",
+            with(1, "weight", json!(0)),
+            "actions[0].outcomes[1].weight: 0 is outside [1, 65535]",
+        ),
+        (
+            "modifier without conditions",
+            with(
+                0,
+                "weight_modifiers",
+                json!([ { "conditions": [], "add": 1 } ]),
+            ),
+            "actions[0].outcomes[0].weight_modifiers[0].conditions: must contain at least \
+             one element",
+        ),
+        (
+            "unknown stat",
+            with(1, "effects", json!({ "beta": 1 })),
+            "actions[0].outcomes[1].effects.beta: unknown stat \"beta\"",
+        ),
+        (
+            "unknown item",
+            with(1, "item_effects", json!({ "widget": 1 })),
+            "actions[0].outcomes[1].item_effects.widget: unknown item \"widget\"",
+        ),
+        (
+            "applied and cleared",
+            edited(|d| {
+                d["statuses"] = json!([{ "id": "calm", "label": "Calm" }]);
+                d["actions"][0]["outcomes"] = json!([
+                    { "weight": 1 },
+                    { "weight": 1, "apply_statuses": ["calm"], "clear_statuses": ["calm"] }
+                ]);
+            }),
+            "actions[0].outcomes[1].clear_statuses[0]: status \"calm\" is also in \
+             apply_statuses",
+        ),
+    ]);
 }
 
 #[test]

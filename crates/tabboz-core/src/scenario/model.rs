@@ -208,9 +208,14 @@ pub struct Scenario {
     pub(crate) events: Vec<RandomEvent>,
     pub(crate) termination: Termination,
     pub(crate) reward: Reward,
-    /// Computed once at load time: whether some event declares `outcomes`.
+    /// Computed once at load time: whether some action or event declares
+    /// `outcomes`.
     #[serde(skip)]
     pub(crate) declares_outcomes: bool,
+    /// Computed once at load time: whether some action declares `outcomes`,
+    /// which makes step 4 take one draw at every step.
+    #[serde(skip)]
+    pub(crate) actions_declare_outcomes: bool,
     #[serde(skip)]
     pub(crate) lookup: Lookup,
 }
@@ -319,9 +324,10 @@ impl Scenario {
         &self.events
     }
 
-    /// Returns whether some event declares `outcomes` (format version 3),
-    /// which makes every step result report `event_outcomes`. Adapters use
-    /// it to know whether step results carry outcome fields.
+    /// Returns whether some action or event declares `outcomes` (format
+    /// version 3), which makes every step result report `event_outcomes`
+    /// (and `action_outcome` when one is applied). Adapters use it to know
+    /// whether step results carry outcome fields.
     #[must_use]
     pub fn declares_outcomes(&self) -> bool {
         self.declares_outcomes
@@ -808,9 +814,20 @@ pub struct Action {
     pub(crate) apply_statuses: Vec<StatusIndex>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) clear_statuses: Vec<StatusIndex>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) outcomes: Vec<WeightedOutcome>,
 }
 
 impl Action {
+    /// Returns the alternative results of the action (format version 3
+    /// `outcomes`), 2 to 256 of them, or none. When the action is taken, at
+    /// most one is chosen by weight and applied after the action's own
+    /// content, its `effects` scaled like the action's.
+    #[must_use]
+    pub fn outcomes(&self) -> &[WeightedOutcome] {
+        &self.outcomes
+    }
+
     /// Returns the action id.
     #[must_use]
     pub fn id(&self) -> &ActionId {
