@@ -8,7 +8,9 @@
 
 use serde::Serialize;
 
-use super::model::{Action, Card, Condition, ItemIndex, Op, Scenario, StatIndex, Subject};
+use super::model::{
+    Action, Card, Condition, ItemIndex, Op, Scenario, StatIndex, Subject, WeightModifier,
+};
 
 /// The current values a condition can read.
 ///
@@ -41,19 +43,24 @@ fn in_feed(values: Values<'_>, card: usize) -> bool {
 
 /// Returns the weight of `card` for `values` (`docs/scenario-format.md`,
 /// *Feed and cards*): `0` when its `conditions` do not all hold (it is not
-/// eligible), otherwise its base weight plus the `add` of every modifier
-/// whose conditions hold, clamped to `0..=65535`.
+/// eligible), otherwise its [`weight`].
 pub(crate) fn card_weight(card: &Card, values: Values<'_>) -> u16 {
     if !all_hold(&card.conditions, values) {
         return 0;
     }
+    weight(card.weight, &card.weight_modifiers, values)
+}
+
+/// Returns the weight of a card or an outcome for `values`: its `base`
+/// weight plus the `add` of every modifier whose conditions hold, computed
+/// exactly and clamped to `0..=65535`.
+pub(crate) fn weight(base: u16, modifiers: &[WeightModifier], values: Values<'_>) -> u16 {
     // Every `add` is within ±(2^53-1), so an `i128` sum of at most
     // `isize::MAX` of them cannot overflow; saturating keeps it panic-free.
-    let weight = card
-        .weight_modifiers
+    let weight = modifiers
         .iter()
         .filter(|modifier| all_hold(&modifier.conditions, values))
-        .fold(i128::from(card.weight), |sum, modifier| {
+        .fold(i128::from(base), |sum, modifier| {
             sum.saturating_add(i128::from(modifier.add))
         });
     u16::try_from(weight.clamp(0, i128::from(u16::MAX))).unwrap_or(u16::MAX)
@@ -250,9 +257,45 @@ pub(crate) fn is_legal(scenario: &Scenario, action: &Action, values: Values<'_>)
 
 #[cfg(test)]
 mod tests {
-    use super::{Blocker, Values, blockers, compare, first_holding, holds, is_legal};
+    use super::{Blocker, Values, blockers, compare, first_holding, holds, is_legal, weight};
     use crate::Scenario;
-    use crate::scenario::model::{Condition, Op, Subject, item_index, stat_index, status_index};
+    use crate::scenario::model::{
+        Condition, Op, Subject, WeightModifier, item_index, stat_index, status_index,
+    };
+
+    #[test]
+    fn weight_sums_holding_modifiers_and_clamps() {
+        let stats = [5];
+        let values = Values {
+            stats: &stats,
+            items: &[],
+            statuses: &[],
+            feed: &[],
+        };
+        let modifier = |op, add| WeightModifier {
+            conditions: vec![Condition {
+                subject: Subject::Stat(stat_index(0)),
+                op,
+                value: 5,
+            }],
+            add,
+        };
+        let cases = [
+            (3, vec![], 3),
+            (3, vec![modifier(Op::Eq, 4), modifier(Op::Ne, 100)], 7),
+            (3, vec![modifier(Op::Eq, -4)], 0),
+            (65535, vec![modifier(Op::Eq, 1)], 65535),
+            (1, vec![modifier(Op::Eq, 9_007_199_254_740_991)], 65535),
+            (1, vec![modifier(Op::Eq, -9_007_199_254_740_991)], 0),
+        ];
+        for (base, modifiers, expected) in cases {
+            assert_eq!(
+                weight(base, &modifiers, values),
+                expected,
+                "{base} {modifiers:?}"
+            );
+        }
+    }
 
     #[test]
     fn each_operator_compares_as_specified() {
