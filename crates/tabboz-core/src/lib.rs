@@ -24,7 +24,7 @@ pub use scenario::{
     Action, ActionId, ActionScaling, AppliesTo, Blocker, Card, CardId, Condition, Effects, EventId,
     EventScaling, Feed, Item, ItemEffects, ItemId, ItemIndex, Op, RandomEvent, Reward, Scenario,
     ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex, Subject,
-    TagId, Termination, WeightModifier,
+    TagId, Termination, WeightModifier, WeightedOutcome,
 };
 
 /// Returns the version of the engine, as declared in its `Cargo.toml`.

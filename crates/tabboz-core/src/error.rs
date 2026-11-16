@@ -340,7 +340,13 @@ pub enum ScenarioErrorKind {
     /// A delta of an `item_effects` object is `0` (spec rule 22). The path
     /// names the entry.
     ZeroItemDelta,
-    /// A version 3 field that this engine does not implement yet:
+    /// An `outcomes` list does not have 2 to 256 entries (spec rule 23).
+    /// The path names the list.
+    OutcomeCount {
+        /// The number of entries found.
+        count: usize,
+    },
+    /// A version 3 field that this engine does not implement yet: action
     /// `outcomes` and `decks`, with the event fields `deck`, `weight`, and
     /// `weight_modifiers`. The path names the field.
     Unsupported,
@@ -458,6 +464,10 @@ impl fmt::Display for ScenarioErrorKind {
                  clear_statuses, or outcomes)",
             ),
             Self::ZeroItemDelta => f.write_str("the delta must not be 0"),
+            Self::OutcomeCount { count } => {
+                let noun = if *count == 1 { "outcome" } else { "outcomes" };
+                write!(f, "{count} {noun} (expected 2 to 256)")
+            }
             Self::Unsupported => f.write_str("not supported yet by this engine"),
         }
     }
