@@ -322,10 +322,10 @@ impl SimulationEngine {
     /// a fired event with `outcomes` then chooses one by weight from its
     /// own draw, bounded by its scaled threshold, and applies it unscaled
     /// as a separate source, and a fired event with memory then sets its
-    /// cooldown value. It ticks the
-    /// timed statuses, except those whose last change in the step was an
-    /// apply, and the cooldown values of `cooldown` events that were `> 0`
-    /// before the events. Finally it advances the step counter,
+    /// cooldown value. It ticks the timed statuses, except those whose last
+    /// change in the step was an apply, and the cooldown values of
+    /// `cooldown` events that were `> 0` before the events. Finally it
+    /// advances the step counter,
     /// deals a new feed if the scenario declares one, computes the reward
     /// from the change of each weighted stat since the start of the step,
     /// and ends the episode, checking in this order: any `failure`
@@ -645,13 +645,13 @@ fn roll_events(
             let chosen = choose_outcome(
                 scenario,
                 index,
-                EventState {
+                OutcomeState {
                     values,
                     owned,
                     statuses,
-                    cooldowns,
                 },
-                (u64::from(draw), threshold),
+                u64::from(draw),
+                threshold,
                 status_changes,
                 changes,
             );
@@ -669,24 +669,32 @@ fn roll_events(
     (fired, outcomes, eligible_events)
 }
 
+/// The parts of the state that an outcome reads and changes: stat values,
+/// owned counts, and status values.
+struct OutcomeState<'a> {
+    values: &'a mut [i64],
+    owned: &'a mut [u64],
+    statuses: &'a mut [u64],
+}
+
 /// Chooses the outcome of event `index`, which just fired, from its draw
-/// `d` with the scaled threshold as bound, on the current state, and
-/// applies it as a separate, unscaled source (*Outcomes* in the format
-/// spec). Returns its position, or `None` when the event has no outcomes
-/// or every weight is `0`.
+/// `d` with the scaled threshold `bound`, on the current state, and applies
+/// it as a separate, unscaled source (*Outcomes* in the format spec).
+/// Returns its position, or `None` when the event has no outcomes or every
+/// weight is `0`.
 fn choose_outcome(
     scenario: &Scenario,
     index: usize,
-    state: EventState<'_>,
-    (d, bound): (u64, Threshold),
+    state: OutcomeState<'_>,
+    d: u64,
+    bound: Threshold,
     status_changes: &mut step::StatusChanges,
     changes: &mut Vec<StatChange>,
 ) -> Option<usize> {
-    let EventState {
+    let OutcomeState {
         values,
         owned,
         statuses,
-        ..
     } = state;
     let list = scenario.events()[index].outcomes();
     if list.is_empty() {

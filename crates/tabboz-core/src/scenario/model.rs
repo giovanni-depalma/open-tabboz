@@ -208,6 +208,9 @@ pub struct Scenario {
     pub(crate) events: Vec<RandomEvent>,
     pub(crate) termination: Termination,
     pub(crate) reward: Reward,
+    /// Computed once at load time: whether some event declares `outcomes`.
+    #[serde(skip)]
+    pub(crate) declares_outcomes: bool,
     #[serde(skip)]
     pub(crate) lookup: Lookup,
 }
@@ -317,10 +320,11 @@ impl Scenario {
     }
 
     /// Returns whether some event declares `outcomes` (format version 3),
-    /// which makes every step result report `event_outcomes`.
+    /// which makes every step result report `event_outcomes`. Adapters use
+    /// it to know whether step results carry outcome fields.
     #[must_use]
     pub fn declares_outcomes(&self) -> bool {
-        self.events.iter().any(|event| !event.outcomes.is_empty())
+        self.declares_outcomes
     }
 
     /// Returns the termination conditions.
