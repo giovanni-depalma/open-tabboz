@@ -315,29 +315,28 @@ impl SimulationEngine {
     /// whatever the action, and, if the action has `outcomes`, chooses one
     /// by weight from that draw and applies it as a separate source, its
     /// `effects` scaled like the action's. It then applies
-    /// `per_step_effects`, the
-    /// `passive_effects` of every owned item in declaration order (each
-    /// multiplied by its owned count), and the `per_step_effects` of every
-    /// status of the active set in declaration order, clamping after each
-    /// source. It then rolls every random event in declaration order,
-    /// drawing exactly once from the PRNG per event, and applies the effects,
-    /// item effects, and status changes of each event whose roll succeeds,
-    /// whose `conditions` hold on the state at that moment, and whose
-    /// cooldown value, if it has memory, is `0` (clamped, like any source);
-    /// a fired event with `outcomes` then chooses one by weight from its
-    /// own draw, bounded by its scaled threshold, and applies it unscaled
-    /// as a separate source, and a fired event with memory then sets its
-    /// cooldown value. It ticks the timed statuses, except those whose last
-    /// change in the step was an apply, and the cooldown values of
-    /// `cooldown` events that were `> 0` before the events. Finally it
-    /// advances the step counter,
-    /// deals a new feed if the scenario declares one, computes the reward
-    /// from the change of each weighted stat since the start of the step,
-    /// and ends the episode, checking in this order: any `failure`
-    /// condition (failure, adds `failure_penalty`), any `victory` condition
-    /// (victory, adds `victory_bonus`), no legal action with the new feed
-    /// (dead end: failure, adds `failure_penalty`), and the counter
-    /// reaching `max_steps` (truncation).
+    /// `per_step_effects`, the `passive_effects` of every owned item in
+    /// declaration order (each multiplied by its owned count), and the
+    /// `per_step_effects` of every status of the active set in declaration
+    /// order, clamping after each source. It then rolls every random event
+    /// in declaration order, drawing exactly once from the PRNG per event,
+    /// and applies the effects, item effects, and status changes of each
+    /// event whose roll succeeds, whose `conditions` hold on the state at
+    /// that moment, and whose cooldown value, if it has memory, is `0`
+    /// (clamped, like any source); a fired event with `outcomes` then
+    /// chooses one by weight from its own draw, bounded by its scaled
+    /// threshold, and applies it unscaled as a separate source, and a fired
+    /// event with memory then sets its cooldown value. It ticks the timed
+    /// statuses, except those whose last change in the step was an apply,
+    /// and the cooldown values of `cooldown` events that were `> 0` before
+    /// the events. Finally it advances the step counter, deals a new feed
+    /// if the scenario declares one, computes the reward from the change of
+    /// each weighted stat since the start of the step, and ends the
+    /// episode, checking in this order: any `failure` condition (failure,
+    /// adds `failure_penalty`), any `victory` condition (victory, adds
+    /// `victory_bonus`), no legal action with the new feed (dead end:
+    /// failure, adds `failure_penalty`), and the counter reaching
+    /// `max_steps` (truncation).
     ///
     /// # Errors
     ///

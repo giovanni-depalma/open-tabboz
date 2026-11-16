@@ -6,7 +6,9 @@
 //! the engine's `Rng`.
 
 use serde_json::{Value, json};
-use tabboz_core::{ChangeSource, Rng, Scenario, SimulationEngine, StepResult, proportional_choice};
+use tabboz_core::{
+    ChangeSource, Rng, Scenario, SimulationEngine, StepResult, Threshold, proportional_choice,
+};
 
 /// The bound of an action outcome's draw (*Outcomes*).
 const BOUND: u64 = 1 << 32;
@@ -142,6 +144,34 @@ fn the_outcome_is_chosen_from_one_draw_at_step_4() {
         }
     }
     assert!(chosen.iter().all(|&count| count > 0), "{chosen:?}");
+}
+
+#[test]
+fn the_step_4_draw_comes_before_the_event_draws() {
+    let mut document = fixture();
+    document["events"] = json!([
+        { "id": "tick", "label": "Tick", "probability": 0.5, "effects": { "alpha": 1 } }
+    ]);
+    let bound = Threshold::from_probability(0.5).expect("probability in [0, 1]");
+    let (mut fired, mut quiet) = (0, 0);
+    for seed in 0..20 {
+        let mut engine = engine(&document, seed);
+        for _ in 0..10 {
+            let mut mirror = engine.state().rng().clone();
+            let expected = expected_work(&mut mirror);
+            let event_fires = u64::from(mirror.next_u32()) < bound.get();
+            let result = engine.step(WORK).expect("legal");
+            assert_eq!(engine.state().rng(), &mirror, "two draws, in this order");
+            assert_eq!(result.action_outcome(), Some(expected));
+            assert_eq!(result.events().len(), usize::from(event_fires));
+            if event_fires {
+                fired += 1;
+            } else {
+                quiet += 1;
+            }
+        }
+    }
+    assert!(fired > 0 && quiet > 0);
 }
 
 #[test]

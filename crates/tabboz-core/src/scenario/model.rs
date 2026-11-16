@@ -819,15 +819,6 @@ pub struct Action {
 }
 
 impl Action {
-    /// Returns the alternative results of the action (format version 3
-    /// `outcomes`), 2 to 256 of them, or none. When the action is taken, at
-    /// most one is chosen by weight and applied after the action's own
-    /// content, its `effects` scaled like the action's.
-    #[must_use]
-    pub fn outcomes(&self) -> &[WeightedOutcome] {
-        &self.outcomes
-    }
-
     /// Returns the action id.
     #[must_use]
     pub fn id(&self) -> &ActionId {
@@ -907,6 +898,15 @@ impl Action {
     #[must_use]
     pub fn clear_statuses(&self) -> &[StatusIndex] {
         &self.clear_statuses
+    }
+
+    /// Returns the alternative results of the action (format version 3
+    /// `outcomes`), 2 to 256 of them, or none. When the action is taken, at
+    /// most one is chosen by weight and applied after the action's own
+    /// content, its `effects` scaled like the action's.
+    #[must_use]
+    pub fn outcomes(&self) -> &[WeightedOutcome] {
+        &self.outcomes
     }
 }
 
