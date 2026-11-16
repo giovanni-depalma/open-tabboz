@@ -62,7 +62,7 @@ impl Version {
 /// The fields of one kind of object: those each version accepts, the
 /// fields the format defines only from version 2 and only from version 3
 /// (in the order spec rules 11 and 18 check them), and the version 3
-/// fields this engine does not implement yet (outcomes and decks).
+/// fields this engine does not implement yet (decks).
 struct Fields {
     v1: &'static [&'static str],
     v2: &'static [&'static str],
@@ -169,7 +169,7 @@ const ACTION_FIELDS: Fields = Fields {
     ],
     v2_only: &["tags", "card", "apply_statuses", "clear_statuses"],
     v3_only: &["item_effects", "outcomes"],
-    unsupported: &["outcomes"],
+    unsupported: &[],
 };
 const ITEM_FIELDS: &[&str] = &[
     "id",
@@ -341,7 +341,9 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
     let reward = obj
         .optional_with("reward", |v, p| decode_reward(v, p, &lookup))?
         .unwrap_or_default();
-    let declares_outcomes = events.iter().any(|event| !event.outcomes.is_empty());
+    let actions_declare_outcomes = actions.iter().any(|action| !action.outcomes.is_empty());
+    let declares_outcomes =
+        actions_declare_outcomes || events.iter().any(|event| !event.outcomes.is_empty());
 
     Ok(Scenario {
         id,
@@ -361,6 +363,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         termination,
         reward,
         declares_outcomes,
+        actions_declare_outcomes,
         lookup,
     })
 }
@@ -788,6 +791,9 @@ fn decode_action(
             .ok_or_else(|| fail(p, Kind::UnknownCard { id }))
     })?;
     let (apply_statuses, clear_statuses) = status_changes(&obj, lookup)?;
+    let outcomes = obj
+        .optional_with("outcomes", |v, p| outcomes(v, p, lookup))?
+        .unwrap_or_default();
     let action = Action {
         id: ActionId::new(id.clone()),
         label,
@@ -800,6 +806,7 @@ fn decode_action(
         card,
         apply_statuses,
         clear_statuses,
+        outcomes,
     };
     register(&mut lookup.actions, id, index, path, "actions", |i| i)?;
     Ok(action)

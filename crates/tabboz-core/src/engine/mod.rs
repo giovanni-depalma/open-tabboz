@@ -21,9 +21,9 @@ pub use state::{GameState, Status};
 pub use step::{ChangeSource, FiredEvent, Outcome, StatChange, StepResult};
 
 use crate::error::{InvalidActionError, StateError};
-use crate::rng::{Rng, Threshold, proportional_choice};
+use crate::rng::{Rng, proportional_choice};
 use crate::scenario::eval;
-use crate::scenario::{Blocker, Effects, Scenario, StatusId, StatusIndex};
+use crate::scenario::{Action, Blocker, Effects, Scenario, StatusId, StatusIndex, WeightedOutcome};
 use crate::scenario::{item_index, status_index};
 
 /// Runs episodes of a scenario.
@@ -310,7 +310,12 @@ impl SimulationEngine {
     /// checks it and records the active set of statuses, pays the price and
     /// acquires the item if it has `acquires`, then applies the action's
     /// `effects`, its `item_effects` (owned counts clamped to
-    /// `0..=max_owned`), and its status changes, `per_step_effects`, the
+    /// `0..=max_owned`), and its status changes. If some action of the
+    /// scenario declares `outcomes`, it then draws once from the PRNG,
+    /// whatever the action, and, if the action has `outcomes`, chooses one
+    /// by weight from that draw and applies it as a separate source, its
+    /// `effects` scaled like the action's. It then applies
+    /// `per_step_effects`, the
     /// `passive_effects` of every owned item in declaration order (each
     /// multiplied by its owned count), and the `per_step_effects` of every
     /// status of the active set in declaration order, clamping after each
@@ -361,30 +366,22 @@ impl SimulationEngine {
         let snapshot = values.clone();
         let mut status_changes = step::StatusChanges::new(status_values);
         let mut changes = Vec::new();
+        let acquired = action.acquires();
+        let action_outcome = take_action(
+            scenario,
+            action,
+            OutcomeState {
+                values,
+                owned,
+                statuses: status_values,
+            },
+            rng,
+            &mut status_changes,
+            &mut changes,
+        );
         let mut apply = |effects: &Effects, scale: i64, source: ChangeSource| {
             step::apply(stats, values, effects, scale, source, &mut changes);
         };
-        let acquired = action.acquires();
-        if let Some(item) = acquired {
-            apply(
-                scenario.items()[item.get()].price(),
-                -1,
-                ChangeSource::Price { item },
-            );
-            // Legality keeps the count below `max_owned`, so it cannot
-            // overflow; saturating keeps it panic-free.
-            owned[item.get()] = owned[item.get()].saturating_add(1);
-        }
-        // Step 4: only these deltas are ever scaled by the active set.
-        let effects = step::scaled_action_effects(declared, status_changes.active(), action);
-        apply(&effects, 1, ChangeSource::Action);
-        step::apply_item_effects(scenario.items(), owned, action.item_effects());
-        status_changes.apply_source(
-            declared,
-            status_values,
-            action.apply_statuses(),
-            action.clear_statuses(),
-        );
         passive_effects(scenario, owned, status_changes.active(), &mut apply);
         // Step 7a ticks the timed cooldown values that were `> 0` before the
         // events: an event fires only from `0`, so this skips the events
@@ -441,6 +438,7 @@ impl SimulationEngine {
             acquired,
             changes,
             events,
+            action_outcome,
             event_outcomes: scenario.declares_outcomes().then_some(event_outcomes),
             eligible_events,
             reward,
@@ -642,19 +640,30 @@ fn roll_events(
                 event.apply_statuses(),
                 event.clear_statuses(),
             );
-            let chosen = choose_outcome(
-                scenario,
-                index,
-                OutcomeState {
-                    values,
-                    owned,
-                    statuses,
-                },
-                u64::from(draw),
-                threshold,
-                status_changes,
-                changes,
-            );
+            let state = OutcomeState {
+                values,
+                owned,
+                statuses,
+            };
+            // The draw lies below the threshold, which is at most 2^32.
+            let list = event.outcomes();
+            let chosen = choose_outcome(list, &state, u64::from(draw), threshold.get());
+            if let Some(chosen) = chosen {
+                let outcome = &list[chosen];
+                // Event outcomes are never scaled.
+                apply_outcome(
+                    scenario,
+                    outcome,
+                    outcome.effects(),
+                    ChangeSource::EventOutcome {
+                        event: index,
+                        outcome: chosen,
+                    },
+                    state,
+                    status_changes,
+                    changes,
+                );
+            }
             outcomes.push(chosen);
             if let Some((position, max)) = memory {
                 cooldowns[position] = max;
@@ -669,25 +678,28 @@ fn roll_events(
     (fired, outcomes, eligible_events)
 }
 
-/// The parts of the state that an outcome reads and changes: stat values,
-/// owned counts, and status values.
+/// The parts of the state that an action or an outcome reads and changes:
+/// stat values, owned counts, and status values.
 struct OutcomeState<'a> {
     values: &'a mut [i64],
     owned: &'a mut [u64],
     statuses: &'a mut [u64],
 }
 
-/// Chooses the outcome of event `index`, which just fired, from its draw
-/// `d` with the scaled threshold `bound`, on the current state, and applies
-/// it as a separate, unscaled source (*Outcomes* in the format spec).
-/// Returns its position, or `None` when the event has no outcomes or every
-/// weight is `0`.
-fn choose_outcome(
+/// Applies the action taken (*Step order* steps 3 and 4): the price of
+/// the item it acquires (never scaled) and that item, then its `effects`
+/// scaled by the active set of step 2, its `item_effects`, and its status
+/// changes. Then, in format version 3, when some action of the scenario
+/// declares `outcomes`, it takes one draw whatever the action, so the
+/// number of draws never depends on the player's choice; if the action has
+/// outcomes, it chooses one from that draw on the current state and
+/// applies it as a separate source, its `effects` scaled like the
+/// action's. Returns the position of the applied outcome, if any.
+fn take_action(
     scenario: &Scenario,
-    index: usize,
+    action: &Action,
     state: OutcomeState<'_>,
-    d: u64,
-    bound: Threshold,
+    rng: &mut Rng,
     status_changes: &mut step::StatusChanges,
     changes: &mut Vec<StatChange>,
 ) -> Option<usize> {
@@ -696,36 +708,118 @@ fn choose_outcome(
         owned,
         statuses,
     } = state;
-    let list = scenario.events()[index].outcomes();
+    let (declared_stats, declared) = (scenario.stats(), scenario.statuses());
+    if let Some(item) = action.acquires() {
+        let price = scenario.items()[item.get()].price();
+        step::apply(
+            declared_stats,
+            values,
+            price,
+            -1,
+            ChangeSource::Price { item },
+            changes,
+        );
+        // Legality keeps the count below `max_owned`, so it cannot
+        // overflow; saturating keeps it panic-free.
+        owned[item.get()] = owned[item.get()].saturating_add(1);
+    }
+    // Only these deltas, and those of the action's outcome, are ever scaled
+    // by the active set.
+    let active = status_changes.active();
+    let effects = step::scaled_action_effects(declared, active, action, action.effects());
+    step::apply(
+        declared_stats,
+        values,
+        &effects,
+        1,
+        ChangeSource::Action,
+        changes,
+    );
+    step::apply_item_effects(scenario.items(), owned, action.item_effects());
+    status_changes.apply_source(
+        declared,
+        statuses,
+        action.apply_statuses(),
+        action.clear_statuses(),
+    );
+    if !scenario.actions_declare_outcomes {
+        return None;
+    }
+    let d = u64::from(rng.next_u32());
+    let state = OutcomeState {
+        values,
+        owned,
+        statuses,
+    };
+    let chosen = choose_outcome(action.outcomes(), &state, d, ACTION_OUTCOME_BOUND)?;
+    let outcome = &action.outcomes()[chosen];
+    // `apply_source` above left the active set of step 2 unchanged.
+    let effects =
+        step::scaled_action_effects(declared, status_changes.active(), action, outcome.effects());
+    apply_outcome(
+        scenario,
+        outcome,
+        &effects,
+        ChangeSource::ActionOutcome { outcome: chosen },
+        state,
+        status_changes,
+        changes,
+    );
+    Some(chosen)
+}
+
+/// The bound of the draw that chooses an action's outcome (*Outcomes*):
+/// the draw is uniform in `0..2^32`.
+const ACTION_OUTCOME_BOUND: u64 = 1 << 32;
+
+/// Chooses an outcome of `list` by [proportional
+/// choice](crate::proportional_choice) from the draw `d`, uniform in
+/// `0..bound`, with the weights computed on the current `state` (*Outcomes*
+/// in the format spec). Returns its position, or `None` when `list` is
+/// empty or every weight is `0`.
+fn choose_outcome(
+    list: &[WeightedOutcome],
+    state: &OutcomeState<'_>,
+    d: u64,
+    bound: u64,
+) -> Option<usize> {
     if list.is_empty() {
         return None;
     }
     let current = eval::Values {
-        stats: values,
-        items: owned,
-        statuses,
+        stats: state.values,
+        items: state.owned,
+        statuses: state.statuses,
         feed: &[],
     };
     let weights: Vec<u16> = list
         .iter()
         .map(|outcome| eval::weight(outcome.weight(), outcome.weight_modifiers(), current))
         .collect();
-    // The draw lies below the threshold, which is at most 2^32, and at
-    // most 256 weights of at most 65535 sum below 2^32 (*Proportional
-    // choice*), so the contract of `proportional_choice` holds.
-    let chosen = proportional_choice(d, bound.get(), &weights)?;
-    let outcome = &list[chosen];
-    step::apply(
-        scenario.stats(),
+    // Callers pass `d < bound <= 2^32`, and at most 256 weights of at most
+    // 65535 sum below 2^32 (*Proportional choice*), so the contract of
+    // `proportional_choice` holds.
+    proportional_choice(d, bound, &weights)
+}
+
+/// Applies a chosen `outcome` as a separate source (*Outcomes* in the
+/// format spec): `effects` (its own, scaled for an action's outcome),
+/// clamp, its `item_effects`, then its status changes.
+fn apply_outcome(
+    scenario: &Scenario,
+    outcome: &WeightedOutcome,
+    effects: &Effects,
+    source: ChangeSource,
+    state: OutcomeState<'_>,
+    status_changes: &mut step::StatusChanges,
+    changes: &mut Vec<StatChange>,
+) {
+    let OutcomeState {
         values,
-        outcome.effects(),
-        1,
-        ChangeSource::EventOutcome {
-            event: index,
-            outcome: chosen,
-        },
-        changes,
-    );
+        owned,
+        statuses,
+    } = state;
+    step::apply(scenario.stats(), values, effects, 1, source, changes);
     step::apply_item_effects(scenario.items(), owned, outcome.item_effects());
     status_changes.apply_source(
         scenario.statuses(),
@@ -733,7 +827,6 @@ fn choose_outcome(
         outcome.apply_statuses(),
         outcome.clear_statuses(),
     );
-    Some(chosen)
 }
 
 /// Maps a list of statuses to the ids of a step result list, or to `None`

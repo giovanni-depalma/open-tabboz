@@ -70,6 +70,13 @@ pub enum ChangeSource {
         /// The active status.
         status: StatusIndex,
     },
+    /// The `effects` of the outcome chosen for the action taken (step 4,
+    /// format version 3), scaled like the action's own `effects`.
+    ActionOutcome {
+        /// The position of the outcome in
+        /// [`Action::outcomes`](crate::Action::outcomes).
+        outcome: usize,
+    },
     /// The `effects` of a random event that fired (step 7).
     Event {
         /// The position of the event in
@@ -150,6 +157,8 @@ pub struct StepResult {
     pub(crate) changes: Vec<StatChange>,
     pub(crate) events: Vec<FiredEvent>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) action_outcome: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) event_outcomes: Option<Vec<Option<usize>>>,
     /// Diagnostic for balance tooling; not part of the step result of the
     /// format spec (*Step order* step 14), so it is not serialized and the
@@ -195,6 +204,16 @@ impl StepResult {
     #[must_use]
     pub fn events(&self) -> &[FiredEvent] {
         &self.events
+    }
+
+    /// Returns the position of the outcome applied for the action taken
+    /// (step 4, format version 3) in
+    /// [`Action::outcomes`](crate::Action::outcomes), or `None` when the
+    /// action has no outcomes or every weight was `0` (*Step result* in
+    /// the format spec).
+    #[must_use]
+    pub fn action_outcome(&self) -> Option<usize> {
+        self.action_outcome
     }
 
     /// Returns, for each fired event in the order of
@@ -407,17 +426,18 @@ fn active_statuses<'a>(
         .filter_map(|(status, &on)| on.then_some(status))
 }
 
-/// Returns the effects of `action` with every delta scaled by the active
-/// set (*Step order* step 4): for each active status in declaration order,
-/// each of its `action_scaling` entries in list order that matches the
-/// action, the stat, and the current sign of the delta scales it.
+/// Returns `effects`, those of `action` or of its chosen outcome, with
+/// every delta scaled by the active set (*Step order* step 4): for each
+/// active status in declaration order, each of its `action_scaling` entries
+/// in list order that matches the action, the stat, and the current sign of
+/// the delta scales it.
 pub(crate) fn scaled_action_effects(
     declared: &[ScenarioStatus],
     active: &[bool],
     action: &Action,
+    effects: &Effects,
 ) -> Effects {
-    let entries = action
-        .effects()
+    let entries = effects
         .entries()
         .iter()
         .map(|&(stat, delta)| {
@@ -1795,14 +1815,14 @@ mod tests {
     const BUY: usize = 8;
 
     /// Takes `action` and returns its recorded deltas as `(stat, delta)`
-    /// for each source kind: action, price, per-step, item passive, status
-    /// passive, event (with its outcome).
+    /// for each source kind: action (with its outcome), price, per-step,
+    /// item passive, status passive, event (with its outcome).
     fn deltas_by_source(e: &mut SimulationEngine, action: usize) -> [Vec<(usize, i64)>; 6] {
         let result = e.step(action).expect("legal");
         let mut by_source: [Vec<(usize, i64)>; 6] = Default::default();
         for change in result.changes() {
             let kind = match change.source {
-                ChangeSource::Action => 0,
+                ChangeSource::Action | ChangeSource::ActionOutcome { .. } => 0,
                 ChangeSource::Price { .. } => 1,
                 ChangeSource::PerStep => 2,
                 ChangeSource::Passive { .. } => 3,
