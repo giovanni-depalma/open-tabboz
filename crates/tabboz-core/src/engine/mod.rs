@@ -21,7 +21,7 @@ pub use state::{GameState, Status};
 pub use step::{ChangeSource, FiredEvent, Outcome, StatChange, StepResult};
 
 use crate::error::{InvalidActionError, StateError};
-use crate::rng::Rng;
+use crate::rng::{Rng, Threshold, proportional_choice};
 use crate::scenario::eval;
 use crate::scenario::{Blocker, Effects, Scenario, StatusId, StatusIndex};
 use crate::scenario::{item_index, status_index};
@@ -319,7 +319,10 @@ impl SimulationEngine {
     /// item effects, and status changes of each event whose roll succeeds,
     /// whose `conditions` hold on the state at that moment, and whose
     /// cooldown value, if it has memory, is `0` (clamped, like any source);
-    /// a fired event with memory then sets its cooldown value. It ticks the
+    /// a fired event with `outcomes` then chooses one by weight from its
+    /// own draw, bounded by its scaled threshold, and applies it unscaled
+    /// as a separate source, and a fired event with memory then sets its
+    /// cooldown value. It ticks the
     /// timed statuses, except those whose last change in the step was an
     /// apply, and the cooldown values of `cooldown` events that were `> 0`
     /// before the events. Finally it advances the step counter,
@@ -390,7 +393,7 @@ impl SimulationEngine {
             .zip(cooldowns.iter())
             .map(|((index, _), &value)| value > 0 && scenario.events()[index].cooldown().is_some())
             .collect();
-        let (events, eligible_events) = roll_events(
+        let (events, event_outcomes, eligible_events) = roll_events(
             scenario,
             EventState {
                 values,
@@ -438,6 +441,7 @@ impl SimulationEngine {
             acquired,
             changes,
             events,
+            event_outcomes: scenario.declares_outcomes().then_some(event_outcomes),
             eligible_events,
             reward,
             terminated: outcome.is_some(),
@@ -573,19 +577,22 @@ fn check_cooldowns(scenario: &Scenario, values: Option<&[u64]>) -> Result<(), St
 }
 
 /// Rolls every random event in declaration order (*Step order* step 7) and
-/// returns the fired events and the positions of the eligible ones: those
-/// whose conditions hold and, for an event with memory, whose cooldown
-/// value is `0`. Every event draws exactly once, whether or not it can
-/// fire, and its conditions see the effects, item effects, and status
-/// changes of the earlier events. The thresholds are scaled by the active
-/// set of step 2. A fired event with memory sets its cooldown value last.
+/// returns the fired events, the outcome chosen for each of them, and the
+/// positions of the eligible events: those whose conditions hold and, for
+/// an event with memory, whose cooldown value is `0`. Every event draws
+/// exactly once, whether or not it can fire, and its conditions see the
+/// effects, item effects, status changes, and outcomes of the earlier
+/// events. The thresholds are scaled by the active set of step 2. A fired
+/// event with outcomes chooses one from its own draw, bounded by its scaled
+/// threshold, after its own content; a fired event with memory sets its
+/// cooldown value last.
 fn roll_events(
     scenario: &Scenario,
     state: EventState<'_>,
     rng: &mut Rng,
     status_changes: &mut step::StatusChanges,
     changes: &mut Vec<StatChange>,
-) -> (Vec<FiredEvent>, Vec<usize>) {
+) -> (Vec<FiredEvent>, Vec<Option<usize>>, Vec<usize>) {
     let EventState {
         values,
         owned,
@@ -593,6 +600,7 @@ fn roll_events(
         cooldowns,
     } = state;
     let mut fired = Vec::new();
+    let mut outcomes = Vec::new();
     let mut eligible_events = Vec::new();
     // The position in `cooldowns` of the next event with memory.
     let mut next_memory = 0;
@@ -601,7 +609,7 @@ fn roll_events(
         let active = status_changes.active();
         let threshold =
             step::scaled_threshold(scenario.statuses(), active, index, event.threshold());
-        let rolled = rng.roll(threshold);
+        let draw = rng.roll_draw(threshold);
         let current = eval::Values {
             stats: values,
             items: owned,
@@ -618,7 +626,7 @@ fn roll_events(
         if eligible {
             eligible_events.push(index);
         }
-        if rolled && eligible {
+        if let Some(draw) = draw.filter(|_| eligible) {
             step::apply(
                 scenario.stats(),
                 values,
@@ -634,6 +642,20 @@ fn roll_events(
                 event.apply_statuses(),
                 event.clear_statuses(),
             );
+            let chosen = choose_outcome(
+                scenario,
+                index,
+                EventState {
+                    values,
+                    owned,
+                    statuses,
+                    cooldowns,
+                },
+                (u64::from(draw), threshold),
+                status_changes,
+                changes,
+            );
+            outcomes.push(chosen);
             if let Some((position, max)) = memory {
                 cooldowns[position] = max;
             }
@@ -644,7 +666,66 @@ fn roll_events(
             });
         }
     }
-    (fired, eligible_events)
+    (fired, outcomes, eligible_events)
+}
+
+/// Chooses the outcome of event `index`, which just fired, from its draw
+/// `d` with the scaled threshold as bound, on the current state, and
+/// applies it as a separate, unscaled source (*Outcomes* in the format
+/// spec). Returns its position, or `None` when the event has no outcomes
+/// or every weight is `0`.
+fn choose_outcome(
+    scenario: &Scenario,
+    index: usize,
+    state: EventState<'_>,
+    (d, bound): (u64, Threshold),
+    status_changes: &mut step::StatusChanges,
+    changes: &mut Vec<StatChange>,
+) -> Option<usize> {
+    let EventState {
+        values,
+        owned,
+        statuses,
+        ..
+    } = state;
+    let list = scenario.events()[index].outcomes();
+    if list.is_empty() {
+        return None;
+    }
+    let current = eval::Values {
+        stats: values,
+        items: owned,
+        statuses,
+        feed: &[],
+    };
+    let weights: Vec<u16> = list
+        .iter()
+        .map(|outcome| eval::weight(outcome.weight(), outcome.weight_modifiers(), current))
+        .collect();
+    // The draw lies below the threshold, which is at most 2^32, and at
+    // most 256 weights of at most 65535 sum below 2^32 (*Proportional
+    // choice*), so the contract of `proportional_choice` holds.
+    let chosen = proportional_choice(d, bound.get(), &weights)?;
+    let outcome = &list[chosen];
+    step::apply(
+        scenario.stats(),
+        values,
+        outcome.effects(),
+        1,
+        ChangeSource::EventOutcome {
+            event: index,
+            outcome: chosen,
+        },
+        changes,
+    );
+    step::apply_item_effects(scenario.items(), owned, outcome.item_effects());
+    status_changes.apply_source(
+        scenario.statuses(),
+        statuses,
+        outcome.apply_statuses(),
+        outcome.clear_statuses(),
+    );
+    Some(chosen)
 }
 
 /// Maps a list of statuses to the ids of a step result list, or to `None`

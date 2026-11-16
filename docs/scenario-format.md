@@ -100,9 +100,10 @@ The project intends to maintain only version 3 in the long run (ADR-0004,
 until then this document describes all three.
 
 `tabboz-core` implements version 3 in parts (issues #115 to #117). It
-loads `"3"` with item effects and event memory; until outcomes (#116) and
-decks (#117) land, it rejects `outcomes`, `decks`, and the event fields
-`deck`, `weight`, and `weight_modifiers` with
+loads `"3"` with item effects, event memory, and the outcomes of
+independent events; until action outcomes (#125) and decks (#117) land, it
+rejects the `outcomes` of actions, `decks`, and the event fields `deck`,
+`weight`, and `weight_modifiers` with
 `<path>: not supported yet by this engine`, although the schema accepts
 them.
 

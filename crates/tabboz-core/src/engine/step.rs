@@ -76,6 +76,16 @@ pub enum ChangeSource {
         /// [`Scenario::events`](crate::Scenario::events).
         event: usize,
     },
+    /// The `effects` of the outcome chosen for a random event that fired
+    /// (step 7, format version 3), never scaled.
+    EventOutcome {
+        /// The position of the event in
+        /// [`Scenario::events`](crate::Scenario::events).
+        event: usize,
+        /// The position of the outcome in
+        /// [`RandomEvent::outcomes`](crate::RandomEvent::outcomes).
+        outcome: usize,
+    },
 }
 
 /// A random event that fired during a step (*Step order*, step 7).
@@ -139,6 +149,8 @@ pub struct StepResult {
     pub(crate) acquired: Option<ItemIndex>,
     pub(crate) changes: Vec<StatChange>,
     pub(crate) events: Vec<FiredEvent>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) event_outcomes: Option<Vec<Option<usize>>>,
     /// Diagnostic for balance tooling; not part of the step result of the
     /// format spec (*Step order* step 14), so it is not serialized and the
     /// golden trajectories don't record it.
@@ -183,6 +195,18 @@ impl StepResult {
     #[must_use]
     pub fn events(&self) -> &[FiredEvent] {
         &self.events
+    }
+
+    /// Returns, for each fired event in the order of
+    /// [`events`](Self::events), the position of the outcome chosen for it
+    /// in [`RandomEvent::outcomes`](crate::RandomEvent::outcomes), or
+    /// `None` when the event has no outcomes or every weight was `0`
+    /// (*Step result* in the format spec). The list itself is `None` when
+    /// the scenario declares no outcomes (format versions 1 and 2 always),
+    /// and empty when no event fired.
+    #[must_use]
+    pub fn event_outcomes(&self) -> Option<&[Option<usize>]> {
+        self.event_outcomes.as_deref()
     }
 
     /// Returns the positions in [`Scenario::events`](crate::Scenario::events)
@@ -1772,7 +1796,7 @@ mod tests {
 
     /// Takes `action` and returns its recorded deltas as `(stat, delta)`
     /// for each source kind: action, price, per-step, item passive, status
-    /// passive, event.
+    /// passive, event (with its outcome).
     fn deltas_by_source(e: &mut SimulationEngine, action: usize) -> [Vec<(usize, i64)>; 6] {
         let result = e.step(action).expect("legal");
         let mut by_source: [Vec<(usize, i64)>; 6] = Default::default();
@@ -1783,7 +1807,7 @@ mod tests {
                 ChangeSource::PerStep => 2,
                 ChangeSource::Passive { .. } => 3,
                 ChangeSource::StatusPassive { .. } => 4,
-                ChangeSource::Event { .. } => 5,
+                ChangeSource::Event { .. } | ChangeSource::EventOutcome { .. } => 5,
             };
             by_source[kind].push((change.stat.get(), change.delta));
         }

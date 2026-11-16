@@ -316,6 +316,13 @@ impl Scenario {
         &self.events
     }
 
+    /// Returns whether some event declares `outcomes` (format version 3),
+    /// which makes every step result report `event_outcomes`.
+    #[must_use]
+    pub fn declares_outcomes(&self) -> bool {
+        self.events.iter().any(|event| !event.outcomes.is_empty())
+    }
+
     /// Returns the termination conditions.
     #[must_use]
     pub fn termination(&self) -> &Termination {

@@ -469,20 +469,24 @@ fn an_event_with_only_outcomes_has_content() {
     assert_eq!(scenario.events()[0].outcomes().len(), 2);
 }
 
+/// Builds the base document with two valid outcomes on `events[0]`, then
+/// sets `key` of outcome `index` to `value`.
+fn outcome_with(index: usize, key: &str, value: Value) -> String {
+    edited(|d| {
+        d["events"][0]["outcomes"] = two_outcomes();
+        d["events"][0]["outcomes"][index][key] = value;
+    })
+}
+
 #[test]
-fn event_outcomes_are_checked() {
+fn outcome_lists_and_weights_are_checked() {
     let outcomes = |count: usize| {
         set(
             "/events/0/outcomes",
             Value::Array(vec![json!({ "weight": 1 }); count]),
         )
     };
-    let with = |index: usize, key: &str, value: Value| {
-        edited(|d| {
-            d["events"][0]["outcomes"] = two_outcomes();
-            d["events"][0]["outcomes"][index][key] = value;
-        })
-    };
+    let with = outcome_with;
     check(&[
         ("256 outcomes", outcomes(256), "loaded successfully"),
         (
@@ -532,6 +536,13 @@ fn event_outcomes_are_checked() {
             "events[0].outcomes[1].weight_modifiers[0].conditions: must contain at least \
              one element",
         ),
+    ]);
+}
+
+#[test]
+fn outcome_content_is_checked() {
+    let with = outcome_with;
+    check(&[
         (
             "unknown stat",
             with(1, "effects", json!({ "beta": 1 })),
