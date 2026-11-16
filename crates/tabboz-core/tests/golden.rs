@@ -261,17 +261,55 @@ fn scaled_event_fired() -> bool {
     steps_in_context()
         .iter()
         .any(|(scenario, _, before, step)| {
-            let scaled: Vec<&Value> = active_statuses(scenario, before)
-                .iter()
-                .flat_map(|status| status["event_scaling"].as_array().into_iter().flatten())
-                .flat_map(|entry| entry["events"].as_array().into_iter().flatten())
-                .collect();
+            let scaled = scaled_events(scenario, before);
             step["events"]
                 .as_array()
                 .into_iter()
                 .flatten()
                 .any(|event| scaled.contains(&&event["id"]))
         })
+}
+
+/// The ids of the events whose threshold an active status of `before`
+/// scales.
+fn scaled_events<'a>(scenario: &'a Value, before: &Value) -> Vec<&'a Value> {
+    active_statuses(scenario, before)
+        .iter()
+        .flat_map(|status| status["event_scaling"].as_array().into_iter().flatten())
+        .flat_map(|entry| entry["events"].as_array().into_iter().flatten())
+        .collect()
+}
+
+/// The fired events of `step` paired with the index of the outcome chosen
+/// for them, skipping those without one.
+fn chosen_event_outcomes(step: &Value) -> Vec<(&Value, u64)> {
+    let events = step["events"].as_array().map_or(&[][..], Vec::as_slice);
+    let outcomes = step["event_outcomes"]
+        .as_array()
+        .map_or(&[][..], Vec::as_slice);
+    events
+        .iter()
+        .zip(outcomes)
+        .filter_map(|(event, outcome)| outcome.as_u64().map(|o| (event, o)))
+        .collect()
+}
+
+/// Whether some action-outcome change records a delta other than the one
+/// its outcome declares: it was scaled by an active status.
+fn scaled_action_outcome_delta(steps: &[(Value, usize, Value, Value)]) -> bool {
+    steps.iter().any(|(scenario, action, _, step)| {
+        changes(step).iter().any(|c| {
+            let index = |v: &Value| {
+                v.as_u64()
+                    .and_then(|i| usize::try_from(i).ok())
+                    .unwrap_or(usize::MAX)
+            };
+            let stat = &scenario["stats"][index(&c["stat"])]["id"];
+            let outcome = &scenario["actions"][*action]["outcomes"][index(&c["source"]["outcome"])];
+            let declared = stat.as_str().map(|id| &outcome["effects"][id]);
+            c["source"]["kind"] == "action_outcome" && declared != Some(&c["delta"])
+        })
+    })
 }
 
 fn changes(step: &Value) -> &[Value] {
@@ -428,6 +466,39 @@ fn golden_set_covers_version_3_features() {
     require(
         "a cooldown value ticked down",
         transitions.iter().any(|(b, a)| lowered("cooldowns", b, a)),
+    );
+    let steps = steps_in_context();
+    let outcome_of = |step: &Value| step["action_outcome"].as_u64();
+    require(
+        "an applied action outcome",
+        steps
+            .iter()
+            .any(|(_, _, _, step)| outcome_of(step).is_some()),
+    );
+    require(
+        "an action with outcomes where every weight was 0",
+        steps.iter().any(|(scenario, action, _, step)| {
+            scenario["actions"][*action]["outcomes"].is_array() && outcome_of(step).is_none()
+        }),
+    );
+    require(
+        "an action outcome delta scaled by an active status",
+        scaled_action_outcome_delta(&steps),
+    );
+    require(
+        "an applied event outcome",
+        steps
+            .iter()
+            .any(|(_, _, _, step)| !chosen_event_outcomes(step).is_empty()),
+    );
+    require(
+        "an event outcome chosen while an active status scaled the event",
+        steps.iter().any(|(scenario, _, before, step)| {
+            let scaled = scaled_events(scenario, before);
+            chosen_event_outcomes(step)
+                .iter()
+                .any(|(event, _)| scaled.contains(&&event["id"]))
+        }),
     );
     assert!(
         missing.is_empty(),

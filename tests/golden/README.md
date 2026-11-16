@@ -99,7 +99,7 @@ regenerating the file in a dedicated commit.
 | `seed`          | The `reset` seed, as a decimal string. |
 | `actions`       | The action indices passed to `step`, in order. |
 | `initial`       | `state` (the serialized `GameState` after `reset`) and `action_mask`. |
-| `expected`      | One entry per action: the serialized `StepResult` (`observation`, `acquired`, `changes`, `events`, `reward`, `terminated`, `truncated`, `outcome`, and, when the scenario declares statuses, `applied`, `cleared`, and `expired`) plus the new `state` and `action_mask`. |
+| `expected`      | One entry per action: the serialized `StepResult` (`observation`, `acquired`, `changes`, `events`, `reward`, `terminated`, `truncated`, `outcome`, and, when the scenario declares statuses, `applied`, `cleared`, and `expired`, and, when it declares outcomes, `action_outcome` and `event_outcomes`) plus the new `state` and `action_mask`. |
 
 The first four keys are the **inputs**, written by hand. `initial` and
 `expected` are **generated** from the engine. Every recorded value must be
@@ -124,7 +124,10 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   because its card is not in the feed, and a feed dealt on a step that
   ends the episode (`golden_set_covers_engine_features`), and (format v3)
   an owned count lowered by item effects, a cooldown value set by a fired
-  event, and a cooldown value ticked down
+  event, a cooldown value ticked down, an applied action outcome, an action
+  with outcomes whose weights were all `0`, an action-outcome delta scaled
+  by an active status, an applied event outcome, and an event outcome
+  chosen while an active status scaled the event
   (`golden_set_covers_version_3_features`);
 - replays every trajectory of a version 1 fixture again with the fixture
   relabeled `"2"`, and every trajectory of a version 1 or 2 fixture with
@@ -140,6 +143,17 @@ sells an item with `item_effects`. Event memory blocks successful rolls:
 `drizzle` (`cooldown: 1`) in steps 3 and 5, and the `once` event
 `jackpot` after it fired in step 6. Item effects are clamped at
 `max_owned` and at `0`.
+
+`outcomes_mixed.json` replays the version 3 fixture `golden_outcomes.json`,
+whose actions and events declare `outcomes`. Its steps have
+`event_outcomes` and, when an outcome was applied for the action,
+`action_outcome`. Since some action declares outcomes, every step takes one
+more draw at step 4, whatever the action. `bet` is scaled by `lucky`
+together with its outcome (in the fourth step), and one of its outcomes
+applies `lucky` itself (in the tenth step); `pray` lowers `mood` before its
+weights are computed, which brings them all to `0`; `windfall` chooses its
+outcomes from its own roll, including while `lucky` doubles its
+probability, and its outcome is never scaled.
 
 `statuses_mixed.json` replays the version 2 fixture `golden_statuses.json`.
 Its scenario declares statuses, so its states have a `statuses` field and

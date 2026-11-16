@@ -1,0 +1,1071 @@
+{
+  "format": 1,
+  "scenario_path": "scenarios/golden_outcomes.json",
+  "seed": "5",
+  "actions": [2,3,1,2,2,2,0,0,3,2,1,2,0,2,2,0],
+  "initial": {
+    "action_mask": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "state": {
+      "items": [
+        0
+      ],
+      "rng": {
+        "inc": "000000000000006d",
+        "state": "547ebc2c1a92a277"
+      },
+      "stats": [
+        20,
+        0
+      ],
+      "status": "running",
+      "statuses": [
+        0
+      ],
+      "step": 0
+    }
+  },
+  "expected": [
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "action_outcome": 1,
+      "applied": [],
+      "changes": [
+        {
+          "after": 18,
+          "before": 20,
+          "delta": -2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 24,
+          "before": 18,
+          "delta": 6,
+          "source": {
+            "kind": "action_outcome",
+            "outcome": 1
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        24,
+        0,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.4,
+      "state": {
+        "items": [
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "a4de154096bf46ae"
+        },
+        "stats": [
+          24,
+          0
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 1
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": -1,
+          "before": 0,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        24,
+        -1,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": -0.5,
+      "state": {
+        "items": [
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "2d2bef4c21140751"
+        },
+        "stats": [
+          24,
+          -1
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 2
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [
+        "lucky"
+      ],
+      "changes": [
+        {
+          "after": -2,
+          "before": -1,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        24,
+        -2,
+        0,
+        3
+      ],
+      "outcome": "none",
+      "reward": -0.5,
+      "state": {
+        "items": [
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "bfce2c70afd8db50"
+        },
+        "stats": [
+          24,
+          -2
+        ],
+        "status": "running",
+        "statuses": [
+          3
+        ],
+        "step": 3
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "action_outcome": 1,
+      "applied": [],
+      "changes": [
+        {
+          "after": 20,
+          "before": 24,
+          "delta": -4,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 32,
+          "before": 20,
+          "delta": 12,
+          "source": {
+            "kind": "action_outcome",
+            "outcome": 1
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        32,
+        -2,
+        0,
+        2
+      ],
+      "outcome": "none",
+      "reward": 0.8,
+      "state": {
+        "items": [
+          0
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "a288681fc532965b"
+        },
+        "stats": [
+          32,
+          -2
+        ],
+        "status": "running",
+        "statuses": [
+          2
+        ],
+        "step": 4
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "action_outcome": 1,
+      "applied": [],
+      "changes": [
+        {
+          "after": 28,
+          "before": 32,
+          "delta": -4,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 40,
+          "before": 28,
+          "delta": 12,
+          "source": {
+            "kind": "action_outcome",
+            "outcome": 1
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        1
+      ],
+      "events": [
+        {
+          "id": "windfall",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        40,
+        -2,
+        1,
+        1
+      ],
+      "outcome": "none",
+      "reward": 0.8,
+      "state": {
+        "items": [
+          1
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "e4d384dfa7e34fe2"
+        },
+        "stats": [
+          40,
+          -2
+        ],
+        "status": "running",
+        "statuses": [
+          1
+        ],
+        "step": 5
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "action_outcome": 1,
+      "applied": [],
+      "changes": [
+        {
+          "after": 36,
+          "before": 40,
+          "delta": -4,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 48,
+          "before": 36,
+          "delta": 12,
+          "source": {
+            "kind": "action_outcome",
+            "outcome": 1
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [],
+      "events": [],
+      "expired": [
+        "lucky"
+      ],
+      "observation": [
+        48,
+        -2,
+        1,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.8,
+      "state": {
+        "items": [
+          1
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "4be4ba15a684f615"
+        },
+        "stats": [
+          48,
+          -2
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 6
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": -1,
+          "before": -2,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        48,
+        -1,
+        1,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.5,
+      "state": {
+        "items": [
+          1
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "d0a93986d48ffce4"
+        },
+        "stats": [
+          48,
+          -1
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 7
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 0,
+          "before": -1,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        1
+      ],
+      "events": [
+        {
+          "id": "windfall",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        48,
+        0,
+        2,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.5,
+      "state": {
+        "items": [
+          2
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "bc9efe7b4818d8ff"
+        },
+        "stats": [
+          48,
+          0
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 8
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": -1,
+          "before": 0,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        48,
+        -1,
+        2,
+        0
+      ],
+      "outcome": "none",
+      "reward": -0.5,
+      "state": {
+        "items": [
+          2
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "7eef48c6925eb6d6"
+        },
+        "stats": [
+          48,
+          -1
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 9
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "action_outcome": 2,
+      "applied": [
+        "lucky"
+      ],
+      "changes": [
+        {
+          "after": 46,
+          "before": 48,
+          "delta": -2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 61,
+          "before": 46,
+          "delta": 15,
+          "source": {
+            "kind": "action_outcome",
+            "outcome": 2
+          },
+          "stat": 0
+        },
+        {
+          "after": -2,
+          "before": -1,
+          "delta": -1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null
+      ],
+      "events": [
+        {
+          "id": "drizzle",
+          "index": 1,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        61,
+        -2,
+        3,
+        3
+      ],
+      "outcome": "none",
+      "reward": 0.8,
+      "state": {
+        "items": [
+          3
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "83075e57dff89d99"
+        },
+        "stats": [
+          61,
+          -2
+        ],
+        "status": "running",
+        "statuses": [
+          3
+        ],
+        "step": 10
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [
+        "lucky"
+      ],
+      "changes": [
+        {
+          "after": -3,
+          "before": -2,
+          "delta": -1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        1
+      ],
+      "events": [
+        {
+          "id": "windfall",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        61,
+        -3,
+        4,
+        3
+      ],
+      "outcome": "none",
+      "reward": -0.5,
+      "state": {
+        "items": [
+          4
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "8b70c2cbe07fee38"
+        },
+        "stats": [
+          61,
+          -3
+        ],
+        "status": "running",
+        "statuses": [
+          3
+        ],
+        "step": 11
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "action_outcome": 0,
+      "applied": [],
+      "changes": [
+        {
+          "after": 57,
+          "before": 61,
+          "delta": -4,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": -4,
+          "before": -3,
+          "delta": -1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        1,
+        null
+      ],
+      "events": [
+        {
+          "id": "windfall",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "drizzle",
+          "index": 1,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        57,
+        -4,
+        5,
+        2
+      ],
+      "outcome": "none",
+      "reward": -0.9,
+      "state": {
+        "items": [
+          5
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "133063f47b93ee63"
+        },
+        "stats": [
+          57,
+          -4
+        ],
+        "status": "running",
+        "statuses": [
+          2
+        ],
+        "step": 12
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": -3,
+          "before": -4,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 60,
+          "before": 57,
+          "delta": 3,
+          "source": {
+            "event": 0,
+            "kind": "event_outcome",
+            "outcome": 0
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        0
+      ],
+      "events": [
+        {
+          "id": "windfall",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        60,
+        -3,
+        5,
+        1
+      ],
+      "outcome": "none",
+      "reward": 0.8,
+      "state": {
+        "items": [
+          5
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "253100eab1f5cf8a"
+        },
+        "stats": [
+          60,
+          -3
+        ],
+        "status": "running",
+        "statuses": [
+          1
+        ],
+        "step": 13
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "action_outcome": 2,
+      "applied": [
+        "lucky"
+      ],
+      "changes": [
+        {
+          "after": 56,
+          "before": 60,
+          "delta": -4,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 86,
+          "before": 56,
+          "delta": 30,
+          "source": {
+            "kind": "action_outcome",
+            "outcome": 2
+          },
+          "stat": 0
+        },
+        {
+          "after": -4,
+          "before": -3,
+          "delta": -1,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null
+      ],
+      "events": [
+        {
+          "id": "drizzle",
+          "index": 1,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        86,
+        -4,
+        5,
+        3
+      ],
+      "outcome": "none",
+      "reward": 2.1,
+      "state": {
+        "items": [
+          5
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "4f5edb02717361dd"
+        },
+        "stats": [
+          86,
+          -4
+        ],
+        "status": "running",
+        "statuses": [
+          3
+        ],
+        "step": 14
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "action_outcome": 0,
+      "applied": [],
+      "changes": [
+        {
+          "after": 82,
+          "before": 86,
+          "delta": -4,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        1
+      ],
+      "events": [
+        {
+          "id": "windfall",
+          "index": 0,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        82,
+        -4,
+        5,
+        2
+      ],
+      "outcome": "none",
+      "reward": -0.4,
+      "state": {
+        "items": [
+          5
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "6ef92862ef7c634c"
+        },
+        "stats": [
+          82,
+          -4
+        ],
+        "status": "running",
+        "statuses": [
+          2
+        ],
+        "step": 15
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": -3,
+          "before": -4,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        82,
+        -3,
+        5,
+        1
+      ],
+      "outcome": "none",
+      "reward": 0.5,
+      "state": {
+        "items": [
+          5
+        ],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "c44c343f195f1a87"
+        },
+        "stats": [
+          82,
+          -3
+        ],
+        "status": "truncated",
+        "statuses": [
+          1
+        ],
+        "step": 16
+      },
+      "terminated": false,
+      "truncated": true
+    }
+  ]
+}

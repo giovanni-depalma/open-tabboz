@@ -1,0 +1,89 @@
+{
+  "schema_version": "3",
+  "id": "golden_outcomes",
+  "name": "Golden fixture: weighted outcomes",
+  "description": "Test fixture for the golden trajectories: actions and events choose one of several outcomes by weight, with an action scaled and an event made likelier by a status.",
+  "locale": "en",
+  "max_steps": 16,
+  "stats": [
+    { "id": "cash", "label": "Cash", "min": 0, "max": 100, "initial": 20 },
+    { "id": "mood", "label": "Mood", "min": -10, "max": 10, "initial": 0 }
+  ],
+  "items": [ { "id": "ticket", "label": "Ticket", "max_owned": 5 } ],
+  "tags": ["risky"],
+  "statuses": [
+    {
+      "id": "lucky",
+      "label": "Lucky",
+      "duration": 3,
+      "action_scaling": [
+        { "tags": ["risky"], "stats": ["cash"], "percent": 200, "applies_to": "all" }
+      ],
+      "event_scaling": [ { "events": ["windfall"], "percent": 200 } ]
+    }
+  ],
+  "actions": [
+    { "id": "rest", "label": "Rest", "effects": { "mood": 1 } },
+    {
+      "id": "charm",
+      "label": "Carry a charm",
+      "effects": { "mood": -1 },
+      "apply_statuses": ["lucky"]
+    },
+    {
+      "id": "bet",
+      "label": "Place a bet",
+      "tags": ["risky"],
+      "effects": { "cash": -2 },
+      "outcomes": [
+        { "weight": 3, "text": "The bet is lost." },
+        { "weight": 2, "text": "The bet pays.", "effects": { "cash": 6 } },
+        {
+          "weight": 1,
+          "text": "The bet pays big.",
+          "effects": { "cash": 15 },
+          "item_effects": { "ticket": 1 },
+          "apply_statuses": ["lucky"]
+        }
+      ]
+    },
+    {
+      "id": "pray",
+      "label": "Pray",
+      "effects": { "mood": -1 },
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            { "conditions": [ { "stat": "mood", "op": "<=", "value": 0 } ], "add": -1 }
+          ],
+          "effects": { "mood": 2 }
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            { "conditions": [ { "stat": "mood", "op": "<=", "value": 0 } ], "add": -1 }
+          ],
+          "text": "A sign.",
+          "effects": { "mood": 3 }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "windfall",
+      "label": "Windfall",
+      "probability": 0.3,
+      "outcomes": [
+        { "weight": 1, "effects": { "cash": 3 } },
+        { "weight": 1, "text": "A ticket in the street.", "item_effects": { "ticket": 1 } }
+      ]
+    },
+    { "id": "drizzle", "label": "Drizzle", "probability": 0.4, "effects": { "mood": -1 } }
+  ],
+  "termination": {
+    "victory": [ { "stat": "cash", "op": ">=", "value": 90 } ]
+  },
+  "reward": { "stat_weights": { "cash": 0.1, "mood": 0.5 } }
+}
