@@ -349,3 +349,36 @@ fn step_results_serialize_event_outcomes_only_with_outcomes() {
     }
     assert!(seen_outcome && seen_null && seen_empty);
 }
+
+#[test]
+fn a_timed_status_applied_by_an_outcome_skips_the_tick_of_its_step() {
+    let mut document = with_events(json!([
+        {
+            "id": "daze",
+            "label": "Daze",
+            "probability": 1.0,
+            "effects": { "alpha": 1 },
+            "outcomes": [
+                { "weight": 1, "apply_statuses": ["dazed"] },
+                { "weight": 1, "apply_statuses": ["dazed"], "effects": { "beta": 1 } }
+            ]
+        }
+    ]));
+    document["statuses"]
+        .as_array_mut()
+        .expect("list")
+        .push(json!({ "id": "dazed", "label": "Dazed", "duration": 2 }));
+    let mut engine = engine(&document, 1);
+    let result = engine.step(WAIT).expect("legal");
+    assert!(result.event_outcomes().is_some_and(|o| o[0].is_some()));
+    // The outcome's apply is the last change: no tick in this step.
+    assert_eq!(engine.state().statuses(), &[0, 0, 2]);
+    let applied: Vec<&str> = result
+        .applied()
+        .expect("statuses declared")
+        .iter()
+        .map(tabboz_core::StatusId::as_str)
+        .collect();
+    assert_eq!(applied, ["dazed"]);
+    assert!(result.expired().is_some_and(<[_]>::is_empty));
+}

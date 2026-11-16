@@ -341,6 +341,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
     let reward = obj
         .optional_with("reward", |v, p| decode_reward(v, p, &lookup))?
         .unwrap_or_default();
+    let declares_outcomes = events.iter().any(|event| !event.outcomes.is_empty());
 
     Ok(Scenario {
         id,
@@ -359,6 +360,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         events,
         termination,
         reward,
+        declares_outcomes,
         lookup,
     })
 }
