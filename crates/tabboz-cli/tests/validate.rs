@@ -327,3 +327,50 @@ fn validate_reports_no_always_eligible_card() {
     let output = validate(&files);
     assert_errors(&output, &files[0], &["cards: no card is always eligible"]);
 }
+
+/// A valid version 3 scenario: an item, a deck, and a deck event.
+const VALID_V3: &str = r#"{
+  "schema_version": "3",
+  "id": "v3",
+  "name": "Fixture",
+  "locale": "en",
+  "max_steps": 10,
+  "stats": [
+    { "id": "energy", "label": "Energy", "min": 0, "max": 10, "initial": 5 }
+  ],
+  "items": [ { "id": "gem", "label": "Gem" } ],
+  "actions": [
+    { "id": "wait", "label": "Wait", "effects": { "energy": 1 }, "item_effects": { "gem": 1 } }
+  ],
+  "decks": [ { "id": "street", "probability": 0.5 } ],
+  "events": [
+    { "id": "gust", "label": "Gust", "deck": "street", "weight": 1, "effects": { "energy": -1 } }
+  ]
+}"#;
+
+#[test]
+fn validate_accepts_a_valid_v3_file() {
+    let files = write_files("v3_valid", &[("v3.json", VALID_V3)]);
+    let output = validate(&files);
+    assert_eq!(output.status.code(), Some(0), "stderr: {}", stderr(&output));
+}
+
+#[test]
+fn validate_reports_v3_core_errors_with_json_paths() {
+    let unknown_item = VALID_V3.replace(r#""gem": 1"#, r#""gold": 1"#);
+    let unknown_deck = VALID_V3.replace(r#""deck": "street""#, r#""deck": "nope""#);
+    let files = write_files(
+        "v3_errors",
+        &[("v3.json", &unknown_item), ("v3_deck.json", &unknown_deck)],
+    );
+    assert_errors(
+        &validate(&files[..1]),
+        &files[0],
+        &[r#"actions[0].item_effects.gold: unknown item "gold""#],
+    );
+    assert_errors(
+        &validate(&files[1..]),
+        &files[1],
+        &[r#"events[0].deck: unknown deck "nope""#],
+    );
+}

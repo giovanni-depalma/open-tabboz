@@ -22,6 +22,13 @@
 //! a replay stops before the end, the feed). Each block prints nothing when
 //! there is nothing to show, so version 1 output is unchanged.
 //!
+//! In a version 3 scenario each step also prints the text of the chosen
+//! action outcome (`StepResult::action_outcome`) and, under each fired
+//! event, the text of its outcome (`StepResult::event_outcomes`), both read
+//! by index from the scenario; nothing is printed when the index is absent
+//! or the outcome has no text. Observable items gained or lost are shown as
+//! the net difference between the states before and after the step.
+//!
 //! A record (`--record`) is a JSON object: `format` (`1`), `scenario` (the
 //! scenario id, checked on replay), `seed` (a decimal string, like the
 //! golden files), `actions` (action ids, in order), and `final_state` (the
@@ -34,7 +41,7 @@ use std::io::{self, BufRead, Write};
 use serde_json::{Map, Value, json};
 use tabboz_core::{
     Blocker, GameState, InvalidActionError, Op, Scenario, SimulationEngine, Status, StatusId,
-    StepResult, Subject,
+    StepResult, Subject, WeightedOutcome,
 };
 
 /// Number of characters in a stat bar.
@@ -124,7 +131,14 @@ impl Game {
             Ok(result) => {
                 self.taken.push(index);
                 writeln!(out, "You chose: {label}")?;
-                write_result(out, self.engine.scenario(), &before, &result)
+                write_result(
+                    out,
+                    self.engine.scenario(),
+                    index,
+                    &before,
+                    self.engine.state(),
+                    &result,
+                )
             }
             // `read_choice` only returns legal actions.
             Err(error) => Err(io::Error::other(error.to_string())),
@@ -501,13 +515,64 @@ fn write_status_changes(
     }
 }
 
-/// Prints the acquired item, the net change of every visible stat, the
-/// fired events, and the observable statuses applied (refreshes included),
-/// cleared, and expired in the step.
-fn write_result(
+/// The text of the outcome at `chosen` in `outcomes`, if the core reported
+/// one and it has text.
+fn outcome_text(outcomes: &[WeightedOutcome], chosen: Option<usize>) -> Option<&str> {
+    outcomes.get(chosen?)?.text()
+}
+
+/// Prints `Items gained:` and `Items lost:` for the observable items whose
+/// owned count differs between `before` and `after`, with the size of the
+/// change.
+///
+/// This is the net difference of the two states, not a log: a gain and a
+/// loss of the same item in one step cancel out and are not shown. The item
+/// bought by the action (`acquired`) is already printed as `Acquired:`, so
+/// its purchase is left out of the difference.
+fn write_item_changes(
     out: &mut impl Write,
     scenario: &Scenario,
     before: &GameState,
+    after: &GameState,
+    result: &StepResult,
+) -> io::Result<()> {
+    let bought = result.acquired().map(tabboz_core::ItemIndex::get);
+    let mut gained = Vec::new();
+    let mut lost = Vec::new();
+    for (index, item) in scenario.items().iter().enumerate() {
+        if !item.observable() {
+            continue;
+        }
+        let old = before.items()[index];
+        // The purchase shown as `Acquired:` is not repeated.
+        let new = after.items()[index] - u64::from(bought == Some(index));
+        match new.cmp(&old) {
+            std::cmp::Ordering::Greater => {
+                gained.push(format!("{} x{}", item.label(), new - old));
+            }
+            std::cmp::Ordering::Less => lost.push(format!("{} x{}", item.label(), old - new)),
+            std::cmp::Ordering::Equal => {}
+        }
+    }
+    if !gained.is_empty() {
+        writeln!(out, "Items gained: {}", gained.join(", "))?;
+    }
+    if !lost.is_empty() {
+        writeln!(out, "Items lost: {}", lost.join(", "))?;
+    }
+    Ok(())
+}
+
+/// Prints the acquired item, the text of the chosen action outcome, the net
+/// change of every visible stat and owned item, the fired events with the
+/// text of their outcomes, and the observable statuses applied (refreshes
+/// included), cleared, and expired in the step.
+fn write_result(
+    out: &mut impl Write,
+    scenario: &Scenario,
+    action: usize,
+    before: &GameState,
+    after_state: &GameState,
     result: &StepResult,
 ) -> io::Result<()> {
     if let Some(item) = result.acquired() {
@@ -515,6 +580,12 @@ fn write_result(
         if item.observable() {
             writeln!(out, "Acquired: {}", item.label())?;
         }
+    }
+    if let Some(text) = outcome_text(
+        scenario.actions()[action].outcomes(),
+        result.action_outcome(),
+    ) {
+        writeln!(out, "{text}")?;
     }
     let mut after = before.stats().to_vec();
     for change in result.changes() {
@@ -536,9 +607,16 @@ fn write_result(
             writeln!(out, "{line}")?;
         }
     }
-    for event in result.events() {
-        writeln!(out, "* {}", scenario.events()[event.index()].label())?;
+    write_item_changes(out, scenario, before, after_state, result)?;
+    let event_outcomes = result.event_outcomes().unwrap_or_default();
+    for (position, event) in result.events().iter().enumerate() {
+        let declared = &scenario.events()[event.index()];
+        writeln!(out, "* {}", declared.label())?;
         if let Some(text) = event.text() {
+            writeln!(out, "  {text}")?;
+        }
+        let chosen = event_outcomes.get(position).copied().flatten();
+        if let Some(text) = outcome_text(declared.outcomes(), chosen) {
             writeln!(out, "  {text}")?;
         }
     }
