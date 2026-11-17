@@ -183,6 +183,33 @@ fn a_deck_deals_at_most_one_surprise_per_step() {
 }
 
 #[test]
+fn a_deck_member_shows_one_of_its_outcome_texts() {
+    const TEXTS: [&str; 3] = [
+        "The baker is getting married.",
+        "The mayor sold his car.",
+        "The bridge closes next week.",
+    ];
+    let mut seen = [false; 3];
+    for seed in SEEDS {
+        let out = walks(seed);
+        for n in fired_at(&out, "Gossip") {
+            let told = step(&out, n);
+            let shown: Vec<usize> = (0..3).filter(|&i| told.contains(TEXTS[i])).collect();
+            assert_eq!(shown.len(), 1, "seed {seed}, step {n}: {told}");
+            assert!(
+                told.contains(&format!("* Gossip\n  {}\n", TEXTS[shown[0]])),
+                "seed {seed}, step {n}: {told}"
+            );
+            seen[shown[0]] = true;
+        }
+    }
+    assert_eq!(
+        seen, [true; 3],
+        "some gossip never shows in seeds {SEEDS:?}"
+    );
+}
+
+#[test]
 fn a_once_event_never_fires_twice() {
     let mut found = 0;
     for seed in SEEDS {
