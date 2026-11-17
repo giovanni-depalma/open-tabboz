@@ -4,9 +4,13 @@
 cooldowns, or ending texts. It doesn't need them: each one is a combination of
 stats, `requires`, `per_step_effects`, and events, with no engine change.
 Version 2 adds tags, statuses, and a card feed, which make feeds, timed
-modifiers, and perks direct to write. This guide gives each pattern a minimal
-JSON example and lists its pitfalls. The version 1 patterns come first and
-also work in version 2; the [version 2 patterns](#version-2-patterns) follow.
+modifiers, and perks direct to write. Version 3 adds outcomes, decks, event
+memory, and item effects, for random results, rare surprises, one-off
+events, and possessions that come and go. This guide gives each pattern a
+minimal JSON example and lists its pitfalls. The version 1 patterns come
+first and also work in versions 2 and 3; the
+[version 2 patterns](#version-2-patterns) and the
+[version 3 patterns](#version-3-patterns) follow.
 
 Every version 1 snippet comes from
 [`crates/tabboz-cli/tests/fixtures/patterns_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_fixture.json),
@@ -45,6 +49,15 @@ explain most of the pitfalls:
 15. [Shadowban](#shadowban)
 16. [Passive perk](#passive-perk)
 17. [Version 1 patterns in version 2](#version-1-patterns-in-version-2)
+
+[Version 3 patterns](#version-3-patterns):
+
+18. [Action with several results](#action-with-several-results)
+19. [Surprise deck](#surprise-deck)
+20. [Once-only event](#once-only-event)
+21. [Cooldown](#cooldown)
+22. [Losing or winning an item](#losing-or-winning-an-item)
+23. [Earlier patterns in version 3](#earlier-patterns-in-version-3)
 
 ## Cycle
 
@@ -816,3 +829,258 @@ them:
   works as well as a permanent status. Prefer the status when the perk also
   scales actions or events.
 - **Cycle**, **narrative ending**, and **compound ending** are unchanged.
+
+## Version 3 patterns
+
+These patterns need `"schema_version": "3"`
+([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md)). Every
+snippet comes from
+[`crates/tabboz-cli/tests/fixtures/patterns_v3_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_v3_fixture.json),
+ten steps of city life with a scooter, a parking permit, and a deck of street
+surprises. As in the version 1 section, snippets show only the fields that
+matter. The tests in
+[`crates/tabboz-cli/tests/patterns_v3.rs`](../crates/tabboz-cli/tests/patterns_v3.rs)
+play it through `tabboz play` with forty seeds and check each pattern:
+what must hold on every trajectory, and that each random result shows up
+on at least one.
+
+## Action with several results
+
+An action whose result is rolled: parking on the pavement may be fined, go
+unnoticed, or get the scooter towed. The action lists its
+[outcomes](scenario-format.md#outcomes); one is chosen by weight each time
+it is taken, and `play` prints its `text`. A status rules results out
+through `weight_modifiers` with a `status` condition: with a permit, the
+fine and the tow drop to weight `0`.
+
+```json
+"statuses": [
+  { "id": "permit", "label": "Parking permit", "duration": 3 }
+],
+"actions": [
+  { "id": "buy_permit", "label": "Buy a parking permit",
+    "requires": [ { "stat": "cash", "op": ">=", "value": 2 } ],
+    "effects": { "cash": -2 },
+    "apply_statuses": ["permit"] },
+  { "id": "park", "label": "Park on the pavement",
+    "requires": [ { "item": "scooter", "op": ">=", "value": 1 } ],
+    "effects": { "mood": 1 },
+    "outcomes": [
+      { "weight": 2,
+        "weight_modifiers": [
+          { "conditions": [ { "status": "permit", "op": ">=", "value": 1 } ], "add": -2 } ],
+        "text": "A warden tucks a fine under the seat.",
+        "effects": { "cash": -3 } },
+      { "weight": 3, "text": "Nobody notices." },
+      { "weight": 1,
+        "weight_modifiers": [
+          { "conditions": [ { "status": "permit", "op": ">=", "value": 1 } ], "add": -1 } ],
+        "text": "The tow truck takes the scooter away.",
+        "item_effects": { "scooter": -1 } }
+    ] }
+]
+```
+
+Without a permit the three results come out 2 : 3 : 1. With one, every
+parking goes unnoticed. An outcome may be just a `weight` and a `text`
+(`"Nobody notices."`), or even just a `weight`.
+
+**Pitfalls**
+
+- As soon as one action has `outcomes`, **every step** takes one PRNG draw
+  for the action result, whatever the action taken. Adding outcomes to the
+  first action shifts every later roll of every seed; adding them to a
+  second action shifts nothing more.
+- A `status` condition in a weight modifier reads the **current** value of
+  the status, not the active set that [scaling](#status-timing) uses. A
+  status applied earlier in the same step already changes the weights, and
+  one cleared earlier in the step already stops changing them; a status
+  that expires in the step's tick still counts until then. The permit
+  bought in step 2 protects the parkings of steps 3 to 5, and it would
+  also protect an outcome chosen later in step 2 itself.
+- The outcome of an action is scaled like the action's own `effects`; the
+  outcome of an event never is. `item_effects` are never scaled.
+- If a modifier can bring every weight to `0`, nothing is chosen and
+  nothing more happens. `tabboz balance` reports that as `none` in its
+  outcome table.
+
+## Surprise deck
+
+Many rare, unrelated surprises with one overall rate. The events join a
+[deck](scenario-format.md#decks) instead of each having a `probability`:
+the deck deals on a share of the steps, and then one member is chosen by
+weight, so at most one surprise happens per step.
+
+```json
+"decks": [
+  { "id": "street", "probability": 0.3 }
+],
+"events": [
+  { "id": "lucky_find", "label": "Lucky find", "deck": "street", "weight": 1,
+    "once": true },
+  { "id": "street_band", "label": "Street band", "deck": "street", "weight": 2,
+    "cooldown": 2 },
+  { "id": "pickpocket", "label": "Pickpocket", "deck": "street", "weight": 2,
+    "conditions": [ { "item": "phone", "op": ">=", "value": 1 } ] },
+  { "id": "gossip", "label": "Gossip", "deck": "street", "weight": 1,
+    "outcomes": [
+      { "weight": 1, "text": "The baker is getting married." },
+      { "weight": 1, "text": "The mayor sold his car." },
+      { "weight": 1, "text": "The bridge closes next week." }
+    ] }
+]
+```
+
+A member whose `conditions` fail, or which is on cooldown, is not a
+candidate, and the others share its weight. `gossip` has no effect at all:
+its outcomes only pick one of three texts, which `play` prints under the
+event. `tabboz balance --episodes 1000 --seed 0` reports the deal rate of
+the deck under the random policy:
+
+```text
+| random | 29.3 % (2926/10000) |
+```
+
+That is the `0.3` of the deck. The event table reports each member on its
+own, as the steps it fired divided by the steps where its conditions held;
+the members' rates add up to the deck's only when they are always
+candidates.
+
+**Pitfalls**
+
+- A deck takes two PRNG draws at every step, whether it deals or not.
+  Adding a member shifts no roll; adding a deck shifts the rolls of every
+  later deck and of every later step.
+- `event_scaling` can't name a deck event (a loader error). To make a
+  member more or less likely under a status, give it a weight modifier with
+  a `status` condition (see [action with several results](#action-with-several-results)
+  for the current-value timing).
+- `probability: 1` makes something happen at every step where a member is
+  a candidate. `tabboz balance` reports its rate check as N/A, because the
+  rate is fixed.
+- A deck event fires after every independent event of the step: it sees
+  their effects, and they see its own only from the next step.
+
+## Once-only event
+
+An event that happens at most once in the episode: finding a phone on a
+bench. `once: true` replaces the status or flag that a version 1 or 2
+unlock event checks against itself.
+
+```json
+{ "id": "lucky_find", "label": "Lucky find",
+  "text": "Someone left a phone on the bench. Nobody claims it.",
+  "deck": "street", "weight": 1, "once": true,
+  "item_effects": { "phone": 1 } }
+```
+
+**Pitfalls**
+
+- No condition can read whether the event has fired: its
+  [cooldown value](scenario-format.md#event-memory) is hidden bookkeeping.
+  When a later action or event depends on it, keep a stat or a status
+  (here the `phone` item plays that role, until it is stolen).
+- `once` and `cooldown` can't both be present, even with `once: false`.
+- An independent `once` event still takes its PRNG draw at every step after
+  it has fired.
+
+## Cooldown
+
+An event that can't repeat right away: the street band, after playing,
+moves to another corner for two steps. With `cooldown: n`, an event that
+fires in step `k` can fire again from step `k + n + 1`, the same window as
+a status of `duration: n` applied in step `k`.
+
+```json
+{ "id": "street_band", "label": "Street band",
+  "text": "A brass band plays on the corner.",
+  "deck": "street", "weight": 2, "cooldown": 2,
+  "effects": { "mood": 1 } }
+```
+
+**Pitfalls**
+
+- Cooldown values can't be read by conditions, so nothing can react to
+  "the band is away" or show a countdown. Use a status with a `duration`,
+  applied by the event, when the player or another rule must see it.
+- The cooldown counts steps, not days: a cycle stat isn't consulted.
+- On a deck member, a cooldown removes it from the candidates, so the
+  other members share its weight: while another member is a candidate, the
+  deck's rate doesn't drop, only the mix changes. On an independent event,
+  the rate drops.
+
+## Losing or winning an item
+
+An item gained or lost by something other than a purchase: the phone is
+found and stolen through events, the scooter is towed by an outcome and
+sold through an action. [Item effects](scenario-format.md#item-effects)
+change the owned count of an item; `acquires` is still the only way to buy.
+
+```json
+"items": [
+  { "id": "scooter", "label": "Scooter", "price": { "cash": 6 },
+    "passive_effects": { "cash": 1 } },
+  { "id": "phone", "label": "Phone" }
+],
+"actions": [
+  { "id": "buy_scooter", "label": "Buy a scooter", "acquires": "scooter" },
+  { "id": "sell_scooter", "label": "Sell the scooter",
+    "requires": [ { "item": "scooter", "op": ">=", "value": 1 } ],
+    "effects": { "cash": 4 },
+    "item_effects": { "scooter": -1 } }
+],
+"events": [
+  { "id": "pickpocket", "label": "Pickpocket",
+    "text": "Your pocket feels lighter.",
+    "deck": "street", "weight": 2,
+    "conditions": [ { "item": "phone", "op": ">=", "value": 1 } ],
+    "item_effects": { "phone": -1 } }
+]
+```
+
+`play` lists the changes as `Items gained: Phone x1` and
+`Items lost: Scooter x1`.
+
+**Pitfalls**
+
+- An action that sells needs `requires` on the item. Item effects never
+  make an action illegal: without the guard, selling a scooter you don't
+  own pays and leaves the count at `0`.
+- Item effects never charge a price; the sale's payment is a plain
+  `effects` delta.
+- An item lost in step 4 (by the action or its outcome) gives **no
+  passive** in that step: selling the scooter pays exactly `+4`, not `+5`,
+  and a towed scooter pays nothing in the step of the tow. An item lost
+  through an event (steps 7 and 7′) has already paid that step's passive.
+- Guard an event that takes an item with a condition on it, like
+  `pickpocket`, or it fires (and prints) with nothing to take. On a deck
+  member the guard also keeps it out of the candidates.
+
+## Earlier patterns in version 3
+
+Version 3 replaces these patterns:
+
+- **Chance after an action** → [action with several results](#action-with-several-results).
+  No flag stat and no clear event: the results are the action's
+  `outcomes`.
+- **Replaceable possession** → an item with `item_effects`. It is shown in
+  the `Items:` line, gets `max_owned` and `price` checks from `acquires`,
+  and its passive needs no conditional event.
+- **Status-guarded unlock events**, such as the
+  [passive perk](#passive-perk)'s `quantum_parker == 0` guard →
+  `once: true`, when nothing else needs to read whether it fired.
+- **Many rare independent events** → a [surprise deck](#surprise-deck),
+  with one rate to tune and at most one surprise per step.
+- **`event_scaling`** on an event that becomes an outcome or a deck
+  member → `weight_modifiers` with a `status` condition (mind the
+  current-value timing).
+
+These stay as they are:
+
+- **Forced choice**: outcomes and decks are random, and neither asks the
+  player anything. Use the hidden `pending` stat.
+- **Delayed follow-ups**, such as a fine that arrives a few steps after
+  the action: a timer stat with `per_step_effects`, or a timed status. A
+  cooldown can't trigger anything when it ends.
+- **Meters and counters**, **cycle**, **narrative ending**, and
+  **compound ending** are unchanged.
