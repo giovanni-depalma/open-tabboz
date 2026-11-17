@@ -2193,6 +2193,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -2315,6 +2325,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -2414,6 +2434,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -2539,6 +2569,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -2660,6 +2700,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -2759,6 +2809,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -2881,6 +2941,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -2980,6 +3050,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -3102,6 +3182,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -3198,6 +3288,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -3295,6 +3395,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -3394,6 +3504,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -3515,6 +3635,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -3612,6 +3742,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -3708,6 +3848,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -3804,6 +3954,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -4164,6 +4324,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -4408,6 +4578,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -4733,6 +4913,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -4854,6 +5044,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -4985,6 +5185,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -5176,6 +5386,16 @@
                 }
               ],
               "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
             }
           ],
           "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
@@ -5619,7 +5839,7 @@
               "add": -4
             }
           ],
-          "text": "Torni con le sigarette e al posto della Puledra c'è una macchia d'olio a forma di Puledra. Il carro attrezzi se l'è portata al deposito, e al deposito resta.",
+          "text": "Torni e al posto della Puledra c'è una macchia d'olio a forma di Puledra. Il carro attrezzi se l'è portata al deposito, e al deposito resta.",
           "effects": {
             "patriotic_fervor": 3,
             "coronary_resilience": -4
@@ -6097,7 +6317,7 @@
     {
       "id": "sell_chrome_suv",
       "label": "Vendere il Mastodonte",
-      "description": "Il concessionario ti offre un terzo di quello che hai speso, e dice che ti fa un favore.",
+      "description": "Il concessionario ti offre poco più di un terzo di quello che hai speso, e dice che ti fa un favore.",
       "requires": [
         {
           "stat": "pending",
@@ -6559,7 +6779,7 @@
               "add": -4
             }
           ],
-          "text": "Torni con le sigarette e al posto della Puledra c'è una macchia d'olio a forma di Puledra. Il carro attrezzi se l'è portata al deposito, e al deposito resta.",
+          "text": "Torni e al posto della Puledra c'è una macchia d'olio a forma di Puledra. Il carro attrezzi se l'è portata al deposito, e al deposito resta.",
           "effects": {
             "patriotic_fervor": 3,
             "coronary_resilience": -4
@@ -7147,6 +7367,11 @@
           "stat": "turns",
           "op": "<=",
           "value": 269
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
         }
       ]
     },
@@ -7157,18 +7382,38 @@
         {
           "stat": "coronary_resilience",
           "op": ">=",
-          "value": 7
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
         }
       ]
     },
     {
       "id": "fame",
-      "probability": 0.3,
+      "probability": 0.12,
       "conditions": [
         {
           "stat": "coronary_resilience",
           "op": ">=",
           "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
         }
       ]
     }
@@ -7757,7 +8002,7 @@
         },
         {
           "weight": 1,
-          "text": "WhatsApp, foto profilo di un fiore: «Nonno sono io, il telefono si è rotto. Mi fai una ricarica di 400 euro? Ti spiego dopo, baci.» Matilde non sa ancora scrivere «baci»."
+          "text": "WhatsApp, foto profilo di un fiore: «Nonno sono io, il telefono si è rotto. Mi fai una ricarica di 400 euro? Ti spiego dopo, baci.» Matilde ha otto anni e ti chiama ancora «nonnino»."
         }
       ]
     },
@@ -7777,11 +8022,11 @@
         },
         {
           "weight": 1,
-          "text": "Chat del condominio, ore 23:40: «Qualcuno sbatte il portone tutte le mattine alle sei». Sei tu, alle sei, tutte le mattine."
+          "text": "Chat del condominio, ore 23:40: la foto sfocata di un monopattino appoggiato alle cassette della posta, e sotto: «DI CHI È???». Rispondono in quindici, nessuno col nome."
         },
         {
           "weight": 1,
-          "text": "Chat «Condominio via Garibaldi 14»: l'amministratore propone le colonnine per le auto elettriche in cortile. Quarantadue messaggi in dieci minuti."
+          "text": "Nella chat del condominio la signora del secondo posta un video: un monopattino in carica nell'androne, attaccato alla presa delle scale. «Poi chi paga la luce?»"
         }
       ]
     },
@@ -7911,7 +8156,7 @@
         },
         {
           "weight": 1,
-          "text": "L'autore ti passa un bigliettino: «TOCCA A TE, 20 SECONDI». Sul retro c'è la lista della spesa di qualcun altro."
+          "text": "Il microfonista ti aggancia la clip alla camicia e sussurra: «Tocca a lei, venti secondi, e non guardi in camera». Guardi in camera."
         }
       ]
     },
@@ -7920,6 +8165,13 @@
       "label": "Il monopattino di traverso",
       "deck": "street_surprises",
       "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 4
+        }
+      ],
       "cooldown": 20,
       "effects": {
         "patriotic_fervor": 3,
@@ -7942,6 +8194,13 @@
       "label": "I monopattini davanti al box",
       "deck": "street_surprises",
       "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        }
+      ],
       "cooldown": 20,
       "effects": {
         "patriotic_fervor": 3,
@@ -7964,6 +8223,11 @@
       "deck": "street_surprises",
       "weight": 20,
       "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 5
+        },
         {
           "item": "methane_hatchback",
           "op": ">=",
@@ -7993,6 +8257,11 @@
       "weight": 15,
       "conditions": [
         {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 4
+        },
+        {
           "item": "methane_hatchback",
           "op": ">=",
           "value": 1
@@ -8020,6 +8289,11 @@
       "deck": "street_surprises",
       "weight": 15,
       "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        },
         {
           "item": "methane_hatchback",
           "op": ">=",
@@ -8050,6 +8324,11 @@
       "weight": 15,
       "conditions": [
         {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 4
+        },
+        {
           "item": "methane_hatchback",
           "op": ">=",
           "value": 1
@@ -8076,6 +8355,13 @@
       "label": "La città dei quindici minuti",
       "deck": "street_surprises",
       "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 5
+        }
+      ],
       "once": true,
       "effects": {
         "patriotic_fervor": 3,
@@ -8097,6 +8383,13 @@
       "label": "I tappi attaccati",
       "deck": "street_surprises",
       "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        }
+      ],
       "once": true,
       "effects": {
         "patriotic_fervor": 2,
@@ -8118,6 +8411,13 @@
       "label": "I cracker di farina di grillo",
       "deck": "street_surprises",
       "weight": 20,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        }
+      ],
       "cooldown": 20,
       "effects": {
         "patriotic_fervor": 2,
@@ -8140,6 +8440,13 @@
       "label": "La nuova direttiva europea",
       "deck": "street_surprises",
       "weight": 20,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 4
+        }
+      ],
       "once": true,
       "effects": {
         "patriotic_fervor": 3,
@@ -8161,6 +8468,13 @@
       "label": "La cannuccia di carta",
       "deck": "street_surprises",
       "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 2
+        }
+      ],
       "cooldown": 20,
       "effects": {
         "patriotic_fervor": 2,
@@ -8182,6 +8496,13 @@
       "label": "L'adesivo rosso sul bidone",
       "deck": "street_surprises",
       "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        }
+      ],
       "cooldown": 20,
       "effects": {
         "patriotic_fervor": 2,
@@ -8204,6 +8525,11 @@
       "deck": "street_surprises",
       "weight": 20,
       "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        },
         {
           "stat": "slot",
           "op": "==",
@@ -8231,6 +8557,13 @@
       "label": "La cassa automatica",
       "deck": "street_surprises",
       "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        }
+      ],
       "cooldown": 20,
       "effects": {
         "patriotic_fervor": 1,
@@ -8252,6 +8585,13 @@
       "label": "Il menù col codice QR",
       "deck": "street_surprises",
       "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 2
+        }
+      ],
       "once": true,
       "effects": {
         "patriotic_fervor": 2,
@@ -8273,6 +8613,13 @@
       "label": "L'aggiornamento di Urlami",
       "deck": "street_surprises",
       "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 2
+        }
+      ],
       "once": true,
       "effects": {
         "coronary_resilience": -1,
@@ -8294,6 +8641,13 @@
       "label": "Il vicino coi pannelli",
       "deck": "street_surprises",
       "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        }
+      ],
       "once": true,
       "effects": {
         "patriotic_fervor": 2,
@@ -8386,6 +8740,11 @@
       "weight": 15,
       "conditions": [
         {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 7
+        },
+        {
           "item": "receipt_phone_wallet",
           "op": "==",
           "value": 0
@@ -8414,6 +8773,11 @@
       "weight": 15,
       "conditions": [
         {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 4
+        },
+        {
           "item": "receipt_phone_wallet",
           "op": ">=",
           "value": 1
@@ -8441,6 +8805,11 @@
       "deck": "street_surprises",
       "weight": 15,
       "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        },
         {
           "stat": "tax_notice",
           "op": "==",
