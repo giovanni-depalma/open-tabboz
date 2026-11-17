@@ -1,0 +1,81 @@
+{
+  "schema_version": "3",
+  "id": "golden_decks",
+  "name": "Golden fixture: event decks",
+  "description": "Test fixture for the golden trajectories: three decks deal one weighted event per step, with a deck whose conditions fail at first, a once-only member, a member on cooldown, a status-driven weight, a member with outcomes, and a deal with no candidate.",
+  "locale": "en",
+  "max_steps": 18,
+  "stats": [
+    { "id": "cash", "label": "Cash", "min": 0, "max": 100, "initial": 20 },
+    { "id": "mood", "label": "Mood", "min": -10, "max": 10, "initial": 0 }
+  ],
+  "statuses": [ { "id": "alert", "label": "Alert", "duration": 3 } ],
+  "actions": [
+    { "id": "rest", "label": "Rest", "effects": { "cash": 1 } },
+    { "id": "patrol", "label": "Patrol", "apply_statuses": ["alert"] },
+    { "id": "cheer", "label": "Cheer", "effects": { "mood": 2 } },
+    { "id": "trade", "label": "Trade", "effects": { "cash": 8 } }
+  ],
+  "decks": [
+    { "id": "street", "probability": 0.7 },
+    {
+      "id": "festival",
+      "probability": 1,
+      "conditions": [ { "stat": "mood", "op": ">=", "value": 2 } ]
+    },
+    { "id": "harbor", "probability": 0.6 }
+  ],
+  "events": [
+    {
+      "id": "gull",
+      "label": "Gull",
+      "probability": 0.4,
+      "effects": { "mood": 1 }
+    },
+    {
+      "id": "busker",
+      "label": "Busker",
+      "deck": "street",
+      "weight": 3,
+      "cooldown": 2,
+      "effects": { "cash": 2 }
+    },
+    {
+      "id": "fine",
+      "label": "Fine",
+      "deck": "street",
+      "weight": 1,
+      "weight_modifiers": [
+        { "conditions": [ { "status": "alert", "op": ">", "value": 0 } ], "add": 8 }
+      ],
+      "outcomes": [
+        { "weight": 2, "text": "The fine is paid.", "effects": { "cash": -3 } },
+        { "weight": 1, "text": "The fine is doubled.", "effects": { "cash": -6 } }
+      ]
+    },
+    {
+      "id": "windfall",
+      "label": "Windfall",
+      "deck": "street",
+      "weight": 2,
+      "once": true,
+      "effects": { "cash": 10 }
+    },
+    {
+      "id": "parade",
+      "label": "Parade",
+      "deck": "festival",
+      "weight": 1,
+      "effects": { "mood": 1 }
+    },
+    {
+      "id": "storm_tide",
+      "label": "Storm tide",
+      "deck": "harbor",
+      "weight": 1,
+      "conditions": [ { "stat": "cash", "op": ">=", "value": 30 } ],
+      "effects": { "mood": -2 }
+    }
+  ],
+  "reward": { "stat_weights": { "cash": 0.1, "mood": 0.5 } }
+}
