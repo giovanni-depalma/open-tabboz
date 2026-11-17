@@ -393,43 +393,45 @@ fn certainty(threshold: Threshold) -> Option<u8> {
     }
 }
 
-/// The actions, then the events, that declare outcomes.
-fn outcome_sources(scenario: &Scenario) -> Vec<OutcomeSource> {
+/// One action or event that declares outcomes: its kind, its index in
+/// [`Scenario::actions`] or [`Scenario::events`], and its number of
+/// outcomes.
+type OutcomeEntry = (SourceKind, usize, usize);
+
+/// The actions, then the events, that declare outcomes, each in
+/// declaration order. This is the single definition of the order of
+/// [`Report::outcome_sources`] and [`PolicyReport::outcomes`].
+fn outcome_entries(scenario: &Scenario) -> Vec<OutcomeEntry> {
     let actions = scenario
         .actions()
         .iter()
-        .filter(|a| !a.outcomes().is_empty())
-        .map(|a| OutcomeSource {
-            kind: SourceKind::Action,
-            id: a.id().as_str().to_owned(),
-        });
+        .enumerate()
+        .map(|(i, a)| (SourceKind::Action, i, a.outcomes().len()));
     let events = scenario
         .events()
         .iter()
-        .filter(|e| !e.outcomes().is_empty())
-        .map(|e| OutcomeSource {
-            kind: SourceKind::Event,
-            id: e.id().as_str().to_owned(),
-        });
-    actions.chain(events).collect()
+        .enumerate()
+        .map(|(i, e)| (SourceKind::Event, i, e.outcomes().len()));
+    actions.chain(events).filter(|&(_, _, n)| n > 0).collect()
 }
 
-/// For each outcome count in `counts`, its slot among the items that declare
-/// outcomes, counting from `first`; `None` for one without outcomes.
-fn outcome_slots(counts: impl Iterator<Item = usize>, first: usize) -> Vec<Option<usize>> {
-    let mut next = first;
-    counts
-        .map(|n| {
-            (n > 0).then(|| {
-                next += 1;
-                next - 1
-            })
+/// The ids of the actions and events that declare outcomes.
+fn outcome_sources(scenario: &Scenario) -> Vec<OutcomeSource> {
+    outcome_entries(scenario)
+        .into_iter()
+        .map(|(kind, i, _)| OutcomeSource {
+            kind,
+            id: match kind {
+                SourceKind::Action => scenario.actions()[i].id().as_str().to_owned(),
+                SourceKind::Event => scenario.events()[i].id().as_str().to_owned(),
+            },
         })
         .collect()
 }
 
 /// Records the outcome chosen (`Some(position)`) or not chosen (`None`)
-/// for one occurrence of a source.
+/// for one occurrence of a source. The core only reports positions in
+/// range, so an out-of-range one can't happen; it would count as `none`.
 fn record_outcome(totals: &mut OutcomeTotals, chosen: Option<usize>) {
     match chosen.and_then(|i| totals.chosen.get_mut(i)) {
         Some(count) => *count += 1,
@@ -454,12 +456,14 @@ struct V3Counter {
 
 impl V3Counter {
     fn new(scenario: &Scenario) -> Self {
-        let action_slots = outcome_slots(scenario.actions().iter().map(|a| a.outcomes().len()), 0);
-        let first_event = action_slots.iter().flatten().count();
-        let event_slots = outcome_slots(
-            scenario.events().iter().map(|e| e.outcomes().len()),
-            first_event,
-        );
+        let mut action_slots = vec![None; scenario.actions().len()];
+        let mut event_slots = vec![None; scenario.events().len()];
+        for (slot, (kind, i, _)) in outcome_entries(scenario).into_iter().enumerate() {
+            match kind {
+                SourceKind::Action => action_slots[i] = Some(slot),
+                SourceKind::Event => event_slots[i] = Some(slot),
+            }
+        }
         Self {
             action_slots,
             event_slots,
@@ -471,19 +475,10 @@ impl V3Counter {
     /// Empty totals for every action, then every event, that declares
     /// outcomes: the entries of [`PolicyReport::outcomes`].
     fn empty_totals(scenario: &Scenario) -> Vec<OutcomeTotals> {
-        scenario
-            .actions()
-            .iter()
-            .map(tabboz_core::Action::outcomes)
-            .chain(
-                scenario
-                    .events()
-                    .iter()
-                    .map(tabboz_core::RandomEvent::outcomes),
-            )
-            .filter(|o| !o.is_empty())
-            .map(|o| OutcomeTotals {
-                chosen: vec![0; o.len()],
+        outcome_entries(scenario)
+            .into_iter()
+            .map(|(_, _, n)| OutcomeTotals {
+                chosen: vec![0; n],
                 none: 0,
             })
             .collect()
@@ -500,6 +495,9 @@ impl V3Counter {
     ) {
         self.candidate.fill(false);
         self.dealt.fill(false);
+        // The step result only holds indices of `scenario`'s events and
+        // decks, and `action` was accepted by the engine: the indexing below
+        // stays in bounds.
         let events = scenario.events();
         for deck in result
             .eligible_events()
@@ -1280,7 +1278,7 @@ impl Report {
 mod tests {
     use super::{
         Check, DeckTotals, EventTotals, Outcome, OutcomeSource, OutcomeTotals, Policy,
-        PolicyReport, Report, SourceKind, StatTotals, checks, outcome_slots, record_outcome,
+        PolicyReport, Report, SourceKind, StatTotals, V3Counter, checks, record_outcome,
     };
 
     /// A policy with the given outcomes; every episode lasts `length` steps.
@@ -1571,13 +1569,71 @@ mod tests {
         assert_eq!(r.to_json()["policies"][0]["events"][0]["trigger_rate"], 1.0);
     }
 
+    /// Two actions (`plain`, then `flip` with two outcomes), the event
+    /// `side` with two outcomes, and the deck `d` (probability 1) whose
+    /// member `m` needs `x >= 1`; `flip` sets `x` to 1.
+    const COUNTER_FIXTURE: &str = r#"{
+        "schema_version": "3", "id": "counter", "name": "Counter", "locale": "en",
+        "max_steps": 5,
+        "stats": [{ "id": "x", "label": "X", "min": 0, "max": 1, "initial": 0 }],
+        "actions": [
+            { "id": "plain", "label": "Plain" },
+            { "id": "flip", "label": "Flip", "effects": { "x": 1 }, "outcomes": [
+                { "weight": 1, "effects": { "x": 0 } },
+                { "weight": 1, "effects": { "x": 0 } } ] }
+        ],
+        "decks": [{ "id": "d", "probability": 1 }],
+        "events": [
+            { "id": "side", "label": "Side", "probability": 1, "effects": { "x": 0 },
+              "outcomes": [ { "weight": 1, "effects": { "x": 0 } },
+                            { "weight": 1, "effects": { "x": 0 } } ] },
+            { "id": "m", "label": "M", "deck": "d", "weight": 1, "effects": { "x": 0 },
+              "conditions": [{ "stat": "x", "op": ">=", "value": 1 }] }
+        ],
+        "reward": { "stat_weights": { "x": 1 } }
+    }"#;
+
     #[test]
-    fn outcome_slots_count_only_sources_with_outcomes() {
+    fn v3_counter_counts_outcomes_candidates_and_deals_of_a_step() {
+        let scenario = tabboz_core::Scenario::from_json_str(COUNTER_FIXTURE).expect("valid");
         assert_eq!(
-            outcome_slots([2, 0, 3].into_iter(), 0),
-            [Some(0), None, Some(1)]
+            super::outcome_sources(&scenario),
+            [
+                OutcomeSource {
+                    kind: SourceKind::Action,
+                    id: "flip".to_owned()
+                },
+                OutcomeSource {
+                    kind: SourceKind::Event,
+                    id: "side".to_owned()
+                },
+            ]
         );
-        assert_eq!(outcome_slots([0, 2].into_iter(), 2), [None, Some(2)]);
+        let mut counter = V3Counter::new(&scenario);
+        assert_eq!(counter.action_slots, [None, Some(0)]);
+        assert_eq!(counter.event_slots, [Some(1), None]);
+        let mut p = policy("random", 0, 0, 0);
+        p.outcomes = V3Counter::empty_totals(&scenario);
+        p.decks = vec![DeckTotals::default()];
+        let mut engine = tabboz_core::SimulationEngine::new(scenario.clone());
+        engine.reset(0);
+        // `plain` at x = 0: `m` is no candidate; `side` fires.
+        let result = engine.step(0).expect("legal");
+        counter.count(&mut p, &scenario, 0, &result);
+        assert_eq!(p.decks[0], DeckTotals::default());
+        // `flip` sets x to 1 before the events: `m` is a candidate and fires.
+        let result = engine.step(1).expect("legal");
+        counter.count(&mut p, &scenario, 1, &result);
+        assert_eq!(
+            p.decks[0],
+            DeckTotals {
+                candidate: 1,
+                dealt: 1
+            }
+        );
+        assert_eq!(p.outcomes[0].occurrences(), 1, "flip taken once");
+        assert_eq!(p.outcomes[0].none, 0);
+        assert_eq!(p.outcomes[1].occurrences(), 2, "side fired twice");
     }
 
     #[test]

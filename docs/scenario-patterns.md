@@ -424,7 +424,7 @@ An RL agent can't see it at all.
 
 ## `tabboz balance` and pattern bookkeeping
 
-Two `tabboz balance` checks can't hold by construction on pattern
+Two `tabboz balance` checks (the event-rate one in two forms) can't hold by construction on pattern
 bookkeeping, so the command reports them as N/A (`"result":
 "not_applicable"` in `--json`) instead of judging them:
 
