@@ -6,6 +6,7 @@ use tabboz_core::{Op, Scenario, Subject, Threshold};
 const MINIMAL: &str = include_str!("../../../schemas/examples/minimal.json");
 const FULL: &str = include_str!("../../../schemas/examples/full.json");
 const FULL_V2: &str = include_str!("../../../schemas/examples/v2/full.json");
+const FULL_V3: &str = include_str!("../../../schemas/examples/v3/full.json");
 
 fn load(text: &str) -> Scenario {
     match Scenario::from_json_str(text) {
@@ -162,4 +163,22 @@ fn full_v2_example_loads() {
     let value = serde_json::to_value(&scenario).expect("the model serializes");
     assert_eq!(value["feed"]["size"], 2);
     assert_eq!(value["actions"][2]["card"], 1);
+}
+
+/// The version 3 example loads, decks included, and its deck events keep
+/// their deck and weight instead of a probability.
+#[test]
+fn full_v3_example_loads() {
+    let scenario = load(FULL_V3);
+    assert_eq!(scenario.id().as_str(), "full");
+    assert!(!scenario.decks().is_empty());
+    for deck in scenario.decks() {
+        assert!(!deck.members().is_empty());
+        for &member in deck.members() {
+            let event = &scenario.events()[member];
+            assert_eq!(event.deck(), scenario.deck_index(deck.id().as_str()));
+            assert!(event.weight().is_some());
+            assert_eq!(event.threshold(), None);
+        }
+    }
 }

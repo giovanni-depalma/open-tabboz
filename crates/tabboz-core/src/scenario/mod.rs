@@ -27,7 +27,7 @@ pub use model::{
     Subject, TagId, Termination, WeightModifier, WeightedOutcome,
 };
 
-use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind};
+use crate::error::ScenarioError;
 
 impl Scenario {
     /// Loads a scenario from the text of a scenario file.
@@ -55,29 +55,8 @@ impl Scenario {
     /// `victory` condition already true in the initial state, no legal
     /// action in the initial state (without a feed), a card with no free
     /// reaction or no always-eligible card (with a feed), or nothing
-    /// observable. Last, a valid scenario with a non-empty `decks` is
-    /// rejected with [`ScenarioErrorKind::Unsupported`](crate::ScenarioErrorKind::Unsupported):
-    /// this engine does not deal decks yet.
+    /// observable.
     pub fn from_json_str(text: &str) -> Result<Self, ScenarioError> {
-        let scenario = decode::scenario(&json::parse(text)?)?;
-        validate::initial_state(&scenario)?;
-        // Interim gate (#129, removed by #130): decks are validated in
-        // full, but the step does not deal them yet, so a scenario that
-        // declares one must not step without its deck draws.
-        if !scenario.decks.is_empty() {
-            return Err(ScenarioError::new(
-                JsonPath::root().key("decks"),
-                ScenarioErrorKind::Unsupported,
-            ));
-        }
-        Ok(scenario)
-    }
-
-    /// Loads a scenario like [`Scenario::from_json_str`] but without the
-    /// interim gate on decks, so engine tests can build deck events before
-    /// the step deals decks (#130).
-    #[cfg(test)]
-    pub(crate) fn from_json_str_with_decks(text: &str) -> Result<Self, ScenarioError> {
         let scenario = decode::scenario(&json::parse(text)?)?;
         validate::initial_state(&scenario)?;
         Ok(scenario)

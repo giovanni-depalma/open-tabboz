@@ -688,10 +688,6 @@ fn outcome_count_error_kind_is_exposed() {
     );
 }
 
-/// The message of the interim gate: decks are validated in full, but the
-/// step does not deal them yet (#130).
-const DECKS_NOT_DEALT: &str = "decks: not supported yet by this engine";
-
 /// A valid version 3 document with two decks: `street` (members 2 and 3)
 /// and `wardens` (members 4 and 5), next to the independent events of the
 /// base document, and a status that scales an independent event.
@@ -779,12 +775,11 @@ fn deck_remove(pointer: &str) -> String {
     })
 }
 
-/// A valid document with decks passes every loader rule and is then
-/// stopped by the interim gate; an empty `decks` list loads.
+/// A valid document with decks loads, and so does an empty `decks` list.
 #[test]
-fn valid_decks_reach_the_interim_gate() {
+fn valid_decks_load() {
     check(&[
-        ("deck base", deck_base().to_string(), DECKS_NOT_DEALT),
+        ("deck base", deck_base().to_string(), "loaded successfully"),
         (
             "empty decks",
             set("/decks", json!([])),
@@ -793,7 +788,7 @@ fn valid_decks_reach_the_interim_gate() {
         (
             "deck without conditions",
             deck_remove("/decks/0/conditions"),
-            DECKS_NOT_DEALT,
+            "loaded successfully",
         ),
     ]);
     let scenario = Scenario::from_json_str(&set("/decks", json!([]))).expect("empty decks load");
@@ -810,10 +805,10 @@ fn valid_decks_reach_the_interim_gate() {
     assert!(lucky.weight_modifiers().is_empty());
 }
 
-/// The interim gate comes after the whole validation, rules 6 to 8
-/// included, so every loader error is still reported first.
+/// A document with decks goes through the whole validation, rules 6 to 8
+/// included, so the initial-state errors are reported too.
 #[test]
-fn interim_gate_runs_after_full_validation() {
+fn decks_go_through_the_initial_state_validation() {
     check(&[
         (
             "instant failure",
@@ -941,7 +936,11 @@ fn deck_with_members(members: usize) -> String {
 #[test]
 fn a_deck_has_at_most_65536_members() {
     check(&[
-        ("65536 members", deck_with_members(65_536), DECKS_NOT_DEALT),
+        (
+            "65536 members",
+            deck_with_members(65_536),
+            "loaded successfully",
+        ),
         (
             "65537 members",
             deck_with_members(65_537),
@@ -1141,9 +1140,5 @@ fn deck_error_kinds_are_exposed() {
         ScenarioErrorKind::ScaledDeckEvent {
             id: "tow_truck".into()
         }
-    );
-    assert_eq!(
-        kind(&deck_base().to_string()),
-        ScenarioErrorKind::Unsupported
     );
 }

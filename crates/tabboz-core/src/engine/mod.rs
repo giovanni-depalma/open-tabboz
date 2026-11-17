@@ -23,7 +23,9 @@ pub use step::{ChangeSource, FiredEvent, Outcome, StatChange, StepResult};
 use crate::error::{InvalidActionError, StateError};
 use crate::rng::{Rng, proportional_choice};
 use crate::scenario::eval;
-use crate::scenario::{Action, Blocker, Effects, Scenario, StatusId, StatusIndex, WeightedOutcome};
+use crate::scenario::{
+    Action, Blocker, Deck, Effects, RandomEvent, Scenario, StatusId, StatusIndex, WeightedOutcome,
+};
 use crate::scenario::{item_index, status_index};
 
 /// Runs episodes of a scenario.
@@ -573,17 +575,26 @@ fn check_cooldowns(scenario: &Scenario, values: Option<&[u64]>) -> Result<(), St
     Ok(())
 }
 
-/// Rolls every independent event in declaration order (*Step order* step
-/// 7) and returns the fired events, the outcome chosen for each of them,
-/// and the positions of the eligible events: those whose conditions hold
-/// and, for an event with memory, whose cooldown value is `0`. Deck events
-/// are skipped: they take no draw here. Every independent event draws
-/// exactly once, whether or not it can fire, and its conditions see the
-/// effects, item effects, status changes, and outcomes of the earlier
-/// events. The thresholds are scaled by the active set of step 2. A fired
-/// event with outcomes chooses one from its own draw, bounded by its scaled
-/// threshold, after its own content; a fired event with memory sets its
-/// cooldown value last.
+/// The position in `cooldowns` of each event: `Some` exactly for the events
+/// with memory, in declaration order.
+fn memory_positions(scenario: &Scenario) -> Vec<Option<usize>> {
+    let mut next = 0;
+    scenario
+        .events()
+        .iter()
+        .map(|event| {
+            event.memory().map(|_| {
+                next += 1;
+                next - 1
+            })
+        })
+        .collect()
+}
+
+/// Rolls the random events of a step (*Step order* steps 7 and 7′): first
+/// every independent event, each with one draw, then every deck, each with
+/// two. Returns the fired events (deck events after the independent ones),
+/// the outcome each one chose, and the events that were eligible.
 fn roll_events(
     scenario: &Scenario,
     state: EventState<'_>,
@@ -597,16 +608,11 @@ fn roll_events(
         statuses,
         cooldowns,
     } = state;
+    let positions = memory_positions(scenario);
     let mut fired = Vec::new();
     let mut outcomes = Vec::new();
     let mut eligible_events = Vec::new();
-    // The position in `cooldowns` of the next event with memory.
-    let mut next_memory = 0;
     for (index, event) in scenario.events().iter().enumerate() {
-        let memory = event.memory().map(|max| {
-            next_memory += 1;
-            (next_memory - 1, max)
-        });
         // A deck event takes no draw here: its deck draws for it.
         let Some(base) = event.threshold() else {
             continue;
@@ -622,63 +628,204 @@ fn roll_events(
             // Events read no feed: conditions never name it.
             feed: &[],
         };
-        let available = memory.is_none_or(|(position, _)| cooldowns[position] == 0);
-        let eligible = available && eval::all_hold(event.conditions(), current);
+        let eligible = is_eligible(event, positions[index], cooldowns, current);
         if eligible {
             eligible_events.push(index);
         }
         if let Some(draw) = draw.filter(|_| eligible) {
-            step::apply(
-                scenario.stats(),
-                values,
-                event.effects(),
-                1,
-                ChangeSource::Event { event: index },
-                changes,
-            );
-            step::apply_item_effects(scenario.items(), owned, event.item_effects());
-            status_changes.apply_source(
-                scenario.statuses(),
-                statuses,
-                event.apply_statuses(),
-                event.clear_statuses(),
-            );
-            let state = OutcomeState {
+            // The draw lies below the threshold, which is at most 2^32.
+            let roll = EventRoll {
+                draw: u64::from(draw),
+                bound: threshold.get(),
+            };
+            let state = EventState {
                 values,
                 owned,
                 statuses,
+                cooldowns,
             };
-            // The draw lies below the threshold, which is at most 2^32.
-            let list = event.outcomes();
-            let chosen = choose_outcome(list, &state, u64::from(draw), threshold.get());
-            if let Some(chosen) = chosen {
-                let outcome = &list[chosen];
-                // Event outcomes are never scaled.
-                apply_outcome(
-                    scenario,
-                    outcome,
-                    outcome.effects(),
-                    ChangeSource::EventOutcome {
-                        event: index,
-                        outcome: chosen,
-                    },
-                    state,
-                    status_changes,
-                    changes,
-                );
-            }
+            let chosen = fire_event(
+                scenario,
+                (index, positions[index]),
+                roll,
+                state,
+                status_changes,
+                changes,
+            );
             outcomes.push(chosen);
-            if let Some((position, max)) = memory {
-                cooldowns[position] = max;
-            }
-            fired.push(FiredEvent {
-                index,
-                id: event.id().clone(),
-                text: event.text().map(str::to_owned),
-            });
+            fired.push(fired_event(event, index));
+        }
+    }
+    for deck in scenario.decks() {
+        // Two draws, whatever happens next.
+        let d1 = rng.roll_draw(deck.threshold());
+        let d2 = rng.next_u32();
+        let current = eval::Values {
+            stats: values,
+            items: owned,
+            statuses,
+            feed: &[],
+        };
+        let weights = deck_weights(scenario, deck, &positions, cooldowns, current);
+        if !eval::all_hold(deck.conditions(), current) {
+            continue;
+        }
+        // The candidates count as eligible whether or not the deck deals.
+        eligible_events.extend(
+            deck.members()
+                .iter()
+                .zip(&weights)
+                .filter(|&(_, &weight)| weight > 0)
+                .map(|(&index, _)| index),
+        );
+        // `d1` is below the deck threshold, which is at most 2^32, and a
+        // deck has at most 65536 members of weight below 2^16.
+        let member = d1
+            .and_then(|d1| proportional_choice(u64::from(d1), deck.threshold().get(), &weights))
+            .map(|position| deck.members()[position]);
+        if let Some(index) = member {
+            let roll = EventRoll {
+                draw: u64::from(d2),
+                bound: EVENT_OUTCOME_BOUND,
+            };
+            let state = EventState {
+                values,
+                owned,
+                statuses,
+                cooldowns,
+            };
+            let chosen = fire_event(
+                scenario,
+                (index, positions[index]),
+                roll,
+                state,
+                status_changes,
+                changes,
+            );
+            outcomes.push(chosen);
+            fired.push(fired_event(&scenario.events()[index], index));
         }
     }
     (fired, outcomes, eligible_events)
+}
+
+/// The weight of each member of `deck` on `current`: `0` for a member that
+/// is not a candidate (*Decks*), in member order.
+fn deck_weights(
+    scenario: &Scenario,
+    deck: &Deck,
+    positions: &[Option<usize>],
+    cooldowns: &[u64],
+    current: eval::Values<'_>,
+) -> Vec<u16> {
+    deck.members()
+        .iter()
+        .map(|&index| {
+            let event = &scenario.events()[index];
+            if is_eligible(event, positions[index], cooldowns, current) {
+                let base = event.weight().unwrap_or(0);
+                eval::weight(base, event.weight_modifiers(), current)
+            } else {
+                0
+            }
+        })
+        .collect()
+}
+
+/// The bound of the draw that chooses the outcome of a deck event
+/// (*Decks*): the second draw of the deck is uniform in `0..2^32`.
+const EVENT_OUTCOME_BOUND: u64 = 1 << 32;
+
+/// The draw that chooses the outcome of a fired event, and its bound.
+#[derive(Clone, Copy)]
+struct EventRoll {
+    draw: u64,
+    bound: u64,
+}
+
+/// Whether `event` may fire on `current`: its cooldown value, if it has
+/// memory at `position`, is `0`, and its conditions hold.
+fn is_eligible(
+    event: &RandomEvent,
+    position: Option<usize>,
+    cooldowns: &[u64],
+    current: eval::Values<'_>,
+) -> bool {
+    position.is_none_or(|position| cooldowns[position] == 0)
+        && eval::all_hold(event.conditions(), current)
+}
+
+/// The record of a fired event in the step result.
+fn fired_event(event: &RandomEvent, index: usize) -> FiredEvent {
+    FiredEvent {
+        index,
+        id: event.id().clone(),
+        text: event.text().map(str::to_owned),
+    }
+}
+
+/// Fires the event at `index` (*Step order* step 7): its `effects`, clamp,
+/// `item_effects`, status changes, then the outcome chosen from `roll` on
+/// the current state, and last its cooldown value. `memory` is the event's
+/// position in the cooldowns, if it has memory. Returns the position of
+/// the applied outcome, if any.
+fn fire_event(
+    scenario: &Scenario,
+    (index, memory): (usize, Option<usize>),
+    roll: EventRoll,
+    state: EventState<'_>,
+    status_changes: &mut step::StatusChanges,
+    changes: &mut Vec<StatChange>,
+) -> Option<usize> {
+    let EventState {
+        values,
+        owned,
+        statuses,
+        cooldowns,
+    } = state;
+    let event = &scenario.events()[index];
+    step::apply(
+        scenario.stats(),
+        values,
+        event.effects(),
+        1,
+        ChangeSource::Event { event: index },
+        changes,
+    );
+    step::apply_item_effects(scenario.items(), owned, event.item_effects());
+    status_changes.apply_source(
+        scenario.statuses(),
+        statuses,
+        event.apply_statuses(),
+        event.clear_statuses(),
+    );
+    let state = OutcomeState {
+        values,
+        owned,
+        statuses,
+    };
+    let list = event.outcomes();
+    let chosen = choose_outcome(list, &state, roll.draw, roll.bound);
+    if let Some(chosen) = chosen {
+        let outcome = &list[chosen];
+        // Event outcomes are never scaled.
+        apply_outcome(
+            scenario,
+            outcome,
+            outcome.effects(),
+            ChangeSource::EventOutcome {
+                event: index,
+                outcome: chosen,
+            },
+            state,
+            status_changes,
+            changes,
+        );
+    }
+    if let (Some(position), Some(max)) = (memory, event.memory()) {
+        cooldowns[position] = max;
+    }
+    chosen
 }
 
 /// The parts of the state that an action or an outcome reads and changes:
@@ -889,7 +1036,10 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::{GameState, SimulationEngine, Status};
-    use crate::{Blocker, InvalidActionError, ItemId, Rng, Scenario, StatId, StateError, StatusId};
+    use crate::{
+        Blocker, InvalidActionError, ItemId, Rng, Scenario, StatId, StateError, StatusId,
+        proportional_choice,
+    };
 
     fn load(document: &Value) -> Scenario {
         Scenario::from_json_str(&document.to_string()).expect("fixture loads")
@@ -924,9 +1074,9 @@ mod tests {
         SimulationEngine::new(load(&fixture()))
     }
 
-    /// Step 7 skips a deck event: it takes no draw there and does not
-    /// fire, but keeps its position in the cooldowns, so the independent event
-    /// after it still uses the second one.
+    /// Step 7 skips a deck event: it takes no draw there, but it keeps its
+    /// position in the cooldowns, so the independent event after it still
+    /// uses the second one.
     #[test]
     fn independent_events_skip_deck_events() {
         let text = json!({
@@ -943,18 +1093,18 @@ mod tests {
             ]
         })
         .to_string();
-        let scenario = Scenario::from_json_str_with_decks(&text).expect("fixture loads");
+        let scenario = Scenario::from_json_str(&text).expect("fixture loads");
         let mut engine = SimulationEngine::new(scenario);
         engine.reset(7);
         let result = engine.step(0).expect("legal action");
         let fired: Vec<&str> = result.events.iter().map(|e| e.id.as_str()).collect();
-        assert_eq!(fired, ["rain"]);
-        assert_eq!(engine.state().stats(), &[6]);
-        assert_eq!(engine.state().cooldowns(), &[0, 2]);
-        // One draw for the independent event, none for the deck event.
-        let mut reference = Rng::new(7);
-        reference.next_u32();
-        assert_eq!(engine.state().rng(), &reference);
+        // The independent event fires first, then the deck deals `theft`.
+        assert_eq!(fired, ["rain", "theft"]);
+        assert_eq!(engine.state().stats(), &[5]);
+        assert_eq!(engine.state().cooldowns(), &[3, 2]);
+        // One draw for the independent event, none for the deck event, and
+        // two for the deck.
+        assert_eq!(engine.state().rng(), &reference(7, 3));
     }
 
     #[test]
@@ -1660,5 +1810,206 @@ mod tests {
             serde_json::from_value::<GameState>(v2).is_err(),
             "negative status value"
         );
+    }
+
+    /// A scenario with one stat `alpha` (0..=100, starting at 50), a `wait`
+    /// action, the given independent events, decks, and deck events.
+    fn deck_engine(decks: &Value, events: &Value) -> SimulationEngine {
+        let document = json!({
+            "schema_version": "3", "id": "fixture", "name": "Fixture", "locale": "en",
+            "max_steps": 20,
+            "stats": [ { "id": "alpha", "label": "Alpha", "min": 0, "max": 100, "initial": 50 } ],
+            "actions": [ { "id": "wait", "label": "Wait" } ],
+            "decks": decks,
+            "events": events,
+        });
+        let mut engine = SimulationEngine::new(load(&document));
+        engine.reset(7);
+        engine
+    }
+
+    fn fired_ids(result: &super::step::StepResult) -> Vec<&str> {
+        result.events.iter().map(|e| e.id.as_str()).collect()
+    }
+
+    /// A reference generator advanced by `draws` draws.
+    fn reference(seed: u64, draws: usize) -> Rng {
+        let mut rng = Rng::new(seed);
+        for _ in 0..draws {
+            rng.next_u32();
+        }
+        rng
+    }
+
+    #[test]
+    fn deck_takes_two_draws_whatever_happens() {
+        let member = |weight: u64| {
+            // A modifier that always holds lowers a weight of 1 to 0.
+            let add = i64::try_from(weight).expect("small") - 1;
+            json!({ "id": "m", "label": "M", "deck": "d", "weight": 1,
+                    "weight_modifiers": [ { "conditions": [
+                        { "stat": "alpha", "op": ">=", "value": 0 } ], "add": add } ],
+                    "effects": { "alpha": 1 } })
+        };
+        let cases = [
+            // The deck never deals.
+            (json!({ "probability": 0 }), member(1), false),
+            // The deck deals.
+            (json!({ "probability": 1 }), member(1), true),
+            // Its conditions fail.
+            (
+                json!({ "probability": 1,
+                        "conditions": [ { "stat": "alpha", "op": ">", "value": 99 } ] }),
+                member(1),
+                false,
+            ),
+            // No member is a candidate: its weight is 0.
+            (json!({ "probability": 1 }), member(0), false),
+        ];
+        for (mut deck, member, fires) in cases {
+            deck["id"] = json!("d");
+            let mut engine = deck_engine(&json!([deck]), &json!([member]));
+            let result = engine.step(0).expect("legal action");
+            assert_eq!(result.events.len(), usize::from(fires));
+            assert_eq!(engine.state().rng(), &reference(7, 2));
+            engine.step(0).expect("legal action");
+            assert_eq!(engine.state().rng(), &reference(7, 4));
+        }
+    }
+
+    #[test]
+    fn deck_member_choice_follows_the_mapping() {
+        for seed in 0..40 {
+            let decks = json!([ { "id": "d", "probability": 0.5 } ]);
+            let events = json!([
+                { "id": "a", "label": "A", "deck": "d", "weight": 1,
+                  "effects": { "alpha": 1 } },
+                { "id": "b", "label": "B", "deck": "d", "weight": 3,
+                  "effects": { "alpha": 1 } }
+            ]);
+            let mut engine = deck_engine(&decks, &events);
+            engine.reset(seed);
+            let result = engine.step(0).expect("legal action");
+            let mut rng = Rng::new(seed);
+            let d1 = rng.next_u32();
+            let threshold = 1_u64 << 31;
+            let expected = (u64::from(d1) < threshold).then(|| {
+                let index = proportional_choice(u64::from(d1), threshold, &[1, 3]);
+                ["a", "b"][index.expect("weights are positive")]
+            });
+            assert_eq!(fired_ids(&result), expected.into_iter().collect::<Vec<_>>());
+        }
+    }
+
+    #[test]
+    fn deck_fires_at_most_one_member() {
+        let decks = json!([ { "id": "d", "probability": 1 } ]);
+        let events = json!([
+            { "id": "a", "label": "A", "deck": "d", "weight": 1, "effects": { "alpha": 1 } },
+            { "id": "b", "label": "B", "deck": "d", "weight": 1, "effects": { "alpha": 1 } },
+            { "id": "c", "label": "C", "deck": "d", "weight": 1, "effects": { "alpha": 1 } }
+        ]);
+        let mut engine = deck_engine(&decks, &events);
+        for _ in 0..10 {
+            let result = engine.step(0).expect("legal action");
+            assert_eq!(result.events.len(), 1);
+        }
+        assert_eq!(engine.state().stats(), &[60]);
+    }
+
+    #[test]
+    fn once_member_is_never_dealt_twice() {
+        let decks = json!([ { "id": "d", "probability": 1 } ]);
+        let events = json!([
+            { "id": "a", "label": "A", "deck": "d", "weight": 1, "once": true,
+              "effects": { "alpha": 1 } },
+            { "id": "b", "label": "B", "deck": "d", "weight": 1, "once": true,
+              "effects": { "alpha": 1 } }
+        ]);
+        let mut engine = deck_engine(&decks, &events);
+        let mut seen = Vec::new();
+        for _ in 0..5 {
+            let result = engine.step(0).expect("legal action");
+            seen.extend(fired_ids(&result).into_iter().map(str::to_owned));
+        }
+        seen.sort();
+        assert_eq!(seen, ["a", "b"]);
+        assert_eq!(engine.state().cooldowns(), &[1, 1]);
+        assert_eq!(engine.state().rng(), &reference(7, 10));
+    }
+
+    #[test]
+    fn deck_member_outcome_comes_from_the_second_draw() {
+        for seed in 0..20 {
+            let decks = json!([ { "id": "d", "probability": 1 } ]);
+            let events = json!([
+                { "id": "a", "label": "A", "deck": "d", "weight": 1,
+                  "outcomes": [
+                      { "weight": 1, "effects": { "alpha": 1 } },
+                      { "weight": 1, "effects": { "alpha": 2 } }
+                  ] }
+            ]);
+            let mut engine = deck_engine(&decks, &events);
+            engine.reset(seed);
+            let result = engine.step(0).expect("legal action");
+            let mut rng = Rng::new(seed);
+            rng.next_u32();
+            let d2 = rng.next_u32();
+            let chosen = proportional_choice(u64::from(d2), 1 << 32, &[1, 1]);
+            assert_eq!(result.event_outcomes(), Some(&[chosen][..]));
+            assert_eq!(
+                engine.state().stats(),
+                &[50 + 1 + i64::try_from(chosen.expect("positive")).expect("small")]
+            );
+        }
+    }
+
+    #[test]
+    fn deck_events_follow_independent_events_and_see_earlier_decks() {
+        let decks = json!([
+            { "id": "first", "probability": 1,
+              "conditions": [ { "stat": "alpha", "op": ">", "value": 55 } ] },
+            { "id": "second", "probability": 1,
+              "conditions": [ { "stat": "alpha", "op": ">", "value": 65 } ] }
+        ]);
+        let events = json!([
+            { "id": "late", "label": "L", "deck": "second", "weight": 1,
+              "effects": { "alpha": 1 } },
+            { "id": "mid", "label": "M", "deck": "first", "weight": 1,
+              "effects": { "alpha": 10 } },
+            { "id": "early", "label": "E", "probability": 1, "effects": { "alpha": 10 } }
+        ]);
+        let mut engine = deck_engine(&decks, &events);
+        let result = engine.step(0).expect("legal action");
+        // 50 + 10 (early) makes `first` deal; its +10 makes `second` deal.
+        assert_eq!(fired_ids(&result), ["early", "mid", "late"]);
+        assert_eq!(engine.state().stats(), &[71]);
+        assert_eq!(engine.state().rng(), &reference(7, 5));
+    }
+
+    #[test]
+    fn eligible_events_include_deck_candidates_whether_or_not_the_deck_deals() {
+        let decks = json!([
+            { "id": "quiet", "probability": 0 },
+            { "id": "closed", "probability": 1,
+              "conditions": [ { "stat": "alpha", "op": ">", "value": 99 } ] }
+        ]);
+        let events = json!([
+            { "id": "a", "label": "A", "deck": "quiet", "weight": 1,
+              "effects": { "alpha": 1 } },
+            { "id": "b", "label": "B", "deck": "quiet", "weight": 1,
+              "weight_modifiers": [ { "conditions": [
+                  { "stat": "alpha", "op": ">=", "value": 0 } ], "add": -1 } ],
+              "effects": { "alpha": 1 } },
+            { "id": "c", "label": "C", "deck": "closed", "weight": 1,
+              "effects": { "alpha": 1 } },
+            { "id": "d", "label": "D", "deck": "quiet", "weight": 1,
+              "conditions": [ { "stat": "alpha", "op": "<", "value": 0 } ],
+              "effects": { "alpha": 1 } }
+        ]);
+        let mut engine = deck_engine(&decks, &events);
+        let result = engine.step(0).expect("legal action");
+        assert!(result.events.is_empty());
+        assert_eq!(result.eligible_events(), &[0]);
     }
 }
