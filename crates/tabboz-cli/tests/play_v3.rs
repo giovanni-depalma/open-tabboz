@@ -120,8 +120,7 @@ fn a_step_without_item_changes_prints_no_item_lines() {
     let out = stdout(&play(&[], "wait\nq\n"));
     let step = step_output(&out, "Wait");
     assert!(!step.contains("Items gained"), "{step}");
-    // The purchase is `Acquired:`; the theft that follows is a real loss.
-    assert!(step.contains("Items lost: Gem x1"), "{step}");
+    assert!(!step.contains("Items lost"), "{step}");
 }
 
 /// Records a game and returns the path of the record.
