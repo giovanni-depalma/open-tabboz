@@ -18,12 +18,20 @@
 //! reaction (ADR-0003). These are sampled on the state the policy acts on,
 //! before each step, so the deal after the last step is never counted. They
 //! are measurements only: no check judges them.
+//!
+//! In a format version 3 scenario, each policy also reports, for every
+//! action and event that declares outcomes, how often each outcome was
+//! chosen (and how often none was, when every weight was `0`), and, per
+//! deck, its deal rate: the steps where a member fired over the steps where
+//! at least one member was a candidate. A deal on a step with no candidate
+//! is not observable. The deck, not its members, is the unit of the
+//! event-rate check; the members' trigger rates stay informational.
 
 use std::fmt::Write as _;
 use std::num::{NonZeroU32, NonZeroU64};
 
 use serde_json::{Value, json};
-use tabboz_core::{Rng, Scenario, SimulationEngine, Status, Threshold};
+use tabboz_core::{Rng, Scenario, SimulationEngine, Status, StepResult, Threshold};
 
 /// Stream selector of the policy PRNG; the engine uses
 /// [`tabboz_core::DEFAULT_STREAM`].
@@ -70,6 +78,56 @@ struct EventTotals {
     fired: u64,
 }
 
+/// How often each outcome of one action or event was chosen, over all the
+/// episodes of a policy.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct OutcomeTotals {
+    /// Per outcome, in declaration order: the times it was chosen.
+    chosen: Vec<u64>,
+    /// The times the action was taken or the event fired and no outcome
+    /// was chosen (every weight was `0`).
+    none: u64,
+}
+
+impl OutcomeTotals {
+    /// The times the action was taken or the event fired.
+    fn occurrences(&self) -> u64 {
+        self.chosen.iter().sum::<u64>() + self.none
+    }
+}
+
+/// Counts for one deck over all the episodes of a policy.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct DeckTotals {
+    /// Steps where at least one member was a candidate.
+    candidate: u64,
+    /// Steps where a member fired.
+    dealt: u64,
+}
+
+/// What declares a set of outcomes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SourceKind {
+    Action,
+    Event,
+}
+
+impl SourceKind {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Action => "action",
+            Self::Event => "event",
+        }
+    }
+}
+
+/// An action or event that declares outcomes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct OutcomeSource {
+    kind: SourceKind,
+    id: String,
+}
+
 /// The results of one policy.
 #[derive(Debug, Clone, PartialEq)]
 struct PolicyReport {
@@ -88,6 +146,10 @@ struct PolicyReport {
     active: Vec<u64>,
     /// Steps where every legal action was a free reaction.
     constrained: u64,
+    /// Per entry of [`Report::outcome_sources`].
+    outcomes: Vec<OutcomeTotals>,
+    /// Per deck.
+    decks: Vec<DeckTotals>,
 }
 
 impl PolicyReport {
@@ -146,6 +208,17 @@ pub struct Report {
     /// or `1` (its threshold never or always succeeds), so `event_rate`
     /// doesn't apply.
     event_certain: Vec<Option<u8>>,
+    /// Per event: whether it belongs to a deck, so its rate is judged
+    /// through the deck's `deck_rate` check instead of `event_rate`.
+    event_in_deck: Vec<bool>,
+    /// The actions, then the events, that declare outcomes, each in
+    /// declaration order; empty when the scenario declares none.
+    outcome_sources: Vec<OutcomeSource>,
+    /// Deck ids; empty when the scenario declares no deck.
+    deck_ids: Vec<String>,
+    /// Per deck: `Some(p)` when it deals with probability exactly `p`, `0`
+    /// or `1`, so `deck_rate` doesn't apply.
+    deck_certain: Vec<Option<u8>>,
     episodes: u64,
     seed: u64,
     policies: Vec<PolicyReport>,
@@ -263,13 +336,24 @@ pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report
     let event_certain = scenario
         .events()
         .iter()
-        .map(|e| match e.threshold() {
-            Some(Threshold::NEVER) => Some(0),
-            Some(Threshold::ALWAYS) => Some(1),
-            // Not certain, or a deck event, which has no probability of its
-            // own.
-            _ => None,
-        })
+        // `None` for a deck event, which has no probability of its own.
+        .map(|e| e.threshold().and_then(certainty))
+        .collect();
+    let event_in_deck = scenario
+        .events()
+        .iter()
+        .map(|e| e.deck().is_some())
+        .collect();
+    let outcome_sources = outcome_sources(&scenario);
+    let deck_ids = scenario
+        .decks()
+        .iter()
+        .map(|d| d.id().as_str().to_owned())
+        .collect();
+    let deck_certain = scenario
+        .decks()
+        .iter()
+        .map(|d| certainty(d.threshold()))
         .collect();
     let id = scenario.id().as_str().to_owned();
     let max_steps = scenario.max_steps();
@@ -287,6 +371,10 @@ pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report
         status_ids,
         stat_two_valued,
         event_certain,
+        event_in_deck,
+        outcome_sources,
+        deck_ids,
+        deck_certain,
         episodes,
         seed,
         policies,
@@ -294,6 +382,159 @@ pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report
     };
     report.checks = checks(&report);
     Ok(report)
+}
+
+/// `Some(0)` or `Some(1)` for a threshold that never or always succeeds.
+fn certainty(threshold: Threshold) -> Option<u8> {
+    match threshold {
+        Threshold::NEVER => Some(0),
+        Threshold::ALWAYS => Some(1),
+        _ => None,
+    }
+}
+
+/// The actions, then the events, that declare outcomes.
+fn outcome_sources(scenario: &Scenario) -> Vec<OutcomeSource> {
+    let actions = scenario
+        .actions()
+        .iter()
+        .filter(|a| !a.outcomes().is_empty())
+        .map(|a| OutcomeSource {
+            kind: SourceKind::Action,
+            id: a.id().as_str().to_owned(),
+        });
+    let events = scenario
+        .events()
+        .iter()
+        .filter(|e| !e.outcomes().is_empty())
+        .map(|e| OutcomeSource {
+            kind: SourceKind::Event,
+            id: e.id().as_str().to_owned(),
+        });
+    actions.chain(events).collect()
+}
+
+/// For each outcome count in `counts`, its slot among the items that declare
+/// outcomes, counting from `first`; `None` for one without outcomes.
+fn outcome_slots(counts: impl Iterator<Item = usize>, first: usize) -> Vec<Option<usize>> {
+    let mut next = first;
+    counts
+        .map(|n| {
+            (n > 0).then(|| {
+                next += 1;
+                next - 1
+            })
+        })
+        .collect()
+}
+
+/// Records the outcome chosen (`Some(position)`) or not chosen (`None`)
+/// for one occurrence of a source.
+fn record_outcome(totals: &mut OutcomeTotals, chosen: Option<usize>) {
+    match chosen.and_then(|i| totals.chosen.get_mut(i)) {
+        Some(count) => *count += 1,
+        None => totals.none += 1,
+    }
+}
+
+/// Counts the format version 3 metrics of each step: outcome choices and
+/// deck deals.
+struct V3Counter {
+    /// Per action: its entry in [`PolicyReport::outcomes`], if it declares
+    /// outcomes.
+    action_slots: Vec<Option<usize>>,
+    /// Per event: its entry in [`PolicyReport::outcomes`], if it declares
+    /// outcomes.
+    event_slots: Vec<Option<usize>>,
+    /// Per deck, scratch for one step: whether it had a candidate.
+    candidate: Vec<bool>,
+    /// Per deck, scratch for one step: whether a member fired.
+    dealt: Vec<bool>,
+}
+
+impl V3Counter {
+    fn new(scenario: &Scenario) -> Self {
+        let action_slots = outcome_slots(scenario.actions().iter().map(|a| a.outcomes().len()), 0);
+        let first_event = action_slots.iter().flatten().count();
+        let event_slots = outcome_slots(
+            scenario.events().iter().map(|e| e.outcomes().len()),
+            first_event,
+        );
+        Self {
+            action_slots,
+            event_slots,
+            candidate: vec![false; scenario.decks().len()],
+            dealt: vec![false; scenario.decks().len()],
+        }
+    }
+
+    /// Empty totals for every action, then every event, that declares
+    /// outcomes: the entries of [`PolicyReport::outcomes`].
+    fn empty_totals(scenario: &Scenario) -> Vec<OutcomeTotals> {
+        scenario
+            .actions()
+            .iter()
+            .map(tabboz_core::Action::outcomes)
+            .chain(
+                scenario
+                    .events()
+                    .iter()
+                    .map(tabboz_core::RandomEvent::outcomes),
+            )
+            .filter(|o| !o.is_empty())
+            .map(|o| OutcomeTotals {
+                chosen: vec![0; o.len()],
+                none: 0,
+            })
+            .collect()
+    }
+
+    /// Adds the outcomes chosen and the decks that had a candidate or dealt
+    /// in the step that took `action` and returned `result`.
+    fn count(
+        &mut self,
+        report: &mut PolicyReport,
+        scenario: &Scenario,
+        action: usize,
+        result: &StepResult,
+    ) {
+        self.candidate.fill(false);
+        self.dealt.fill(false);
+        let events = scenario.events();
+        for deck in result
+            .eligible_events()
+            .iter()
+            .filter_map(|&e| events[e].deck())
+        {
+            self.candidate[deck] = true;
+        }
+        for deck in result
+            .events()
+            .iter()
+            .filter_map(|f| events[f.index()].deck())
+        {
+            self.dealt[deck] = true;
+        }
+        for ((totals, &candidate), &dealt) in report
+            .decks
+            .iter_mut()
+            .zip(&self.candidate)
+            .zip(&self.dealt)
+        {
+            totals.candidate += u64::from(candidate);
+            totals.dealt += u64::from(dealt);
+        }
+        if let Some(slot) = self.action_slots[action] {
+            record_outcome(&mut report.outcomes[slot], result.action_outcome());
+        }
+        if let Some(chosen) = result.event_outcomes() {
+            for (fired, &chosen) in result.events().iter().zip(chosen) {
+                if let Some(slot) = self.event_slots[fired.index()] {
+                    record_outcome(&mut report.outcomes[slot], chosen);
+                }
+            }
+        }
+    }
 }
 
 /// Plays `episodes` episodes with one policy.
@@ -305,6 +546,7 @@ fn play(
     seed: u64,
 ) -> Result<PolicyReport, String> {
     let scenario = engine.scenario().clone();
+    let mut v3 = V3Counter::new(&scenario);
     let mut report = PolicyReport {
         name,
         policy,
@@ -317,6 +559,8 @@ fn play(
         dealt: vec![0; scenario.cards().len()],
         active: vec![0; scenario.statuses().len()],
         constrained: 0,
+        outcomes: V3Counter::empty_totals(&scenario),
+        decks: vec![DeckTotals::default(); scenario.decks().len()],
     };
     for episode in 0..episodes {
         let episode_seed = seed.wrapping_add(episode);
@@ -333,6 +577,7 @@ fn play(
             for fired in result.events() {
                 report.events[fired.index()].fired += 1;
             }
+            v3.count(&mut report, &scenario, action, &result);
             for ((totals, stat), &value) in report
                 .stats
                 .iter_mut()
@@ -485,11 +730,13 @@ fn event_checks(report: &Report) -> Vec<Check> {
     let random = &report.policies[0];
     let mut checks = Vec::new();
     let (low, high) = EVENT_RATE_RANGE;
-    for ((id, totals), certain) in report
+    for (((id, totals), certain), _) in report
         .event_ids
         .iter()
         .zip(&random.events)
         .zip(&report.event_certain)
+        .zip(&report.event_in_deck)
+        .filter(|(_, in_deck)| !**in_deck)
     {
         let (outcome, detail) = if let Some(p) = certain {
             (
@@ -523,6 +770,52 @@ fn event_checks(report: &Report) -> Vec<Check> {
             name: "Events matter but don't dominate".to_owned(),
             threshold: format!(
                 "{}-{} % of steps where its conditions hold",
+                percent(low),
+                percent(high)
+            ),
+            outcome,
+            detail,
+        });
+    }
+
+    for ((id, totals), certain) in report
+        .deck_ids
+        .iter()
+        .zip(&random.decks)
+        .zip(&report.deck_certain)
+    {
+        let (outcome, detail) = if let Some(p) = certain {
+            (
+                Outcome::NotApplicable,
+                format!(
+                    "deck {} deals when it has a candidate ({}/{})",
+                    if *p == 1 { "always" } else { "never" },
+                    totals.dealt,
+                    totals.candidate
+                ),
+            )
+        } else if totals.candidate == 0 {
+            (
+                Outcome::Fail,
+                "no member was a candidate under random".to_owned(),
+            )
+        } else {
+            let rate = ratio(totals.dealt, totals.candidate);
+            (
+                Outcome::judged((low..=high).contains(&rate)),
+                format!(
+                    "random: {} % ({}/{})",
+                    percent(rate),
+                    totals.dealt,
+                    totals.candidate
+                ),
+            )
+        };
+        checks.push(Check {
+            id: format!("deck_rate:{id}"),
+            name: "Events matter but don't dominate".to_owned(),
+            threshold: format!(
+                "{}-{} % of steps where the deck has a candidate",
                 percent(low),
                 percent(high)
             ),
@@ -711,6 +1004,45 @@ impl Report {
                 .collect();
             entry.insert("statuses".to_owned(), statuses.into());
         }
+        if !self.outcome_sources.is_empty() {
+            let outcomes: Vec<Value> = self
+                .outcome_sources
+                .iter()
+                .zip(&p.outcomes)
+                .map(|(source, totals)| {
+                    let n = totals.occurrences();
+                    let rates: Option<Vec<f64>> =
+                        (n > 0).then(|| totals.chosen.iter().map(|&c| ratio(c, n)).collect());
+                    json!({
+                        "source": source.kind.name(),
+                        "id": source.id,
+                        "occurrences": n,
+                        "chosen": totals.chosen,
+                        "none": totals.none,
+                        "rates": rates,
+                        "none_rate": (n > 0).then(|| ratio(totals.none, n)),
+                    })
+                })
+                .collect();
+            entry.insert("outcomes".to_owned(), outcomes.into());
+        }
+        if !self.deck_ids.is_empty() {
+            let decks: Vec<Value> = self
+                .deck_ids
+                .iter()
+                .zip(&p.decks)
+                .map(|(id, totals)| {
+                    json!({
+                        "id": id,
+                        "candidate_steps": totals.candidate,
+                        "dealt_steps": totals.dealt,
+                        "deal_rate": (totals.candidate > 0)
+                            .then(|| ratio(totals.dealt, totals.candidate)),
+                    })
+                })
+                .collect();
+            entry.insert("decks".to_owned(), decks.into());
+        }
     }
 
     /// The report as Markdown, following the skill's report template.
@@ -785,6 +1117,7 @@ impl Report {
         }
 
         self.write_feed_markdown(out)?;
+        self.write_v3_markdown(out)?;
 
         writeln!(out, "\nSteps with the stat at min / max (%):\n")?;
         self.write_table(out, &self.stat_ids, |p, i| {
@@ -859,6 +1192,63 @@ impl Report {
         Ok(())
     }
 
+    /// Writes the outcome rate and deck deal rate tables; each only when the
+    /// scenario declares outcomes or decks.
+    fn write_v3_markdown(&self, out: &mut String) -> std::fmt::Result {
+        if !self.outcome_sources.is_empty() {
+            writeln!(
+                out,
+                "\nOutcome rates (share of times each outcome was chosen; `none` when every weight was 0):\n"
+            )?;
+            writeln!(out, "| Policy | Source | Rates |")?;
+            writeln!(out, "|--------|--------|-------|")?;
+            for p in &self.policies {
+                for (source, totals) in self.outcome_sources.iter().zip(&p.outcomes) {
+                    let n = totals.occurrences();
+                    let rates = if n == 0 {
+                        "n/a".to_owned()
+                    } else {
+                        totals
+                            .chosen
+                            .iter()
+                            .enumerate()
+                            .map(|(i, &c)| format!("#{i} {} %", percent(ratio(c, n))))
+                            .chain(std::iter::once(format!(
+                                "none {} %",
+                                percent(ratio(totals.none, n))
+                            )))
+                            .collect::<Vec<_>>()
+                            .join(" · ")
+                    };
+                    writeln!(
+                        out,
+                        "| {} | {} `{}` | {rates} (n={n}) |",
+                        p.name,
+                        source.kind.name(),
+                        source.id
+                    )?;
+                }
+            }
+        }
+
+        if !self.deck_ids.is_empty() {
+            writeln!(
+                out,
+                "\nDeck deal rates (steps where a member fired / steps with at least one candidate):\n"
+            )?;
+            self.write_table(out, &self.deck_ids, |p, i| {
+                let t = &p.decks[i];
+                let rate = if t.candidate == 0 {
+                    "n/a".to_owned()
+                } else {
+                    format!("{} %", percent(ratio(t.dealt, t.candidate)))
+                };
+                format!("{rate} ({}/{})", t.dealt, t.candidate)
+            })?;
+        }
+        Ok(())
+    }
+
     /// Writes a table with one row per policy and one column per id.
     fn write_table(
         &self,
@@ -888,7 +1278,10 @@ impl Report {
 
 #[cfg(test)]
 mod tests {
-    use super::{Check, EventTotals, Outcome, Policy, PolicyReport, Report, StatTotals, checks};
+    use super::{
+        Check, DeckTotals, EventTotals, Outcome, OutcomeSource, OutcomeTotals, Policy,
+        PolicyReport, Report, SourceKind, StatTotals, checks, outcome_slots, record_outcome,
+    };
 
     /// A policy with the given outcomes; every episode lasts `length` steps.
     fn policy(name: &str, wins: u64, losses: u64, length: u64) -> PolicyReport {
@@ -908,6 +1301,8 @@ mod tests {
             dealt: Vec::new(),
             active: Vec::new(),
             constrained: 0,
+            outcomes: Vec::new(),
+            decks: Vec::new(),
         }
     }
 
@@ -922,6 +1317,10 @@ mod tests {
             status_ids: Vec::new(),
             stat_two_valued: vec![false],
             event_certain: vec![None],
+            event_in_deck: vec![false],
+            outcome_sources: Vec::new(),
+            deck_ids: Vec::new(),
+            deck_certain: Vec::new(),
             episodes: random.episodes(),
             seed: 0,
             policies: vec![random, greedy],
@@ -1096,5 +1495,149 @@ mod tests {
         r.event_certain[0] = None;
         r.checks = checks(&r);
         assert_eq!(r.to_json()["passed"], false, "a 100 % rate fails again");
+    }
+
+    /// `r` with one deck `d` whose only member is the event `e`.
+    fn with_deck(mut r: Report) -> Report {
+        r.event_in_deck = vec![true];
+        r.event_certain = vec![None];
+        r.deck_ids = vec!["d".to_owned()];
+        r.deck_certain = vec![None];
+        for p in &mut r.policies {
+            p.decks = vec![DeckTotals::default()];
+        }
+        r
+    }
+
+    #[test]
+    fn deck_rate_range_is_inclusive_and_needs_candidate_steps() {
+        let mut r = with_deck(report(
+            policy("random", 0, 2, 5),
+            policy("greedy:a", 0, 2, 5),
+        ));
+        let cases = [
+            (0, 0, false),
+            (0, 100, false),
+            (1, 100, true),
+            (40, 100, true),
+            (41, 100, false),
+        ];
+        for (dealt, candidate, expected) in cases {
+            r.policies[0].decks[0] = DeckTotals { candidate, dealt };
+            assert_eq!(passed(&r, "deck_rate:d"), expected, "{dealt}/{candidate}");
+        }
+    }
+
+    #[test]
+    fn deck_rate_does_not_apply_to_probability_zero_or_one() {
+        let mut r = with_deck(report(
+            policy("random", 0, 2, 5),
+            policy("greedy:a", 0, 2, 5),
+        ));
+        for (certain, dealt, candidate) in [(1, 10, 10), (1, 0, 0), (0, 0, 10), (0, 0, 0)] {
+            r.deck_certain[0] = Some(certain);
+            r.policies[0].decks[0] = DeckTotals { candidate, dealt };
+            assert_eq!(
+                outcome(&r, "deck_rate:d"),
+                Outcome::NotApplicable,
+                "probability {certain}, {dealt}/{candidate}"
+            );
+        }
+    }
+
+    #[test]
+    fn deck_members_have_no_event_rate_check() {
+        let mut r = with_deck(report(
+            policy("random", 0, 2, 5),
+            policy("greedy:a", 0, 2, 5),
+        ));
+        // A 100 % member rate would fail the independent-event range.
+        r.policies[0].events[0] = EventTotals {
+            eligible: 10,
+            fired: 10,
+        };
+        r.policies[0].decks[0] = DeckTotals {
+            candidate: 10,
+            dealt: 2,
+        };
+        let ids: Vec<String> = checks(&r).into_iter().map(|c| c.id).collect();
+        assert!(
+            !ids.iter().any(|id| id.starts_with("event_rate:")),
+            "{ids:?}"
+        );
+        assert!(passed(&r, "deck_rate:d"));
+        // The member's rate is still reported.
+        r.checks = checks(&r);
+        assert_eq!(r.to_json()["policies"][0]["events"][0]["trigger_rate"], 1.0);
+    }
+
+    #[test]
+    fn outcome_slots_count_only_sources_with_outcomes() {
+        assert_eq!(
+            outcome_slots([2, 0, 3].into_iter(), 0),
+            [Some(0), None, Some(1)]
+        );
+        assert_eq!(outcome_slots([0, 2].into_iter(), 2), [None, Some(2)]);
+    }
+
+    #[test]
+    fn outcome_totals_count_chosen_and_none() {
+        let mut t = OutcomeTotals {
+            chosen: vec![0, 0],
+            none: 0,
+        };
+        for chosen in [Some(0), Some(1), Some(1), None] {
+            record_outcome(&mut t, chosen);
+        }
+        assert_eq!(t.chosen, [1, 2]);
+        assert_eq!(t.none, 1);
+        assert_eq!(t.occurrences(), 4);
+    }
+
+    #[test]
+    fn outcome_and_deck_metrics_are_rates_and_only_when_declared() {
+        let mut r = report(policy("random", 0, 2, 5), policy("greedy:a", 0, 2, 5));
+        let json = r.to_json();
+        for key in ["outcomes", "decks"] {
+            assert!(json["policies"][0].get(key).is_none(), "{key}: {json}");
+        }
+        let text = r.to_markdown();
+        assert!(!text.contains("Outcome rates") && !text.contains("Deck deal rates"));
+
+        r = with_deck(r);
+        r.outcome_sources = vec![OutcomeSource {
+            kind: SourceKind::Action,
+            id: "a".to_owned(),
+        }];
+        for p in &mut r.policies {
+            p.outcomes = vec![OutcomeTotals {
+                chosen: vec![3, 0],
+                none: 1,
+            }];
+            p.decks = vec![DeckTotals {
+                candidate: 8,
+                dealt: 2,
+            }];
+        }
+        let json = r.to_json();
+        let random = &json["policies"][0];
+        let entry = &random["outcomes"][0];
+        assert_eq!(entry["source"], "action");
+        assert_eq!(entry["id"], "a");
+        assert_eq!(entry["occurrences"], 4);
+        assert_eq!(entry["chosen"], serde_json::json!([3, 0]));
+        assert_eq!(entry["none"], 1);
+        assert_eq!(entry["rates"], serde_json::json!([0.75, 0.0]));
+        assert_eq!(entry["none_rate"], 0.25);
+        assert_eq!(random["decks"][0]["id"], "d");
+        assert_eq!(random["decks"][0]["candidate_steps"], 8);
+        assert_eq!(random["decks"][0]["dealt_steps"], 2);
+        assert_eq!(random["decks"][0]["deal_rate"], 0.25);
+        let text = r.to_markdown();
+        assert!(
+            text.contains("| random | action `a` | #0 75.0 % · #1 0.0 % · none 25.0 % (n=4) |\n"),
+            "{text}"
+        );
+        assert!(text.contains("| random | 25.0 % (2/8) |\n"), "{text}");
     }
 }
