@@ -543,14 +543,14 @@ fn write_item_changes(
         if !item.observable() {
             continue;
         }
-        let old = before.items()[index];
-        // The purchase shown as `Acquired:` is not repeated.
-        let new = after.items()[index] - u64::from(bought == Some(index));
-        match new.cmp(&old) {
-            std::cmp::Ordering::Greater => {
-                gained.push(format!("{} x{}", item.label(), new - old));
-            }
-            std::cmp::Ordering::Less => lost.push(format!("{} x{}", item.label(), old - new)),
+        // The purchase shown as `Acquired:` is not repeated. Signed, because
+        // a later removal in the same step can leave fewer than the purchase.
+        let bought_here = i128::from(bought == Some(index));
+        let change =
+            i128::from(after.items()[index]) - bought_here - i128::from(before.items()[index]);
+        match change.cmp(&0) {
+            std::cmp::Ordering::Greater => gained.push(format!("{} x{change}", item.label())),
+            std::cmp::Ordering::Less => lost.push(format!("{} x{}", item.label(), -change)),
             std::cmp::Ordering::Equal => {}
         }
     }

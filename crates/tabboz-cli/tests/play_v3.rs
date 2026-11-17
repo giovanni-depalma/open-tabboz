@@ -120,7 +120,8 @@ fn a_step_without_item_changes_prints_no_item_lines() {
     let out = stdout(&play(&[], "wait\nq\n"));
     let step = step_output(&out, "Wait");
     assert!(!step.contains("Items gained"), "{step}");
-    assert!(!step.contains("Items lost"), "{step}");
+    // The purchase is `Acquired:`; the theft that follows is a real loss.
+    assert!(step.contains("Items lost: Gem x1"), "{step}");
 }
 
 /// Records a game and returns the path of the record.
@@ -184,4 +185,33 @@ fn replay_reports_a_tampered_cooldown() {
         "{}",
         stderr(&replayed)
     );
+}
+
+/// A purchase followed by a same-step removal of the same item must not
+/// panic; the purchase is reported as `Acquired:` and the removal as a loss.
+#[test]
+fn an_acquired_item_removed_in_the_same_step_does_not_panic() {
+    let scenario = r#"{
+  "schema_version": "3", "id": "play_v3_acquire", "name": "Acquire", "locale": "en",
+  "max_steps": 3,
+  "stats": [ { "id": "coins", "label": "Coins", "min": 0, "max": 50, "initial": 10 } ],
+  "items": [ { "id": "gem", "label": "Gem", "price": { "coins": 1 } } ],
+  "actions": [ { "id": "buy", "label": "Buy", "acquires": "gem" } ],
+  "events": [
+    { "id": "thief", "label": "Thief", "probability": 1, "item_effects": { "gem": -1 } }
+  ]
+}"#;
+    let dir = temp_dir("play_v3_acquire");
+    let path = dir.join("play_v3_acquire.json");
+    fs::write(&path, scenario).expect("scenario is writable");
+    let output = run(
+        &["play", path.to_str().expect("UTF-8 path"), "--seed", "1"],
+        "buy\nq\n",
+    );
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let out = stdout(&output);
+    let step = step_output(&out, "Buy");
+    assert!(step.contains("Acquired: Gem"), "{step}");
+    // The purchase is `Acquired:`; the theft that follows is a real loss.
+    assert!(step.contains("Items lost: Gem x1"), "{step}");
 }
