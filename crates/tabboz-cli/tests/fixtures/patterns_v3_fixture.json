@@ -1,0 +1,106 @@
+{
+  "schema_version": "3",
+  "id": "patterns_v3_fixture",
+  "name": "Patterns v3 fixture",
+  "description": "Test data for the version 3 patterns of docs/scenario-patterns.md: ten steps of city life with a scooter, a parking permit, and a deck of street surprises.",
+  "locale": "en",
+  "max_steps": 10,
+  "stats": [
+    { "id": "cash", "label": "Cash", "min": 0, "max": 40, "initial": 12 },
+    { "id": "mood", "label": "Mood", "min": 0, "max": 10, "initial": 5 }
+  ],
+  "items": [
+    { "id": "scooter", "label": "Scooter", "price": { "cash": 6 },
+      "passive_effects": { "cash": 1 } },
+    { "id": "phone", "label": "Phone" }
+  ],
+  "statuses": [
+    { "id": "permit", "label": "Parking permit", "duration": 3 }
+  ],
+  "actions": [
+    { "id": "walk", "label": "Take a walk", "effects": { "mood": 1 } },
+    { "id": "buy_scooter", "label": "Buy a scooter", "acquires": "scooter" },
+    {
+      "id": "sell_scooter",
+      "label": "Sell the scooter",
+      "requires": [ { "item": "scooter", "op": ">=", "value": 1 } ],
+      "effects": { "cash": 4 },
+      "item_effects": { "scooter": -1 }
+    },
+    {
+      "id": "buy_permit",
+      "label": "Buy a parking permit",
+      "requires": [ { "stat": "cash", "op": ">=", "value": 2 } ],
+      "effects": { "cash": -2 },
+      "apply_statuses": ["permit"]
+    },
+    {
+      "id": "park",
+      "label": "Park on the pavement",
+      "requires": [ { "item": "scooter", "op": ">=", "value": 1 } ],
+      "effects": { "mood": 1 },
+      "outcomes": [
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            { "conditions": [ { "status": "permit", "op": ">=", "value": 1 } ], "add": -2 }
+          ],
+          "text": "A warden tucks a fine under the seat.",
+          "effects": { "cash": -3 }
+        },
+        { "weight": 3, "text": "Nobody notices." },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            { "conditions": [ { "status": "permit", "op": ">=", "value": 1 } ], "add": -1 }
+          ],
+          "text": "The tow truck takes the scooter away.",
+          "item_effects": { "scooter": -1 }
+        }
+      ]
+    }
+  ],
+  "decks": [
+    { "id": "street", "probability": 0.3 }
+  ],
+  "events": [
+    {
+      "id": "lucky_find",
+      "label": "Lucky find",
+      "text": "Someone left a phone on the bench. Nobody claims it.",
+      "deck": "street",
+      "weight": 1,
+      "once": true,
+      "item_effects": { "phone": 1 }
+    },
+    {
+      "id": "street_band",
+      "label": "Street band",
+      "text": "A brass band plays on the corner.",
+      "deck": "street",
+      "weight": 2,
+      "cooldown": 2,
+      "effects": { "mood": 1 }
+    },
+    {
+      "id": "pickpocket",
+      "label": "Pickpocket",
+      "text": "Your pocket feels lighter.",
+      "deck": "street",
+      "weight": 2,
+      "conditions": [ { "item": "phone", "op": ">=", "value": 1 } ],
+      "item_effects": { "phone": -1 }
+    },
+    {
+      "id": "gossip",
+      "label": "Gossip",
+      "deck": "street",
+      "weight": 1,
+      "outcomes": [
+        { "weight": 1, "text": "The baker is getting married." },
+        { "weight": 1, "text": "The mayor sold his car." },
+        { "weight": 1, "text": "The bridge closes next week." }
+      ]
+    }
+  ]
+}
