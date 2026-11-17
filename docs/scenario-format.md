@@ -99,12 +99,8 @@ The project intends to maintain only version 3 in the long run (ADR-0004,
 *Converging on version 3*). Dropping versions 1 and 2 is a separate change;
 until then this document describes all three.
 
-`tabboz-core` implements version 3 in parts (issues #115 to #117). It
-loads `"3"` with item effects, event memory, and the outcomes of actions
-and of independent events. It validates decks and deck events with every
-rule below, but until its step deals decks (#130) it then rejects a
-scenario with a non-empty `decks` with
-`decks: not supported yet by this engine`, although the schema accepts it.
+`tabboz-core` implements version 3 in full: item effects, event memory,
+outcomes, and decks.
 
 General rules:
 
