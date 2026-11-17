@@ -6,19 +6,19 @@
   "max_steps": 12,
   "stats": [
     {
-      "id": "coins",
-      "label": "Monete",
-      "min": 0,
-      "max": 20,
-      "initial": 5
-    },
-    {
       "id": "luck",
       "label": "Fortuna",
       "min": 0,
       "max": 5,
       "initial": 1,
       "observable": false
+    },
+    {
+      "id": "coins",
+      "label": "Monete",
+      "min": 0,
+      "max": 20,
+      "initial": 5
     }
   ],
   "statuses": [
@@ -51,8 +51,8 @@
         {
           "weight": 1,
           "effects": {
-            "coins": 1,
-            "luck": 1
+            "luck": 1,
+            "coins": 1
           }
         }
       ]
@@ -107,8 +107,8 @@
       "probability": 0.25,
       "cooldown": 4,
       "effects": {
-        "coins": 2,
-        "luck": -1
+        "luck": -1,
+        "coins": 2
       },
       "outcomes": [
         {
@@ -127,8 +127,8 @@
           ],
           "text": "Si spegne.",
           "effects": {
-            "coins": -1,
-            "luck": 1
+            "luck": 1,
+            "coins": -1
           },
           "item_effects": {
             "torch": -1,
