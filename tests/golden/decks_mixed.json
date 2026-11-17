@@ -1,0 +1,1714 @@
+{
+  "format": 1,
+  "scenario_path": "scenarios/golden_decks.json",
+  "seed": "3",
+  "actions": [0,1,1,2,3,3,2,0,3,1,2,0,3,3,0,1,2,0],
+  "initial": {
+    "action_mask": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "state": {
+      "cooldowns": [
+        0,
+        0
+      ],
+      "items": [],
+      "rng": {
+        "inc": "000000000000006d",
+        "state": "a3dad3d18167a41d"
+      },
+      "stats": [
+        20,
+        0
+      ],
+      "status": "running",
+      "statuses": [
+        0
+      ],
+      "step": 0
+    }
+  },
+  "expected": [
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 21,
+          "before": 20,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [],
+      "events": [],
+      "expired": [],
+      "observation": [
+        21,
+        0,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.1,
+      "state": {
+        "cooldowns": [
+          0,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "4274d01d9dc8fe68"
+        },
+        "stats": [
+          21,
+          0
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 1
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [
+        "alert"
+      ],
+      "changes": [
+        {
+          "after": 1,
+          "before": 0,
+          "delta": 1,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 18,
+          "before": 21,
+          "delta": -3,
+          "source": {
+            "event": 2,
+            "kind": "event_outcome",
+            "outcome": 0
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null,
+        0
+      ],
+      "events": [
+        {
+          "id": "gull",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "fine",
+          "index": 2,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        18,
+        1,
+        3
+      ],
+      "outcome": "none",
+      "reward": 0.19999999999999996,
+      "state": {
+        "cooldowns": [
+          0,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "eebeadcdf778ee9f"
+        },
+        "stats": [
+          18,
+          1
+        ],
+        "status": "running",
+        "statuses": [
+          3
+        ],
+        "step": 2
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [
+        "alert"
+      ],
+      "changes": [
+        {
+          "after": 15,
+          "before": 18,
+          "delta": -3,
+          "source": {
+            "event": 2,
+            "kind": "event_outcome",
+            "outcome": 0
+          },
+          "stat": 0
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        0
+      ],
+      "events": [
+        {
+          "id": "fine",
+          "index": 2,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        15,
+        1,
+        3
+      ],
+      "outcome": "none",
+      "reward": -0.30000000000000004,
+      "state": {
+        "cooldowns": [
+          0,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "5aa71024a9342f72"
+        },
+        "stats": [
+          15,
+          1
+        ],
+        "status": "running",
+        "statuses": [
+          3
+        ],
+        "step": 3
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 3,
+          "before": 1,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 4,
+          "before": 3,
+          "delta": 1,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 17,
+          "before": 15,
+          "delta": 2,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 0
+        },
+        {
+          "after": 5,
+          "before": 4,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null,
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "gull",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "busker",
+          "index": 1,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        17,
+        5,
+        2
+      ],
+      "outcome": "none",
+      "reward": 2.2,
+      "state": {
+        "cooldowns": [
+          2,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "f7a145930736b251"
+        },
+        "stats": [
+          17,
+          5
+        ],
+        "status": "running",
+        "statuses": [
+          2
+        ],
+        "step": 4
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 25,
+          "before": 17,
+          "delta": 8,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 6,
+          "before": 5,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null
+      ],
+      "events": [
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        25,
+        6,
+        1
+      ],
+      "outcome": "none",
+      "reward": 1.3,
+      "state": {
+        "cooldowns": [
+          1,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "761219e888a4aa6c"
+        },
+        "stats": [
+          25,
+          6
+        ],
+        "status": "running",
+        "statuses": [
+          1
+        ],
+        "step": 5
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 33,
+          "before": 25,
+          "delta": 8,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 7,
+          "before": 6,
+          "delta": 1,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 8,
+          "before": 7,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "gull",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        }
+      ],
+      "expired": [
+        "alert"
+      ],
+      "observation": [
+        33,
+        8,
+        0
+      ],
+      "outcome": "none",
+      "reward": 1.8,
+      "state": {
+        "cooldowns": [
+          0,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "c14d609e91f483b3"
+        },
+        "stats": [
+          33,
+          8
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 6
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 10,
+          "before": 8,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 10,
+          "before": 10,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 8,
+          "before": 10,
+          "delta": -2,
+          "source": {
+            "event": 5,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        },
+        {
+          "id": "storm_tide",
+          "index": 5,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        33,
+        8,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.0,
+      "state": {
+        "cooldowns": [
+          0,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "b3727e331b8075d6"
+        },
+        "stats": [
+          33,
+          8
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 7
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 34,
+          "before": 33,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 9,
+          "before": 8,
+          "delta": 1,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 10,
+          "before": 9,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 8,
+          "before": 10,
+          "delta": -2,
+          "source": {
+            "event": 5,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null,
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "gull",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        },
+        {
+          "id": "storm_tide",
+          "index": 5,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        34,
+        8,
+        0
+      ],
+      "outcome": "none",
+      "reward": 0.1,
+      "state": {
+        "cooldowns": [
+          0,
+          0
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "8d6062be2b4d2345"
+        },
+        "stats": [
+          34,
+          8
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 8
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 42,
+          "before": 34,
+          "delta": 8,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 9,
+          "before": 8,
+          "delta": 1,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 52,
+          "before": 42,
+          "delta": 10,
+          "source": {
+            "event": 3,
+            "kind": "event"
+          },
+          "stat": 0
+        },
+        {
+          "after": 10,
+          "before": 9,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 8,
+          "before": 10,
+          "delta": -2,
+          "source": {
+            "event": 5,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "gull",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "windfall",
+          "index": 3,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        },
+        {
+          "id": "storm_tide",
+          "index": 5,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        52,
+        8,
+        0
+      ],
+      "outcome": "none",
+      "reward": 1.8,
+      "state": {
+        "cooldowns": [
+          0,
+          1
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "45e2952c3cc47430"
+        },
+        "stats": [
+          52,
+          8
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 9
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [
+        "alert"
+      ],
+      "changes": [
+        {
+          "after": 46,
+          "before": 52,
+          "delta": -6,
+          "source": {
+            "event": 2,
+            "kind": "event_outcome",
+            "outcome": 1
+          },
+          "stat": 0
+        },
+        {
+          "after": 9,
+          "before": 8,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        1,
+        null
+      ],
+      "events": [
+        {
+          "id": "fine",
+          "index": 2,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        46,
+        9,
+        3
+      ],
+      "outcome": "none",
+      "reward": -0.10000000000000009,
+      "state": {
+        "cooldowns": [
+          0,
+          1
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "f4216ed4288c9d87"
+        },
+        "stats": [
+          46,
+          9
+        ],
+        "status": "running",
+        "statuses": [
+          3
+        ],
+        "step": 10
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 10,
+          "before": 9,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 10,
+          "before": 10,
+          "delta": 1,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 43,
+          "before": 46,
+          "delta": -3,
+          "source": {
+            "event": 2,
+            "kind": "event_outcome",
+            "outcome": 0
+          },
+          "stat": 0
+        },
+        {
+          "after": 10,
+          "before": 10,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 8,
+          "before": 10,
+          "delta": -2,
+          "source": {
+            "event": 5,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null,
+        0,
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "gull",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "fine",
+          "index": 2,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        },
+        {
+          "id": "storm_tide",
+          "index": 5,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        43,
+        8,
+        2
+      ],
+      "outcome": "none",
+      "reward": -0.8,
+      "state": {
+        "cooldowns": [
+          0,
+          1
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "7418eb48a85f03fa"
+        },
+        "stats": [
+          43,
+          8
+        ],
+        "status": "running",
+        "statuses": [
+          2
+        ],
+        "step": 11
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 44,
+          "before": 43,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 9,
+          "before": 8,
+          "delta": 1,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 41,
+          "before": 44,
+          "delta": -3,
+          "source": {
+            "event": 2,
+            "kind": "event_outcome",
+            "outcome": 0
+          },
+          "stat": 0
+        },
+        {
+          "after": 10,
+          "before": 9,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 8,
+          "before": 10,
+          "delta": -2,
+          "source": {
+            "event": 5,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null,
+        0,
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "gull",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "fine",
+          "index": 2,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        },
+        {
+          "id": "storm_tide",
+          "index": 5,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        41,
+        8,
+        1
+      ],
+      "outcome": "none",
+      "reward": -0.2,
+      "state": {
+        "cooldowns": [
+          0,
+          1
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "d3b65a4416dd6af9"
+        },
+        "stats": [
+          41,
+          8
+        ],
+        "status": "running",
+        "statuses": [
+          1
+        ],
+        "step": 12
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 49,
+          "before": 41,
+          "delta": 8,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 9,
+          "before": 8,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null
+      ],
+      "events": [
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        }
+      ],
+      "expired": [
+        "alert"
+      ],
+      "observation": [
+        49,
+        9,
+        0
+      ],
+      "outcome": "none",
+      "reward": 1.3,
+      "state": {
+        "cooldowns": [
+          0,
+          1
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "b76c937cbd199fb4"
+        },
+        "stats": [
+          49,
+          9
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 13
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 57,
+          "before": 49,
+          "delta": 8,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 10,
+          "before": 9,
+          "delta": 1,
+          "source": {
+            "event": 0,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 59,
+          "before": 57,
+          "delta": 2,
+          "source": {
+            "event": 1,
+            "kind": "event"
+          },
+          "stat": 0
+        },
+        {
+          "after": 10,
+          "before": 10,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null,
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "gull",
+          "index": 0,
+          "text": null
+        },
+        {
+          "id": "busker",
+          "index": 1,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        59,
+        10,
+        0
+      ],
+      "outcome": "none",
+      "reward": 1.5,
+      "state": {
+        "cooldowns": [
+          2,
+          1
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "3bcdaef9f600901b"
+        },
+        "stats": [
+          59,
+          10
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 14
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 60,
+          "before": 59,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 57,
+          "before": 60,
+          "delta": -3,
+          "source": {
+            "event": 2,
+            "kind": "event_outcome",
+            "outcome": 0
+          },
+          "stat": 0
+        },
+        {
+          "after": 10,
+          "before": 10,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 8,
+          "before": 10,
+          "delta": -2,
+          "source": {
+            "event": 5,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        0,
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "fine",
+          "index": 2,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        },
+        {
+          "id": "storm_tide",
+          "index": 5,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        57,
+        8,
+        0
+      ],
+      "outcome": "none",
+      "reward": -1.2,
+      "state": {
+        "cooldowns": [
+          1,
+          1
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "7152394851f97dde"
+        },
+        "stats": [
+          57,
+          8
+        ],
+        "status": "running",
+        "statuses": [
+          0
+        ],
+        "step": 15
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [
+        "alert"
+      ],
+      "changes": [
+        {
+          "after": 54,
+          "before": 57,
+          "delta": -3,
+          "source": {
+            "event": 2,
+            "kind": "event_outcome",
+            "outcome": 0
+          },
+          "stat": 0
+        },
+        {
+          "after": 9,
+          "before": 8,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 7,
+          "before": 9,
+          "delta": -2,
+          "source": {
+            "event": 5,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        0,
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "fine",
+          "index": 2,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        },
+        {
+          "id": "storm_tide",
+          "index": 5,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        54,
+        7,
+        3
+      ],
+      "outcome": "none",
+      "reward": -0.8,
+      "state": {
+        "cooldowns": [
+          0,
+          1
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "0de37c90b418bd6d"
+        },
+        "stats": [
+          54,
+          7
+        ],
+        "status": "running",
+        "statuses": [
+          3
+        ],
+        "step": 16
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 9,
+          "before": 7,
+          "delta": 2,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 1
+        },
+        {
+          "after": 10,
+          "before": 9,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 8,
+          "before": 10,
+          "delta": -2,
+          "source": {
+            "event": 5,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        },
+        {
+          "id": "storm_tide",
+          "index": 5,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        54,
+        8,
+        2
+      ],
+      "outcome": "none",
+      "reward": 0.5,
+      "state": {
+        "cooldowns": [
+          0,
+          1
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "b394f29c9fbf30f8"
+        },
+        "stats": [
+          54,
+          8
+        ],
+        "status": "running",
+        "statuses": [
+          2
+        ],
+        "step": 17
+      },
+      "terminated": false,
+      "truncated": false
+    },
+    {
+      "acquired": null,
+      "action_mask": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "applied": [],
+      "changes": [
+        {
+          "after": 55,
+          "before": 54,
+          "delta": 1,
+          "source": {
+            "kind": "action"
+          },
+          "stat": 0
+        },
+        {
+          "after": 52,
+          "before": 55,
+          "delta": -3,
+          "source": {
+            "event": 2,
+            "kind": "event_outcome",
+            "outcome": 0
+          },
+          "stat": 0
+        },
+        {
+          "after": 9,
+          "before": 8,
+          "delta": 1,
+          "source": {
+            "event": 4,
+            "kind": "event"
+          },
+          "stat": 1
+        },
+        {
+          "after": 7,
+          "before": 9,
+          "delta": -2,
+          "source": {
+            "event": 5,
+            "kind": "event"
+          },
+          "stat": 1
+        }
+      ],
+      "cleared": [],
+      "event_outcomes": [
+        0,
+        null,
+        null
+      ],
+      "events": [
+        {
+          "id": "fine",
+          "index": 2,
+          "text": null
+        },
+        {
+          "id": "parade",
+          "index": 4,
+          "text": null
+        },
+        {
+          "id": "storm_tide",
+          "index": 5,
+          "text": null
+        }
+      ],
+      "expired": [],
+      "observation": [
+        52,
+        7,
+        1
+      ],
+      "outcome": "none",
+      "reward": -0.7,
+      "state": {
+        "cooldowns": [
+          0,
+          1
+        ],
+        "items": [],
+        "rng": {
+          "inc": "000000000000006d",
+          "state": "c330815247d06f6f"
+        },
+        "stats": [
+          52,
+          7
+        ],
+        "status": "truncated",
+        "statuses": [
+          1
+        ],
+        "step": 18
+      },
+      "terminated": false,
+      "truncated": true
+    }
+  ]
+}

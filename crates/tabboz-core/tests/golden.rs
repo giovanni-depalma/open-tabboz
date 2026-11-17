@@ -500,11 +500,62 @@ fn golden_set_covers_version_3_features() {
                 .any(|(event, _)| scaled.contains(&&event["id"]))
         }),
     );
+    missing.extend(deck_feature_gaps(&steps));
     assert!(
         missing.is_empty(),
         "golden set does not cover: {}",
         missing.join(", ")
     );
+}
+
+/// The deck features, among those of format version 3, that no golden step
+/// covers.
+fn deck_feature_gaps(steps: &[(Value, usize, Value, Value)]) -> Vec<String> {
+    let fired_deck_events = |scenario: &Value, step: &Value| {
+        let fired = step["events"].as_array().map_or(&[][..], Vec::as_slice);
+        fired
+            .iter()
+            .filter(|event| is_deck_event(scenario, event))
+            .count()
+    };
+    let features = [
+        (
+            "a deck event that fired",
+            steps
+                .iter()
+                .any(|(scenario, _, _, step)| fired_deck_events(scenario, step) > 0),
+        ),
+        (
+            "a step where no deck event fired although decks are declared",
+            steps.iter().any(|(scenario, _, _, step)| {
+                !scenario["decks"].as_array().is_none_or(Vec::is_empty)
+                    && fired_deck_events(scenario, step) == 0
+            }),
+        ),
+        (
+            "a deck event that chose an outcome",
+            steps.iter().any(|(scenario, _, _, step)| {
+                chosen_event_outcomes(step)
+                    .iter()
+                    .any(|(event, _)| is_deck_event(scenario, event))
+            }),
+        ),
+    ];
+    features
+        .into_iter()
+        .filter(|(_, covered)| !covered)
+        .map(|(feature, _)| feature.to_owned())
+        .collect()
+}
+
+/// Whether `event` (a fired event of a step result) is a deck event of
+/// `scenario`.
+fn is_deck_event(scenario: &Value, event: &Value) -> bool {
+    scenario["events"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|e| e["id"] == event["id"] && e["deck"].is_string())
 }
 
 /// The state before and after every recorded step of every golden file.
