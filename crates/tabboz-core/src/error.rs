@@ -379,10 +379,6 @@ pub enum ScenarioErrorKind {
         /// The event id.
         id: String,
     },
-    /// A valid scenario uses a version 3 feature that this engine does not
-    /// implement yet: a non-empty `decks`, which the step does not deal
-    /// yet. The path is always `decks`.
-    Unsupported,
 }
 
 impl fmt::Display for ScenarioErrorKind {
@@ -508,7 +504,6 @@ impl fmt::Display for ScenarioErrorKind {
                 write!(f, "{count} events name deck {id:?} (at most 65536)")
             }
             Self::ScaledDeckEvent { id } => write!(f, "event {id:?} is in a deck"),
-            Self::Unsupported => f.write_str("not supported yet by this engine"),
         }
     }
 }
