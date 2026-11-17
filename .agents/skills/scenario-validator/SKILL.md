@@ -175,6 +175,15 @@ the status active, hidden ones included), and, with a feed, the share of
 ADR-0003). They are sampled on the state the policy acts on, before each
 step. These are informational: no threshold judges them yet, but explain a
 high constrained share in the report.
+For a v3 scenario, also report, per policy: for every action and event that
+declares `outcomes`, the share of times each outcome was chosen and the share
+of `none` (every weight was `0`), over the times the action was taken or the
+event fired; and, per deck, its **deal rate**: the steps where one of its
+members fired over the steps where at least one member was a candidate (deck
+conditions hold, and the member's conditions hold, its cooldown value is `0`,
+and its weight is `> 0`). A deal on a step with no candidate is not
+observable, so those steps are left out of the denominator. Outcome rates are
+informational; the deal rate is judged below.
 
 `tabboz balance` prints all of this as Markdown (add `--json` for machine
 use), evaluates every threshold below, and prints PASS, FAIL, or N/A per
@@ -183,7 +192,8 @@ check (`"result": "pass" | "fail" | "not_applicable"` in JSON; the top-level
 Episode `e` uses seed `seed + e`; policy choices use a separate PRNG stream,
 so they never shift the engine's event rolls. The event and pinned-stat
 checks are measured under the random policy; an event whose conditions never
-held under it fails its check, unless the check is N/A.
+held under it, or a deck that never had a candidate under it, fails its
+check, unless the check is N/A.
 
 Acceptance thresholds (defaults; a scenario may justify deviations in its PR):
 
@@ -193,7 +203,8 @@ Acceptance thresholds (defaults; a scenario may justify deviations in its PR):
 | Game is winnable | at least one policy has win rate > 0 % |
 | No single dominant action | no greedy policy has win rate > 90 % |
 | Episodes aren't instant | random-policy median length ≥ 10 % of `max_steps` |
-| Events matter but don't dominate | each event triggers in 1 %–40 % of steps where its conditions hold; N/A for `probability` `0` or `1` |
+| Events matter but don't dominate | each independent event triggers in 1 %–40 % of steps where its conditions hold; N/A for `probability` `0` or `1` |
+| Events matter but don't dominate (decks) | each deck deals in 1 %–40 % of steps where it has at least one candidate; N/A for deck `probability` `0` or `1`. Deck members aren't judged one by one: their trigger rates stay informational, since a member's share of its deck is just its weight ratio |
 | Stats aren't pinned | no stat sits at `min` or `max` for > 80 % of steps under random policy; N/A for two-value stats (`max - min == 1`) |
 
 The N/A cases are pattern bookkeeping (`probability: 1` events and `0..1`
@@ -244,7 +255,8 @@ Paste this into the PR description:
 - Balance: paste the `tabboz balance` Markdown report below this list
   (`### Balance report — <id>`: episodes and seeds, the
   `| Policy | Win % | Loss % | Trunc % | Mean len | Median len |` table,
-  mean final stats, event trigger rates, pinned shares, and the checks)
+  mean final stats, event trigger rates, the v2 and v3 tables when present,
+  pinned shares, and the checks)
 - Threshold deviations and justification: ...
 - Balance changes made in this PR: ...
 ```

@@ -431,6 +431,7 @@ bookkeeping, so the command reports them as N/A (`"result":
 | Check | N/A on | Why |
 |-------|--------|-----|
 | Events matter but don't dominate | Every event with `probability` `0` or `1` (cycle reset, encounter, clear, ending, passive) | Its rate is fixed: it fires on none or all of the steps where its conditions hold. |
+| Events matter but don't dominate (decks, v3) | Every deck with `probability` `0` or `1` | Its rate is fixed: it deals on none or all of the steps where it has a candidate. |
 | Stats aren't pinned | Every two-value stat, `max - min == 1` (flags, possessions, a `0..1` ending stat) | It is always at `min` or `max`. |
 
 The fixture shows both: its `probability: 1` events and its `bike`,
