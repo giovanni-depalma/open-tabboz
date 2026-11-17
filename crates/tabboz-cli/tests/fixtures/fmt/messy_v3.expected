@@ -1,0 +1,192 @@
+{
+  "schema_version": "3",
+  "id": "messy_v3",
+  "name": "Mercatino",
+  "locale": "it",
+  "max_steps": 12,
+  "stats": [
+    {
+      "id": "coins",
+      "label": "Monete",
+      "min": 0,
+      "max": 20,
+      "initial": 5
+    },
+    {
+      "id": "luck",
+      "label": "Fortuna",
+      "min": 0,
+      "max": 5,
+      "initial": 1,
+      "observable": false
+    }
+  ],
+  "statuses": [
+    {
+      "id": "wet",
+      "label": "Bagnato",
+      "duration": 2
+    },
+    {
+      "id": "lit",
+      "label": "Acceso"
+    }
+  ],
+  "actions": [
+    {
+      "id": "search",
+      "label": "Cerca",
+      "effects": {
+        "coins": -1
+      },
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Trovi una torcia.",
+          "item_effects": {
+            "torch": 1,
+            "bell": -1
+          }
+        },
+        {
+          "weight": 1,
+          "effects": {
+            "coins": 1,
+            "luck": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "swap",
+      "label": "Scambia",
+      "requires": [
+        {
+          "item": "torch",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "item_effects": {
+        "torch": -1,
+        "bell": 1
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "torch",
+      "label": "Torcia",
+      "price": {
+        "coins": 3
+      },
+      "max_owned": 2
+    },
+    {
+      "id": "bell",
+      "label": "Campanello"
+    }
+  ],
+  "decks": [
+    {
+      "id": "street",
+      "probability": 0.5,
+      "conditions": [
+        {
+          "stat": "luck",
+          "op": ">",
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "rain",
+      "label": "Pioggia",
+      "probability": 0.25,
+      "cooldown": 4,
+      "effects": {
+        "coins": 2,
+        "luck": -1
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "item": "torch",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": 2
+            }
+          ],
+          "text": "Si spegne.",
+          "effects": {
+            "coins": -1,
+            "luck": 1
+          },
+          "item_effects": {
+            "torch": -1,
+            "bell": 1
+          },
+          "apply_statuses": [
+            "wet"
+          ],
+          "clear_statuses": [
+            "lit"
+          ]
+        },
+        {
+          "weight": 3,
+          "text": "Niente."
+        }
+      ]
+    },
+    {
+      "id": "friend",
+      "label": "Amico",
+      "text": "Un amico.",
+      "deck": "street",
+      "weight": 1,
+      "once": true,
+      "item_effects": {
+        "torch": 1,
+        "bell": 1
+      }
+    },
+    {
+      "id": "cat",
+      "label": "Gatto",
+      "deck": "street",
+      "weight": 2,
+      "conditions": [
+        {
+          "stat": "luck",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "status": "wet",
+              "op": ">",
+              "value": 0
+            }
+          ],
+          "add": -1
+        }
+      ],
+      "cooldown": 2,
+      "clear_statuses": [
+        "wet"
+      ]
+    }
+  ]
+}
