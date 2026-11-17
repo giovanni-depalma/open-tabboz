@@ -381,7 +381,7 @@ pub enum ScenarioErrorKind {
     },
     /// A valid scenario uses a version 3 feature that this engine does not
     /// implement yet: a non-empty `decks`, which the step does not deal
-    /// yet. The path names the field.
+    /// yet. The path is always `decks`.
     Unsupported,
 }
 

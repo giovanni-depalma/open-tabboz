@@ -72,4 +72,14 @@ impl Scenario {
         }
         Ok(scenario)
     }
+
+    /// Loads a scenario like [`Scenario::from_json_str`] but without the
+    /// interim gate on decks, so engine tests can build deck events before
+    /// the step deals decks (#130).
+    #[cfg(test)]
+    pub(crate) fn from_json_str_with_decks(text: &str) -> Result<Self, ScenarioError> {
+        let scenario = decode::scenario(&json::parse(text)?)?;
+        validate::initial_state(&scenario)?;
+        Ok(scenario)
+    }
 }
