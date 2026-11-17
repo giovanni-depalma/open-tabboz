@@ -573,10 +573,11 @@ fn check_cooldowns(scenario: &Scenario, values: Option<&[u64]>) -> Result<(), St
     Ok(())
 }
 
-/// Rolls every random event in declaration order (*Step order* step 7) and
-/// returns the fired events, the outcome chosen for each of them, and the
-/// positions of the eligible events: those whose conditions hold and, for
-/// an event with memory, whose cooldown value is `0`. Every event draws
+/// Rolls every independent event in declaration order (*Step order* step
+/// 7) and returns the fired events, the outcome chosen for each of them,
+/// and the positions of the eligible events: those whose conditions hold
+/// and, for an event with memory, whose cooldown value is `0`. Deck events
+/// are skipped: they take no draw here. Every independent event draws
 /// exactly once, whether or not it can fire, and its conditions see the
 /// effects, item effects, status changes, and outcomes of the earlier
 /// events. The thresholds are scaled by the active set of step 2. A fired
@@ -602,10 +603,17 @@ fn roll_events(
     // The position in `cooldowns` of the next event with memory.
     let mut next_memory = 0;
     for (index, event) in scenario.events().iter().enumerate() {
-        // One draw per event, whatever the scaled threshold.
+        let memory = event.memory().map(|max| {
+            next_memory += 1;
+            (next_memory - 1, max)
+        });
+        // A deck event takes no draw here: its deck draws for it.
+        let Some(base) = event.threshold() else {
+            continue;
+        };
+        // One draw per independent event, whatever the scaled threshold.
         let active = status_changes.active();
-        let threshold =
-            step::scaled_threshold(scenario.statuses(), active, index, event.threshold());
+        let threshold = step::scaled_threshold(scenario.statuses(), active, index, base);
         let draw = rng.roll_draw(threshold);
         let current = eval::Values {
             stats: values,
@@ -614,10 +622,6 @@ fn roll_events(
             // Events read no feed: conditions never name it.
             feed: &[],
         };
-        let memory = event.memory().map(|max| {
-            next_memory += 1;
-            (next_memory - 1, max)
-        });
         let available = memory.is_none_or(|(position, _)| cooldowns[position] == 0);
         let eligible = available && eval::all_hold(event.conditions(), current);
         if eligible {

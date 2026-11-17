@@ -2,7 +2,8 @@
 //!
 //! The model is index-based: after loading, stats, items, and statuses are
 //! referred to by their position in declaration order ([`StatIndex`],
-//! [`ItemIndex`], [`StatusIndex`]; events and cards by a plain `usize`), so
+//! [`ItemIndex`], [`StatusIndex`]; events, cards, and decks by a plain
+//! `usize`), so
 //! the engine never looks up a string at run time. Collections keep the
 //! declaration order of the file, and every stat-keyed map is stored in stat
 //! declaration order, never in JSON key order.
@@ -77,6 +78,10 @@ id_newtype!(
 id_newtype!(
     /// Id of a feed card (format version 2).
     CardId
+);
+id_newtype!(
+    /// Id of an event deck (format version 3).
+    DeckId
 );
 
 /// Position of a stat in [`Scenario::stats`].
@@ -205,6 +210,8 @@ pub struct Scenario {
     pub(crate) cards: Vec<Card>,
     pub(crate) actions: Vec<Action>,
     pub(crate) items: Vec<Item>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) decks: Vec<Deck>,
     pub(crate) events: Vec<RandomEvent>,
     pub(crate) termination: Termination,
     pub(crate) reward: Reward,
@@ -231,6 +238,7 @@ pub(crate) struct Lookup {
     pub(crate) tags: BTreeMap<String, usize>,
     pub(crate) statuses: BTreeMap<String, StatusIndex>,
     pub(crate) cards: BTreeMap<String, usize>,
+    pub(crate) decks: BTreeMap<String, usize>,
 }
 
 impl Scenario {
@@ -324,6 +332,14 @@ impl Scenario {
         &self.events
     }
 
+    /// Returns the event decks (format version 3) in declaration order,
+    /// which is the order in which they are processed; empty before
+    /// version 3.
+    #[must_use]
+    pub fn decks(&self) -> &[Deck] {
+        &self.decks
+    }
+
     /// Returns whether some action or event declares `outcomes` (format
     /// version 3), which makes every step result report `event_outcomes`
     /// (and `action_outcome` when one is applied). Adapters use it to know
@@ -379,6 +395,60 @@ impl Scenario {
     #[must_use]
     pub fn card_index(&self, id: &str) -> Option<usize> {
         self.lookup.cards.get(id).copied()
+    }
+
+    /// Returns the index of the deck with this id.
+    #[must_use]
+    pub fn deck_index(&self, id: &str) -> Option<usize> {
+        self.lookup.decks.get(id).copied()
+    }
+}
+
+/// A group of events of which at most one fires per step, chosen by
+/// weight (format version 3, `docs/scenario-format.md`, *Decks*).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Deck {
+    pub(crate) id: DeckId,
+    pub(crate) probability: f64,
+    pub(crate) threshold: Threshold,
+    pub(crate) conditions: Vec<Condition>,
+    /// Computed once at load time from the events that name the deck.
+    #[serde(skip)]
+    pub(crate) members: Vec<usize>,
+}
+
+impl Deck {
+    /// Returns the deck id.
+    #[must_use]
+    pub fn id(&self) -> &DeckId {
+        &self.id
+    }
+
+    /// Returns the probability that the deck deals, as written in the
+    /// scenario, in `[0, 1]`.
+    #[must_use]
+    pub fn probability(&self) -> f64 {
+        self.probability
+    }
+
+    /// Returns the deal threshold derived from the probability at load
+    /// time. It is never scaled.
+    #[must_use]
+    pub fn threshold(&self) -> Threshold {
+        self.threshold
+    }
+
+    /// Returns the conditions that must all hold for the deck to deal.
+    #[must_use]
+    pub fn conditions(&self) -> &[Condition] {
+        &self.conditions
+    }
+
+    /// Returns the indices of the events that name the deck, in event
+    /// declaration order: 1 to 65536 of them.
+    #[must_use]
+    pub fn members(&self) -> &[usize] {
+        &self.members
     }
 }
 
@@ -966,15 +1036,27 @@ impl Item {
     }
 }
 
-/// A random event rolled at every step.
+/// A random event: an **independent event**, rolled at every step with its
+/// own probability, or (format version 3) a **deck event**, a member of a
+/// [`Deck`] that draws for it. Exactly one of
+/// [`probability`](Self::probability) and [`deck`](Self::deck) is `Some`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RandomEvent {
     pub(crate) id: EventId,
     pub(crate) label: String,
     pub(crate) text: Option<String>,
-    pub(crate) probability: f64,
-    pub(crate) threshold: Threshold,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) probability: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) threshold: Option<Threshold>,
+    /// The index of the deck, for a deck event.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) deck: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) weight: Option<u16>,
     pub(crate) conditions: Vec<Condition>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) weight_modifiers: Vec<WeightModifier>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub(crate) once: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1048,16 +1130,39 @@ impl RandomEvent {
         self.text.as_deref()
     }
 
-    /// Returns the probability as written in the scenario, in `[0, 1]`.
+    /// Returns the probability as written in the scenario, in `[0, 1]`,
+    /// for an independent event; `None` for a deck event.
     #[must_use]
-    pub fn probability(&self) -> f64 {
+    pub fn probability(&self) -> Option<f64> {
         self.probability
     }
 
-    /// Returns the roll threshold derived from the probability at load time.
+    /// Returns the roll threshold derived from the probability at load
+    /// time, for an independent event; `None` for a deck event.
     #[must_use]
-    pub fn threshold(&self) -> Threshold {
+    pub fn threshold(&self) -> Option<Threshold> {
         self.threshold
+    }
+
+    /// Returns the index of the deck the event belongs to (format version
+    /// 3), for a deck event; `None` for an independent event.
+    #[must_use]
+    pub fn deck(&self) -> Option<usize> {
+        self.deck
+    }
+
+    /// Returns the base weight in `1..=65535` (format version 3), for a
+    /// deck event; `None` for an independent event.
+    #[must_use]
+    pub fn weight(&self) -> Option<u16> {
+        self.weight
+    }
+
+    /// Returns the weight modifiers of a deck event, in the order listed;
+    /// always empty for an independent event.
+    #[must_use]
+    pub fn weight_modifiers(&self) -> &[WeightModifier] {
+        &self.weight_modifiers
     }
 
     /// Returns the conditions that must all hold for the event to fire.

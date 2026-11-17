@@ -5,9 +5,11 @@
 //! (spec rules 11 and 18), event content (spec rules 12 and 21), distinct
 //! tag and status lists (spec rule 13), statuses never both applied and
 //! cleared by one source (spec rule 14), the feed bounds (spec rule 15),
-//! the event source and memory (spec rules 19 and 20), and non-zero item
-//! deltas (spec rule 22), and resolves
-//! stat, item, tag, status, event, and card references (spec rule 3),
+//! the event source and memory (spec rules 19 and 20), non-zero item
+//! deltas (spec rule 22), outcome and deck event weights (spec rule 23),
+//! the number of deck members (spec rule 24), and unscaled deck events
+//! (spec rule 25), and resolves
+//! stat, item, tag, status, event, card, and deck references (spec rule 3),
 //! reporting the first violation with its JSON path. The known fields of
 //! an object are checked in a fixed order, so the reported error does not
 //! depend on JSON key order, except for unknown
@@ -17,7 +19,9 @@
 //! rules*).
 //!
 //! Cards are decoded after items and statuses, which their conditions may
-//! name, and before actions, whose `card` refers to them.
+//! name, and before actions, whose `card` refers to them. Decks are decoded
+//! after actions and before events, whose `deck` refers to them; their
+//! members are counted once the events are decoded.
 //!
 //! Statuses are decoded before actions and events, which refer to them, so
 //! the events of a status `event_scaling` are resolved after the events are
@@ -28,10 +32,11 @@ use std::collections::BTreeMap;
 
 use super::json::{Json, MAX_INT};
 use super::model::{
-    Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, EventId, EventScaling,
-    Feed, Item, ItemEffects, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward, Scenario,
-    ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex, Subject,
-    TagId, Termination, WeightModifier, WeightedOutcome, item_index, stat_index, status_index,
+    Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, Deck, DeckId, EventId,
+    EventScaling, Feed, Item, ItemEffects, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward,
+    Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex,
+    Subject, TagId, Termination, WeightModifier, WeightedOutcome, item_index, stat_index,
+    status_index,
 };
 use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
 use crate::rng::Threshold;
@@ -59,17 +64,15 @@ impl Version {
     }
 }
 
-/// The fields of one kind of object: those each version accepts, the
+/// The fields of one kind of object: those each version accepts, and the
 /// fields the format defines only from version 2 and only from version 3
-/// (in the order spec rules 11 and 18 check them), and the version 3
-/// fields this engine does not implement yet (decks).
+/// (in the order spec rules 11 and 18 check them).
 struct Fields {
     v1: &'static [&'static str],
     v2: &'static [&'static str],
     v3: &'static [&'static str],
     v2_only: &'static [&'static str],
     v3_only: &'static [&'static str],
-    unsupported: &'static [&'static str],
 }
 
 const ROOT_FIELDS: Fields = Fields {
@@ -129,7 +132,6 @@ const ROOT_FIELDS: Fields = Fields {
     ],
     v2_only: &["tags", "statuses", "feed", "cards"],
     v3_only: &["decks"],
-    unsupported: &["decks"],
 };
 const STAT_FIELDS: &[&str] = &["id", "label", "min", "max", "initial", "observable"];
 const ACTION_FIELDS: Fields = Fields {
@@ -169,7 +171,6 @@ const ACTION_FIELDS: Fields = Fields {
     ],
     v2_only: &["tags", "card", "apply_statuses", "clear_statuses"],
     v3_only: &["item_effects", "outcomes"],
-    unsupported: &[],
 };
 const ITEM_FIELDS: &[&str] = &[
     "id",
@@ -226,7 +227,6 @@ const EVENT_FIELDS: Fields = Fields {
         "item_effects",
         "outcomes",
     ],
-    unsupported: &["deck", "weight", "weight_modifiers"],
 };
 const STATUS_FIELDS: &[&str] = &[
     "id",
@@ -252,6 +252,10 @@ const CARD_FIELDS: &[&str] = &[
     "weight_modifiers",
 ];
 const WEIGHT_MODIFIER_FIELDS: &[&str] = &["conditions", "add"];
+const DECK_FIELDS: &[&str] = &["id", "probability", "conditions"];
+/// Largest number of members of a deck (spec rule 24): with weights of at
+/// most [`u16::MAX`], the total weight of a deal stays below `2^32`.
+const MAX_DECK_MEMBERS: usize = 65_536;
 const OUTCOME_FIELDS: &[&str] = &[
     "weight",
     "weight_modifiers",
@@ -324,15 +328,21 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
     let actions = obj.required_with("actions", |v, p| {
         non_empty_array(v, p, |i, v, p| decode_action(version, i, v, p, &mut lookup))
     })?;
+    let mut decks = obj
+        .optional_with("decks", |v, p| {
+            array(v, p, |i, v, p| decode_deck(i, v, p, &mut lookup))
+        })?
+        .unwrap_or_default();
     let events = obj
         .optional_with("events", |v, p| {
             array(v, p, |i, v, p| decode_event(version, i, v, p, &mut lookup))
         })?
         .unwrap_or_default();
+    deck_members(&mut decks, &events)?;
     for (status, unresolved) in statuses.iter_mut().zip(unresolved_event_scaling) {
         status.event_scaling = unresolved
             .into_iter()
-            .map(|entry| entry.resolve(&lookup))
+            .map(|entry| entry.resolve(&lookup, &events))
             .collect::<Result<_>>()?;
     }
     let termination = obj
@@ -359,6 +369,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         cards,
         actions,
         items,
+        decks,
         events,
         termination,
         reward,
@@ -627,8 +638,9 @@ struct UnresolvedEventScaling {
 
 impl UnresolvedEventScaling {
     /// Resolves the events against the declared ones (spec rule 3), each
-    /// one before rejecting it as repeated (spec rule 13).
-    fn resolve(self, lookup: &Lookup) -> Result<EventScaling> {
+    /// one before rejecting it as a deck event (spec rule 25), then as
+    /// repeated (spec rule 13).
+    fn resolve(self, lookup: &Lookup, declared: &[RandomEvent]) -> Result<EventScaling> {
         let mut first_listed = BTreeMap::new();
         let mut events = Vec::with_capacity(self.events.len());
         for (i, id) in self.events.into_iter().enumerate() {
@@ -636,6 +648,9 @@ impl UnresolvedEventScaling {
             let Some(&event) = lookup.events.get(&id) else {
                 return Err(fail(&entry, Kind::UnknownEvent { id }));
             };
+            if declared[event].deck.is_some() {
+                return Err(fail(&entry, Kind::ScaledDeckEvent { id }));
+            }
             if let Some(&first) = first_listed.get(&id) {
                 return Err(fail(
                     &entry,
@@ -824,14 +839,42 @@ fn decode_event(
     let id = obj.required_with("id", id_value)?;
     let label = obj.required_with("label", text_value)?;
     let text = obj.optional_with("text", text_value)?;
-    // Spec rule 19: decks are rejected as unsupported above, so a version 3
-    // event needs its `probability` too, reported at the event.
-    if version == Version::V3 && obj.optional("probability").is_none() {
+    // Spec rule 19: exactly one source, reported at the event. Versions 1
+    // and 2 have no `deck` (rejected above), so `probability` is required.
+    let has_deck = obj.optional("deck").is_some();
+    if version == Version::V3 && obj.optional("probability").is_some() == has_deck {
         return Err(fail(path, Kind::EventSource));
     }
-    let (probability, threshold) = obj.required_with("probability", probability)?;
+    let (probability, threshold) = if has_deck {
+        (None, None)
+    } else {
+        let (p, t) = obj.required_with("probability", probability)?;
+        (Some(p), Some(t))
+    };
+    let deck = obj.optional_with("deck", |v, p| {
+        let id = id_value(v, p)?;
+        lookup
+            .decks
+            .get(&id)
+            .copied()
+            .ok_or_else(|| fail(p, Kind::UnknownDeck { id }))
+    })?;
+    let weight = if has_deck {
+        Some(obj.required_with("weight", positive_weight)?)
+    } else {
+        deny_without_deck(&obj, "weight")?;
+        None
+    };
     let conditions = obj
         .optional_with("conditions", |v, p| conditions(v, p, lookup))?
+        .unwrap_or_default();
+    if !has_deck {
+        deny_without_deck(&obj, "weight_modifiers")?;
+    }
+    let weight_modifiers = obj
+        .optional_with("weight_modifiers", |v, p| {
+            array(v, p, |_, v, p| decode_weight_modifier(v, p, lookup))
+        })?
         .unwrap_or_default();
     let once = obj.optional_with("once", boolean)?.unwrap_or(false);
     // Spec rule 20: the exclusion is on the presence of both keys.
@@ -884,7 +927,10 @@ fn decode_event(
         text,
         probability,
         threshold,
+        deck,
+        weight,
         conditions,
+        weight_modifiers,
         once,
         cooldown,
         effects,
@@ -893,6 +939,67 @@ fn decode_event(
         clear_statuses,
         outcomes,
     })
+}
+
+/// Spec rule 19: rejects the field `name` of an event without `deck`.
+fn deny_without_deck(obj: &Obj<'_>, name: &str) -> Result<()> {
+    match obj.optional(name) {
+        Some((_, path)) => Err(fail(&path, Kind::NotAllowedWithout { other: "deck" })),
+        None => Ok(()),
+    }
+}
+
+/// Decodes the weight of an outcome or a deck event, in `1..=65535` (spec
+/// rule 23).
+fn positive_weight(value: &Json, path: &JsonPath) -> Result<u16> {
+    let i = int(value, path)?;
+    u16::try_from(i)
+        .ok()
+        .filter(|&w| w >= 1)
+        .ok_or_else(|| out_of_range(path, i.to_string(), "1", &u16::MAX.to_string()))
+}
+
+/// Decodes a declared deck (spec rule 2) with its probability (spec rule
+/// 10) and conditions. Its members are filled in by [`deck_members`].
+fn decode_deck(index: usize, value: &Json, path: &JsonPath, lookup: &mut Lookup) -> Result<Deck> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(DECK_FIELDS)?;
+    let id = obj.required_with("id", id_value)?;
+    let (probability, threshold) = obj.required_with("probability", probability)?;
+    let conditions = obj
+        .optional_with("conditions", |v, p| conditions(v, p, lookup))?
+        .unwrap_or_default();
+    register(&mut lookup.decks, id.clone(), index, path, "decks", |i| i)?;
+    Ok(Deck {
+        id: DeckId::new(id),
+        probability,
+        threshold,
+        conditions,
+        members: Vec::new(),
+    })
+}
+
+/// Fills in the members of every deck, in event declaration order, then
+/// checks spec rule 24 in deck declaration order: 1 to 65536 members.
+fn deck_members(decks: &mut [Deck], events: &[RandomEvent]) -> Result<()> {
+    for (index, event) in events.iter().enumerate() {
+        if let Some(deck) = event.deck {
+            decks[deck].members.push(index);
+        }
+    }
+    for (index, deck) in decks.iter().enumerate() {
+        let count = deck.members.len();
+        let id = deck.id.as_str().to_owned();
+        let kind = if count == 0 {
+            Kind::DeckWithoutMembers { id }
+        } else if count > MAX_DECK_MEMBERS {
+            Kind::TooManyDeckMembers { id, count }
+        } else {
+            continue;
+        };
+        return Err(fail(&JsonPath::root().key("decks").index(index), kind));
+    }
+    Ok(())
 }
 
 /// Decodes an `outcomes` list (spec rule 23): every outcome, then the
@@ -911,13 +1018,7 @@ fn outcomes(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Vec<Weight
 fn decode_outcome(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<WeightedOutcome> {
     let obj = Obj::new(value, path.clone())?;
     obj.deny_unknown(OUTCOME_FIELDS)?;
-    let weight = obj.required_with("weight", |v, p| {
-        let i = int(v, p)?;
-        u16::try_from(i)
-            .ok()
-            .filter(|&w| w >= 1)
-            .ok_or_else(|| out_of_range(p, i.to_string(), "1", &u16::MAX.to_string()))
-    })?;
+    let weight = obj.required_with("weight", positive_weight)?;
     let weight_modifiers = obj
         .optional_with("weight_modifiers", |v, p| {
             array(v, p, |_, v, p| decode_weight_modifier(v, p, lookup))
@@ -1151,9 +1252,7 @@ impl<'a> Obj<'a> {
     /// Under version 1, rejects the first field of `fields.v2_only` present
     /// (spec rule 11, in list order), and under versions 1 and 2 the first
     /// field of `fields.v3_only` (spec rule 18); then rejects the first
-    /// member, in document order, not accepted under `version`. Under
-    /// version 3, last rejects the first field of `fields.unsupported`
-    /// present, in list order.
+    /// member, in document order, not accepted under `version`.
     fn check_fields(&self, version: Version, fields: &Fields) -> Result<()> {
         let first_present = |names: &[&'static str]| {
             names
@@ -1177,13 +1276,7 @@ impl<'a> Obj<'a> {
             Version::V1 => fields.v1,
             Version::V2 => fields.v2,
             Version::V3 => fields.v3,
-        })?;
-        match first_present(fields.unsupported) {
-            Some(name) if version == Version::V3 => {
-                Err(fail(&self.path.key(name), Kind::Unsupported))
-            }
-            _ => Ok(()),
-        }
+        })
     }
 
     /// Rejects the first member, in document order, not in `fields`.
@@ -1451,6 +1544,72 @@ fn out_of_range(path: &JsonPath, value: String, min: &str, max: &str) -> Scenari
 #[cfg(test)]
 mod tests {
     use super::{ACTION_FIELDS, EVENT_FIELDS, Fields, ROOT_FIELDS};
+    use crate::rng::Threshold;
+    use crate::scenario::json;
+
+    /// The decoded model of decks and deck events. `Scenario::from_json_str`
+    /// still rejects a non-empty `decks` (#130), so this decodes directly.
+    #[test]
+    fn decks_and_deck_events_are_decoded() {
+        let text = r#"{
+            "schema_version": "3", "id": "fixture", "name": "Fixture", "locale": "en",
+            "max_steps": 3,
+            "stats": [ { "id": "alpha", "label": "Alpha", "min": 0, "max": 9, "initial": 1 } ],
+            "actions": [ { "id": "wait", "label": "Wait" } ],
+            "decks": [
+                { "id": "street", "probability": 0.5,
+                  "conditions": [ { "stat": "alpha", "op": ">", "value": 0 } ] },
+                { "id": "wardens", "probability": 1 }
+            ],
+            "events": [
+                { "id": "fine", "label": "Fine", "deck": "wardens", "weight": 2,
+                  "effects": { "alpha": -1 } },
+                { "id": "rain", "label": "Rain", "probability": 0.25, "effects": { "alpha": 1 } },
+                { "id": "theft", "label": "Theft", "deck": "street", "weight": 65535,
+                  "weight_modifiers": [
+                      { "conditions": [ { "stat": "alpha", "op": ">", "value": 3 } ], "add": -7 }
+                  ],
+                  "effects": { "alpha": -1 } },
+                { "id": "toll", "label": "Toll", "deck": "street", "weight": 1,
+                  "effects": { "alpha": -1 } }
+            ]
+        }"#;
+        let scenario = super::scenario(&json::parse(text).expect("JSON")).expect("valid");
+        let [street, wardens] = &scenario.decks[..] else {
+            panic!("two decks");
+        };
+        assert_eq!(street.id().as_str(), "street");
+        assert_eq!(street.probability().to_bits(), 0.5_f64.to_bits());
+        assert_eq!(
+            street.threshold(),
+            Threshold::from_probability(0.5).expect("in range")
+        );
+        assert_eq!(street.conditions().len(), 1);
+        assert_eq!(street.members(), &[2, 3]);
+        assert_eq!(wardens.threshold(), Threshold::ALWAYS);
+        assert!(wardens.conditions().is_empty());
+        assert_eq!(wardens.members(), &[0]);
+        assert_eq!(scenario.deck_index("wardens"), Some(1));
+        assert_eq!(scenario.deck_index("rain"), None);
+
+        let [fine, rain, theft, _] = &scenario.events[..] else {
+            panic!("four events");
+        };
+        assert_eq!(fine.deck(), Some(1));
+        assert_eq!(fine.weight(), Some(2));
+        assert_eq!(fine.probability(), None);
+        assert_eq!(fine.threshold(), None);
+        assert_eq!(theft.deck(), Some(0));
+        assert_eq!(theft.weight(), Some(65_535));
+        assert_eq!(theft.weight_modifiers().len(), 1);
+        assert_eq!(theft.weight_modifiers()[0].add(), -7);
+        assert_eq!(rain.deck(), None);
+        assert_eq!(rain.weight(), None);
+        assert_eq!(
+            rain.probability().map(f64::to_bits),
+            Some(0.25_f64.to_bits())
+        );
+    }
 
     /// Checks that `newer` keeps every field of `older` in the same relative
     /// order (the unknown-field message lists them) and adds exactly the
@@ -1478,7 +1637,7 @@ mod tests {
     }
 
     /// Each version accepts every field of the previous one and adds only
-    /// its own fields; the unsupported fields are version 3 fields.
+    /// its own fields.
     #[test]
     fn each_version_extends_the_previous_one() {
         for (name, fields) in [
@@ -1492,13 +1651,9 @@ mod tests {
                 v3,
                 v2_only,
                 v3_only,
-                unsupported,
             } = fields;
             extends(name, v1, v2, v2_only);
             extends(name, v2, v3, v3_only);
-            for field in *unsupported {
-                assert!(v3_only.contains(field), "{name}: {field} is not v3-only");
-            }
         }
     }
 }

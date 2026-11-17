@@ -21,13 +21,13 @@ pub(crate) use model::item_index;
 pub(crate) use model::stat_index;
 pub(crate) use model::status_index;
 pub use model::{
-    Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, Effects, EventId,
-    EventScaling, Feed, Item, ItemEffects, ItemId, ItemIndex, Op, RandomEvent, Reward, Scenario,
-    ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex, Subject,
-    TagId, Termination, WeightModifier, WeightedOutcome,
+    Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, Deck, DeckId, Effects,
+    EventId, EventScaling, Feed, Item, ItemEffects, ItemId, ItemIndex, Op, RandomEvent, Reward,
+    Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex,
+    Subject, TagId, Termination, WeightModifier, WeightedOutcome,
 };
 
-use crate::error::ScenarioError;
+use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind};
 
 impl Scenario {
     /// Loads a scenario from the text of a scenario file.
@@ -46,16 +46,30 @@ impl Scenario {
     /// `cards` or the reverse, more than 65536 cards, a card `weight`
     /// outside `0..=65535`, a weight modifier without conditions, or a
     /// `feed.size` above the number of cards), references an undeclared
-    /// card, or breaks a semantic rule: a stat with `min >= max` or
+    /// card or deck, or breaks a semantic rule: a stat with `min >= max` or
     /// `initial` outside `[min, max]`, a version 2 event with no outcome, a
-    /// status both applied and cleared by one source, a `failure` or
+    /// status both applied and cleared by one source, a version 3 event
+    /// without exactly one of `probability` and `deck` or with deck fields
+    /// but no `deck`, a deck named by no event or by more than 65536, a
+    /// scaled deck event, a `failure` or
     /// `victory` condition already true in the initial state, no legal
     /// action in the initial state (without a feed), a card with no free
     /// reaction or no always-eligible card (with a feed), or nothing
-    /// observable.
+    /// observable. Last, a valid scenario with a non-empty `decks` is
+    /// rejected with [`ScenarioErrorKind::Unsupported`](crate::ScenarioErrorKind::Unsupported):
+    /// this engine does not deal decks yet.
     pub fn from_json_str(text: &str) -> Result<Self, ScenarioError> {
         let scenario = decode::scenario(&json::parse(text)?)?;
         validate::initial_state(&scenario)?;
+        // Interim gate (#129, removed by #130): decks are validated in
+        // full, but the step does not deal them yet, so a scenario that
+        // declares one must not step without its deck draws.
+        if !scenario.decks.is_empty() {
+            return Err(ScenarioError::new(
+                JsonPath::root().key("decks"),
+                ScenarioErrorKind::Unsupported,
+            ));
+        }
         Ok(scenario)
     }
 }
