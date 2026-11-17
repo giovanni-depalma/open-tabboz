@@ -405,3 +405,209 @@ fn markdown_report_has_the_feed_and_status_tables() {
     );
     assert!(text.contains("| greedy:like | 25.0 (10/40) |\n"), "{text}");
 }
+
+/// 4 steps, `mood` from 5. `cheer` (+1, then outcome +1 at weight 3 or -1 at
+/// weight 1) and `sulk` (-1, both outcome weights always `0`). Independent
+/// `breeze` (0.2); decks `street` (probability 1, `parade` with two
+/// outcomes), `never` (probability 0, `fog`), `night` (0.5, needs mood >= 7,
+/// `owl`) and `empty` (0.3, `ghost` needs mood > 10: never a candidate).
+fn v3_fixture() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/balance_v3.json")
+}
+
+/// The entry of the policy's `outcomes` list for the given source and id.
+fn outcome_entry<'a>(policy: &'a Value, source: &str, id: &str) -> &'a Value {
+    policy["outcomes"]
+        .as_array()
+        .expect("outcomes is an array")
+        .iter()
+        .find(|e| e["source"] == source && e["id"] == id)
+        .unwrap_or_else(|| panic!("no outcome entry {source} {id}"))
+}
+
+#[test]
+fn reports_outcome_rates_for_every_source_that_declares_outcomes() {
+    let report = report_of(&v3_fixture(), &["--episodes", "10"]);
+    let sulk = policy(&report, "greedy:sulk");
+    let sources: Vec<(&str, &str)> = sulk["outcomes"]
+        .as_array()
+        .expect("an array")
+        .iter()
+        .map(|e| {
+            (
+                e["source"].as_str().expect("a source"),
+                e["id"].as_str().expect("an id"),
+            )
+        })
+        .collect();
+    assert_eq!(
+        sources,
+        [("action", "cheer"), ("action", "sulk"), ("event", "parade")]
+    );
+    // Every weight of `sulk` is 0: no outcome is ever chosen.
+    let entry = outcome_entry(sulk, "action", "sulk");
+    assert_eq!(entry["occurrences"], 40);
+    assert_eq!(entry["chosen"], serde_json::json!([0, 0]));
+    assert_eq!(entry["none"], 40);
+    assert_eq!(entry["rates"], serde_json::json!([0.0, 0.0]));
+    assert_eq!(entry["none_rate"], 1.0);
+    // `cheer` is never taken: no rate.
+    let entry = outcome_entry(sulk, "action", "cheer");
+    assert_eq!(entry["occurrences"], 0);
+    assert_eq!(entry["rates"], Value::Null);
+    assert_eq!(entry["none_rate"], Value::Null);
+    // `parade` is dealt on every step and always chooses an outcome.
+    let entry = outcome_entry(sulk, "event", "parade");
+    assert_eq!(entry["occurrences"], 40);
+    assert_eq!(entry["none"], 0);
+    let chosen: u64 = entry["chosen"]
+        .as_array()
+        .expect("an array")
+        .iter()
+        .map(|c| c.as_u64().expect("a count"))
+        .sum();
+    assert_eq!(chosen, 40);
+
+    let many = report_of(&v3_fixture(), &["--episodes", "300"]);
+    let random = policy(&many, "random");
+    let cheer = outcome_entry(random, "action", "cheer");
+    let rate = cheer["rates"][0].as_f64().expect("a rate");
+    assert!((rate - 0.75).abs() < 0.05, "rate {rate} for weight 3 of 4");
+    assert_eq!(cheer["none"], 0);
+}
+
+#[test]
+fn reports_deck_deal_rates_over_steps_with_a_candidate() {
+    let report = report_of(&v3_fixture(), &["--episodes", "10"]);
+    let sulk = policy(&report, "greedy:sulk");
+    let deck = |id: &str, field: &str| metric(sulk, "decks", id, field);
+    assert_eq!(deck("street", "candidate_steps"), 40);
+    assert_eq!(deck("street", "dealt_steps"), 40);
+    assert_eq!(deck("street", "deal_rate"), 1.0);
+    assert_eq!(deck("never", "candidate_steps"), 40);
+    assert_eq!(deck("never", "dealt_steps"), 0);
+    assert_eq!(deck("never", "deal_rate"), 0.0);
+    // Mood only falls under `sulk`: the night deck never has a candidate.
+    assert_eq!(deck("night", "candidate_steps"), 0);
+    assert_eq!(deck("night", "deal_rate"), Value::Null);
+    assert_eq!(deck("empty", "candidate_steps"), 0);
+    assert_eq!(deck("empty", "dealt_steps"), 0);
+
+    let many = report_of(&v3_fixture(), &["--episodes", "300"]);
+    let random = policy(&many, "random");
+    let candidates = metric(random, "decks", "night", "candidate_steps")
+        .as_u64()
+        .expect("a count");
+    assert!(candidates > 0, "mood reaches 7 under random");
+    let rate = metric(random, "decks", "night", "deal_rate")
+        .as_f64()
+        .expect("a rate");
+    assert!((rate - 0.5).abs() < 0.1, "rate {rate} for probability 0.5");
+}
+
+#[test]
+fn decks_are_judged_as_a_whole_and_their_members_are_not() {
+    let report = report_of(&v3_fixture(), &["--episodes", "100"]);
+    let ids: Vec<&str> = report["checks"]
+        .as_array()
+        .expect("an array")
+        .iter()
+        .map(|c| c["id"].as_str().expect("an id"))
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "random_not_trivial",
+            "winnable",
+            "no_dominant_action",
+            "not_instant",
+            "event_rate:breeze",
+            "deck_rate:street",
+            "deck_rate:never",
+            "deck_rate:night",
+            "deck_rate:empty",
+            "stat_not_pinned:mood",
+        ]
+    );
+    assert_eq!(
+        check(&report, "deck_rate:street")["result"],
+        "not_applicable"
+    );
+    assert_eq!(
+        check(&report, "deck_rate:never")["result"],
+        "not_applicable"
+    );
+    assert_eq!(
+        check(&report, "deck_rate:night")["result"],
+        "fail",
+        "about 50 %"
+    );
+    let empty = check(&report, "deck_rate:empty");
+    assert_eq!(empty["result"], "fail");
+    assert_eq!(empty["detail"], "no member was a candidate under random");
+    // Member rates stay informational.
+    let random = policy(&report, "random");
+    assert_eq!(metric(random, "events", "parade", "trigger_rate"), 1.0);
+}
+
+#[test]
+fn markdown_report_has_the_outcome_and_deck_tables() {
+    let path = v3_fixture();
+    let output = balance(&[path.to_str().expect("UTF-8 path"), "--episodes", "10"]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let text = stdout(&output);
+    assert!(
+        text.contains("\nOutcome rates (share of times each outcome was chosen; `none` when every weight was 0):\n\n| Policy | Source | Rates |\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains(
+            "| greedy:sulk | action `sulk` | #0 0.0 % · #1 0.0 % · none 100.0 % (n=40) |\n"
+        ),
+        "{text}"
+    );
+    assert!(
+        text.contains("| greedy:sulk | action `cheer` | n/a (n=0) |\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains("\nDeck deal rates (steps where a member fired / steps with at least one candidate):\n\n| Policy | street | never | night | empty |\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains("| greedy:sulk | 100.0 % (40/40) | 0.0 % (0/40) | n/a (0/0) | n/a (0/0) |\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains("| Events matter but don't dominate (`street`) | 1.0-40.0 % of steps where the deck has a candidate | N/A | deck always deals when it has a candidate (40/40) |\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn v1_and_v2_reports_have_no_outcome_or_deck_metrics() {
+    for (path, episodes) in [
+        (fixture(), "5"),
+        (feed_fixture(), "5"),
+        (
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/play_feed.json"),
+            "5",
+        ),
+    ] {
+        let report = report_of(&path, &["--episodes", episodes]);
+        for p in report["policies"].as_array().expect("an array") {
+            for key in ["outcomes", "decks"] {
+                assert!(p.get(key).is_none(), "{key} in {}: {p}", path.display());
+            }
+        }
+        for c in report["checks"].as_array().expect("an array") {
+            let id = c["id"].as_str().expect("an id");
+            assert!(!id.starts_with("deck_rate:"), "{id}");
+        }
+        let output = balance(&[path.to_str().expect("UTF-8 path"), "--episodes", episodes]);
+        let text = stdout(&output);
+        for heading in ["Outcome rates", "Deck deal rates"] {
+            assert!(!text.contains(heading), "{heading} in {}", path.display());
+        }
+    }
+}
