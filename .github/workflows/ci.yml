@@ -39,7 +39,8 @@ jobs:
         run: |
           shopt -s nullglob
           cargo run -p tabboz-cli -- validate schemas/examples/*.json \
-            schemas/examples/v2/*.json tests/golden/scenarios/*.json scenarios/*.json
+            schemas/examples/v2/*.json schemas/examples/v3/*.json \
+            tests/golden/scenarios/*.json scenarios/*.json
       # Canonical layout. `schemas/examples/` stays hand-formatted. `fmt`
       # needs at least one file, so the step skips while `scenarios/` is empty.
       - name: Check scenario formatting with tabboz fmt
@@ -132,8 +133,6 @@ jobs:
       - run: pip install "check-jsonschema>=0.39,<1.0"
       - run: check-jsonschema --check-metaschema schemas/scenario.schema.json
       # `nullglob` lets the step pass while `scenarios/` does not exist yet.
-      # `schemas/examples/v3/` is checked only here until the core loads
-      # version 3 (#115 to #117).
       - name: Validate examples, golden fixtures, and scenarios
         run: |
           shopt -s nullglob
