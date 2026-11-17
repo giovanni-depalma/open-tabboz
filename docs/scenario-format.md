@@ -101,10 +101,10 @@ until then this document describes all three.
 
 `tabboz-core` implements version 3 in parts (issues #115 to #117). It
 loads `"3"` with item effects, event memory, and the outcomes of actions
-and of independent events; until decks (#117) land, it rejects `decks` and
-the event fields `deck`, `weight`, and `weight_modifiers` with
-`<path>: not supported yet by this engine`, although the schema accepts
-them.
+and of independent events. It validates decks and deck events with every
+rule below, but until its step deals decks (#130) it then rejects a
+scenario with a non-empty `decks` with
+`decks: not supported yet by this engine`, although the schema accepts it.
 
 General rules:
 

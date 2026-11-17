@@ -264,8 +264,10 @@ pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report
         .events()
         .iter()
         .map(|e| match e.threshold() {
-            Threshold::NEVER => Some(0),
-            Threshold::ALWAYS => Some(1),
+            Some(Threshold::NEVER) => Some(0),
+            Some(Threshold::ALWAYS) => Some(1),
+            // Not certain, or a deck event, which has no probability of its
+            // own.
             _ => None,
         })
         .collect();

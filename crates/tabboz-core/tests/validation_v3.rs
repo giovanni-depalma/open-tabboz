@@ -1,14 +1,15 @@
 //! Loader validation of format version 3 (docs/scenario-format.md, *Loader
-//! validation rules* 9 and 18 to 23): the v3 fields this engine implements
-//! (`item_effects`, `once`, `cooldown`, `outcomes` on actions and events),
-//! the strictness of versions 1 and 2, and the v3 fields not implemented yet
-//! (decks), which are rejected rather than ignored.
+//! validation rules* 9 and 18 to 25): `item_effects`, `once`, `cooldown`,
+//! `outcomes` on actions and events, decks and deck events, and the
+//! strictness of versions 1 and 2. The step does not deal decks yet (#130),
+//! so a fully valid scenario with a non-empty `decks` is rejected after
+//! validation rather than stepped without its deck draws.
 //!
 //! Fixtures are built by editing a small valid base document, so each case
 //! breaks exactly one constraint.
 
 use serde_json::{Value, json};
-use tabboz_core::{Scenario, ScenarioErrorKind};
+use tabboz_core::{Scenario, ScenarioErrorKind, Threshold};
 
 fn base() -> Value {
     json!({
@@ -335,31 +336,6 @@ fn version_3_events_need_a_source_and_content() {
     ]);
 }
 
-/// Decks are part of version 3 but not implemented yet (#117): the loader
-/// rejects them instead of ignoring them.
-#[test]
-fn unimplemented_version_3_fields_are_rejected() {
-    let unsupported = |field: &str| format!("{field}: not supported yet by this engine");
-    check(&[
-        ("decks", set("/decks", json!([])), &unsupported("decks")),
-        (
-            "event deck",
-            set("/events/0/deck", json!("street")),
-            &unsupported("events[0].deck"),
-        ),
-        (
-            "event weight",
-            set("/events/0/weight", json!(1)),
-            &unsupported("events[0].weight"),
-        ),
-        (
-            "event weight_modifiers",
-            set("/events/0/weight_modifiers", json!([])),
-            &unsupported("events[0].weight_modifiers"),
-        ),
-    ]);
-}
-
 #[test]
 fn version_3_error_kinds_are_exposed() {
     let kind = |text: &str| Scenario::from_json_str(text).expect_err("rejected").kind;
@@ -378,10 +354,6 @@ fn version_3_error_kinds_are_exposed() {
     assert_eq!(
         kind(&remove("/events/0/probability")),
         ScenarioErrorKind::EventSource
-    );
-    assert_eq!(
-        kind(&set("/decks", json!([]))),
-        ScenarioErrorKind::Unsupported
     );
 }
 
@@ -713,5 +685,465 @@ fn outcome_count_error_kind_is_exposed() {
     assert_eq!(
         Scenario::from_json_str(&text).expect_err("rejected").kind,
         ScenarioErrorKind::OutcomeCount { count: 1 }
+    );
+}
+
+/// The message of the interim gate: decks are validated in full, but the
+/// step does not deal them yet (#130).
+const DECKS_NOT_DEALT: &str = "decks: not supported yet by this engine";
+
+/// A valid version 3 document with two decks: `street` (members 2 and 3)
+/// and `wardens` (members 4 and 5), next to the independent events of the
+/// base document, and a status that scales an independent event.
+fn deck_base() -> Value {
+    let mut doc = base();
+    doc["statuses"] = json!([
+        {
+            "id": "rainy",
+            "label": "Rainy",
+            "event_scaling": [ { "events": [ "lucky" ], "percent": 150 } ]
+        }
+    ]);
+    doc["decks"] = json!([
+        {
+            "id": "street",
+            "probability": 0.3,
+            "conditions": [ { "stat": "alpha", "op": ">=", "value": 0 } ]
+        },
+        { "id": "wardens", "probability": 1 }
+    ]);
+    let events = doc["events"].as_array_mut().expect("array");
+    events.extend([
+        json!({
+            "id": "pickpocket",
+            "label": "Pickpocket",
+            "deck": "street",
+            "weight": 3,
+            "weight_modifiers": [
+                { "conditions": [ { "status": "rainy", "op": "==", "value": 0 } ], "add": 2 }
+            ],
+            "effects": { "alpha": -1 }
+        }),
+        json!({
+            "id": "tow_truck",
+            "label": "Tow truck",
+            "deck": "street",
+            "weight": 1,
+            "cooldown": 2,
+            "item_effects": { "gadget": -1 }
+        }),
+        json!({
+            "id": "fine",
+            "label": "Fine",
+            "deck": "wardens",
+            "weight": 2,
+            "effects": { "alpha": -2 }
+        }),
+        json!({
+            "id": "parking_ticket",
+            "label": "Parking ticket",
+            "deck": "wardens",
+            "weight": 65535,
+            "once": true,
+            "effects": { "alpha": -1 },
+            "outcomes": [ { "weight": 1 }, { "weight": 2, "effects": { "alpha": -1 } } ]
+        }),
+    ]);
+    doc
+}
+
+fn deck_edited(edit: impl FnOnce(&mut Value)) -> String {
+    let mut doc = deck_base();
+    edit(&mut doc);
+    doc.to_string()
+}
+
+fn deck_set(pointer: &str, value: Value) -> String {
+    deck_edited(|doc| {
+        let (parent, key) = pointer.rsplit_once('/').expect("pointer has a parent");
+        doc.pointer_mut(parent)
+            .and_then(Value::as_object_mut)
+            .expect("parent is an object")
+            .insert(key.to_owned(), value);
+    })
+}
+
+fn deck_remove(pointer: &str) -> String {
+    deck_edited(|doc| {
+        let (parent, key) = pointer.rsplit_once('/').expect("pointer has a parent");
+        doc.pointer_mut(parent)
+            .and_then(Value::as_object_mut)
+            .expect("parent is an object")
+            .remove(key)
+            .expect("member exists");
+    })
+}
+
+/// A valid document with decks passes every loader rule and is then
+/// stopped by the interim gate; an empty `decks` list loads.
+#[test]
+fn valid_decks_reach_the_interim_gate() {
+    check(&[
+        ("deck base", deck_base().to_string(), DECKS_NOT_DEALT),
+        (
+            "empty decks",
+            set("/decks", json!([])),
+            "loaded successfully",
+        ),
+        (
+            "deck without conditions",
+            deck_remove("/decks/0/conditions"),
+            DECKS_NOT_DEALT,
+        ),
+    ]);
+    let scenario = Scenario::from_json_str(&set("/decks", json!([]))).expect("empty decks load");
+    assert!(scenario.decks().is_empty());
+    assert_eq!(scenario.deck_index("street"), None);
+    let lucky = &scenario.events()[0];
+    assert_eq!(
+        lucky.probability().map(f64::to_bits),
+        Some(0.5_f64.to_bits())
+    );
+    assert_eq!(lucky.threshold().map(Threshold::get), Some(2_147_483_648));
+    assert_eq!(lucky.deck(), None);
+    assert_eq!(lucky.weight(), None);
+    assert!(lucky.weight_modifiers().is_empty());
+}
+
+/// The interim gate comes after the whole validation, rules 6 to 8
+/// included, so every loader error is still reported first.
+#[test]
+fn interim_gate_runs_after_full_validation() {
+    check(&[
+        (
+            "instant failure",
+            deck_set(
+                "/termination",
+                json!({ "failure": [ { "stat": "alpha", "op": "==", "value": 5 } ] }),
+            ),
+            "termination.failure[0]: already true in the initial state",
+        ),
+        (
+            "bad reward",
+            deck_set("/reward", json!({ "stat_weights": { "beta": 1 } })),
+            r#"reward.stat_weights.beta: unknown stat "beta""#,
+        ),
+        (
+            "no legal action",
+            deck_edited(|d| {
+                d["actions"] = json!([{
+                    "id": "wait",
+                    "label": "Wait",
+                    "requires": [ { "item": "gadget", "op": ">=", "value": 1 } ]
+                }]);
+            }),
+            "actions: no action is legal in the initial state",
+        ),
+    ]);
+}
+
+/// The deck examples of *Validation* in `docs/scenario-format.md`, rules
+/// 18, 19, 23, 24, and 25, with their exact paths and messages.
+#[test]
+fn deck_examples_of_the_spec_are_reproduced() {
+    check(&[
+        (
+            "decks under version 2",
+            as_version("2", Some(("/decks", json!([])))),
+            r#"decks: requires schema_version "3""#,
+        ),
+        (
+            "probability and deck",
+            deck_set("/events/3/probability", json!(0.5)),
+            r#"events[3]: exactly one of "probability" and "deck" is required"#,
+        ),
+        (
+            "neither probability nor deck",
+            deck_remove("/events/3/deck"),
+            r#"events[3]: exactly one of "probability" and "deck" is required"#,
+        ),
+        (
+            "deck without weight",
+            deck_remove("/events/3/weight"),
+            "events[3].weight: missing required field",
+        ),
+        (
+            "weight without deck",
+            deck_set("/events/1/weight", json!(1)),
+            r#"events[1].weight: not allowed without "deck""#,
+        ),
+        (
+            "weight modifiers without deck",
+            deck_set(
+                "/events/1/weight_modifiers",
+                json!([{ "conditions": [ { "stat": "alpha", "op": ">", "value": 1 } ], "add": 1 }]),
+            ),
+            r#"events[1].weight_modifiers: not allowed without "deck""#,
+        ),
+        (
+            "empty weight modifiers without deck",
+            deck_set("/events/1/weight_modifiers", json!([])),
+            r#"events[1].weight_modifiers: not allowed without "deck""#,
+        ),
+        (
+            "unknown deck",
+            deck_edited(|d| {
+                d["decks"][0]["id"] = json!("alley");
+                d["events"][2]["deck"] = json!("alley");
+                d["events"][3]["deck"] = json!("alley");
+                d["events"][4]["deck"] = json!("street");
+            }),
+            r#"events[4].deck: unknown deck "street""#,
+        ),
+        (
+            "weight too large",
+            deck_set("/events/5/weight", json!(70_000)),
+            "events[5].weight: 70000 is outside [1, 65535]",
+        ),
+        (
+            "deck without members",
+            deck_edited(|d| {
+                d["events"][4]["deck"] = json!("street");
+                d["events"][5]["deck"] = json!("street");
+            }),
+            r#"decks[1]: no event names deck "wardens""#,
+        ),
+        (
+            "scaled deck event",
+            deck_set(
+                "/statuses/0/event_scaling/0/events",
+                json!(["lucky", "tow_truck"]),
+            ),
+            r#"statuses[0].event_scaling[0].events[1]: event "tow_truck" is in a deck"#,
+        ),
+    ]);
+}
+
+/// Builds a document whose deck `street` has `members` events.
+fn deck_with_members(members: usize) -> String {
+    deck_edited(|d| {
+        d["decks"] = json!([{ "id": "street", "probability": 0.5 }]);
+        let events = d["events"].as_array_mut().expect("array");
+        events.truncate(2);
+        events.extend((0..members).map(|i| {
+            json!({
+                "id": format!("e{i}"),
+                "label": "E",
+                "deck": "street",
+                "weight": 1,
+                "effects": { "alpha": 1 }
+            })
+        }));
+    })
+}
+
+/// Rule 24: at most 65536 members per deck.
+#[test]
+fn a_deck_has_at_most_65536_members() {
+    check(&[
+        ("65536 members", deck_with_members(65_536), DECKS_NOT_DEALT),
+        (
+            "65537 members",
+            deck_with_members(65_537),
+            "decks[0]: 65537 events name deck \"street\" (at most 65536)",
+        ),
+    ]);
+}
+
+/// The fields of a deck and of a deck event, besides the spec examples.
+#[test]
+fn deck_fields_are_checked() {
+    check(&[
+        (
+            "deck unknown field",
+            deck_set("/decks/0/weight", json!(1)),
+            "decks[0].weight: unknown field (expected one of: id, probability, conditions)",
+        ),
+        (
+            "deck without id",
+            deck_remove("/decks/1/id"),
+            "decks[1].id: missing required field",
+        ),
+        (
+            "deck invalid id",
+            deck_set("/decks/1/id", json!("Wardens")),
+            "decks[1].id: invalid id \"Wardens\" (expected snake_case matching \
+             ^[a-z][a-z0-9]*(_[a-z0-9]+)*$, at most 64 characters)",
+        ),
+        (
+            "duplicate deck",
+            deck_set("/decks/1/id", json!("street")),
+            r#"decks[1]: duplicate id "street" (first declared at decks[0])"#,
+        ),
+        (
+            "deck without probability",
+            deck_remove("/decks/0/probability"),
+            "decks[0].probability: missing required field",
+        ),
+        (
+            "deck probability above 1",
+            deck_set("/decks/0/probability", json!(1.5)),
+            "decks[0].probability: 1.5 is outside [0, 1]",
+        ),
+        (
+            "deck condition on an unknown stat",
+            deck_set(
+                "/decks/0/conditions",
+                json!([{ "stat": "beta", "op": ">", "value": 1 }]),
+            ),
+            r#"decks[0].conditions[0].stat: unknown stat "beta""#,
+        ),
+        (
+            "decks not an array",
+            deck_set("/decks", json!({})),
+            "decks: expected an array, found object",
+        ),
+        (
+            "deck event weight 0",
+            deck_set("/events/2/weight", json!(0)),
+            "events[2].weight: 0 is outside [1, 65535]",
+        ),
+        (
+            "deck event deck not a string",
+            deck_set("/events/2/deck", json!(1)),
+            "events[2].deck: expected a string, found integer",
+        ),
+        (
+            "deck event weight modifier without conditions",
+            deck_set(
+                "/events/2/weight_modifiers",
+                json!([{ "conditions": [], "add": 1 }]),
+            ),
+            "events[2].weight_modifiers[0].conditions: must contain at least one element",
+        ),
+        (
+            "deck event weight modifier on an unknown status",
+            deck_set(
+                "/events/2/weight_modifiers",
+                json!([{ "conditions": [ { "status": "sunny", "op": "==", "value": 1 } ], "add": 1 }]),
+            ),
+            r#"events[2].weight_modifiers[0].conditions[0].status: unknown status "sunny""#,
+        ),
+        (
+            "deck event shares the event namespace",
+            deck_set("/events/3/id", json!("tow")),
+            r#"events[3]: duplicate id "tow" (first declared at events[1])"#,
+        ),
+    ]);
+}
+
+/// The documented check order: `decks` after `actions` and before
+/// `events`, rule 24 right after `events` (in deck order), and rule 25
+/// while the event scaling is resolved, after rule 24.
+#[test]
+fn deck_checks_follow_the_documented_order() {
+    check(&[
+        (
+            "actions before decks",
+            deck_edited(|d| {
+                d["actions"][0]["label"] = json!("");
+                d["decks"][0]["probability"] = json!(2);
+            }),
+            "actions[0].label: must not be empty",
+        ),
+        (
+            "decks before events",
+            deck_edited(|d| {
+                d["decks"][0]["probability"] = json!(2);
+                d["events"][0]["label"] = json!("");
+            }),
+            "decks[0].probability: 2.0 is outside [0, 1]",
+        ),
+        (
+            "events before rule 24",
+            deck_edited(|d| {
+                d["events"][4]["deck"] = json!("street");
+                d["events"][5]["deck"] = json!("street");
+                d["events"][5]["label"] = json!("");
+            }),
+            "events[5].label: must not be empty",
+        ),
+        (
+            "rule 24 in deck order",
+            deck_edited(|d| {
+                d["decks"] = json!([
+                    { "id": "street", "probability": 0.3 },
+                    { "id": "empty_a", "probability": 0.3 },
+                    { "id": "wardens", "probability": 1 },
+                    { "id": "empty_b", "probability": 0.3 }
+                ]);
+            }),
+            r#"decks[1]: no event names deck "empty_a""#,
+        ),
+        (
+            "rule 24 before event scaling",
+            deck_edited(|d| {
+                d["events"][4]["deck"] = json!("street");
+                d["events"][5]["deck"] = json!("street");
+                d["statuses"][0]["event_scaling"][0]["events"] = json!(["storm"]);
+            }),
+            r#"decks[1]: no event names deck "wardens""#,
+        ),
+        (
+            "rule 25 before termination",
+            deck_edited(|d| {
+                d["statuses"][0]["event_scaling"][0]["events"] = json!(["fine"]);
+                d["termination"] =
+                    json!({ "failure": [ { "stat": "beta", "op": "==", "value": 1 } ] });
+            }),
+            r#"statuses[0].event_scaling[0].events[0]: event "fine" is in a deck"#,
+        ),
+        (
+            "unknown event before rule 25",
+            deck_set(
+                "/statuses/0/event_scaling/0/events",
+                json!(["storm", "fine"]),
+            ),
+            r#"statuses[0].event_scaling[0].events[0]: unknown event "storm""#,
+        ),
+    ]);
+}
+
+#[test]
+fn deck_error_kinds_are_exposed() {
+    let kind = |text: &str| Scenario::from_json_str(text).expect_err("rejected").kind;
+    assert_eq!(
+        kind(&deck_set("/events/4/deck", json!("market"))),
+        ScenarioErrorKind::UnknownDeck {
+            id: "market".into()
+        }
+    );
+    assert_eq!(
+        kind(&deck_set("/events/1/weight", json!(1))),
+        ScenarioErrorKind::NotAllowedWithout { other: "deck" }
+    );
+    assert_eq!(
+        kind(&deck_edited(|d| {
+            d["events"][4]["deck"] = json!("street");
+            d["events"][5]["deck"] = json!("street");
+        })),
+        ScenarioErrorKind::DeckWithoutMembers {
+            id: "wardens".into()
+        }
+    );
+    assert_eq!(
+        kind(&deck_with_members(65_537)),
+        ScenarioErrorKind::TooManyDeckMembers {
+            id: "street".into(),
+            count: 65_537
+        }
+    );
+    assert_eq!(
+        kind(&deck_set(
+            "/statuses/0/event_scaling/0/events",
+            json!(["tow_truck"])
+        )),
+        ScenarioErrorKind::ScaledDeckEvent {
+            id: "tow_truck".into()
+        }
+    );
+    assert_eq!(
+        kind(&deck_base().to_string()),
+        ScenarioErrorKind::Unsupported
     );
 }

@@ -1886,7 +1886,7 @@ mod tests {
         let scaled = |first, second, active: [bool; 2]| {
             let scenario =
                 Scenario::from_json_str(&document(first, second).to_string()).expect("valid");
-            let threshold = scenario.events()[0].threshold();
+            let threshold = scenario.events()[0].threshold().expect("independent event");
             assert_eq!(threshold.get(), 3_221_225_472);
             super::scaled_threshold(scenario.statuses(), &active, 0, threshold).get()
         };

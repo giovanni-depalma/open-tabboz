@@ -346,9 +346,42 @@ pub enum ScenarioErrorKind {
         /// The number of entries found.
         count: usize,
     },
-    /// A version 3 field that this engine does not implement yet: `decks`,
-    /// with the event fields `deck`, `weight`, and `weight_modifiers`. The
-    /// path names the field.
+    /// A field is present without another field it needs, such as an
+    /// event `weight` or `weight_modifiers` without `deck` (spec rule 19).
+    /// The path names the field.
+    NotAllowedWithout {
+        /// The missing field.
+        other: &'static str,
+    },
+    /// An event `deck` does not name a declared deck (spec rule 3). The
+    /// path names the `deck` field.
+    UnknownDeck {
+        /// The unresolved id.
+        id: String,
+    },
+    /// No event names a declared deck (spec rule 24). The path names the
+    /// deck.
+    DeckWithoutMembers {
+        /// The deck id.
+        id: String,
+    },
+    /// More than 65536 events name a deck (spec rule 24). The path names
+    /// the deck.
+    TooManyDeckMembers {
+        /// The deck id.
+        id: String,
+        /// The number of events that name it.
+        count: usize,
+    },
+    /// An event scaling `events` list names a deck event (spec rule 25).
+    /// The path names the entry.
+    ScaledDeckEvent {
+        /// The event id.
+        id: String,
+    },
+    /// A valid scenario uses a version 3 feature that this engine does not
+    /// implement yet: a non-empty `decks`, which the step does not deal
+    /// yet. The path names the field.
     Unsupported,
 }
 
@@ -468,6 +501,13 @@ impl fmt::Display for ScenarioErrorKind {
                 let noun = if *count == 1 { "outcome" } else { "outcomes" };
                 write!(f, "{count} {noun} (expected 2 to 256)")
             }
+            Self::NotAllowedWithout { other } => write!(f, "not allowed without {other:?}"),
+            Self::UnknownDeck { id } => write!(f, "unknown deck {id:?}"),
+            Self::DeckWithoutMembers { id } => write!(f, "no event names deck {id:?}"),
+            Self::TooManyDeckMembers { id, count } => {
+                write!(f, "{count} events name deck {id:?} (at most 65536)")
+            }
+            Self::ScaledDeckEvent { id } => write!(f, "event {id:?} is in a deck"),
             Self::Unsupported => f.write_str("not supported yet by this engine"),
         }
     }

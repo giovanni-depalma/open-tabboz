@@ -116,9 +116,13 @@ fn stat_maps_follow_stat_order_not_key_order() {
 fn event_thresholds_are_computed_at_load_time() {
     let scenario = load(FULL);
     let storm = &scenario.events()[0];
-    assert_eq!(storm.probability().to_bits(), 0.1_f64.to_bits());
-    assert_eq!(Some(storm.threshold()), Threshold::from_probability(0.1));
-    assert_eq!(storm.threshold().get(), 429_496_729);
+    assert_eq!(
+        storm.probability().map(f64::to_bits),
+        Some(0.1_f64.to_bits())
+    );
+    assert_eq!(storm.threshold(), Threshold::from_probability(0.1));
+    assert_eq!(storm.threshold().map(Threshold::get), Some(429_496_729));
+    assert_eq!(storm.deck(), None);
 }
 
 #[test]
