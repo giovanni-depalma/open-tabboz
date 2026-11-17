@@ -666,10 +666,10 @@ fn roll_events(
             statuses,
             feed: &[],
         };
-        let weights = deck_weights(scenario, deck, &positions, cooldowns, current);
         if !eval::all_hold(deck.conditions(), current) {
             continue;
         }
+        let weights = deck_weights(scenario, deck, &positions, cooldowns, current);
         // The candidates count as eligible whether or not the deck deals.
         eligible_events.extend(
             deck.members()
@@ -679,7 +679,8 @@ fn roll_events(
                 .map(|(&index, _)| index),
         );
         // `d1` is below the deck threshold, which is at most 2^32, and a
-        // deck has at most 65536 members of weight below 2^16.
+        // deck has at most 65536 members of weight below 2^16 (the loader
+        // enforces both, spec rules 23 and 24), so the weights sum below 2^32.
         let member = d1
             .and_then(|d1| proportional_choice(u64::from(d1), deck.threshold().get(), &weights))
             .map(|position| deck.members()[position]);

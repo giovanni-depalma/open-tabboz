@@ -127,9 +127,9 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   event, a cooldown value ticked down, an applied action outcome, an action
   with outcomes whose weights were all `0`, an action-outcome delta scaled
   by an active status, an applied event outcome, and an event outcome
-  chosen while an active status scaled the event, a fired deck event, a
-  step where no deck event fired although decks are declared, and a deck
-  event that chose an outcome (`golden_set_covers_version_3_features`);
+  chosen while an active status scaled the event, a fired deck event (also a `once` one, one with a cooldown, and one with
+  weight modifiers), a step where no deck event fired although decks are
+  declared, and a deck event that chose an outcome (`golden_set_covers_version_3_features`);
 - replays every trajectory of a version 1 fixture again with the fixture
   relabeled `"2"`, and every trajectory of a version 1 or 2 fixture with
   the fixture relabeled `"3"`, which must not change anything

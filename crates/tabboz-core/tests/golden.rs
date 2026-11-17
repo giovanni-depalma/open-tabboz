@@ -533,6 +533,24 @@ fn deck_feature_gaps(steps: &[(Value, usize, Value, Value)]) -> Vec<String> {
             }),
         ),
         (
+            "a once deck event that fired",
+            steps.iter().any(|(scenario, _, _, step)| {
+                fired_deck_event_with(scenario, step, |e| e["once"] == true)
+            }),
+        ),
+        (
+            "a deck event with a cooldown that fired",
+            steps.iter().any(|(scenario, _, _, step)| {
+                fired_deck_event_with(scenario, step, |e| e["cooldown"].is_u64())
+            }),
+        ),
+        (
+            "a deck event with weight modifiers that fired",
+            steps.iter().any(|(scenario, _, _, step)| {
+                fired_deck_event_with(scenario, step, |e| e["weight_modifiers"].is_array())
+            }),
+        ),
+        (
             "a deck event that chose an outcome",
             steps.iter().any(|(scenario, _, _, step)| {
                 chosen_event_outcomes(step)
@@ -546,6 +564,19 @@ fn deck_feature_gaps(steps: &[(Value, usize, Value, Value)]) -> Vec<String> {
         .filter(|(_, covered)| !covered)
         .map(|(feature, _)| feature.to_owned())
         .collect()
+}
+
+/// Whether `step` fired a deck event of `scenario` whose declaration
+/// satisfies `wanted`.
+fn fired_deck_event_with(scenario: &Value, step: &Value, wanted: impl Fn(&Value) -> bool) -> bool {
+    let fired = step["events"].as_array().map_or(&[][..], Vec::as_slice);
+    fired.iter().any(|event| {
+        scenario["events"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|e| e["id"] == event["id"] && e["deck"].is_string() && wanted(e))
+    })
 }
 
 /// Whether `event` (a fired event of a step result) is a deck event of
