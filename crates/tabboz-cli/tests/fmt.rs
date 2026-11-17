@@ -21,6 +21,14 @@ const MESSY_V2: &str = include_str!("fixtures/fmt/messy_v2.json");
 /// `MESSY_V2` in canonical form, checked by hand against the key orders
 /// in `src/fmt.rs`.
 const EXPECTED_V2: &str = include_str!("fixtures/fmt/messy_v2.expected");
+/// A version 3 scenario with every v3 field (outcomes with weight modifiers,
+/// decks with conditions, deck events with `weight` and `weight_modifiers`,
+/// `once`, `cooldown`, and `item_effects` keyed out of item declaration
+/// order) out of order and on few lines.
+const MESSY_V3: &str = include_str!("fixtures/fmt/messy_v3.json");
+/// `MESSY_V3` in canonical form, written by hand from the key orders in
+/// `src/fmt.rs`.
+const EXPECTED_V3: &str = include_str!("fixtures/fmt/messy_v3.expected");
 
 fn full_example() -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/examples/full.json");
@@ -261,5 +269,26 @@ fn fmt_lays_out_v2_fields_canonically() {
     assert_eq!(
         Scenario::from_json_str(EXPECTED_V2).expect("the formatted file loads"),
         Scenario::from_json_str(MESSY_V2).expect("the original file loads")
+    );
+}
+
+#[test]
+fn fmt_lays_out_v3_fields_canonically() {
+    let files = write_files("canonical_v3", &[("messy_v3.json", MESSY_V3)]);
+    let output = fmt(&[], &files);
+    assert_success(&output);
+    assert_eq!(
+        stdout(&output),
+        format!("{}: formatted\n", files[0].display())
+    );
+    assert_eq!(read(&files[0]), EXPECTED_V3);
+    let second = fmt(&[], &files);
+    assert_success(&second);
+    assert_eq!(stdout(&second), "", "nothing is rewritten the second time");
+    assert_eq!(read(&files[0]), EXPECTED_V3);
+    assert_success(&fmt(&["--check"], &files));
+    assert_eq!(
+        Scenario::from_json_str(EXPECTED_V3).expect("the formatted file loads"),
+        Scenario::from_json_str(MESSY_V3).expect("the original file loads")
     );
 }
