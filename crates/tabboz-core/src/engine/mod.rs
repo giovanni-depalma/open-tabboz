@@ -924,6 +924,39 @@ mod tests {
         SimulationEngine::new(load(&fixture()))
     }
 
+    /// Step 7 skips a deck event: it takes no draw there and does not
+    /// fire, but keeps its position in the cooldowns, so the independent event
+    /// after it still uses the second one.
+    #[test]
+    fn independent_events_skip_deck_events() {
+        let text = json!({
+            "schema_version": "3", "id": "fixture", "name": "Fixture", "locale": "en",
+            "max_steps": 5,
+            "stats": [ { "id": "alpha", "label": "Alpha", "min": 0, "max": 10, "initial": 5 } ],
+            "actions": [ { "id": "wait", "label": "Wait" } ],
+            "decks": [ { "id": "street", "probability": 1 } ],
+            "events": [
+                { "id": "theft", "label": "Theft", "deck": "street", "weight": 1,
+                  "cooldown": 3, "effects": { "alpha": -1 } },
+                { "id": "rain", "label": "Rain", "probability": 1, "cooldown": 2,
+                  "effects": { "alpha": 1 } }
+            ]
+        })
+        .to_string();
+        let scenario = Scenario::from_json_str_with_decks(&text).expect("fixture loads");
+        let mut engine = SimulationEngine::new(scenario);
+        engine.reset(7);
+        let result = engine.step(0).expect("legal action");
+        let fired: Vec<&str> = result.events.iter().map(|e| e.id.as_str()).collect();
+        assert_eq!(fired, ["rain"]);
+        assert_eq!(engine.state().stats(), &[6]);
+        assert_eq!(engine.state().cooldowns(), &[0, 2]);
+        // One draw for the independent event, none for the deck event.
+        let mut reference = Rng::new(7);
+        reference.next_u32();
+        assert_eq!(engine.state().rng(), &reference);
+    }
+
     #[test]
     fn new_starts_like_reset_zero() {
         let fresh = engine();
