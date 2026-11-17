@@ -21,10 +21,11 @@ const MESSY_V2: &str = include_str!("fixtures/fmt/messy_v2.json");
 /// `MESSY_V2` in canonical form, checked by hand against the key orders
 /// in `src/fmt.rs`.
 const EXPECTED_V2: &str = include_str!("fixtures/fmt/messy_v2.expected");
-/// A version 3 scenario with every v3 field (outcomes with weight modifiers,
+/// A version 3 scenario with the v3 fields (outcomes with weight modifiers,
 /// decks with conditions, deck events with `weight` and `weight_modifiers`,
 /// `once`, `cooldown`, and `item_effects` keyed out of item declaration
-/// order) out of order and on few lines.
+/// order; stats declared out of alphabetical order) out of order and on
+/// few lines.
 const MESSY_V3: &str = include_str!("fixtures/fmt/messy_v3.json");
 /// `MESSY_V3` in canonical form, written by hand from the key orders in
 /// `src/fmt.rs`.
