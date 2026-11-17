@@ -1,0 +1,148 @@
+{
+  "schema_version": "3",
+  "id": "play_v3",
+  "name": "Play fixture: outcomes, decks, and item effects",
+  "locale": "en",
+  "max_steps": 6,
+  "stats": [
+    {
+      "id": "coins",
+      "label": "Coins",
+      "min": 0,
+      "max": 50,
+      "initial": 10
+    },
+    {
+      "id": "mood",
+      "label": "Mood",
+      "min": 0,
+      "max": 10,
+      "initial": 5
+    }
+  ],
+  "actions": [
+    {
+      "id": "busk",
+      "label": "Busk",
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "A stranger drops a charm in your hat.",
+          "effects": {
+            "coins": 2
+          },
+          "item_effects": {
+            "charm": 1,
+            "secret_key": 1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "A stranger drops a charm in your hat.",
+          "effects": {
+            "coins": 2
+          },
+          "item_effects": {
+            "charm": 1,
+            "secret_key": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "swap",
+      "label": "Swap a charm for a ticket",
+      "effects": {
+        "mood": 1
+      },
+      "item_effects": {
+        "charm": -1,
+        "ticket": 1
+      }
+    },
+    {
+      "id": "idle",
+      "label": "Idle",
+      "outcomes": [
+        {
+          "weight": 1,
+          "effects": {
+            "mood": 1
+          }
+        },
+        {
+          "weight": 1,
+          "effects": {
+            "mood": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "wait",
+      "label": "Wait"
+    }
+  ],
+  "items": [
+    {
+      "id": "charm",
+      "label": "Charm",
+      "max_owned": 3
+    },
+    {
+      "id": "ticket",
+      "label": "Ticket",
+      "max_owned": 3
+    },
+    {
+      "id": "secret_key",
+      "label": "Secret key",
+      "observable": false
+    }
+  ],
+  "decks": [
+    {
+      "id": "street",
+      "probability": 1
+    }
+  ],
+  "events": [
+    {
+      "id": "echo",
+      "label": "Echo",
+      "probability": 1,
+      "cooldown": 3,
+      "effects": {
+        "coins": 1
+      }
+    },
+    {
+      "id": "parade",
+      "label": "Parade",
+      "text": "A parade passes by.",
+      "deck": "street",
+      "weight": 1,
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "You cheer along.",
+          "effects": {
+            "mood": 1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "You cheer along.",
+          "effects": {
+            "mood": 1
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "stat_weights": {
+      "coins": 1
+    }
+  }
+}
