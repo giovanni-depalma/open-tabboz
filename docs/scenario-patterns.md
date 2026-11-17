@@ -896,8 +896,8 @@ parking goes unnoticed. An outcome may be just a `weight` and a `text`
   status applied earlier in the same step already changes the weights, and
   one cleared earlier in the step already stops changing them; a status
   that expires in the step's tick still counts until then. The permit
-  bought in step 2 protects the parkings of steps 3 to 5, and it would
-  also protect an outcome chosen later in step 2 itself.
+  bought on the second turn protects the parkings of turns 3 to 5, and it
+  would also protect an outcome chosen later in the second turn itself.
 - The outcome of an action is scaled like the action's own `effects`; the
   outcome of an event never is. `item_effects` are never scaled.
 - If a modifier can bring every weight to `0`, nothing is chosen and
@@ -941,22 +941,25 @@ the deck under the random policy:
 | random | 29.3 % (2926/10000) |
 ```
 
-That is the `0.3` of the deck. The event table reports each member on its
-own, as the steps it fired divided by the steps where its conditions held;
+That is the `0.3` of the deck, because `gossip` is always a candidate, so
+every step counts. The event table reports each member on its own, as the
+steps it fired divided by the steps where its conditions held and it was
+not on cooldown (or spent, for `once`);
 the members' rates add up to the deck's only when they are always
 candidates.
 
 **Pitfalls**
 
 - A deck takes two PRNG draws at every step, whether it deals or not.
-  Adding a member shifts no roll; adding a deck shifts the rolls of every
+  Adding a member shifts no roll, but it changes which member a given
+  roll picks, so seeded trajectories still change; adding a deck shifts the rolls of every
   later deck and of every later step.
 - `event_scaling` can't name a deck event (a loader error). To make a
   member more or less likely under a status, give it a weight modifier with
   a `status` condition (see [action with several results](#action-with-several-results)
   for the current-value timing).
-- `probability: 1` makes something happen at every step where a member is
-  a candidate. `tabboz balance` reports its rate check as N/A, because the
+- `probability: 1` makes something happen at every step where the deck's
+  `conditions` hold and a member is a candidate. `tabboz balance` reports its rate check as N/A, because the
   rate is fixed.
 - A deck event fires after every independent event of the step: it sees
   their effects, and they see its own only from the next step.
@@ -988,8 +991,8 @@ unlock event checks against itself.
 
 An event that can't repeat right away: the street band, after playing,
 moves to another corner for two steps. With `cooldown: n`, an event that
-fires in step `k` can fire again from step `k + n + 1`, the same window as
-a status of `duration: n` applied in step `k`.
+fires on turn `k` can fire again from turn `k + n + 1`, the same window as
+a status of `duration: n` applied on turn `k`.
 
 ```json
 { "id": "street_band", "label": "Street band",
@@ -1048,7 +1051,9 @@ change the owned count of an item; `acquires` is still the only way to buy.
   own pays and leaves the count at `0`.
 - Item effects never charge a price; the sale's payment is a plain
   `effects` delta.
-- An item lost in step 4 (by the action or its outcome) gives **no
+- An item lost in step 4 of the
+  [step order](scenario-format.md#step-order-normative) (by the action or
+  its outcome) gives **no
   passive** in that step: selling the scooter pays exactly `+4`, not `+5`,
   and a towed scooter pays nothing in the step of the tow. An item lost
   through an event (steps 7 and 7′) has already paid that step's passive.
