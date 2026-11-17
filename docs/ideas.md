@@ -11,7 +11,7 @@ Ideas are grouped by what they need:
 | Group | Needs | Status |
 |-------|-------|--------|
 | [A. Scenario content](#a-scenario-content-format-v1) | Only scenario JSON, format v1 | Ready to pick up |
-| [B. Format v2 mechanics](#b-format-v2-mechanics-adr-0003) | Tags, statuses, feed | Implemented ([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)); `outrage_bubble` uses them (#88) |
+| [B. Format v2 mechanics](#b-format-v2-mechanics-adr-0003) | Tags, statuses, feed | Implemented ([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)); `outrage_bubble` uses them (#88). Their limits are solved by format v3 ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md)), used since #140 |
 | [C. Presentation and tooling](#c-presentation-and-tooling) | Adapters only (web, CLI), no format change | After the web MVP (#24) |
 | [D. Ambitious ideas](#d-ambitious-ideas) | New engine concepts or architecture | Tracked only, not planned |
 
@@ -84,10 +84,14 @@ The easy, high-impact engine work. Decisions are in
 [ADR-0003](adr/0003-format-v2-feed-statuses-tags.md).
 
 `outrage_bubble` now ships the feed, the profile, the shadowban, the trends of
-the day, and the perks. What it still can't express (an action with several
-weighted outcomes, an event deck without repeats, losing an item) is
-proposed for format version 3 in
-[ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md) (#109).
+the day, and the perks. The limits found while writing it (an action with
+several weighted outcomes, an event deck without repeats, losing an item)
+are solved by format version 3
+([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md), #109), and
+`outrage_bubble` uses it (#140): the parking fine and the tow truck are
+outcomes of the parking actions, the street surprises and the encounters are
+decks with `once` and `cooldown` members, shares can go viral or flop, and
+cars can be towed, seized, or sold.
 
 Content examples:
 
