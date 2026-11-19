@@ -262,9 +262,9 @@ fn every_shipped_scenario_validates_and_is_formatted() {
     );
 }
 
-/// A valid version 2 scenario with a feed, whose `id` is `{id}`: `meme` is
+/// A valid scenario with a feed, whose `id` is `{id}`: `meme` is
 /// the always-eligible card, `rant` is dealt only above 3 energy.
-const VALID_V2: &str = r#"{
+const VALID_FEED: &str = r#"{
   "schema_version": "3",
   "id": "{id}",
   "name": "Feed fixture",
@@ -288,13 +288,13 @@ const VALID_V2: &str = r#"{
   ]
 }"#;
 
-fn valid_v2(id: &str) -> String {
-    VALID_V2.replace("{id}", id)
+fn valid_feed(id: &str) -> String {
+    VALID_FEED.replace("{id}", id)
 }
 
 #[test]
-fn validate_accepts_valid_v2_file() {
-    let text = valid_v2("feed_ok");
+fn validate_accepts_valid_feed_file() {
+    let text = valid_feed("feed_ok");
     let files = write_files("feed_ok", &[("feed_ok.json", &text)]);
     let output = validate(&files);
     assert_eq!(output.status.code(), Some(0), "stderr: {}", stderr(&output));
@@ -303,7 +303,7 @@ fn validate_accepts_valid_v2_file() {
 
 #[test]
 fn validate_reports_card_without_free_reaction() {
-    let text = valid_v2("no_free_reaction").replace(
+    let text = valid_feed("no_free_reaction").replace(
         r#""card": "rant", "effects""#,
         r#""card": "rant", "requires": [ { "stat": "energy", "op": ">", "value": 0 } ], "effects""#,
     );
@@ -318,7 +318,7 @@ fn validate_reports_card_without_free_reaction() {
 
 #[test]
 fn validate_reports_no_always_eligible_card() {
-    let text = valid_v2("no_eligible_card").replace(
+    let text = valid_feed("no_eligible_card").replace(
         r#"{ "id": "meme", "label": "Meme", "weight": 2 }"#,
         r#"{ "id": "meme", "label": "Meme", "weight": 2,
       "conditions": [ { "stat": "energy", "op": "<", "value": 9 } ] }"#,

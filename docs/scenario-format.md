@@ -9,9 +9,9 @@ The machine-readable part lives in
 
 Examples: [`schemas/examples/minimal.json`](../schemas/examples/minimal.json)
 (required fields only), [`schemas/examples/full.json`](../schemas/examples/full.json)
-(every field outside the feed and the decks),
-[`schemas/examples/full_feed.json`](../schemas/examples/full_feed.json) (the
-feed, cards, and statuses), and
+(stats, items, actions, events, termination, and reward),
+[`schemas/examples/full_feed.json`](../schemas/examples/full_feed.json) (tags,
+statuses, the feed, and cards), and
 [`schemas/examples/full_decks.json`](../schemas/examples/full_decks.json) (the
 version 3 fields: outcomes, event memory, decks, and item effects). [Scenario design patterns](scenario-patterns.md)
 shows how to build cycles, forced choices, ending texts, compound endings,

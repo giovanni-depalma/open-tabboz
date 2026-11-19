@@ -129,12 +129,11 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   by an active status, an applied event outcome, and an event outcome
   chosen while an active status scaled the event, a fired deck event (also a `once` one, one with a cooldown, and one with
   weight modifiers), a step where no deck event fired although decks are
-  declared, and a deck event that chose an outcome (`golden_set_covers_version_3_features`);
-- replays every trajectory of a version 1 fixture again with the fixture
-  relabeled `"2"`, and every trajectory of a version 1 or 2 fixture with
-  the fixture relabeled `"3"`, which must not change anything
-  (`golden_trajectories_replay_relabeled_as_version_2` and
-  `golden_trajectories_replay_relabeled_as_version_3`).
+  declared, and a deck event that chose an outcome (`golden_set_covers_version_3_features`).
+
+Every fixture declares `"schema_version": "3"`. The fixtures first written
+for versions 1 and 2 were relabeled without changing any trajectory, since
+version 3 is a strict superset of them.
 
 `memory_item_effects.json` replays the version 3 fixture
 `golden_memory.json`. Its states have a `cooldowns` field (one value per
@@ -166,17 +165,17 @@ outcomes chosen from the deck's second draw. `festival` does not deal until
 `harbor` deals with no candidate while `cash` is below 30, so it fires
 nothing, and its draws are still taken.
 
-`statuses_mixed.json` replays the version 2 fixture `golden_statuses.json`.
+`statuses_mixed.json` replays the fixture `golden_statuses.json`.
 Its scenario declares statuses, so its states have a `statuses` field and
-its steps have `applied`, `cleared`, and `expired`; the version 1
-trajectories have none of them.
+its steps have `applied`, `cleared`, and `expired`; the trajectories of
+scenarios without statuses have none of them.
 
-`scaling_stacked.json` replays the version 2 fixture `golden_scaling.json`,
+`scaling_stacked.json` replays the fixture `golden_scaling.json`,
 whose statuses scale tagged actions (with `applies_to` and two statuses
 stacked in declaration order) and event thresholds (including the cap at
 probability `1`).
 
-`feed_dealing.json` replays the version 2 fixture `golden_feed.json`,
+`feed_dealing.json` replays the fixture `golden_feed.json`,
 whose feed is dealt at reset and after every step. Its states have a `feed`
 field and its observations end with the feed slots. Card weights depend on
 stats (conditions and modifiers, one of them clamped above `65535`) and on a
