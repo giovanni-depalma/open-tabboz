@@ -1,4 +1,4 @@
-# Scenario format — versions 1, 2, and 3
+# Scenario format — version 3
 
 This document is the normative specification of `open-tabboz` scenario files.
 The machine-readable part lives in
@@ -52,52 +52,40 @@ and how it is rewarded. The engine names no stat, action, item, or event:
 everything game-specific comes from this file.
 
 `schema_version` is a string holding a positive integer. This document
-defines versions `"1"`, `"2"`, and `"3"`, and the loader accepts all three.
+defines version `"3"`, the only version the loader accepts.
 
-Version 2 ([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)) is a strict
-superset of version 1. It adds three optional concepts: [tags](#tags),
-[statuses](#statuses), and a [feed](#feed-and-cards) of cards. In the field
-tables, a constraint that starts with **v2** marks a field that exists only in
-version 2:
-
-- Under `"1"`, every v2 field is rejected (by the schema, and by the loader
-  with `statuses: requires schema_version "2"`), and an event still needs a
-  non-empty `effects`. A version 1 document means exactly what it meant
-  before version 2 existed.
-- Changing the `schema_version` of a version 1 document to `"2"` gives a
-  valid version 2 document that declares none of the new concepts. It plays
-  identically: same observations, action masks, PRNG draws, rewards, and
-  trajectories.
-- A scenario that declares no statuses and no feed, in either version, has
-  saved states and step results of exactly the version 1 form: the
-  `statuses`, `feed`, `applied`, `cleared`, and `expired` fields are absent
-  (see [Saved game state](#saved-game-state) and
-  [Step result](#step-result)).
-
-Version 3
-([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md)) is a strict
-superset of version 2. It adds four optional concepts:
-[item effects](#item-effects), weighted [outcomes](#outcomes),
+Version 3 ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md))
+grew from versions 1 and 2: version 2
+([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)) added [tags](#tags),
+[statuses](#statuses), and a [feed](#feed-and-cards) of cards, and version 3
+added [item effects](#item-effects), weighted [outcomes](#outcomes),
 [event memory](#event-memory) (`once` and `cooldown`), and [decks](#decks)
-of events. A constraint that starts with **v3** marks a field that exists
-only in version 3:
+of events. In the field tables, a constraint that starts with **v2** or
+**v3** records the version that introduced the field; every such field is
+part of version 3.
 
-- Under `"1"` and `"2"`, every v3 field is rejected (by the schema, and by
-  the loader with `decks: requires schema_version "3"`), and every event
-  has a `probability`. A version 1 or 2 document means exactly what it
-  meant before version 3 existed.
-- Changing the `schema_version` of a version 2 document to `"3"` gives a
-  valid version 3 document that declares none of the new concepts. It plays
-  identically: same observations, action masks, PRNG draws, rewards, and
-  trajectories. The same holds for a version 1 document relabeled `"3"`.
-- A scenario that declares no event memory and no outcomes, in any version,
-  has saved states and step results of exactly the version 2 form: the
-  `cooldowns`, `action_outcome`, and `event_outcomes` fields are absent.
-  Item effects and decks add no field to either.
+A scenario that declares none of these concepts has saved states and step
+results without the fields they add: `statuses`, `feed`, `applied`,
+`cleared`, `expired`, `cooldowns`, `action_outcome`, and `event_outcomes`
+are absent (see [Saved game state](#saved-game-state) and
+[Step result](#step-result)). Item effects and decks add no field to
+either.
 
-The project intends to maintain only version 3 in the long run (ADR-0004,
-*Converging on version 3*). Dropping versions 1 and 2 is a separate change;
-until then this document describes all three.
+### Migrating from versions 1 and 2
+
+Versions `"1"` and `"2"` are retired (ADR-0004, *Converging on version 3*).
+Each was a strict subset of the next, so every version 1 or 2 document is a
+valid version 3 document once its `schema_version` is changed to `"3"`, and
+it plays identically: same observations, action masks, PRNG draws, rewards,
+and trajectories. The loader rejects the old versions with a message that
+says so (rule 9):
+
+```text
+schema_version: version "1" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)
+```
+
+The JSON Schema only reports that `"3"` was expected; `tabboz validate`
+reports the loader's message instead.
 
 `tabboz-core` implements version 3 in full: item effects, event memory,
 outcomes, and decks.
@@ -191,9 +179,7 @@ A condition compares one value with an integer:
 | `op` | string | yes | One of the operators below. |
 | `value` | *int* | yes | Right-hand side. |
 
-Exactly one of `stat`, `item`, and `status` **must** be present. The schema
-accepts a `status` condition in a version 1 document; the loader rejects it
-as an unknown status, because version 1 declares no statuses.
+Exactly one of `stat`, `item`, and `status` **must** be present.
 
 | `op` | True when |
 |------|-----------|
@@ -217,7 +203,7 @@ An *effects* object maps stat ids to integer deltas, e.g.
 `{ "lamp_oil": -2, "morale": 1 }`. Applying it adds each delta to its stat and
 then clamps each touched stat to `[min, max]`. Each key names a different
 stat, so the result doesn't depend on key order. A delta of `0` is allowed and
-has no effect. An empty object is allowed except in version 1 events.
+has no effect. An empty object is allowed.
 
 Arithmetic is exact: the intermediate sum (or, for item passives, product;
 see [Items](#items)) is computed with unbounded integers and then clamped.
@@ -334,17 +320,17 @@ their clamp) and before its status changes.
 | `weight_modifiers` | array of [weight modifiers](#feed-and-cards) | no | `[]` | **v3.** Summed onto the base weight, as for cards. Allowed only with `deck`. |
 | `once` | boolean | no | `false` | **v3.** `true`: the event fires at most once per episode. Not allowed together with `cooldown`. See [Event memory](#event-memory). |
 | `cooldown` | *positive int* | no | none | **v3.** Number of steps during which the event can't fire again after it fires. |
-| `effects` | *effects* | v1: yes; v2, v3: no | v2, v3: `{}` | Version 1: at least one entry. Versions 2 and 3: see below. |
+| `effects` | *effects* | no | `{}` | See below. |
 | `item_effects` | *item effects* | no | `{}` | **v3.** Declared items; applied right after the event's `effects`, when it fires. See [Item effects](#item-effects). |
 | `apply_statuses` | *id list* | no | `[]` | **v2.** Declared statuses applied right after the event's `effects` (in v3, after its `item_effects`), when it fires. |
 | `clear_statuses` | *id list* | no | `[]` | **v2.** Declared statuses cleared right after `apply_statuses`, when it fires. No id may be in both lists. |
 | `outcomes` | array of [outcomes](#outcomes) | no | none | **v3.** 2 to 256 alternative results. When the event fires, one is chosen by weight and applied after everything above. |
 
-In version 2 an event needs at least one of a non-empty `effects`, a
-non-empty `apply_statuses`, and a non-empty `clear_statuses`, so an event that
-only applies a status ("trend of the day") needs no dummy stat delta. In
-version 3 a non-empty `item_effects` and an `outcomes` list count too, so an
-event may only take an item away, or only choose between several texts.
+An event needs at least one of a non-empty `effects`, a non-empty
+`item_effects`, a non-empty `apply_statuses`, a non-empty `clear_statuses`,
+and an `outcomes` list (rule 21). So an event that only applies a status
+("trend of the day") needs no dummy stat delta, and an event may only take
+an item away, or only choose between several texts.
 
 Independent events are rolled at every step, in declaration order, each at
 most once per step. They are independent: there is no chaining and no mutual
@@ -1191,7 +1177,8 @@ Any failure returns a `ScenarioError` whose message starts with the JSON
 path of the offending field, for example:
 
 ```text
-schema_version: unsupported version "4" (supported: "1", "2", "3")
+schema_version: unsupported version "4" (supported: "3")
+schema_version: version "1" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)
 stats[1].initial: 120 is outside [0, 100]
 actions[2].effects.cash: unknown stat "cash"
 actions[3].acquires: unknown item "boat"
@@ -1202,18 +1189,14 @@ actions: no action is legal in the initial state
 stats: nothing is observable (no observable stat, item, or status, and no feed)
 reward.stat_weights.luck: unknown stat "luck"
 events[0].probability: invalid JSON: number out of range at line 3 column 30
-statuses: requires schema_version "2"
 actions[3].tags[0]: unknown tag "onlin"
 actions[5].card: unknown card "post_x"
 statuses[0].event_scaling[0].events[1]: unknown event "storm"
 actions[4].apply_statuses[1]: duplicate status "muted" (first listed at actions[4].apply_statuses[0])
 events[2].clear_statuses[0]: status "muted" is also in apply_statuses
-events[1]: no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)
 feed.size: 4 is greater than the number of cards (3)
 cards[2]: no free reaction (an action with card "post_c", no requires, no acquires)
 cards: no card is always eligible
-decks: requires schema_version "3"
-events[2].once: requires schema_version "3"
 events[3]: exactly one of "probability" and "deck" is required
 events[3].weight: missing required field
 events[1].weight: not allowed without "deck"
@@ -1247,8 +1230,9 @@ checks in a fixed order:
    syntax errors, duplicate keys (rule 1), and integers that fit in 64 bits
    but are outside `±(2^53-1)` (rule 5). A larger integer is reported as out
    of range later, where its field is decoded.
-2. The root is an object; `schema_version` (rule 9); then the root fields
-   that need a later version (rules 11 and 18) and unknown root fields.
+2. The root is an object; `schema_version` (rule 9), so a retired or
+   unknown version is reported before any field a newer version may
+   define; then unknown root fields.
 3. The root fields `id`, `name`, `description`, `locale`, `max_steps`,
    `stats`, `per_step_effects`, `tags`, `statuses`, `items`, `feed`,
    `cards`, `actions`, `decks`, and `events`, in that order (not the order
@@ -1263,10 +1247,8 @@ checks in a fixed order:
 6. Rule 6; then rule 7 without a feed, or rules 16 (cards in declaration
    order) and 17 with one; then rule 8.
 
-Within an object (after `schema_version` at the root), fields that need a
-later version than the document's (rules 11 and 18) are reported first,
-then unknown fields in
-the order they appear in the file, then the known fields in a fixed order;
+Within an object (after `schema_version` at the root), unknown fields are
+reported first, in the order they appear in the file, then the known fields in a fixed order;
 array elements are checked by index. The entries of an object keyed by stat
 id (`effects`, `per_step_effects`, `passive_effects`, `price`, and
 `reward.stat_weights`) or by item id (`item_effects`) are checked one at a
@@ -1312,20 +1294,20 @@ the core does not use the schema):
 8. **Something to observe:** at least one stat, item, or (v2) status is
    observable, or (v2) a feed is declared, so the observation vector is
    never empty.
-9. **Version:** `schema_version` is `"1"`, `"2"`, or `"3"`.
+9. **Version:** `schema_version` is `"3"`. A retired version, `"1"` or
+   `"2"`, gets a migration error (`schema_version: version "1" is no
+   longer supported; change it to "3" (every version 1 or 2 document is a
+   valid version 3 document and plays identically)`); any other version is
+   unsupported (`schema_version: unsupported version "4" (supported:
+   "3")`). See [Migrating from versions 1 and 2](#migrating-from-versions-1-and-2).
 10. **Finite numbers:** every `probability` (of an event or, in v3, of a
     deck) and the reward numbers are finite (JSON has no infinity, but some
     parsers read `1e999` as one), and every `probability` is in `[0, 1]`.
-11. **Version 2 fields** (v2): under `"1"`, no top-level `tags`, `statuses`,
-    `feed`, or `cards`, no action `tags`, `card`, `apply_statuses`, or
-    `clear_statuses`, and no event `apply_statuses` or `clear_statuses`;
-    and every event has a non-empty `effects`. The error names the first
-    such field (`statuses: requires schema_version "2"`).
-12. **Event content** (v2): under `"2"`, every event has at least one of a
-    non-empty `effects` object, a non-empty `apply_statuses` list, and a
-    non-empty `clear_statuses` list. The error keeps its version 2 wording
-    (`events[1]: no outcome (expected ...)`), in which "outcome" is not a
-    version 3 [outcome](#outcomes). Rule 21 replaces this rule under `"3"`.
+11. *Removed* with version 1 (it kept version 2 fields out of version 1
+    documents). The number is kept so that references to later rules stay
+    valid.
+12. *Removed* with version 2 (its event content rule is replaced by
+    rule 21).
 13. **Distinct lists** (v2): no id appears twice in an action `tags`, an
     `apply_statuses`, a `clear_statuses`, or an action or event scaling
     `tags`, `stats`, or `events` list (`actions[1].tags[2]: duplicate tag
@@ -1345,13 +1327,9 @@ the core does not use the schema):
 17. **Always-eligible card** (v2): with a feed, at least one card has no
     `conditions` and a base `weight` plus the sum of its negative `add`
     values that is `>= 1`.
-18. **Version 3 fields** (v3): under `"1"` and `"2"`, no top-level `decks`,
-    no action `item_effects` or `outcomes`, and no event `deck`, `weight`,
-    `weight_modifiers`, `once`, `cooldown`, `item_effects`, or `outcomes`.
-    The error is at the first such field
-    (`events[2].once: requires schema_version "3"`). Under `"1"` a document
-    with fields of both later versions gets one of the two errors.
-19. **Event source** (v3): under `"3"`, every event has exactly one of
+18. *Removed* with versions 1 and 2 (it kept version 3 fields out of
+    them).
+19. **Event source** (v3): every event has exactly one of
     `probability` and `deck`; with both or neither the error is at the
     event (`events[3]: exactly one of "probability" and "deck" is
     required`). An event with `deck` has a `weight`
@@ -1360,7 +1338,7 @@ the core does not use the schema):
     (`events[1].weight: not allowed without "deck"`).
 20. **Event memory** (v3): no event has both `once` and `cooldown`, whatever
     the value of `once` (`events[2].cooldown: not allowed with "once"`).
-21. **Event content** (v3): under `"3"`, every event has at least one of a
+21. **Event content** (v3): every event has at least one of a
     non-empty `effects` object, a non-empty `item_effects` object, a
     non-empty `apply_statuses` list, a non-empty `clear_statuses` list, and
     an `outcomes` list (`events[1]: no content (expected a non-empty
@@ -1481,7 +1459,9 @@ boundaries. The entries below settle the open points of the PR #80 review.
     the observation shows, and what the saved state stores. Restoring a
     state rejects a permanent status value outside `0..=1` and a timed one
     outside `0..=duration`.
-16. **Versioning** (review finding 7). The loader accepts `"1"` and `"2"`.
+16. **Versioning** (review finding 7). *Superseded: versions 1 and 2 are
+    retired (see [Migrating from versions 1 and 2](#migrating-from-versions-1-and-2)).*
+    The loader accepted `"1"` and `"2"`.
     Version 1 stays strict: v2 fields are rejected under `"1"`, and v1
     events keep their non-empty `effects`. A v1 document relabeled `"2"`
     plays identically. A scenario without statuses and without a feed has
@@ -1523,7 +1503,10 @@ decision to add item effects, outcomes, event memory, and decks, and the
 contracts that cross component boundaries. The entries below settle the
 points the ADR left to this specification.
 
-21. **Versioning.** The loader accepts `"1"`, `"2"`, and `"3"`. Versions 1
+21. **Versioning.** *Superseded: versions 1 and 2 are retired, and the
+    loader accepts only `"3"` (see
+    [Migrating from versions 1 and 2](#migrating-from-versions-1-and-2)).*
+    The loader accepted `"1"`, `"2"`, and `"3"`. Versions 1
     and 2 stay strict: v3 fields are rejected under them. A v1 or v2
     document relabeled `"3"` plays identically. A scenario without event
     memory has no `cooldowns` field in its saved state, and a scenario
@@ -1557,8 +1540,8 @@ points the ADR left to this specification.
     for a fired event without a chosen outcome, so that it stays parallel
     to `events`.
 27. **Two meanings of "outcome".** The step result already had `outcome`
-    for how the episode ended, and loader rule 12 says "no outcome" for an
-    event without content. Neither is renamed, because step results and
+    for how the episode ended, and loader rule 12 (now removed) said "no
+    outcome" for an event without content. Neither is renamed, because step results and
     error messages of versions 1 and 2 must not change. This document says
     *episode outcome* for the first, and under `"3"` the content error says
     "no content" (rule 21).
