@@ -2,14 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/giovanni-depalma/open-tabboz/main/schemas/scenario.schema.json",
   "title": "open-tabboz scenario",
-  "description": "Scenario file, format versions 1, 2, and 3. Normative specification: docs/scenario-format.md. Rules this schema cannot express (references, bounds, duplicate keys, feed rules, deck rules) are enforced by the tabboz-core loader.",
+  "description": "Scenario file, format version 3. Normative specification: docs/scenario-format.md. Rules this schema cannot express (references, bounds, duplicate keys, feed rules, deck rules) are enforced by the tabboz-core loader.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "id", "name", "locale", "max_steps", "stats", "actions"],
   "properties": {
     "schema_version": {
-      "description": "Format version: \"1\", \"2\", or \"3\". Each version forbids the fields introduced by the later ones (see the allOf branches below); under \"1\" a status condition is rejected by the loader instead, as an unknown status.",
-      "enum": ["1", "2", "3"]
+      "description": "Format version: always \"3\". Versions \"1\" and \"2\" are retired; this schema only reports that \"3\" was expected, while the tabboz-core loader (and tabboz validate) also says how to migrate: relabel the document \"3\", which keeps it valid and its trajectories identical.",
+      "const": "3"
     },
     "id": { "$ref": "#/$defs/id" },
     "name": { "$ref": "#/$defs/text" },
@@ -26,21 +26,21 @@
     },
     "per_step_effects": { "$ref": "#/$defs/effects", "default": {} },
     "tags": {
-      "description": "Tag ids that actions may carry and status scaling may select (v2).",
+      "description": "Tag ids that actions may carry and status scaling may select.",
       "type": "array",
       "items": { "$ref": "#/$defs/id" },
       "uniqueItems": true,
       "default": []
     },
     "statuses": {
-      "description": "Named, optionally timed modifiers (v2). Declaration order is the application order.",
+      "description": "Named, optionally timed modifiers. Declaration order is the application order.",
       "type": "array",
       "items": { "$ref": "#/$defs/status" },
       "default": []
     },
     "feed": { "$ref": "#/$defs/feed" },
     "cards": {
-      "description": "Cards dealt into the feed (v2). Declaration order is the walk order of the deal.",
+      "description": "Cards dealt into the feed. Declaration order is the walk order of the deal.",
       "type": "array",
       "minItems": 1,
       "maxItems": 65536,
@@ -57,7 +57,7 @@
       "default": []
     },
     "decks": {
-      "description": "Event decks (v3): at most one member event of a deck fires per step. Declaration order is the processing order.",
+      "description": "Event decks: at most one member event of a deck fires per step. Declaration order is the processing order.",
       "type": "array",
       "items": { "$ref": "#/$defs/deck" },
       "default": []
@@ -71,96 +71,6 @@
     "reward": { "$ref": "#/$defs/reward", "default": {} }
   },
   "dependentRequired": { "feed": ["cards"], "cards": ["feed"] },
-  "allOf": [
-    {
-      "description": "Version \"1\" stays the v1 format: no v2 field (except the status condition subject, which the loader rejects as an unknown status), and every event has non-empty effects.",
-      "if": {
-        "properties": { "schema_version": { "const": "1" } },
-        "required": ["schema_version"]
-      },
-      "then": {
-        "properties": {
-          "tags": false,
-          "statuses": false,
-          "feed": false,
-          "cards": false,
-          "actions": {
-            "items": {
-              "properties": {
-                "tags": false,
-                "card": false,
-                "apply_statuses": false,
-                "clear_statuses": false
-              }
-            }
-          },
-          "events": {
-            "items": {
-              "required": ["effects"],
-              "properties": {
-                "apply_statuses": false,
-                "clear_statuses": false,
-                "effects": { "minProperties": 1 }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "description": "Versions \"1\" and \"2\" forbid the fields introduced by version \"3\", and every event has a probability, as before.",
-      "if": {
-        "properties": { "schema_version": { "enum": ["1", "2"] } },
-        "required": ["schema_version"]
-      },
-      "then": {
-        "properties": {
-          "decks": false,
-          "actions": {
-            "items": {
-              "properties": {
-                "item_effects": false,
-                "outcomes": false
-              }
-            }
-          },
-          "events": {
-            "items": {
-              "required": ["probability"],
-              "properties": {
-                "deck": false,
-                "weight": false,
-                "weight_modifiers": false,
-                "once": false,
-                "cooldown": false,
-                "item_effects": false,
-                "outcomes": false
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "description": "Version \"3\": an event is either independent (probability) or a member of a deck (deck), never both.",
-      "if": {
-        "properties": { "schema_version": { "const": "3" } },
-        "required": ["schema_version"]
-      },
-      "then": {
-        "properties": {
-          "events": {
-            "items": {
-              "oneOf": [
-                { "required": ["probability"] },
-                { "required": ["deck"] }
-              ]
-            }
-          }
-        }
-      }
-    }
-  ],
   "$defs": {
     "id": {
       "description": "English snake_case identifier.",
@@ -221,7 +131,7 @@
       "additionalProperties": { "$ref": "#/$defs/int" }
     },
     "item_effects": {
-      "description": "Map from item id to a non-zero integer delta on the owned count (v3).",
+      "description": "Map from item id to a non-zero integer delta on the owned count.",
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/id" },
       "additionalProperties": { "$ref": "#/$defs/int", "not": { "const": 0 } }
@@ -273,23 +183,23 @@
         "acquires": { "$ref": "#/$defs/id" },
         "effects": { "$ref": "#/$defs/effects", "default": {} },
         "item_effects": {
-          "description": "Applied right after the action's effects (v3). Never affects legality.",
+          "description": "Applied right after the action's effects. Never affects legality.",
           "$ref": "#/$defs/item_effects",
           "default": {}
         },
         "tags": {
-          "description": "Tags of this action (v2).",
+          "description": "Tags of this action.",
           "$ref": "#/$defs/id_list",
           "default": []
         },
         "card": {
-          "description": "Card this action reacts to (v2): legal only while the card is in the feed.",
+          "description": "Card this action reacts to: legal only while the card is in the feed.",
           "$ref": "#/$defs/id"
         },
         "apply_statuses": { "$ref": "#/$defs/id_list", "default": [] },
         "clear_statuses": { "$ref": "#/$defs/id_list", "default": [] },
         "outcomes": {
-          "description": "Alternative results (v3): one is chosen by weight after the action's own content.",
+          "description": "Alternative results: one is chosen by weight after the action's own content.",
           "$ref": "#/$defs/outcomes"
         }
       }
@@ -315,7 +225,7 @@
       }
     },
     "event": {
-      "description": "Random event: independent (with a probability) or, in version \"3\", a member of a deck (with a deck and a weight); the allOf branches of the root require one or the other by version. Under version \"2\" it needs at least one of non-empty effects, apply_statuses, and clear_statuses; version \"3\" also counts non-empty item_effects, and outcomes.",
+      "description": "Random event: independent (with a probability) or a member of a deck (with a deck and a weight), never both. It needs at least one of non-empty effects, item_effects, apply_statuses, and clear_statuses, or outcomes.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label"],
@@ -325,39 +235,39 @@
         "text": { "$ref": "#/$defs/text" },
         "probability": { "type": "number", "minimum": 0, "maximum": 1 },
         "deck": {
-          "description": "Deck this event belongs to (v3), instead of a probability.",
+          "description": "Deck this event belongs to, instead of a probability.",
           "$ref": "#/$defs/id"
         },
         "weight": {
-          "description": "Base weight of a deck event (v3).",
+          "description": "Base weight of a deck event.",
           "$ref": "#/$defs/positive_weight"
         },
         "conditions": { "$ref": "#/$defs/conditions", "default": [] },
         "weight_modifiers": {
-          "description": "Summed onto the weight of a deck event (v3).",
+          "description": "Summed onto the weight of a deck event.",
           "type": "array",
           "items": { "$ref": "#/$defs/weight_modifier" },
           "default": []
         },
         "once": {
-          "description": "true: the event fires at most once per episode (v3).",
+          "description": "true: the event fires at most once per episode.",
           "type": "boolean",
           "default": false
         },
         "cooldown": {
-          "description": "Steps during which the event cannot fire again after it fires (v3).",
+          "description": "Steps during which the event cannot fire again after it fires.",
           "$ref": "#/$defs/positive_int"
         },
         "effects": { "$ref": "#/$defs/effects", "default": {} },
         "item_effects": {
-          "description": "Applied right after the event's effects, when it fires (v3).",
+          "description": "Applied right after the event's effects, when it fires.",
           "$ref": "#/$defs/item_effects",
           "default": {}
         },
         "apply_statuses": { "$ref": "#/$defs/id_list", "default": [] },
         "clear_statuses": { "$ref": "#/$defs/id_list", "default": [] },
         "outcomes": {
-          "description": "Alternative results (v3): one is chosen by weight after the event's own content.",
+          "description": "Alternative results: one is chosen by weight after the event's own content.",
           "$ref": "#/$defs/outcomes"
         }
       },
@@ -367,6 +277,10 @@
         "weight_modifiers": ["deck"]
       },
       "not": { "required": ["once", "cooldown"] },
+      "oneOf": [
+        { "required": ["probability"] },
+        { "required": ["deck"] }
+      ],
       "anyOf": [
         {
           "required": ["effects"],
@@ -388,14 +302,14 @@
       ]
     },
     "outcomes": {
-      "description": "List of 2 to 256 alternative results of one action or event (v3).",
+      "description": "List of 2 to 256 alternative results of one action or event.",
       "type": "array",
       "minItems": 2,
       "maxItems": 256,
       "items": { "$ref": "#/$defs/outcome" }
     },
     "outcome": {
-      "description": "One alternative result of an action or an event (v3). It may be empty apart from its weight.",
+      "description": "One alternative result of an action or an event. It may be empty apart from its weight.",
       "type": "object",
       "additionalProperties": false,
       "required": ["weight"],
@@ -414,7 +328,7 @@
       }
     },
     "deck": {
-      "description": "Group of events of which at most one fires per step, chosen by weight (v3).",
+      "description": "Group of events of which at most one fires per step, chosen by weight.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "probability"],
@@ -430,7 +344,7 @@
       }
     },
     "status": {
-      "description": "Named modifier (v2). Active while its remaining steps are > 0.",
+      "description": "Named modifier. Active while its remaining steps are > 0.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label"],
@@ -485,7 +399,7 @@
       }
     },
     "feed": {
-      "description": "Feed of dealt cards (v2).",
+      "description": "Feed of dealt cards.",
       "type": "object",
       "additionalProperties": false,
       "required": ["size"],
@@ -499,7 +413,7 @@
       }
     },
     "card": {
-      "description": "Card that can be dealt into the feed (v2).",
+      "description": "Card that can be dealt into the feed.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label", "weight"],
@@ -523,7 +437,7 @@
       "maximum": 65535
     },
     "positive_weight": {
-      "description": "Base weight of an outcome or a deck event, in [1, 65535] (v3).",
+      "description": "Base weight of an outcome or a deck event, in [1, 65535].",
       "type": "integer",
       "minimum": 1,
       "maximum": 65535
