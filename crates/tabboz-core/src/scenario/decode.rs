@@ -2,8 +2,8 @@
 //!
 //! It enforces every constraint of `schemas/scenario.schema.json`, unique
 //! ids (spec rule 2), stat bounds (spec rule 4), the version (spec rule 9),
-//! event content (spec rule 21), distinct
-//! tag and status lists (spec rule 13), statuses never both applied and
+//! event content (spec rule 21), distinct tag and status lists (spec rule
+//! 13), statuses never both applied and
 //! cleared by one source (spec rule 14), the feed bounds (spec rule 15),
 //! the event source and memory (spec rules 19 and 20), non-zero item
 //! deltas (spec rule 22), outcome and deck event weights (spec rule 23),

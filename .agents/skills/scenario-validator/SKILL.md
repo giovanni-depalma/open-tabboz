@@ -48,7 +48,9 @@ fields.
   `passive_effects` (each delta applied once per step, multiplied by the owned count), `max_owned` (default 1),
   `observable` (default `true`).
 - Events: `id`, `label`, optional `text`, `probability` in `[0, 1]` (or a
-  `deck`, below), optional `conditions` and `effects`.
+  `deck`, below), optional `conditions` and `effects`. Every event needs
+  some content: non-empty `effects`, `item_effects`, `apply_statuses`, or
+  `clear_statuses`, or `outcomes`.
 - Fields added by version 2:
   - top-level `tags` (ids actions may carry), `statuses`, `feed`
     (`{ "size": n }`) and `cards`, the last two always together;
@@ -132,10 +134,9 @@ Verify each item and record pass/fail in the report:
       `tabboz fmt`).
 - [ ] At least one stat or item is observable.
 - [ ] For every stat, `min < max` and `min <= initial <= max`.
-- [ ] Every event `probability` lies in `[0, 1]` and every event has a
-      non-empty `effects` object, or in v2 a non-empty `apply_statuses` or
-      `clear_statuses`, or in v3 a non-empty `item_effects` or an `outcomes`
-      list (all enforced by the schema).
+- [ ] Every independent event `probability` lies in `[0, 1]`, and every
+      event has a non-empty `effects`, `item_effects`, `apply_statuses`, or
+      `clear_statuses`, or an `outcomes` list (all enforced by the schema).
 - [ ] v2: every tag, status, card, and scaled event referenced is declared;
       every card has a free reaction and at least one card is always
       eligible.

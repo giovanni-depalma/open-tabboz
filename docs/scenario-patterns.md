@@ -7,8 +7,8 @@ Version 2 adds tags, statuses, and a card feed, which make feeds, timed
 modifiers, and perks direct to write. Version 3 adds outcomes, decks, event
 memory, and item effects, for random results, rare surprises, one-off
 events, and possessions that come and go. This guide gives each pattern a
-minimal JSON example and lists its pitfalls. The version 1 patterns come
-first and also work in versions 2 and 3; the
+minimal JSON example and lists its pitfalls. The patterns that use only
+fields introduced by version 1 come first; the
 [version 2 patterns](#version-2-patterns) and the
 [version 3 patterns](#version-3-patterns) follow. The loader now accepts
 only `"schema_version": "3"`, so every pattern here is written as a
