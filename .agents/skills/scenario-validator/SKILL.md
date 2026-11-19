@@ -25,90 +25,83 @@ schema) unless the issue explicitly asks for an engine or schema change.
 Read `docs/scenario-format.md` before editing a scenario; this is only a
 reminder. `schemas/examples/full.json` shows stats, items, actions, events,
 termination, and reward, `schemas/examples/full_feed.json` tags, statuses,
-the feed, and cards, and `schemas/examples/full_decks.json` the version 3
-fields.
+the feed, and cards, and `schemas/examples/full_decks.json` outcomes, event
+memory, decks, and item effects.
 
 - Top level: `schema_version` (always `"3"`; a retired `"1"` or `"2"` file
   only needs relabeling to `"3"`, which keeps it valid and plays
   identically), `id` (equals the file stem), `name`,
   optional `description`, `locale`, `max_steps` (required, `>= 1`), `stats`,
-  optional `per_step_effects`, `actions`, optional `items`, `events`,
+  optional `per_step_effects`, `tags`, `statuses`, `feed` and `cards`,
+  `actions`, optional `items`, `decks`, `events`,
   `termination` (`failure` / `victory` lists), `reward` (`stat_weights`,
   `victory_bonus`, `failure_penalty`). Unknown fields are errors everywhere.
 - Stats: `id`, `label`, `min`, `max`, `initial`, optional `observable`
   (default `true`; hidden stats stay usable in conditions).
 - Conditions: exactly one of `stat` / `item` (owned count) / `status`
-  (v2: remaining steps, `1` for an active permanent status), `op` in
+  (remaining steps, `1` for an active permanent status), `op` in
   `"<"`, `"<="`, `"=="`, `"!="`, `">="`, `">"`, and an integer `value`.
   `requires` and event `conditions` are AND; `termination` lists are OR.
-- Actions: `id`, `label`, optional `description`, `requires`, `effects`, and
-  `acquires` (an item id: the only way to obtain items; masked unless
-  affordable and below `max_owned`).
+- Actions: `id`, `label`, optional `description`, `requires`, `effects`,
+  `acquires` (an item id: the only way to buy items; masked unless
+  affordable and below `max_owned`), `item_effects`, `tags`, `card` (a
+  reaction, legal only while that card is in the feed), `apply_statuses`,
+  `clear_statuses`, and `outcomes`. No status in both lists of one source.
 - Items: `id`, `label`, optional `description`, `price` (positive ints),
   `passive_effects` (each delta applied once per step, multiplied by the owned count), `max_owned` (default 1),
   `observable` (default `true`).
-- Events: `id`, `label`, optional `text`, `probability` in `[0, 1]` (or a
-  `deck`, below), optional `conditions` and `effects`. Every event needs
-  some content: non-empty `effects`, `item_effects`, `apply_statuses`, or
+- `item_effects` on actions, events, and outcomes: item id → non-zero
+  delta on the owned count, clamped to `0..=max_owned`. It never affects
+  legality and never charges a price (`acquires` is still the only way
+  to buy), so a selling action also needs `requires` on the item.
+- Events: `id`, `label`, optional `text`, exactly one of `probability` in
+  `[0, 1]` (an independent event) or `deck` with `weight` (`1..=65535`,
+  optional `weight_modifiers`; a deck event), optional `conditions`,
+  `effects`, `item_effects`, `apply_statuses`, `clear_statuses`,
+  `outcomes`, and event memory: `once: true` (fires at most once per
+  episode) or `cooldown: n` (can't fire for `n` steps after firing), never
+  both. Memory is hidden: conditions can't read it. Every event needs some
+  content: non-empty `effects`, `item_effects`, `apply_statuses`, or
   `clear_statuses`, or `outcomes`.
-- Fields added by version 2:
-  - top-level `tags` (ids actions may carry), `statuses`, `feed`
-    (`{ "size": n }`) and `cards`, the last two always together;
-  - action `tags`, `card` (a reaction, legal only while that card is in the
-    feed), `apply_statuses`, `clear_statuses`; event `apply_statuses`,
-    `clear_statuses`. No status in both lists of one source;
-  - statuses: `id`, `label`, optional `description`, `duration` (absent:
-    permanent), `observable`, `per_step_effects`, `action_scaling`
-    (`tags`, `stats`, `percent` in `0..=10000`, `applies_to`), and
-    `event_scaling` (`events`, `percent`). Changes take effect from the
-    next step;
-  - cards: `id`, `label`, optional `text`, `weight` in `0..=65535`,
-    `conditions`, `weight_modifiers` (`conditions`, `add`). Every card needs
-    a free reaction (no `requires`, no `acquires`), and one card must be
-    always eligible (no `conditions`, base weight plus its negative `add`s
-    `>= 1`).
-- Fields added by version 3:
-  - `item_effects` on actions, events, and outcomes: item id → non-zero
-    delta on the owned count, clamped to `0..=max_owned`. It never affects
-    legality and never charges a price (`acquires` is still the only way
-    to buy), so a selling action also needs `requires` on the item;
-  - `outcomes` on actions and events: 2 to 256 entries with `weight`
-    (`1..=65535`), optional `weight_modifiers`, `text`, `effects`,
-    `item_effects`, `apply_statuses`, `clear_statuses`. One is chosen by
-    weight after the source's own content and applied as a separate
-    source; an action's outcome is scaled like the action. Addressed by
-    index, no ids;
-  - event memory: `once: true` (fires at most once per episode) or
-    `cooldown: n` (can't fire for `n` steps after firing), never both.
-    Hidden: conditions can't read it;
-  - top-level `decks` (`id`, `probability`, optional `conditions`) and deck
-    events: an event has `deck` and `weight` (`1..=65535`, optional
-    `weight_modifiers`) instead of `probability`. At most one member of a
-    deck fires per step. Every deck needs a member, and `event_scaling`
-    can't name a deck event;
-  - an event needs some content: non-empty `effects`, `item_effects`,
-    `apply_statuses`, or `clear_statuses`, or `outcomes`.
+- `outcomes` on actions and events: 2 to 256 entries with `weight`
+  (`1..=65535`), optional `weight_modifiers`, `text`, `effects`,
+  `item_effects`, `apply_statuses`, `clear_statuses`. One is chosen by
+  weight after the source's own content and applied as a separate
+  source; an action's outcome is scaled like the action. Addressed by
+  index, no ids.
+- Decks (`id`, `probability`, optional `conditions`): at most one member
+  fires per step. Every deck needs a member, and `event_scaling` can't name
+  a deck event.
+- Tags: top-level ids that actions may carry, used by status
+  `action_scaling`.
+- Statuses: `id`, `label`, optional `description`, `duration` (absent:
+  permanent), `observable`, `per_step_effects`, `action_scaling`
+  (`tags`, `stats`, `percent` in `0..=10000`, `applies_to`), and
+  `event_scaling` (`events`, `percent`). Changes take effect from the
+  next step.
+- Feed (`{ "size": n }`) and cards, always together. Cards: `id`, `label`,
+  optional `text`, `weight` in `0..=65535`, `conditions`,
+  `weight_modifiers` (`conditions`, `add`). Every card needs a free
+  reaction (no `requires`, no `acquires`), and one card must be always
+  eligible (no `conditions`, base weight plus its negative `add`s `>= 1`).
 - All stat values, bounds, deltas, prices, and condition values are integers
   within `±(2^53-1)`. Only `probability` and the `reward` numbers are floats.
 
 The step order is normative (`docs/scenario-format.md`, "Step order"); in
-short: check legality → pay price → action `effects` (v2: scaled by the
-statuses active at the start of the step, then its status changes) →
-`per_step_effects` → item passives (declaration order) → (v2) status
-passives → events in declaration order (one PRNG draw each, always; v2:
-thresholds scaled) → (v2) status tick → step counter + 1 → (v2) deal the
-feed → `failure` → `victory` → no legal action (failure) → `max_steps`
-truncation. Every stat is clamped to
-`[min, max]` after each source. Reward is `Σ w·Δstat` in stat declaration
-order, plus the bonus or penalty on termination only.
-
-Version 3 adds to this order: every source applies `effects`, then
-`item_effects`, then its status changes, then its chosen outcome; the
-decks are processed after the independent events and before the status
-tick (two PRNG draws per deck, always); the tick also counts down the
-cooldowns. A scenario with at least one action that has `outcomes` takes
-one more draw per step, so adding the first one shifts every later roll:
-rerun the balance report.
+short: check legality → pay price → action `effects` (scaled by the
+statuses active at the start of the step), `item_effects`, status changes,
+then its chosen outcome (one PRNG draw per step when any action has
+`outcomes`) → `per_step_effects` → item passives (declaration order) →
+status passives → independent events in declaration order (one PRNG draw
+each, always; thresholds scaled; each fired event applies `effects`,
+`item_effects`, status changes, then its outcome) → decks in declaration
+order (two PRNG draws each, always) → status and cooldown tick → step
+counter + 1 → deal the feed → `failure` → `victory` → no legal action
+(failure) → `max_steps` truncation. Every stat is clamped to `[min, max]`
+after each source. Reward is `Σ w·Δstat` in stat declaration order, plus
+the bonus or penalty on termination only. Adding the first action with
+`outcomes`, or a deck, adds draws and shifts every later roll: rerun the
+balance report.
 
 ## Phase 1 — Structural validation
 
@@ -129,7 +122,7 @@ Verify each item and record pass/fail in the report:
       `per_step_effects`, `price`, `passive_effects`, `termination`, and
       `reward.stat_weights` is declared in `stats`.
 - [ ] Every item referenced in `acquires`, in condition `item` fields, and
-      (v3) in `item_effects` is declared in `items`.
+      in `item_effects` is declared in `items`.
 - [ ] No JSON object has duplicate keys (rejected by `tabboz validate` and
       `tabboz fmt`).
 - [ ] At least one stat or item is observable.
@@ -137,10 +130,10 @@ Verify each item and record pass/fail in the report:
 - [ ] Every independent event `probability` lies in `[0, 1]`, and every
       event has a non-empty `effects`, `item_effects`, `apply_statuses`, or
       `clear_statuses`, or an `outcomes` list (all enforced by the schema).
-- [ ] v2: every tag, status, card, and scaled event referenced is declared;
+- [ ] Every tag, status, card, and scaled event referenced is declared;
       every card has a free reaction and at least one card is always
       eligible.
-- [ ] v3: every event has exactly one of `probability` and `deck`, and
+- [ ] Every event has exactly one of `probability` and `deck`, and
       never both `once` and `cooldown`; every deck is declared and has at
       least one member; no `event_scaling` names a deck event; every
       `outcomes` list has 2 to 256 entries; the total weight of an
@@ -171,14 +164,14 @@ cargo run --release -p tabboz-cli -- balance scenarios/<file>.json --episodes 10
 
 Report, per policy: mean/median episode length, win rate, loss rate,
 truncation rate, mean final value of each stat, and per-event trigger rate.
-For a v2 scenario, also report, per policy: each card's deal rate (share of
+For a scenario with statuses or a feed, also report, per policy: each card's deal rate (share of
 steps with the card in the feed), each status's uptime (share of steps with
 the status active, hidden ones included), and, with a feed, the share of
 **constrained turns** (steps where every legal action is a free reaction,
 ADR-0003). They are sampled on the state the policy acts on, before each
 step. These are informational: no threshold judges them yet, but explain a
 high constrained share in the report.
-For a v3 scenario, also report, per policy: for every action and event that
+For a scenario with outcomes or decks, also report, per policy: for every action and event that
 declares `outcomes`, the share of times each outcome was chosen and the share
 of `none` (every weight was `0`), over the times the action was taken or the
 event fired; and, per deck, its **deal rate**: the steps where one of its
@@ -258,7 +251,7 @@ Paste this into the PR description:
 - Balance: paste the `tabboz balance` Markdown report below this list
   (`### Balance report — <id>`: episodes and seeds, the
   `| Policy | Win % | Loss % | Trunc % | Mean len | Median len |` table,
-  mean final stats, event trigger rates, the v2 and v3 tables when present,
+  mean final stats, event trigger rates, the feed, status, outcome, and deck tables when present,
   pinned shares, and the checks)
 - Threshold deviations and justification: ...
 - Balance changes made in this PR: ...
