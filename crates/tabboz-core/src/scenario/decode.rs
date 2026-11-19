@@ -1382,8 +1382,7 @@ mod tests {
     use crate::rng::Threshold;
     use crate::scenario::json;
 
-    /// The decoded model of decks and deck events. `Scenario::from_json_str`
-    /// still rejects a non-empty `decks` (#130), so this decodes directly.
+    /// The decoded model of decks and deck events.
     #[test]
     fn decks_and_deck_events_are_decoded() {
         let text = r#"{

@@ -10,7 +10,7 @@ Ideas are grouped by what they need:
 
 | Group | Needs | Status |
 |-------|-------|--------|
-| [A. Scenario content](#a-scenario-content-core-patterns) | Only scenario JSON, core patterns | Ready to pick up |
+| [A. Scenario content](#a-scenario-content-core-patterns) | Only scenario JSON: stats, items, actions, and events (the core patterns of [`scenario-patterns.md`](scenario-patterns.md)) | Ready to pick up |
 | [B. Tags, statuses, and the feed](#b-tags-statuses-and-the-feed-adr-0003) | Tags, statuses, feed | Implemented ([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)); `outrage_bubble` uses them (#88). Their limits are solved by outcomes, decks, item effects, and event memory ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md)), used since #140 |
 | [C. Presentation and tooling](#c-presentation-and-tooling) | Adapters only (web, CLI), no format change | After the web MVP (#24) |
 | [D. Ambitious ideas](#d-ambitious-ideas) | New engine concepts or architecture | Tracked only, not planned |
