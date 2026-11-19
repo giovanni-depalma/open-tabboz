@@ -20,7 +20,7 @@ schema) unless the issue explicitly asks for an engine or schema change.
   If they disagree with the summary below, they win. Update this skill in the
   same PR that changes the format.
 
-## Scenario format summary (schema_version "1", "2", and "3")
+## Scenario format summary (schema_version "3")
 
 Read `docs/scenario-format.md` before editing a scenario; this is only a
 reminder. `schemas/examples/full.json` shows stats, items, actions, events,
@@ -28,7 +28,9 @@ termination, and reward, `schemas/examples/full_feed.json` tags, statuses,
 the feed, and cards, and `schemas/examples/full_decks.json` the version 3
 fields.
 
-- Top level: `schema_version` (`"1"`, `"2"`, or `"3"`), `id` (equals the file stem), `name`,
+- Top level: `schema_version` (always `"3"`; a retired `"1"` or `"2"` file
+  only needs relabeling to `"3"`, which keeps it valid and plays
+  identically), `id` (equals the file stem), `name`,
   optional `description`, `locale`, `max_steps` (required, `>= 1`), `stats`,
   optional `per_step_effects`, `actions`, optional `items`, `events`,
   `termination` (`failure` / `victory` lists), `reward` (`stat_weights`,
@@ -45,10 +47,9 @@ fields.
 - Items: `id`, `label`, optional `description`, `price` (positive ints),
   `passive_effects` (each delta applied once per step, multiplied by the owned count), `max_owned` (default 1),
   `observable` (default `true`).
-- Events: `id`, `label`, optional `text`, `probability` in `[0, 1]`, optional
-  `conditions`, non-empty `effects` (v2: at least one of non-empty
-  `effects`, `apply_statuses`, `clear_statuses`).
-- Version 2 only (rejected under `"1"`):
+- Events: `id`, `label`, optional `text`, `probability` in `[0, 1]` (or a
+  `deck`, below), optional `conditions` and `effects`.
+- Fields added by version 2:
   - top-level `tags` (ids actions may carry), `statuses`, `feed`
     (`{ "size": n }`) and `cards`, the last two always together;
   - action `tags`, `card` (a reaction, legal only while that card is in the
@@ -64,7 +65,7 @@ fields.
     a free reaction (no `requires`, no `acquires`), and one card must be
     always eligible (no `conditions`, base weight plus its negative `add`s
     `>= 1`).
-- Version 3 only (rejected under `"1"` and `"2"`):
+- Fields added by version 3:
   - `item_effects` on actions, events, and outcomes: item id → non-zero
     delta on the owned count, clamped to `0..=max_owned`. It never affects
     legality and never charges a price (`acquires` is still the only way

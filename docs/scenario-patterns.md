@@ -10,7 +10,10 @@ events, and possessions that come and go. This guide gives each pattern a
 minimal JSON example and lists its pitfalls. The version 1 patterns come
 first and also work in versions 2 and 3; the
 [version 2 patterns](#version-2-patterns) and the
-[version 3 patterns](#version-3-patterns) follow.
+[version 3 patterns](#version-3-patterns) follow. The loader now accepts
+only `"schema_version": "3"`, so every pattern here is written as a
+version 3 document; "version 1" and "version 2" name the format revision
+that introduced the fields a pattern uses.
 
 Every version 1 snippet comes from
 [`crates/tabboz-cli/tests/fixtures/patterns_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_fixture.json),
@@ -456,7 +459,7 @@ list it as a deviation in the scenario's validation report.
 
 ## Version 2 patterns
 
-These patterns need `"schema_version": "2"`. Every snippet comes from
+These patterns use the fields version 2 introduced. Every snippet comes from
 [`crates/tabboz-cli/tests/fixtures/patterns_v2_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_v2_fixture.json),
 a small game on a two-day week (three slots a day) with a two-slot feed. The
 tests in
