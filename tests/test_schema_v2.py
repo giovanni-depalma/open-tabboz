@@ -194,7 +194,7 @@ def test_condition_with_two_subjects_is_rejected(tmp_path: Path) -> None:
 
 
 def test_v1_document_is_valid_under_v2(tmp_path: Path) -> None:
-    """Every v1 example stays valid when its version is changed to ``"2"``."""
+    """The examples without version 2 or 3 content are valid under ``"2"``."""
     for name in ("minimal.json", "full.json"):
         scenario: Scenario = json.loads((EXAMPLES / name).read_text(encoding="utf-8"))
         assert is_valid(scenario, tmp_path), name

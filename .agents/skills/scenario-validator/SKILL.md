@@ -23,9 +23,10 @@ schema) unless the issue explicitly asks for an engine or schema change.
 ## Scenario format summary (schema_version "1", "2", and "3")
 
 Read `docs/scenario-format.md` before editing a scenario; this is only a
-reminder. `schemas/examples/full.json` shows every field outside the feed and
-the decks, `schemas/examples/full_feed.json` the feed, cards, and statuses,
-and `schemas/examples/full_decks.json` the version 3 fields.
+reminder. `schemas/examples/full.json` shows stats, items, actions, events,
+termination, and reward, `schemas/examples/full_feed.json` tags, statuses,
+the feed, and cards, and `schemas/examples/full_decks.json` the version 3
+fields.
 
 - Top level: `schema_version` (`"1"`, `"2"`, or `"3"`), `id` (equals the file stem), `name`,
   optional `description`, `locale`, `max_steps` (required, `>= 1`), `stats`,

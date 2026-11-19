@@ -156,12 +156,15 @@ def test_older_event_needs_a_probability(version: str, tmp_path: Path) -> None:
     assert not is_valid(scenario, tmp_path)
 
 
-@pytest.mark.parametrize("name", ["minimal.json", "full.json", "full_feed.json"])
-def test_older_document_is_valid_under_v3(name: str, tmp_path: Path) -> None:
-    """Every example without version 3 content is valid under ``"3"``."""
+@pytest.mark.parametrize(
+    ("name", "version"),
+    [("minimal.json", "1"), ("full.json", "1"), ("full_feed.json", "2")],
+)
+def test_older_document_is_valid_under_v3(name: str, version: str, tmp_path: Path) -> None:
+    """An example without version 3 content is valid both as ``version`` and as ``"3"``."""
     scenario: Scenario = json.loads((EXAMPLES / name).read_text(encoding="utf-8"))
     assert is_valid(scenario, tmp_path)
-    scenario["schema_version"] = "3"
+    scenario["schema_version"] = version
     assert is_valid(scenario, tmp_path)
 
 
