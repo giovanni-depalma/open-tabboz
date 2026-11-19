@@ -1,5 +1,5 @@
 {
-  "schema_version": "1",
+  "schema_version": "3",
   "id": "golden_dead_end",
   "name": "Golden fixture: dead end",
   "description": "Test fixture for the golden trajectories: the episode fails because no action is legal any more.",

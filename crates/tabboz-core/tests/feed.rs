@@ -13,7 +13,7 @@ use tabboz_core::{
 /// Two stats, a feed of two slots, five cards, and their reactions.
 fn fixture() -> Value {
     json!({
-        "schema_version": "2", "id": "feed", "name": "Feed", "locale": "en",
+        "schema_version": "3", "id": "feed", "name": "Feed", "locale": "en",
         "max_steps": 30,
         "stats": [
             { "id": "mood", "label": "Mood", "min": 0, "max": 10, "initial": 5 },
@@ -109,7 +109,6 @@ fn a_scenario_without_a_feed_draws_nothing_at_reset() {
     let root = document.as_object_mut().expect("root");
     root.remove("feed");
     root.remove("cards");
-    root["schema_version"] = json!("1");
     root["actions"] = json!([{ "id": "wait", "label": "Wait" }]);
     let mut e = SimulationEngine::new(load(&document));
     let state = e.reset(42).clone();

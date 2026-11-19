@@ -1,5 +1,5 @@
 {
-  "schema_version": "2",
+  "schema_version": "3",
   "id": "golden_scaling",
   "name": "Golden scaling",
   "description": "Test fixture: statuses that scale tagged actions and event probabilities, alone and stacked.",

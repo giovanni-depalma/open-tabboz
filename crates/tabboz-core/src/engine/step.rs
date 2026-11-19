@@ -563,7 +563,7 @@ mod tests {
     /// Two stats, a priced item with a passive, and four actions.
     fn fixture() -> Value {
         json!({
-            "schema_version": "1", "id": "fixture", "name": "Fixture", "locale": "en",
+            "schema_version": "3", "id": "fixture", "name": "Fixture", "locale": "en",
             "max_steps": 5,
             "stats": [
                 { "id": "hp", "label": "Hp", "min": 0, "max": 10, "initial": 5 },
@@ -795,7 +795,7 @@ mod tests {
     /// passive and `max_owned`.
     fn extreme_fixture(passive: i64) -> Value {
         json!({
-            "schema_version": "1", "id": "extreme", "name": "Extreme", "locale": "en",
+            "schema_version": "3", "id": "extreme", "name": "Extreme", "locale": "en",
             "max_steps": 5,
             "stats": [ { "id": "s", "label": "S", "min": -LIMIT, "max": LIMIT, "initial": 0 } ],
             "actions": [
@@ -1013,7 +1013,7 @@ mod tests {
     /// one each step from 2: the second step is a dead end.
     fn dead_end_fixture(max_steps: u64) -> Value {
         json!({
-            "schema_version": "1", "id": "dead_end", "name": "Dead end", "locale": "en",
+            "schema_version": "3", "id": "dead_end", "name": "Dead end", "locale": "en",
             "max_steps": max_steps,
             "stats": [ { "id": "hp", "label": "Hp", "min": 0, "max": 10, "initial": 2 } ],
             "actions": [ { "id": "rest", "label": "Rest",
@@ -1141,7 +1141,7 @@ mod tests {
     /// action.
     fn event_fixture(max_steps: u64, events: &Value) -> Value {
         json!({
-            "schema_version": "1", "id": "events", "name": "Events", "locale": "en",
+            "schema_version": "3", "id": "events", "name": "Events", "locale": "en",
             "max_steps": max_steps,
             "stats": [
                 { "id": "a", "label": "A", "min": 0, "max": 1_000_000, "initial": 0 },
@@ -1393,12 +1393,12 @@ mod tests {
         }
     }
 
-    /// Version 2: a counter `s`, a timed status `boost` (2 steps, `s` +1),
+    /// A counter `s`, a timed status `boost` (2 steps, `s` +1),
     /// a permanent status `perm` (`s` +10), and actions that apply and
     /// clear them; `events` are added as given.
     fn status_fixture(events: &Value) -> Value {
         json!({
-            "schema_version": "2", "id": "statuses", "name": "Statuses", "locale": "en",
+            "schema_version": "3", "id": "statuses", "name": "Statuses", "locale": "en",
             "max_steps": 50,
             "stats": [ { "id": "s", "label": "S", "min": 0, "max": 1_000_000, "initial": 0 } ],
             "statuses": [
@@ -1749,7 +1749,7 @@ mod tests {
         }
     }
 
-    /// Version 2 scaling: stats `s` and `t`, tags `work` and `play`, and
+    /// Scaling: stats `s` and `t`, tags `work` and `play`, and
     /// three statuses.
     ///
     /// - `slow` (2 steps): `u` +1 per step, `work` actions on `s` at 50%,
@@ -1761,7 +1761,7 @@ mod tests {
     /// per step, and the item `gadget` (price 4 `t`) adds 3 to `s`.
     fn scaling_fixture() -> Value {
         json!({
-            "schema_version": "2", "id": "scaling", "name": "Scaling", "locale": "en",
+            "schema_version": "3", "id": "scaling", "name": "Scaling", "locale": "en",
             "max_steps": 50,
             "stats": [
                 { "id": "s", "label": "S", "min": -1_000_000, "max": 1_000_000, "initial": 0 },
@@ -1868,7 +1868,7 @@ mod tests {
         // swapping their declaration order swaps the links.
         let document = |first: u32, second: u32| {
             json!({
-                "schema_version": "2", "id": "events", "name": "Events", "locale": "en",
+                "schema_version": "3", "id": "events", "name": "Events", "locale": "en",
                 "max_steps": 5,
                 "stats": [ { "id": "s", "label": "S", "min": 0, "max": 10, "initial": 0 } ],
                 "statuses": [

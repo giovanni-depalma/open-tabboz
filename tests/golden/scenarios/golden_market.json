@@ -1,5 +1,5 @@
 {
-  "schema_version": "1",
+  "schema_version": "3",
   "id": "golden_market",
   "name": "Golden fixture: market",
   "description": "Test fixture for the golden trajectories: prices, passive effects, clamping, victory, and failure taking precedence over victory.",

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1",
+  "schema_version": "3",
   "id": "balance_fixture",
   "name": "Balance fixture",
   "description": "Test data for tabboz balance: 90 steps, two actions, one conditional event.",

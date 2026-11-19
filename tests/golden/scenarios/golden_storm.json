@@ -1,5 +1,5 @@
 {
-  "schema_version": "1",
+  "schema_version": "3",
   "id": "golden_storm",
   "name": "Golden fixture: storm",
   "description": "Test fixture for the golden trajectories: several conditional random events and a failure.",
