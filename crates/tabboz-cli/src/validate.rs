@@ -9,7 +9,11 @@
 //!    reader. They come first because `serde_json::Value`, which the schema
 //!    check works on, would silently keep the last of two duplicate keys.
 //!    Other errors of the strict reader (integers beyond `±(2^53-1)`) are
-//!    also schema violations, so the schema check reports them.
+//!    also schema violations, so the schema check reports them. A
+//!    `schema_version` other than `"3"` is reported here too, with the
+//!    loader's message: the schema only says `"3"` was expected, while the
+//!    loader tells how to migrate a retired version and does not report
+//!    fields that a newer version may define.
 //! 3. The embedded JSON Schema. All schema errors are reported, sorted by
 //!    path.
 //! 4. The rest of the core loader (`Scenario::from_json_str`).
@@ -114,7 +118,10 @@ pub fn load_file(validator: &Validator, path: &Path) -> Result<Loaded, Vec<FileE
     if let Err(error) = &loaded
         && matches!(
             error.kind,
-            ScenarioErrorKind::Syntax { .. } | ScenarioErrorKind::DuplicateKey { .. }
+            ScenarioErrorKind::Syntax { .. }
+                | ScenarioErrorKind::DuplicateKey { .. }
+                | ScenarioErrorKind::RetiredVersion { .. }
+                | ScenarioErrorKind::UnsupportedVersion { .. }
         )
     {
         return Err(vec![FileError::at(

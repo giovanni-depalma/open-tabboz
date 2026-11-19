@@ -1,6 +1,6 @@
 //! Loader validation: one failing inline fixture per constraint and per
 //! semantic rule, each asserting the exact path and message
-//! (docs/scenario-format.md, *Loader validation rules* 1 to 17), plus the
+//! (docs/scenario-format.md, *Loader validation rules*), plus the
 //! spec's example messages verbatim.
 //!
 //! Fixtures are built by editing a small valid base document, so each case
@@ -13,7 +13,7 @@ const UNIT: &str = "is outside [-9007199254740991, 9007199254740991]";
 
 fn base() -> Value {
     json!({
-        "schema_version": "1",
+        "schema_version": "3",
         "id": "fixture",
         "name": "Fixture",
         "description": "A neutral fixture.",
@@ -432,8 +432,6 @@ fn required_fields_are_enforced() {
         "/items/0/label",
         "/events/0/id",
         "/events/0/label",
-        "/events/0/probability",
-        "/events/0/effects",
         "/actions/1/requires/0/op",
         "/actions/1/requires/0/value",
     ]
@@ -475,7 +473,8 @@ fn pointer_to_path(pointer: &str) -> String {
 #[test]
 fn unknown_fields_are_rejected() {
     let root = "schema_version, id, name, description, locale, max_steps, stats, \
-                per_step_effects, actions, items, events, termination, reward";
+                per_step_effects, tags, statuses, feed, cards, actions, items, decks, events, \
+                termination, reward";
     check(&[
         (
             "root",
@@ -490,7 +489,7 @@ fn unknown_fields_are_rejected() {
         (
             "action",
             set("/actions/0/cost", json!(1)),
-            "actions[0].cost: unknown field (expected one of: id, label, description, requires, acquires, effects)",
+            "actions[0].cost: unknown field (expected one of: id, label, description, requires, acquires, effects, item_effects, tags, card, apply_statuses, clear_statuses, outcomes)",
         ),
         (
             "item",
@@ -500,7 +499,7 @@ fn unknown_fields_are_rejected() {
         (
             "event",
             set("/events/0/chance", json!(1)),
-            "events[0].chance: unknown field (expected one of: id, label, text, probability, conditions, effects)",
+            "events[0].chance: unknown field (expected one of: id, label, text, probability, deck, weight, conditions, weight_modifiers, once, cooldown, effects, item_effects, apply_statuses, clear_statuses, outcomes)",
         ),
         (
             "condition",
@@ -698,7 +697,7 @@ fn collection_sizes_and_conditions() {
         (
             "empty event effects",
             set("/events/0/effects", json!({})),
-            "events[0].effects: must contain at least one entry",
+            "events[0]: no content (expected a non-empty effects, item_effects, apply_statuses, or clear_statuses, or outcomes)",
         ),
         (
             "both stat and item",
@@ -724,7 +723,27 @@ fn schema_version_is_checked_first() {
         (
             "version 4",
             set("/schema_version", json!("4")),
-            r#"schema_version: unsupported version "4" (supported: "1", "2", "3")"#,
+            r#"schema_version: unsupported version "4" (supported: "3")"#,
+        ),
+        (
+            "retired version 1",
+            set("/schema_version", json!("1")),
+            r#"schema_version: version "1" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)"#,
+        ),
+        (
+            "retired version 2",
+            set("/schema_version", json!("2")),
+            r#"schema_version: version "2" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)"#,
+        ),
+        (
+            "retired version before its fields",
+            {
+                let mut doc = base();
+                doc["schema_version"] = json!("1");
+                doc["new_field"] = json!(true);
+                doc.to_string()
+            },
+            r#"schema_version: version "1" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)"#,
         ),
         (
             "version as integer",
@@ -734,7 +753,7 @@ fn schema_version_is_checked_first() {
         (
             "version 1.0",
             set("/schema_version", json!("1.0")),
-            r#"schema_version: unsupported version "1.0" (supported: "1", "2", "3")"#,
+            r#"schema_version: unsupported version "1.0" (supported: "3")"#,
         ),
         (
             "unknown field in a newer version",
@@ -744,7 +763,7 @@ fn schema_version_is_checked_first() {
                 doc["new_field"] = json!(true);
                 doc.to_string()
             },
-            r#"schema_version: unsupported version "4" (supported: "1", "2", "3")"#,
+            r#"schema_version: unsupported version "4" (supported: "3")"#,
         ),
     ]);
 }
@@ -858,12 +877,12 @@ fn schema_parity_invalid_variants() {
         (
             "empty event effects",
             set("/events/0/effects", json!({})),
-            "events[0].effects: must contain at least one entry",
+            "events[0]: no content (expected a non-empty effects, item_effects, apply_statuses, or clear_statuses, or outcomes)",
         ),
         (
             "schema_version \"4\"",
             set("/schema_version", json!("4")),
-            r#"schema_version: unsupported version "4" (supported: "1", "2", "3")"#,
+            r#"schema_version: unsupported version "4" (supported: "3")"#,
         ),
         (
             "1e999",
@@ -878,6 +897,21 @@ fn error_kind_is_exposed() {
     let error = load_error(&set("/stats", json!([]))).expect("rejected");
     assert_eq!(error.kind, ScenarioErrorKind::EmptyArray);
     assert_eq!(error.path.to_string(), "stats");
+
+    let error = load_error(&set("/schema_version", json!("2"))).expect("rejected");
+    assert_eq!(
+        error.kind,
+        ScenarioErrorKind::RetiredVersion {
+            version: "2".to_owned()
+        }
+    );
+    let error = load_error(&set("/schema_version", json!("4"))).expect("rejected");
+    assert_eq!(
+        error.kind,
+        ScenarioErrorKind::UnsupportedVersion {
+            version: "4".to_owned()
+        }
+    );
 }
 
 #[test]
@@ -1076,7 +1110,7 @@ fn spec_example_messages() {
         (
             "version",
             set("/schema_version", json!("4")),
-            r#"schema_version: unsupported version "4" (supported: "1", "2", "3")"#,
+            r#"schema_version: unsupported version "4" (supported: "3")"#,
         ),
         (
             "bounds",
@@ -1177,27 +1211,26 @@ fn semantic_error_kinds_are_exposed() {
     assert_eq!(error.kind, ScenarioErrorKind::AlreadyTrue);
 }
 
-/// The base document as version 2, with `tags` declared and carried by the
+/// The base document with `tags` declared and carried by the
 /// first action.
-fn base_v2() -> Value {
+fn base_tags() -> Value {
     let mut doc = base();
-    doc["schema_version"] = json!("2");
     doc["tags"] = json!(["quiet", "costly"]);
     doc["actions"][0]["tags"] = json!(["quiet"]);
     doc["actions"][1]["tags"] = json!(["costly", "quiet"]);
     doc
 }
 
-/// [`base_v2`] with the value at `pointer` replaced, as with [`set`].
-fn set_v2(pointer: &str, value: Value) -> String {
-    let mut doc = base_v2();
+/// [`base_tags`] with the value at `pointer` replaced, as with [`set`].
+fn set_tags(pointer: &str, value: Value) -> String {
+    let mut doc = base_tags();
     *doc.pointer_mut(pointer).expect("pointer exists") = value;
     doc.to_string()
 }
 
 #[test]
-fn version_2_with_tags_loads() {
-    let scenario = Scenario::from_json_str(&base_v2().to_string())
+fn a_document_with_tags_loads() {
+    let scenario = Scenario::from_json_str(&base_tags().to_string())
         .unwrap_or_else(|error| panic!("rejected: {error}"));
     let tags: Vec<&str> = scenario
         .tags()
@@ -1214,7 +1247,7 @@ fn version_2_with_tags_loads() {
 
     // A declared tag that no action carries is allowed, and both fields are
     // optional.
-    let mut doc = base_v2();
+    let mut doc = base_tags();
     doc["actions"][0]
         .as_object_mut()
         .expect("action")
@@ -1226,107 +1259,19 @@ fn version_2_with_tags_loads() {
     assert!(scenario.actions()[1].tags().is_empty());
     assert_eq!(scenario.tags().len(), 2);
 
-    // A version 1 document has no tags.
+    // The base document has no tags.
     let scenario = Scenario::from_json_str(&base().to_string())
         .unwrap_or_else(|error| panic!("rejected: {error}"));
     assert!(scenario.tags().is_empty());
     assert!(scenario.actions().iter().all(|a| a.tags().is_empty()));
 }
 
-/// Rule 11: under "1", every v2 field is rejected, the first in a fixed
-/// order (top level, then actions, then events), whatever the key order.
-#[test]
-fn version_1_rejects_version_2_fields() {
-    let v1 = |changes: &[(&str, &str, Value)]| {
-        let mut doc = base();
-        for (pointer, key, value) in changes {
-            doc.pointer_mut(pointer)
-                .and_then(Value::as_object_mut)
-                .expect("pointer is an object")
-                .insert((*key).to_owned(), value.clone());
-        }
-        doc.to_string()
-    };
-    let requires = |path: &str| format!(r#"{path}: requires schema_version "2""#);
-    let cases: Vec<(&str, String, String)> = vec![
-        (
-            "top-level tags",
-            v1(&[("", "tags", json!(["quiet"]))]),
-            requires("tags"),
-        ),
-        (
-            "statuses",
-            v1(&[("", "statuses", json!([]))]),
-            requires("statuses"),
-        ),
-        (
-            "feed",
-            v1(&[("", "feed", json!({ "size": 1 }))]),
-            requires("feed"),
-        ),
-        ("cards", v1(&[("", "cards", json!([]))]), requires("cards")),
-        (
-            "action tags",
-            v1(&[("/actions/1", "tags", json!([]))]),
-            requires("actions[1].tags"),
-        ),
-        (
-            "action card",
-            v1(&[("/actions/0", "card", json!("post"))]),
-            requires("actions[0].card"),
-        ),
-        (
-            "action apply_statuses",
-            v1(&[("/actions/0", "apply_statuses", json!([]))]),
-            requires("actions[0].apply_statuses"),
-        ),
-        (
-            "action clear_statuses",
-            v1(&[("/actions/0", "clear_statuses", json!([]))]),
-            requires("actions[0].clear_statuses"),
-        ),
-        (
-            "event apply_statuses",
-            v1(&[("/events/0", "apply_statuses", json!(["muted"]))]),
-            requires("events[0].apply_statuses"),
-        ),
-        (
-            "event clear_statuses",
-            v1(&[("/events/0", "clear_statuses", json!(["muted"]))]),
-            requires("events[0].clear_statuses"),
-        ),
-        (
-            "top-level order: tags before cards",
-            v1(&[("", "cards", json!([])), ("", "tags", json!([]))]),
-            requires("tags"),
-        ),
-        (
-            "action order: card before clear_statuses",
-            v1(&[
-                ("/actions/0", "clear_statuses", json!([])),
-                ("/actions/0", "card", json!("post")),
-            ]),
-            requires("actions[0].card"),
-        ),
-        (
-            "v2 field before an unknown field",
-            v1(&[("", "bogus", json!(1)), ("", "feed", json!({}))]),
-            requires("feed"),
-        ),
-    ];
-    let cases: Vec<(&str, String, &str)> = cases
-        .iter()
-        .map(|(name, text, expected)| (*name, text.clone(), expected.as_str()))
-        .collect();
-    check(&cases);
-}
-
-/// [`base_v2`] with a feed of two slots and three cards, `post_a` (always
+/// [`base_tags`] with a feed of two slots and three cards, `post_a` (always
 /// eligible), `post_b` (conditional), and `post_c` (with weight
 /// modifiers), each with a free reaction; `post_b` also has a reaction
 /// with `requires`.
 fn base_feed() -> Value {
-    let mut doc = base_v2();
+    let mut doc = base_tags();
     doc["feed"] = json!({ "size": 2 });
     doc["cards"] = json!([
         { "id": "post_a", "label": "A", "text": "First post.", "weight": 3 },
@@ -1356,7 +1301,7 @@ fn feed_with(edit: impl FnOnce(&mut Value)) -> String {
 }
 
 #[test]
-fn version_2_with_a_feed_loads() {
+fn a_document_with_a_feed_loads() {
     let scenario =
         Scenario::from_json_str(&base_feed().to_string()).expect("feed fixture is valid");
     assert_eq!(scenario.feed().map(tabboz_core::Feed::size), Some(2));
@@ -1498,15 +1443,6 @@ fn cards_are_bounded_and_declared() {
             }),
             r#"cards[1].conditions[0].status: unknown status "muted""#,
         ),
-        (
-            "action card in version 1",
-            {
-                let mut doc = base();
-                doc["actions"][0]["card"] = json!("post_a");
-                doc.to_string()
-            },
-            r#"actions[0].card: requires schema_version "2""#,
-        ),
     ]);
 }
 
@@ -1593,18 +1529,18 @@ fn tags_are_unique_declared_and_distinct() {
     check(&[
         (
             "duplicate declared tag",
-            set_v2("/tags", json!(["quiet", "costly", "quiet"])),
+            set_tags("/tags", json!(["quiet", "costly", "quiet"])),
             r#"tags[2]: duplicate id "quiet" (first declared at tags[0])"#,
         ),
         (
             "unknown tag",
-            set_v2("/actions/1/tags/1", json!("onlin")),
+            set_tags("/actions/1/tags/1", json!("onlin")),
             r#"actions[1].tags[1]: unknown tag "onlin""#,
         ),
         (
             "undeclared tags",
             {
-                let mut doc = base_v2();
+                let mut doc = base_tags();
                 doc.as_object_mut().expect("root").remove("tags");
                 doc.to_string()
             },
@@ -1612,55 +1548,46 @@ fn tags_are_unique_declared_and_distinct() {
         ),
         (
             "repeated action tag",
-            set_v2("/actions/1/tags", json!(["costly", "quiet", "costly"])),
+            set_tags("/actions/1/tags", json!(["costly", "quiet", "costly"])),
             r#"actions[1].tags[2]: duplicate tag "costly" (first listed at actions[1].tags[0])"#,
         ),
         (
             "invalid tag id",
-            set_v2("/tags/1", json!("Costly")),
+            set_tags("/tags/1", json!("Costly")),
             r#"tags[1]: invalid id "Costly" (expected snake_case matching ^[a-z][a-z0-9]*(_[a-z0-9]+)*$, at most 64 characters)"#,
         ),
         (
             "invalid action tag id",
-            set_v2("/actions/0/tags/0", json!("no way")),
+            set_tags("/actions/0/tags/0", json!("no way")),
             r#"actions[0].tags[0]: invalid id "no way" (expected snake_case matching ^[a-z][a-z0-9]*(_[a-z0-9]+)*$, at most 64 characters)"#,
         ),
         (
             "tags not an array",
-            set_v2("/tags", json!("quiet")),
+            set_tags("/tags", json!("quiet")),
             "tags: expected an array, found string",
         ),
         (
             "action tags not an array",
-            set_v2("/actions/0/tags", json!({})),
+            set_tags("/actions/0/tags", json!({})),
             "actions[0].tags: expected an array, found object",
         ),
         (
             "tag not a string",
-            set_v2("/actions/0/tags/0", json!(1)),
+            set_tags("/actions/0/tags/0", json!(1)),
             "actions[0].tags[0]: expected a string, found integer",
         ),
     ]);
 }
 
-/// Version 2 example messages of docs/scenario-format.md, *Loader
+/// The tag and feed example messages of docs/scenario-format.md, *Loader
 /// validation rules*, verbatim.
 #[test]
-fn spec_example_messages_version_2() {
+fn spec_example_messages_feed_and_tags() {
     check(&[
-        (
-            "requires version 2",
-            {
-                let mut doc = base();
-                doc["statuses"] = json!([]);
-                doc.to_string()
-            },
-            r#"statuses: requires schema_version "2""#,
-        ),
         (
             "unknown tag",
             {
-                let mut doc = base_v2();
+                let mut doc = base_tags();
                 doc["tags"] = json!(["online"]);
                 doc["actions"][0]["tags"] = json!([]);
                 doc["actions"][1]["tags"] = json!([]);
@@ -1699,10 +1626,10 @@ fn spec_example_messages_version_2() {
     ]);
 }
 
-/// [`base_v2`] with two statuses: `muted` (timed) and `blessed`
+/// [`base_tags`] with two statuses: `muted` (timed) and `blessed`
 /// (permanent).
 fn base_statuses() -> Value {
-    let mut doc = base_v2();
+    let mut doc = base_tags();
     doc["statuses"] = json!([
         { "id": "muted", "label": "Muted", "description": "Quiet.", "duration": 3,
           "observable": false, "per_step_effects": { "alpha": -1 } },
@@ -1727,7 +1654,7 @@ fn set_s(pointer: &str, value: Value) -> String {
 }
 
 #[test]
-fn version_2_with_statuses_loads() {
+fn a_document_with_statuses_loads() {
     let mut doc = base_statuses();
     doc["actions"][0]["apply_statuses"] = json!(["muted", "blessed"]);
     doc["actions"][1]["clear_statuses"] = json!(["blessed"]);
@@ -1767,7 +1694,7 @@ fn version_2_with_statuses_loads() {
     assert_eq!(events[0].apply_statuses(), [muted]);
     assert_eq!(events[1].clear_statuses(), [muted]);
 
-    // A version 1 document has none of them.
+    // The base document has none of them.
     let scenario = Scenario::from_json_str(&base().to_string())
         .unwrap_or_else(|error| panic!("rejected: {error}"));
     assert!(scenario.statuses().is_empty());
@@ -1840,7 +1767,7 @@ fn statuses_are_declared_and_referenced() {
             r#"termination.victory[0].status: unknown status "cursed""#,
         ),
         (
-            "status condition under version 1",
+            "status condition without statuses",
             set(
                 "/events/0/conditions/0",
                 json!({ "status": "muted", "op": ">", "value": 0 }),
@@ -1863,7 +1790,7 @@ fn statuses_are_declared_and_referenced() {
     ]);
 }
 
-/// Rules 12, 13 and 14: event outcomes, distinct status lists, and no
+/// Rules 13, 14 and 21: event content, distinct status lists, and no
 /// status both applied and cleared by one source.
 #[test]
 fn status_lists_and_event_outcomes_are_checked() {
@@ -1908,17 +1835,12 @@ fn status_lists_and_event_outcomes_are_checked() {
         (
             "event without any outcome",
             event(json!({})),
-            "events[0]: no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)",
+            "events[0]: no content (expected a non-empty effects, item_effects, apply_statuses, or clear_statuses, or outcomes)",
         ),
         (
             "event with only empty outcomes",
             event(json!({ "effects": {}, "apply_statuses": [], "clear_statuses": [] })),
-            "events[0]: no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)",
-        ),
-        (
-            "version 1 event still needs effects",
-            remove("/events/0/effects"),
-            "events[0].effects: missing required field",
+            "events[0]: no content (expected a non-empty effects, item_effects, apply_statuses, or clear_statuses, or outcomes)",
         ),
     ]);
 }
@@ -1975,14 +1897,14 @@ fn spec_example_messages_statuses() {
             r#"events[2].clear_statuses[0]: status "muted" is also in apply_statuses"#,
         ),
         (
-            "no outcome",
+            "no content",
             {
                 let mut doc = base_statuses();
                 let events = doc["events"].as_array_mut().expect("events");
                 events.push(json!({ "id": "quiet", "label": "Quiet", "probability": 0.1 }));
                 doc.to_string()
             },
-            "events[1]: no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)",
+            "events[1]: no content (expected a non-empty effects, item_effects, apply_statuses, or clear_statuses, or outcomes)",
         ),
     ]);
 }
@@ -1997,7 +1919,7 @@ fn with_scaling(action_scaling: Value, event_scaling: Value) -> String {
 }
 
 #[test]
-fn version_2_with_scaling_loads() {
+fn a_document_with_scaling_loads() {
     let text = with_scaling(
         json!([
             { "tags": ["costly", "quiet"], "stats": ["beta", "alpha"], "percent": 0,

@@ -38,8 +38,8 @@ impl Scenario {
     /// found when the text is not valid JSON, has a duplicate key, breaks a
     /// constraint of the scenario JSON Schema (including integers written
     /// with a fraction or exponent, or outside `±(2^53-1)`), declares an
-    /// unsupported `schema_version`, uses a version 2 field under version
-    /// `"1"`, references an undeclared stat, item, tag, status, or event,
+    /// unsupported or retired `schema_version` (anything but `"3"`),
+    /// references an undeclared stat, item, tag, status, or event,
     /// declares an id twice in the same collection, lists a tag, a status,
     /// a scaled stat, or a scaled event twice, has an empty scaling list or
     /// a `percent` outside `0..=10000`, breaks a feed bound (`feed` without
@@ -47,8 +47,8 @@ impl Scenario {
     /// outside `0..=65535`, a weight modifier without conditions, or a
     /// `feed.size` above the number of cards), references an undeclared
     /// card or deck, or breaks a semantic rule: a stat with `min >= max` or
-    /// `initial` outside `[min, max]`, a version 2 event with no outcome, a
-    /// status both applied and cleared by one source, a version 3 event
+    /// `initial` outside `[min, max]`, an event with no content, a
+    /// status both applied and cleared by one source, an event
     /// without exactly one of `probability` and `deck` or with deck fields
     /// but no `deck`, a deck named by no event or by more than 65536, a
     /// scaled deck event, a `failure` or

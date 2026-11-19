@@ -585,7 +585,7 @@ fn markdown_report_has_the_outcome_and_deck_tables() {
 }
 
 #[test]
-fn v1_and_v2_reports_have_no_outcome_or_deck_metrics() {
+fn reports_without_outcomes_or_decks_have_no_outcome_or_deck_metrics() {
     for (path, episodes) in [
         (fixture(), "5"),
         (feed_fixture(), "5"),
