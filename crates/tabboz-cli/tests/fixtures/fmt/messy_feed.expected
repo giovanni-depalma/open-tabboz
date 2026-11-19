@@ -1,6 +1,6 @@
 {
   "schema_version": "3",
-  "id": "messy_v2",
+  "id": "messy_feed",
   "name": "Bolla",
   "locale": "it",
   "max_steps": 10,

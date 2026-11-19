@@ -17,19 +17,19 @@ const EXPECTED: &str = include_str!("fixtures/fmt/messy.expected");
 /// A scenario with every tag, status, and feed field (tags, statuses with
 /// scaling, feed, cards with weight modifiers, status conditions, action and
 /// event status lists) out of order and on few lines.
-const MESSY_V2: &str = include_str!("fixtures/fmt/messy_v2.json");
-/// `MESSY_V2` in canonical form, checked by hand against the key orders
+const MESSY_FEED: &str = include_str!("fixtures/fmt/messy_feed.json");
+/// `MESSY_FEED` in canonical form, checked by hand against the key orders
 /// in `src/fmt.rs`.
-const EXPECTED_V2: &str = include_str!("fixtures/fmt/messy_v2.expected");
+const EXPECTED_FEED: &str = include_str!("fixtures/fmt/messy_feed.expected");
 /// A scenario with every outcome, deck, and memory field (outcomes with
 /// weight modifiers, decks with conditions, deck events with `weight` and
 /// `weight_modifiers`, `once`, `cooldown`, and `item_effects` keyed out of
 /// item declaration order; stats declared out of alphabetical order) out of
 /// order and on few lines.
-const MESSY_V3: &str = include_str!("fixtures/fmt/messy_v3.json");
-/// `MESSY_V3` in canonical form, written by hand from the key orders in
+const MESSY_OUTCOMES: &str = include_str!("fixtures/fmt/messy_outcomes.json");
+/// `MESSY_OUTCOMES` in canonical form, written by hand from the key orders in
 /// `src/fmt.rs`.
-const EXPECTED_V3: &str = include_str!("fixtures/fmt/messy_v3.expected");
+const EXPECTED_OUTCOMES: &str = include_str!("fixtures/fmt/messy_outcomes.expected");
 
 fn full_example() -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/examples/full.json");
@@ -257,39 +257,42 @@ fn fmt_preserves_semantics() {
 
 #[test]
 fn fmt_lays_out_feed_and_status_fields_canonically() {
-    let files = write_files("canonical_v2", &[("messy_v2.json", MESSY_V2)]);
+    let files = write_files("canonical_feed", &[("messy_feed.json", MESSY_FEED)]);
     let output = fmt(&[], &files);
     assert_success(&output);
     assert_eq!(
         stdout(&output),
         format!("{}: formatted\n", files[0].display())
     );
-    assert_eq!(read(&files[0]), EXPECTED_V2);
+    assert_eq!(read(&files[0]), EXPECTED_FEED);
     let check = fmt(&["--check"], &files);
     assert_success(&check);
     assert_eq!(
-        Scenario::from_json_str(EXPECTED_V2).expect("the formatted file loads"),
-        Scenario::from_json_str(MESSY_V2).expect("the original file loads")
+        Scenario::from_json_str(EXPECTED_FEED).expect("the formatted file loads"),
+        Scenario::from_json_str(MESSY_FEED).expect("the original file loads")
     );
 }
 
 #[test]
 fn fmt_lays_out_outcome_deck_and_memory_fields_canonically() {
-    let files = write_files("canonical_v3", &[("messy_v3.json", MESSY_V3)]);
+    let files = write_files(
+        "canonical_outcomes",
+        &[("messy_outcomes.json", MESSY_OUTCOMES)],
+    );
     let output = fmt(&[], &files);
     assert_success(&output);
     assert_eq!(
         stdout(&output),
         format!("{}: formatted\n", files[0].display())
     );
-    assert_eq!(read(&files[0]), EXPECTED_V3);
+    assert_eq!(read(&files[0]), EXPECTED_OUTCOMES);
     let second = fmt(&[], &files);
     assert_success(&second);
     assert_eq!(stdout(&second), "", "nothing is rewritten the second time");
-    assert_eq!(read(&files[0]), EXPECTED_V3);
+    assert_eq!(read(&files[0]), EXPECTED_OUTCOMES);
     assert_success(&fmt(&["--check"], &files));
     assert_eq!(
-        Scenario::from_json_str(EXPECTED_V3).expect("the formatted file loads"),
-        Scenario::from_json_str(MESSY_V3).expect("the original file loads")
+        Scenario::from_json_str(EXPECTED_OUTCOMES).expect("the formatted file loads"),
+        Scenario::from_json_str(MESSY_OUTCOMES).expect("the original file loads")
     );
 }

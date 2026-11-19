@@ -1,6 +1,6 @@
 {
   "schema_version": "3",
-  "id": "patterns_v2_fixture",
+  "id": "patterns_feed_status_fixture",
   "name": "Feed and status patterns fixture",
   "description": "Test data for the feed and status patterns of docs/scenario-patterns.md: reach 40 followers in four days of a two-day week. Day 1 has no trend of the day: trends start with the first reset.",
   "locale": "en",
