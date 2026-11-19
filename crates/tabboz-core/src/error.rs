@@ -197,8 +197,8 @@ pub enum ScenarioErrorKind {
         version: String,
     },
     /// The `schema_version` names a retired version, `"1"` or `"2"`, which
-    /// the format no longer supports (spec rule 9). Such a document plays identically once
-    /// relabeled `"3"`, and the message says so.
+    /// the format no longer supports (spec rule 9). Such a document plays
+    /// identically once relabeled `"3"`, and the message says so.
     RetiredVersion {
         /// The version found.
         version: String,

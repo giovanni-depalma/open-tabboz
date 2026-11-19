@@ -127,7 +127,7 @@ All stats are integers. Engine arithmetic on them is exact; see
 
 | Field | Type | Required | Default | Constraint |
 |-------|------|----------|---------|------------|
-| `schema_version` | string | yes | — | `"1"`, `"2"`, or `"3"`. |
+| `schema_version` | string | yes | — | `"3"`. Versions `"1"` and `"2"` are retired; see [Migrating from versions 1 and 2](#migrating-from-versions-1-and-2). |
 | `id` | *id* | yes | — | Equals the file stem (checked by the CLI, which reads the file; the core does no I/O). |
 | `name` | *text* | yes | — | Scenario title. |
 | `description` | *text* | no | none | Short blurb shown before the game starts. |
@@ -313,7 +313,7 @@ their clamp) and before its status changes.
 | `id` | *id* | yes | — | Unique among events. |
 | `label` | *text* | yes | — | |
 | `text` | *text* | no | none | Narrative shown when the event fires. |
-| `probability` | *number* | v1, v2: yes; v3: one of `probability` / `deck` | — | In `[0, 1]`. Chance of firing at a step where `conditions` hold (and, in v3, the event is not on cooldown). An event with a `probability` is an **independent event**. |
+| `probability` | *number* | one of `probability` / `deck` | — | In `[0, 1]`. Chance of firing at a step where `conditions` hold and the event is not on cooldown. An event with a `probability` is an **independent event**. |
 | `deck` | *id* | one of `probability` / `deck` | — | **v3.** A declared [deck](#decks): the event is a **deck event**, a member of that deck, and has no probability of its own. |
 | `weight` | *int* | with `deck`: yes | — | **v3.** Base weight in `1..=65535`. Required with `deck`, not allowed without. |
 | `conditions` | *conditions* | no | `[]` | All must hold for the event to fire. |
@@ -1248,8 +1248,8 @@ checks in a fixed order:
    order) and 17 with one; then rule 8.
 
 Within an object (after `schema_version` at the root), unknown fields are
-reported first, in the order they appear in the file, then the known fields in a fixed order;
-array elements are checked by index. The entries of an object keyed by stat
+reported first, in the order they appear in the file, then the known
+fields in a fixed order; array elements are checked by index. The entries of an object keyed by stat
 id (`effects`, `per_step_effects`, `passive_effects`, `price`, and
 `reward.stat_weights`) or by item id (`item_effects`) are checked one at a
 time, in the order they appear
@@ -1539,12 +1539,13 @@ points the ADR left to this specification.
     present in every step of a scenario that declares outcomes, with `null`
     for a fired event without a chosen outcome, so that it stays parallel
     to `events`.
-27. **Two meanings of "outcome".** The step result already had `outcome`
-    for how the episode ended, and loader rule 12 (now removed) said "no
-    outcome" for an event without content. Neither is renamed, because step results and
-    error messages of versions 1 and 2 must not change. This document says
-    *episode outcome* for the first, and under `"3"` the content error says
-    "no content" (rule 21).
+27. **Two meanings of "outcome".** *Partly superseded: with versions 1
+    and 2 retired, rule 12 and its "no outcome" message are gone.* The
+    step result already had `outcome` for how the episode ended, and loader
+    rule 12 said "no outcome" for an event without content. Neither was
+    renamed, because step results and error messages of versions 1 and 2
+    could not change. This document says *episode outcome* for the first,
+    and the content error says "no content" (rule 21).
 28. **Edge rules.**
     - Within a source, item effects come after the clamp of `effects` and
       before the status changes. They are never scaled and never checked
