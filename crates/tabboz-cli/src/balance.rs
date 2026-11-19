@@ -19,13 +19,12 @@
 //! before each step, so the deal after the last step is never counted. They
 //! are measurements only: no check judges them.
 //!
-//! In a format version 3 scenario, each policy also reports, for every
-//! action and event that declares outcomes, how often each outcome was
-//! chosen (and how often none was, when every weight was `0`), and, per
-//! deck, its deal rate: the steps where a member fired over the steps where
-//! at least one member was a candidate. A deal on a step with no candidate
-//! is not observable. The deck, not its members, is the unit of the
-//! event-rate check; the members' trigger rates stay informational.
+//! Each policy also reports, for every action and event that declares
+//! outcomes, how often each outcome was chosen (and how often none was,
+//! when every weight was `0`), and, per deck, its deal rate: the steps
+//! where a member fired over the steps where at least one member was a
+//! candidate. A deal on a step with no candidate is not observable. The
+//! deck, not its members, is the unit of the event-rate check; the members' trigger rates stay informational.
 
 use std::fmt::Write as _;
 use std::num::{NonZeroU32, NonZeroU64};
@@ -439,9 +438,9 @@ fn record_outcome(totals: &mut OutcomeTotals, chosen: Option<usize>) {
     }
 }
 
-/// Counts the format version 3 metrics of each step: outcome choices and
+/// Counts the outcome and deck metrics of each step: outcome choices and
 /// deck deals.
-struct V3Counter {
+struct OutcomeDeckCounter {
     /// Per action: its entry in [`PolicyReport::outcomes`], if it declares
     /// outcomes.
     action_slots: Vec<Option<usize>>,
@@ -454,7 +453,7 @@ struct V3Counter {
     dealt: Vec<bool>,
 }
 
-impl V3Counter {
+impl OutcomeDeckCounter {
     fn new(scenario: &Scenario) -> Self {
         let mut action_slots = vec![None; scenario.actions().len()];
         let mut event_slots = vec![None; scenario.events().len()];
@@ -544,7 +543,7 @@ fn play(
     seed: u64,
 ) -> Result<PolicyReport, String> {
     let scenario = engine.scenario().clone();
-    let mut v3 = V3Counter::new(&scenario);
+    let mut outcome_counter = OutcomeDeckCounter::new(&scenario);
     let mut report = PolicyReport {
         name,
         policy,
@@ -557,7 +556,7 @@ fn play(
         dealt: vec![0; scenario.cards().len()],
         active: vec![0; scenario.statuses().len()],
         constrained: 0,
-        outcomes: V3Counter::empty_totals(&scenario),
+        outcomes: OutcomeDeckCounter::empty_totals(&scenario),
         decks: vec![DeckTotals::default(); scenario.decks().len()],
     };
     for episode in 0..episodes {
@@ -575,7 +574,7 @@ fn play(
             for fired in result.events() {
                 report.events[fired.index()].fired += 1;
             }
-            v3.count(&mut report, &scenario, action, &result);
+            outcome_counter.count(&mut report, &scenario, action, &result);
             for ((totals, stat), &value) in report
                 .stats
                 .iter_mut()
@@ -1115,7 +1114,7 @@ impl Report {
         }
 
         self.write_feed_markdown(out)?;
-        self.write_v3_markdown(out)?;
+        self.write_outcome_deck_markdown(out)?;
 
         writeln!(out, "\nSteps with the stat at min / max (%):\n")?;
         self.write_table(out, &self.stat_ids, |p, i| {
@@ -1192,7 +1191,7 @@ impl Report {
 
     /// Writes the outcome rate and deck deal rate tables; each only when the
     /// scenario declares outcomes or decks.
-    fn write_v3_markdown(&self, out: &mut String) -> std::fmt::Result {
+    fn write_outcome_deck_markdown(&self, out: &mut String) -> std::fmt::Result {
         if !self.outcome_sources.is_empty() {
             writeln!(
                 out,
@@ -1277,8 +1276,8 @@ impl Report {
 #[cfg(test)]
 mod tests {
     use super::{
-        Check, DeckTotals, EventTotals, Outcome, OutcomeSource, OutcomeTotals, Policy,
-        PolicyReport, Report, SourceKind, StatTotals, V3Counter, checks, record_outcome,
+        Check, DeckTotals, EventTotals, Outcome, OutcomeDeckCounter, OutcomeSource, OutcomeTotals,
+        Policy, PolicyReport, Report, SourceKind, StatTotals, checks, record_outcome,
     };
 
     /// A policy with the given outcomes; every episode lasts `length` steps.
@@ -1594,7 +1593,7 @@ mod tests {
     }"#;
 
     #[test]
-    fn v3_counter_counts_outcomes_candidates_and_deals_of_a_step() {
+    fn outcome_deck_counter_counts_outcomes_candidates_and_deals_of_a_step() {
         let scenario = tabboz_core::Scenario::from_json_str(COUNTER_FIXTURE).expect("valid");
         assert_eq!(
             super::outcome_sources(&scenario),
@@ -1609,11 +1608,11 @@ mod tests {
                 },
             ]
         );
-        let mut counter = V3Counter::new(&scenario);
+        let mut counter = OutcomeDeckCounter::new(&scenario);
         assert_eq!(counter.action_slots, [None, Some(0)]);
         assert_eq!(counter.event_slots, [Some(1), None]);
         let mut p = policy("random", 0, 0, 0);
-        p.outcomes = V3Counter::empty_totals(&scenario);
+        p.outcomes = OutcomeDeckCounter::empty_totals(&scenario);
         p.decks = vec![DeckTotals::default()];
         let mut engine = tabboz_core::SimulationEngine::new(scenario.clone());
         engine.reset(0);

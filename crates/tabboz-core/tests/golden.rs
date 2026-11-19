@@ -372,7 +372,7 @@ fn golden_set_covers_engine_features() {
         }),
     );
     require("a truncation", any(&|s| s["truncated"] == true));
-    // Format version 2 statuses.
+    // Statuses.
     let listed = |step: &Value, key: &str| step[key].as_array().is_some_and(|l| !l.is_empty());
     require(
         "a status passive change",
@@ -397,7 +397,7 @@ fn golden_set_covers_engine_features() {
         "an event fired while an active status scaled it",
         scaled_event_fired(),
     );
-    // Format version 2 feed.
+    // Feed.
     require(
         "a feed with an empty slot",
         any(&|s| {
@@ -421,11 +421,12 @@ fn golden_set_covers_engine_features() {
     );
 }
 
-/// The format version 3 part of the coverage check, on consecutive states:
-/// item effects lower an owned count (no earlier version can), and a
-/// cooldown value is set by a fired event and later ticked down.
+/// The item effect, event memory, outcome, and deck part of the coverage
+/// check. On consecutive states: item effects lower an owned count (nothing
+/// else can), and a cooldown value is set by a fired event and later ticked
+/// down.
 #[test]
-fn golden_set_covers_version_3_features() {
+fn golden_set_covers_items_memory_outcomes_and_decks() {
     let mut missing = Vec::new();
     let mut require = |feature: &str, covered: bool| {
         if !covered {
@@ -508,8 +509,7 @@ fn golden_set_covers_version_3_features() {
     );
 }
 
-/// The deck features, among those of format version 3, that no golden step
-/// covers.
+/// The deck features that no golden step covers.
 fn deck_feature_gaps(steps: &[(Value, usize, Value, Value)]) -> Vec<String> {
     let fired_deck_events = |scenario: &Value, step: &Value| {
         let fired = step["events"].as_array().map_or(&[][..], Vec::as_slice);

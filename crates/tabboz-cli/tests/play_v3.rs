@@ -1,5 +1,6 @@
-//! Integration tests for `tabboz play` and `tabboz replay` on a format
-//! version 3 scenario: outcome texts, item changes, and event memory.
+//! Integration tests for `tabboz play` and `tabboz replay` on a scenario
+//! with outcomes, item effects, and event memory: outcome texts, item
+//! changes, and cooldowns.
 
 use std::fs;
 use std::io::Write;
@@ -145,7 +146,7 @@ fn replay(record: &Path) -> Output {
 }
 
 #[test]
-fn a_v3_recording_replays_to_the_same_final_state_with_cooldowns() {
+fn a_recording_replays_to_the_same_final_state_with_cooldowns() {
     let path = record("play_v3_replay", "busk\nswap\nwait\nq\n");
     let saved: Value =
         serde_json::from_str(&fs::read_to_string(&path).expect("record written")).expect("JSON");

@@ -541,11 +541,11 @@ mod tests {
         }
     }
 
-    /// Format v3: `item_effects` follows the item declaration order, on
+    /// `item_effects` follows the item declaration order, on
     /// actions, events, and outcomes, and the new objects use the key order
     /// of the schema.
     #[test]
-    fn v3_objects_are_ordered() {
+    fn item_effects_and_outcome_and_deck_objects_are_ordered() {
         let document = serde_json::json!({
             "items": [ { "id": "zebra" }, { "id": "apple" } ],
             "decks": [ { "conditions": [], "probability": 0.5, "id": "street" } ],

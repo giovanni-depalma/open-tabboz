@@ -64,14 +64,13 @@ pub enum ChangeSource {
         /// The owned item.
         item: ItemIndex,
     },
-    /// The `per_step_effects` of a status of the active set (step 6a,
-    /// format version 2).
+    /// The `per_step_effects` of a status of the active set (step 6a).
     StatusPassive {
         /// The active status.
         status: StatusIndex,
     },
-    /// The `effects` of the outcome chosen for the action taken (step 4,
-    /// format version 3), scaled like the action's own `effects`.
+    /// The `effects` of the outcome chosen for the action taken (step 4),
+    /// scaled like the action's own `effects`.
     ActionOutcome {
         /// The position of the outcome in
         /// [`Action::outcomes`](crate::Action::outcomes).
@@ -84,7 +83,7 @@ pub enum ChangeSource {
         event: usize,
     },
     /// The `effects` of the outcome chosen for a random event that fired
-    /// (step 7, format version 3), never scaled.
+    /// (step 7), never scaled.
     EventOutcome {
         /// The position of the event in
         /// [`Scenario::events`](crate::Scenario::events).
@@ -207,7 +206,7 @@ impl StepResult {
     }
 
     /// Returns the position of the outcome applied for the action taken
-    /// (step 4, format version 3) in
+    /// (step 4) in
     /// [`Action::outcomes`](crate::Action::outcomes), or `None` when the
     /// action has no outcomes or every weight was `0` (*Step result* in
     /// the format spec).
@@ -221,8 +220,7 @@ impl StepResult {
     /// in [`RandomEvent::outcomes`](crate::RandomEvent::outcomes), or
     /// `None` when the event has no outcomes or every weight was `0`
     /// (*Step result* in the format spec). The list itself is `None` when
-    /// the scenario declares no outcomes (format versions 1 and 2 always),
-    /// and empty when no event fired.
+    /// the scenario declares no outcomes, and empty when no event fired.
     #[must_use]
     pub fn event_outcomes(&self) -> Option<&[Option<usize>]> {
         self.event_outcomes.as_deref()
@@ -230,9 +228,8 @@ impl StepResult {
 
     /// Returns the positions in [`Scenario::events`](crate::Scenario::events)
     /// of the events whose `conditions` held when they were rolled and, for
-    /// an event with memory (format version 3), whose cooldown value was
-    /// `0` (*Step order* step 7), in declaration order, whether or not the
-    /// roll succeeded. Every fired event is eligible.
+    /// an event with memory, whose cooldown value was `0` (*Step order*
+    /// step 7), in declaration order, whether or not the roll succeeded. Every fired event is eligible.
     ///
     /// This is a diagnostic for balance tooling (an event's trigger rate
     /// over the steps where it could fire). It is not part of the

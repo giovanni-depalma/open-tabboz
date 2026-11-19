@@ -37,8 +37,8 @@ impl Status {
 /// scenario that produced the state. The serialized `statuses` field is
 /// present exactly when the scenario declares at least one status, the
 /// `feed` field exactly when it declares a feed, and the `cooldowns` field
-/// exactly when at least one event has memory (`once` or `cooldown`), so a
-/// scenario with none of them has the version 1 saved-state form.
+/// exactly when at least one event has memory (`once` or `cooldown`), so the
+/// state of a scenario with none of them has none of these fields.
 ///
 /// A deserialized state is checked only for its shape (field names, types,
 /// and the PRNG form); it is checked against a scenario by

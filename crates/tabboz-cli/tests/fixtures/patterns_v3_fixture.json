@@ -1,8 +1,8 @@
 {
   "schema_version": "3",
   "id": "patterns_v3_fixture",
-  "name": "Patterns v3 fixture",
-  "description": "Test data for the version 3 patterns of docs/scenario-patterns.md: ten steps of city life with a scooter, a parking permit, and a deck of street surprises.",
+  "name": "Outcome, deck, and memory patterns fixture",
+  "description": "Test data for the outcome, deck, and memory patterns of docs/scenario-patterns.md: ten steps of city life with a scooter, a parking permit, and a deck of street surprises.",
   "locale": "en",
   "max_steps": 10,
   "stats": [

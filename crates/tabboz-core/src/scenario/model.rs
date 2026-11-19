@@ -67,20 +67,20 @@ id_newtype!(
     EventId
 );
 id_newtype!(
-    /// Id of a tag (format version 2). Tags label actions and have no
+    /// Id of a tag. Tags label actions and have no
     /// effect on their own.
     TagId
 );
 id_newtype!(
-    /// Id of a status (format version 2).
+    /// Id of a status.
     StatusId
 );
 id_newtype!(
-    /// Id of a feed card (format version 2).
+    /// Id of a feed card.
     CardId
 );
 id_newtype!(
-    /// Id of an event deck (format version 3).
+    /// Id of an event deck.
     DeckId
 );
 
@@ -110,7 +110,7 @@ impl ItemIndex {
     }
 }
 
-/// Position of a status in [`Scenario::statuses`] (format version 2).
+/// Position of a status in [`Scenario::statuses`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(transparent)]
 pub struct StatusIndex(usize);
@@ -186,7 +186,7 @@ impl<T> Default for StatMap<T> {
 /// Integer deltas applied to stats, in stat declaration order.
 pub type Effects = StatMap<i64>;
 
-/// Non-zero deltas applied to owned counts (format version 3 `item_effects`),
+/// Non-zero deltas applied to owned counts (`item_effects`),
 /// one entry per item, in item declaration order.
 pub type ItemEffects = Vec<(ItemIndex, i64)>;
 
@@ -284,22 +284,21 @@ impl Scenario {
         &self.per_step_effects
     }
 
-    /// Returns the declared tags in declaration order; empty in a version 1
-    /// scenario.
+    /// Returns the declared tags in declaration order; empty when the
+    /// scenario declares no tags.
     #[must_use]
     pub fn tags(&self) -> &[TagId] {
         &self.tags
     }
 
     /// Returns the declared statuses in declaration order, which is the
-    /// order in which they apply; empty in a version 1 scenario.
+    /// order in which they apply; empty when the scenario declares none.
     #[must_use]
     pub fn statuses(&self) -> &[ScenarioStatus] {
         &self.statuses
     }
 
-    /// Returns the feed, or `None` when the scenario declares none (always
-    /// in a version 1 scenario).
+    /// Returns the feed, or `None` when the scenario declares none.
     #[must_use]
     pub fn feed(&self) -> Option<&Feed> {
         self.feed.as_ref()
@@ -332,16 +331,15 @@ impl Scenario {
         &self.events
     }
 
-    /// Returns the event decks (format version 3) in declaration order,
-    /// which is the order in which they are processed; empty before
-    /// version 3.
+    /// Returns the event decks in declaration order, which is the order in
+    /// which they are processed; empty when the scenario declares none.
     #[must_use]
     pub fn decks(&self) -> &[Deck] {
         &self.decks
     }
 
-    /// Returns whether some action or event declares `outcomes` (format
-    /// version 3), which makes every step result report `event_outcomes`
+    /// Returns whether some action or event declares `outcomes`, which
+    /// makes every step result report `event_outcomes`
     /// (and `action_outcome` when one is applied). Adapters use it to know
     /// whether step results carry outcome fields.
     #[must_use]
@@ -405,7 +403,7 @@ impl Scenario {
 }
 
 /// A group of events of which at most one fires per step, chosen by
-/// weight (format version 3, `docs/scenario-format.md`, *Decks*).
+/// weight (`docs/scenario-format.md`, *Decks*).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Deck {
     pub(crate) id: DeckId,
@@ -452,7 +450,7 @@ impl Deck {
     }
 }
 
-/// The feed of a version 2 scenario: the slots the engine fills with dealt
+/// The feed of a scenario: the slots the engine fills with dealt
 /// cards (`docs/scenario-format.md`, *Feed and cards*).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Feed {
@@ -467,7 +465,7 @@ impl Feed {
     }
 }
 
-/// A card that can be dealt into the feed (format version 2). The actions
+/// A card that can be dealt into the feed. The actions
 /// whose `card` names it are its reactions.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Card {
@@ -519,7 +517,7 @@ impl Card {
     }
 }
 
-/// A conditional change of a card's weight (format version 2).
+/// A conditional change of a card's weight.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct WeightModifier {
     pub(crate) conditions: Vec<Condition>,
@@ -542,7 +540,7 @@ impl WeightModifier {
     }
 }
 
-/// A status declared by a version 2 scenario: a named, optionally timed
+/// A status declared by a scenario: a named, optionally timed
 /// modifier (`docs/scenario-format.md`, *Statuses*).
 ///
 /// Named `ScenarioStatus` so that it does not clash with
@@ -660,7 +658,7 @@ impl AppliesTo {
     }
 }
 
-/// An entry of a status `action_scaling` list (format version 2): scales
+/// An entry of a status `action_scaling` list: scales
 /// the deltas of matching actions on some stats (`docs/scenario-format.md`,
 /// *Action scaling*).
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -711,7 +709,7 @@ impl ActionScaling {
     }
 }
 
-/// An entry of a status `event_scaling` list (format version 2): scales
+/// An entry of a status `event_scaling` list: scales
 /// the roll threshold of some events (`docs/scenario-format.md`, *Event
 /// scaling*).
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -831,7 +829,7 @@ pub enum Subject {
     Stat(StatIndex),
     /// The owned count of an item.
     Item(ItemIndex),
-    /// The value of a status (format version 2): its remaining steps, `0`
+    /// The value of a status: its remaining steps, `0`
     /// when inactive, `1` for an active permanent status.
     Status(StatusIndex),
 }
@@ -926,23 +924,22 @@ impl Action {
     }
 
     /// Returns the deltas applied to owned counts right after the effects,
-    /// in item declaration order; empty before format version 3. They never
-    /// affect legality.
+    /// in item declaration order; empty when the action declares none. They
+    /// never affect legality.
     #[must_use]
     pub fn item_effects(&self) -> &[(ItemIndex, i64)] {
         &self.item_effects
     }
 
     /// Returns the declared tags the action carries, distinct and in the
-    /// order listed; empty in a version 1 scenario.
+    /// order listed; empty when the action carries none.
     #[must_use]
     pub fn tags(&self) -> &[TagId] {
         &self.tags
     }
 
     /// Returns the position in [`Scenario::cards`] of the card this action
-    /// reacts to, or `None` for an action of the static menu (always in a
-    /// version 1 scenario).
+    /// reacts to, or `None` for an action of the static menu.
     #[must_use]
     pub fn card(&self) -> Option<usize> {
         self.card
@@ -956,22 +953,22 @@ impl Action {
     }
 
     /// Returns the statuses applied right after the effects, distinct and
-    /// in the order listed; empty in a version 1 scenario.
+    /// in the order listed; empty when there are none.
     #[must_use]
     pub fn apply_statuses(&self) -> &[StatusIndex] {
         &self.apply_statuses
     }
 
     /// Returns the statuses cleared right after `apply_statuses`, distinct,
-    /// in the order listed, and none of them in `apply_statuses`; empty in
-    /// a version 1 scenario.
+    /// in the order listed, and none of them in `apply_statuses`; empty when
+    /// there are none.
     #[must_use]
     pub fn clear_statuses(&self) -> &[StatusIndex] {
         &self.clear_statuses
     }
 
-    /// Returns the alternative results of the action (format version 3
-    /// `outcomes`), 2 to 256 of them, or none. When the action is taken, at
+    /// Returns the alternative results of the action
+    /// (`outcomes`), 2 to 256 of them, or none. When the action is taken, at
     /// most one is chosen by weight and applied after the action's own
     /// content, its `effects` scaled like the action's.
     #[must_use]
@@ -1037,7 +1034,7 @@ impl Item {
 }
 
 /// A random event: an **independent event**, rolled at every step with its
-/// own probability, or (format version 3) a **deck event**, a member of a
+/// own probability, or a **deck event**, a member of a
 /// [`Deck`] that draws for it. Exactly one of
 /// [`probability`](Self::probability) and [`deck`](Self::deck) is `Some`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -1073,16 +1070,16 @@ pub struct RandomEvent {
 }
 
 impl RandomEvent {
-    /// Returns the alternative results of the event (format version 3
-    /// `outcomes`), 2 to 256 of them, or none. When the event fires, at most
+    /// Returns the alternative results of the event
+    /// (`outcomes`), 2 to 256 of them, or none. When the event fires, at most
     /// one is chosen by weight and applied after the event's own content.
     #[must_use]
     pub fn outcomes(&self) -> &[WeightedOutcome] {
         &self.outcomes
     }
 
-    /// Returns whether the event fires at most once per episode (format
-    /// version 3 `once`). Never `true` together with a
+    /// Returns whether the event fires at most once per episode
+    /// (`once`). Never `true` together with a
     /// [`cooldown`](Self::cooldown).
     #[must_use]
     pub fn once(&self) -> bool {
@@ -1090,7 +1087,7 @@ impl RandomEvent {
     }
 
     /// Returns the number of steps during which the event can't fire again
-    /// after it fires (format version 3 `cooldown`), if any.
+    /// after it fires (`cooldown`), if any.
     #[must_use]
     pub fn cooldown(&self) -> Option<u64> {
         self.cooldown
@@ -1105,8 +1102,8 @@ impl RandomEvent {
     }
 
     /// Returns the deltas applied to owned counts right after the effects
-    /// when the event fires, in item declaration order; empty before
-    /// format version 3.
+    /// when the event fires, in item declaration order; empty when
+    /// the event declares none.
     #[must_use]
     pub fn item_effects(&self) -> &[(ItemIndex, i64)] {
         &self.item_effects
@@ -1151,7 +1148,7 @@ impl RandomEvent {
         self.deck
     }
 
-    /// Returns the base weight in `1..=65535` (format version 3), for a
+    /// Returns the base weight in `1..=65535`, for a
     /// deck event; `None` for an independent event.
     #[must_use]
     pub fn weight(&self) -> Option<u16> {
@@ -1171,24 +1168,24 @@ impl RandomEvent {
         &self.conditions
     }
 
-    /// Returns the effects applied when the event fires. Never empty in a
-    /// version 1 scenario; from version 2 it may be empty when the event
-    /// has other content (status changes, or in version 3 item effects).
+    /// Returns the effects applied when the event fires. May be empty
+    /// only when the event has other content (item effects, status changes,
+    /// or outcomes).
     #[must_use]
     pub fn effects(&self) -> &Effects {
         &self.effects
     }
 
     /// Returns the statuses applied right after the effects, distinct and
-    /// in the order listed; empty in a version 1 scenario.
+    /// in the order listed; empty when there are none.
     #[must_use]
     pub fn apply_statuses(&self) -> &[StatusIndex] {
         &self.apply_statuses
     }
 
     /// Returns the statuses cleared right after `apply_statuses`, distinct,
-    /// in the order listed, and none of them in `apply_statuses`; empty in
-    /// a version 1 scenario.
+    /// in the order listed, and none of them in `apply_statuses`; empty when
+    /// there are none.
     #[must_use]
     pub fn clear_statuses(&self) -> &[StatusIndex] {
         &self.clear_statuses
@@ -1196,7 +1193,7 @@ impl RandomEvent {
 }
 
 /// One of several alternative results of an action or an event, chosen by
-/// weight (format version 3, `docs/scenario-format.md`, *Outcomes*).
+/// weight (`docs/scenario-format.md`, *Outcomes*).
 ///
 /// Named `WeightedOutcome` so that it does not clash with
 /// [`Outcome`](crate::Outcome), how an episode ended.

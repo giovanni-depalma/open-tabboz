@@ -327,7 +327,7 @@ fn status_requirements_are_explained() {
     );
 }
 
-/// A v2 fixture: a two-slot feed (a cat photo with text, a gadget ad), a
+/// A fixture with a two-slot feed (a cat photo with text, a gadget ad), a
 /// rumor card dealt only at low mood, a timed (`Buzz`, 2 steps), a
 /// permanent (`Verified`), and a hidden (`Tracked`) status.
 fn feed_fixture() -> PathBuf {

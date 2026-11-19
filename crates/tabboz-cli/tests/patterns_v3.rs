@@ -1,5 +1,6 @@
 //! Plays `tests/fixtures/patterns_v3_fixture.json` through `tabboz play` and
-//! checks every format version 3 pattern of `docs/scenario-patterns.md`:
+//! checks every outcome, deck, and memory pattern of
+//! `docs/scenario-patterns.md`:
 //! action with several results, surprise deck, once-only event, cooldown,
 //! and losing or winning an item. If a pattern in the fixture (or the engine
 //! behavior it relies on) changes, one of these tests fails.

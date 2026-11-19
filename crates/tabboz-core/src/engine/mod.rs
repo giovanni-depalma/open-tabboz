@@ -840,12 +840,12 @@ struct OutcomeState<'a> {
 /// Applies the action taken (*Step order* steps 3 and 4): the price of
 /// the item it acquires (never scaled) and that item, then its `effects`
 /// scaled by the active set of step 2, its `item_effects`, and its status
-/// changes. Then, in format version 3, when some action of the scenario
-/// declares `outcomes`, it takes one draw whatever the action, so the
-/// number of draws never depends on the player's choice; if the action has
-/// outcomes, it chooses one from that draw on the current state and
-/// applies it as a separate source, its `effects` scaled like the
-/// action's. Returns the position of the applied outcome, if any.
+/// changes. Then, when some action of the scenario declares `outcomes`, it
+/// takes one draw whatever the action, so the number of draws never
+/// depends on the player's choice; if the action has outcomes, it chooses
+/// one from that draw on the current state and applies it as a separate
+/// source, its `effects` scaled like the action's. Returns the position
+/// of the applied outcome, if any.
 fn take_action(
     scenario: &Scenario,
     action: &Action,
@@ -1691,9 +1691,9 @@ mod tests {
         let mut other = status_engine();
         assert_eq!(other.load_state(restored), Ok(()));
         assert_eq!(other.state(), e.state());
-        // The version 1 form has no `statuses` field at all.
-        let v1 = serde_json::to_value(engine().state()).expect("serializes");
-        assert!(v1.get("statuses").is_none(), "{v1}");
+        // Without declared statuses there is no `statuses` field at all.
+        let plain = serde_json::to_value(engine().state()).expect("serializes");
+        assert!(plain.get("statuses").is_none(), "{plain}");
     }
 
     #[test]
@@ -1802,13 +1802,13 @@ mod tests {
 
     #[test]
     fn deserialize_defaults_missing_statuses() {
-        let v1 = serde_json::to_value(engine().state()).expect("serializes");
-        let state: GameState = serde_json::from_value(v1).expect("deserializes");
+        let plain = serde_json::to_value(engine().state()).expect("serializes");
+        let state: GameState = serde_json::from_value(plain).expect("deserializes");
         assert_eq!(state.statuses, None);
-        let mut v2 = serde_json::to_value(status_engine().state()).expect("serializes");
-        v2["statuses"] = json!([-1, 0, 0]);
+        let mut with_statuses = serde_json::to_value(status_engine().state()).expect("serializes");
+        with_statuses["statuses"] = json!([-1, 0, 0]);
         assert!(
-            serde_json::from_value::<GameState>(v2).is_err(),
+            serde_json::from_value::<GameState>(with_statuses).is_err(),
             "negative status value"
         );
     }

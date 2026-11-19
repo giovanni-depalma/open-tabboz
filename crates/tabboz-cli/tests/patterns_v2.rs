@@ -1,5 +1,5 @@
 //! Plays `tests/fixtures/patterns_v2_fixture.json` through `tabboz play` and
-//! checks every format version 2 pattern of `docs/scenario-patterns.md`:
+//! checks every feed and status pattern of `docs/scenario-patterns.md`:
 //! algorithmic feed, free reactions and constrained turns, trend of the day,
 //! shadowban with a countermeasure, and passive perks. If a pattern in the
 //! fixture (or the engine behavior it relies on) changes, one of these tests

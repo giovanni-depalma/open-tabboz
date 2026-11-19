@@ -1,9 +1,8 @@
-//! Loader validation of format version 3 (docs/scenario-format.md, *Loader
-//! validation rules* 19 to 25): `item_effects`, `once`, `cooldown`,
-//! `outcomes` on actions and events, and decks and deck events. The step
-//! does not deal decks yet (#130), so a fully valid scenario with a
-//! non-empty `decks` is rejected after validation rather than stepped
-//! without its deck draws.
+//! Loader validation of `item_effects`, `once`, `cooldown`, `outcomes` on
+//! actions and events, and decks and deck events (docs/scenario-format.md,
+//! *Loader validation rules* 19 to 25). The step does not deal decks yet
+//! (#130), so a fully valid scenario with a non-empty `decks` is rejected
+//! after validation rather than stepped without its deck draws.
 //!
 //! Fixtures are built by editing a small valid base document, so each case
 //! breaks exactly one constraint.
@@ -98,8 +97,8 @@ fn check(cases: &[(&str, String, &str)]) {
 }
 
 #[test]
-fn version_3_with_item_effects_and_memory_loads() {
-    let scenario = Scenario::from_json_str(&base().to_string()).expect("valid v3 fixture");
+fn scenario_with_item_effects_and_memory_loads() {
+    let scenario = Scenario::from_json_str(&base().to_string()).expect("valid fixture");
     let gadget = scenario.item_index("gadget").expect("declared");
     let token = scenario.item_index("token").expect("declared");
     assert_eq!(scenario.actions()[0].item_effects(), &[(token, 1)]);
@@ -215,7 +214,7 @@ fn event_memory_is_checked() {
 }
 
 #[test]
-fn version_3_events_need_a_source_and_content() {
+fn events_need_a_source_and_content() {
     check(&[
         (
             "no probability",
@@ -238,7 +237,7 @@ fn version_3_events_need_a_source_and_content() {
 }
 
 #[test]
-fn version_3_error_kinds_are_exposed() {
+fn item_memory_outcome_and_deck_error_kinds_are_exposed() {
     let kind = |text: &str| Scenario::from_json_str(text).expect_err("rejected").kind;
     assert_eq!(
         kind(&set("/actions/0/item_effects", json!({ "token": 0 }))),
@@ -567,7 +566,7 @@ fn outcome_count_error_kind_is_exposed() {
     );
 }
 
-/// A valid version 3 document with two decks: `street` (members 2 and 3)
+/// A valid document with two decks: `street` (members 2 and 3)
 /// and `wardens` (members 4 and 5), next to the independent events of the
 /// base document, and a status that scales an independent event.
 fn deck_base() -> Value {

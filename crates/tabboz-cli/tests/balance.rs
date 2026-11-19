@@ -348,22 +348,28 @@ fn reports_deal_rate_uptime_and_constrained_turns_before_each_step() {
 
 #[test]
 fn feed_and_status_metrics_appear_only_when_declared() {
-    let v1 = report(&["--episodes", "5"]);
-    for p in v1["policies"].as_array().expect("an array") {
+    let plain = report(&["--episodes", "5"]);
+    for p in plain["policies"].as_array().expect("an array") {
         for key in ["cards", "statuses", "constrained_steps", "constrained_rate"] {
-            assert!(p.get(key).is_none(), "{key} in a v1 report: {p}");
+            assert!(
+                p.get(key).is_none(),
+                "{key} without a feed or statuses: {p}"
+            );
         }
     }
     let path = fixture();
     let output = balance(&[path.to_str().expect("UTF-8 path"), "--episodes", "5"]);
     let text = stdout(&output);
     for heading in ["Card deal rates", "Status uptime", "Constrained turns"] {
-        assert!(!text.contains(heading), "{heading} in a v1 report: {text}");
+        assert!(
+            !text.contains(heading),
+            "{heading} without a feed or statuses: {text}"
+        );
     }
 
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/play_feed.json");
-    let v2 = report_of(&path, &["--episodes", "5"]);
-    let random = policy(&v2, "random");
+    let with_feed = report_of(&path, &["--episodes", "5"]);
+    let random = policy(&with_feed, "random");
     let ids = |list: &str| -> Vec<String> {
         random[list]
             .as_array()
