@@ -1,8 +1,8 @@
 //! Path-tracking decoder from a [`Json`] tree to the typed model.
 //!
 //! It enforces every constraint of `schemas/scenario.schema.json`, unique
-//! ids (spec rule 2), stat bounds (spec rule 4), the version of each field
-//! (spec rules 11 and 18), event content (spec rules 12 and 21), distinct
+//! ids (spec rule 2), stat bounds (spec rule 4), the version (spec rule 9),
+//! event content (spec rule 21), distinct
 //! tag and status lists (spec rule 13), statuses never both applied and
 //! cleared by one source (spec rule 14), the feed bounds (spec rule 15),
 //! the event source and memory (spec rules 19 and 20), non-zero item
@@ -45,133 +45,47 @@ type Result<T> = std::result::Result<T, ScenarioError>;
 
 const MAX_ID_LEN: usize = 64;
 
-/// A supported `schema_version` (spec rule 9).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Version {
-    V1,
-    V2,
-    V3,
-}
+/// The only supported `schema_version` (spec rule 9).
+const VERSION: &str = "3";
+/// Versions the format defined before version 3 (spec rule 9): every
+/// document declaring one is a valid version 3 document once relabeled.
+const RETIRED_VERSIONS: &[&str] = &["1", "2"];
 
-impl Version {
-    fn parse(text: &str) -> Option<Self> {
-        match text {
-            "1" => Some(Self::V1),
-            "2" => Some(Self::V2),
-            "3" => Some(Self::V3),
-            _ => None,
-        }
-    }
-}
-
-/// The fields of one kind of object: those each version accepts, and the
-/// fields the format defines only from version 2 and only from version 3
-/// (in the order spec rules 11 and 18 check them).
-struct Fields {
-    v1: &'static [&'static str],
-    v2: &'static [&'static str],
-    v3: &'static [&'static str],
-    v2_only: &'static [&'static str],
-    v3_only: &'static [&'static str],
-}
-
-const ROOT_FIELDS: Fields = Fields {
-    v1: &[
-        "schema_version",
-        "id",
-        "name",
-        "description",
-        "locale",
-        "max_steps",
-        "stats",
-        "per_step_effects",
-        "actions",
-        "items",
-        "events",
-        "termination",
-        "reward",
-    ],
-    v2: &[
-        "schema_version",
-        "id",
-        "name",
-        "description",
-        "locale",
-        "max_steps",
-        "stats",
-        "per_step_effects",
-        "tags",
-        "statuses",
-        "feed",
-        "cards",
-        "actions",
-        "items",
-        "events",
-        "termination",
-        "reward",
-    ],
-    v3: &[
-        "schema_version",
-        "id",
-        "name",
-        "description",
-        "locale",
-        "max_steps",
-        "stats",
-        "per_step_effects",
-        "tags",
-        "statuses",
-        "feed",
-        "cards",
-        "actions",
-        "items",
-        "decks",
-        "events",
-        "termination",
-        "reward",
-    ],
-    v2_only: &["tags", "statuses", "feed", "cards"],
-    v3_only: &["decks"],
-};
+const ROOT_FIELDS: &[&str] = &[
+    "schema_version",
+    "id",
+    "name",
+    "description",
+    "locale",
+    "max_steps",
+    "stats",
+    "per_step_effects",
+    "tags",
+    "statuses",
+    "feed",
+    "cards",
+    "actions",
+    "items",
+    "decks",
+    "events",
+    "termination",
+    "reward",
+];
 const STAT_FIELDS: &[&str] = &["id", "label", "min", "max", "initial", "observable"];
-const ACTION_FIELDS: Fields = Fields {
-    v1: &[
-        "id",
-        "label",
-        "description",
-        "requires",
-        "acquires",
-        "effects",
-    ],
-    v2: &[
-        "id",
-        "label",
-        "description",
-        "requires",
-        "acquires",
-        "effects",
-        "tags",
-        "card",
-        "apply_statuses",
-        "clear_statuses",
-    ],
-    v3: &[
-        "id",
-        "label",
-        "description",
-        "requires",
-        "acquires",
-        "effects",
-        "item_effects",
-        "tags",
-        "card",
-        "apply_statuses",
-        "clear_statuses",
-        "outcomes",
-    ],
-    v2_only: &["tags", "card", "apply_statuses", "clear_statuses"],
-    v3_only: &["item_effects", "outcomes"],
-};
+const ACTION_FIELDS: &[&str] = &[
+    "id",
+    "label",
+    "description",
+    "requires",
+    "acquires",
+    "effects",
+    "item_effects",
+    "tags",
+    "card",
+    "apply_statuses",
+    "clear_statuses",
+    "outcomes",
+];
 const ITEM_FIELDS: &[&str] = &[
     "id",
     "label",
@@ -181,53 +95,23 @@ const ITEM_FIELDS: &[&str] = &[
     "max_owned",
     "observable",
 ];
-const EVENT_FIELDS: Fields = Fields {
-    v1: &[
-        "id",
-        "label",
-        "text",
-        "probability",
-        "conditions",
-        "effects",
-    ],
-    v2: &[
-        "id",
-        "label",
-        "text",
-        "probability",
-        "conditions",
-        "effects",
-        "apply_statuses",
-        "clear_statuses",
-    ],
-    v3: &[
-        "id",
-        "label",
-        "text",
-        "probability",
-        "deck",
-        "weight",
-        "conditions",
-        "weight_modifiers",
-        "once",
-        "cooldown",
-        "effects",
-        "item_effects",
-        "apply_statuses",
-        "clear_statuses",
-        "outcomes",
-    ],
-    v2_only: &["apply_statuses", "clear_statuses"],
-    v3_only: &[
-        "deck",
-        "weight",
-        "weight_modifiers",
-        "once",
-        "cooldown",
-        "item_effects",
-        "outcomes",
-    ],
-};
+const EVENT_FIELDS: &[&str] = &[
+    "id",
+    "label",
+    "text",
+    "probability",
+    "deck",
+    "weight",
+    "conditions",
+    "weight_modifiers",
+    "once",
+    "cooldown",
+    "effects",
+    "item_effects",
+    "apply_statuses",
+    "clear_statuses",
+    "outcomes",
+];
 const STATUS_FIELDS: &[&str] = &[
     "id",
     "label",
@@ -281,15 +165,18 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
     // not know, and "unsupported version" is the useful message then.
     let (value, path) = obj.required("schema_version")?;
     let text = string(value, &path)?;
-    let version = Version::parse(text).ok_or_else(|| {
-        fail(
+    if text != VERSION {
+        let version = text.to_owned();
+        return Err(fail(
             &path,
-            Kind::UnsupportedVersion {
-                version: text.to_owned(),
+            if RETIRED_VERSIONS.contains(&text) {
+                Kind::RetiredVersion { version }
+            } else {
+                Kind::UnsupportedVersion { version }
             },
-        )
-    })?;
-    obj.check_fields(version, &ROOT_FIELDS)?;
+        ));
+    }
+    obj.deny_unknown(ROOT_FIELDS)?;
 
     let id = ScenarioId::new(obj.required_with("id", id_value)?);
     let name = obj.required_with("name", text_value)?;
@@ -326,7 +213,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         .unwrap_or_default();
     let (feed, cards) = decode_feed_and_cards(&obj, &mut lookup)?;
     let actions = obj.required_with("actions", |v, p| {
-        non_empty_array(v, p, |i, v, p| decode_action(version, i, v, p, &mut lookup))
+        non_empty_array(v, p, |i, v, p| decode_action(i, v, p, &mut lookup))
     })?;
     let mut decks = obj
         .optional_with("decks", |v, p| {
@@ -335,7 +222,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         .unwrap_or_default();
     let events = obj
         .optional_with("events", |v, p| {
-            array(v, p, |i, v, p| decode_event(version, i, v, p, &mut lookup))
+            array(v, p, |i, v, p| decode_event(i, v, p, &mut lookup))
         })?
         .unwrap_or_default();
     deck_members(&mut decks, &events)?;
@@ -773,14 +660,13 @@ fn status_changes(obj: &Obj<'_>, lookup: &Lookup) -> Result<(Vec<StatusIndex>, V
 }
 
 fn decode_action(
-    version: Version,
     index: usize,
     value: &Json,
     path: &JsonPath,
     lookup: &mut Lookup,
 ) -> Result<Action> {
     let obj = Obj::new(value, path.clone())?;
-    obj.check_fields(version, &ACTION_FIELDS)?;
+    obj.deny_unknown(ACTION_FIELDS)?;
     let id = obj.required_with("id", id_value)?;
     let label = obj.required_with("label", text_value)?;
     let description = obj.optional_with("description", text_value)?;
@@ -828,21 +714,19 @@ fn decode_action(
 }
 
 fn decode_event(
-    version: Version,
     index: usize,
     value: &Json,
     path: &JsonPath,
     lookup: &mut Lookup,
 ) -> Result<RandomEvent> {
     let obj = Obj::new(value, path.clone())?;
-    obj.check_fields(version, &EVENT_FIELDS)?;
+    obj.deny_unknown(EVENT_FIELDS)?;
     let id = obj.required_with("id", id_value)?;
     let label = obj.required_with("label", text_value)?;
     let text = obj.optional_with("text", text_value)?;
-    // Spec rule 19: exactly one source, reported at the event. Versions 1
-    // and 2 have no `deck` (rejected above), so `probability` is required.
+    // Spec rule 19: exactly one source, reported at the event.
     let has_deck = obj.optional("deck").is_some();
-    if version == Version::V3 && obj.optional("probability").is_some() == has_deck {
+    if obj.optional("probability").is_some() == has_deck {
         return Err(fail(path, Kind::EventSource));
     }
     let (probability, threshold) = if has_deck {
@@ -885,18 +769,9 @@ fn decode_event(
         ));
     }
     let cooldown = obj.optional_with("cooldown", positive_int)?;
-    let effects = match version {
-        // Version 1 keeps its rule: `effects` is required and non-empty.
-        Version::V1 => obj.required_with("effects", |v, p| {
-            if matches!(v, Json::Object(members) if members.is_empty()) {
-                return Err(fail(p, Kind::EmptyObject));
-            }
-            stat_map(v, p, lookup, int)
-        })?,
-        Version::V2 | Version::V3 => obj
-            .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
-            .unwrap_or_default(),
-    };
+    let effects = obj
+        .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
+        .unwrap_or_default();
     let item_effects = obj
         .optional_with("item_effects", |v, p| item_effects(v, p, lookup))?
         .unwrap_or_default();
@@ -904,21 +779,14 @@ fn decode_event(
     let outcomes = obj
         .optional_with("outcomes", |v, p| outcomes(v, p, lookup))?
         .unwrap_or_default();
-    // Spec rules 12 (version 2) and 21 (version 3). Under version 1 the
-    // status lists are always empty and `effects` is non-empty, so this
-    // never fires there; under versions 1 and 2 `item_effects` and
-    // `outcomes` are empty.
+    // Spec rule 21.
     if effects.is_empty()
         && item_effects.is_empty()
         && apply_statuses.is_empty()
         && clear_statuses.is_empty()
         && outcomes.is_empty()
     {
-        let kind = match version {
-            Version::V3 => Kind::NoEventContent,
-            Version::V1 | Version::V2 => Kind::NoEventOutcome,
-        };
-        return Err(fail(path, kind));
+        return Err(fail(path, Kind::NoEventContent));
     }
     register(&mut lookup.events, id.clone(), index, path, "events", |i| i)?;
     Ok(RandomEvent {
@@ -1162,8 +1030,6 @@ fn condition(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Condition
     ) {
         (Some((v, p)), None, None) => Subject::Stat(stat_ref(v, &p, lookup)?),
         (None, Some((v, p)), None) => Subject::Item(item_ref(v, &p, lookup)?),
-        // Version 1 declares no statuses, so a `status` condition there is
-        // an unknown status, as the spec requires.
         (None, None, Some((v, p))) => Subject::Status(status_ref(v, &p, lookup)?),
         _ => return Err(fail(path, Kind::ConditionSubject)),
     };
@@ -1247,36 +1113,6 @@ impl<'a> Obj<'a> {
             Json::Object(members) => Ok(Self { members, path }),
             other => Err(wrong_type(other, &path, "an object")),
         }
-    }
-
-    /// Under version 1, rejects the first field of `fields.v2_only` present
-    /// (spec rule 11, in list order), and under versions 1 and 2 the first
-    /// field of `fields.v3_only` (spec rule 18); then rejects the first
-    /// member, in document order, not accepted under `version`.
-    fn check_fields(&self, version: Version, fields: &Fields) -> Result<()> {
-        let first_present = |names: &[&'static str]| {
-            names
-                .iter()
-                .copied()
-                .find(|name| self.optional(name).is_some())
-        };
-        let later = [
-            (fields.v2_only, "2", version == Version::V1),
-            (fields.v3_only, "3", version != Version::V3),
-        ];
-        for (names, required, applies) in later {
-            if let Some(name) = first_present(names).filter(|_| applies) {
-                return Err(fail(
-                    &self.path.key(name),
-                    Kind::RequiresVersion { version: required },
-                ));
-            }
-        }
-        self.deny_unknown(match version {
-            Version::V1 => fields.v1,
-            Version::V2 => fields.v2,
-            Version::V3 => fields.v3,
-        })
     }
 
     /// Rejects the first member, in document order, not in `fields`.
@@ -1543,7 +1379,6 @@ fn out_of_range(path: &JsonPath, value: String, min: &str, max: &str) -> Scenari
 
 #[cfg(test)]
 mod tests {
-    use super::{ACTION_FIELDS, EVENT_FIELDS, Fields, ROOT_FIELDS};
     use crate::rng::Threshold;
     use crate::scenario::json;
 
@@ -1609,51 +1444,5 @@ mod tests {
             rain.probability().map(f64::to_bits),
             Some(0.25_f64.to_bits())
         );
-    }
-
-    /// Checks that `newer` keeps every field of `older` in the same relative
-    /// order (the unknown-field message lists them) and adds exactly the
-    /// fields of `only`.
-    fn extends(name: &str, older: &[&str], newer: &[&str], only: &[&str]) {
-        let common: Vec<&str> = newer
-            .iter()
-            .copied()
-            .filter(|f| older.contains(f))
-            .collect();
-        assert_eq!(
-            common, older,
-            "{name}: must keep every older field in order"
-        );
-        for field in newer.iter().filter(|f| !older.contains(f)) {
-            assert!(only.contains(field), "{name}: {field} is not declared new");
-        }
-        for field in only {
-            assert!(
-                !older.contains(field),
-                "{name}: {field} is also an older field"
-            );
-            assert!(newer.contains(field), "{name}: {field} is not accepted");
-        }
-    }
-
-    /// Each version accepts every field of the previous one and adds only
-    /// its own fields.
-    #[test]
-    fn each_version_extends_the_previous_one() {
-        for (name, fields) in [
-            ("root", &ROOT_FIELDS),
-            ("action", &ACTION_FIELDS),
-            ("event", &EVENT_FIELDS),
-        ] {
-            let Fields {
-                v1,
-                v2,
-                v3,
-                v2_only,
-                v3_only,
-            } = fields;
-            extends(name, v1, v2, v2_only);
-            extends(name, v2, v3, v3_only);
-        }
     }
 }

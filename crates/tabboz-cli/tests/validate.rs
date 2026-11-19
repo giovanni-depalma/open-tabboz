@@ -156,12 +156,44 @@ fn validate_sorts_indices_numerically() {
 
 #[test]
 fn validate_reports_syntax_error() {
-    let files = write_files("syntax", &[("syntax.json", r#"{ "schema_version": "1", "#)]);
+    let files = write_files("syntax", &[("syntax.json", r#"{ "schema_version": "3", "#)]);
     let output = validate(&files);
     let err = stderr(&output);
     assert_eq!(output.status.code(), Some(1), "stderr: {err}");
     assert_eq!(err.lines().count(), 1, "stderr: {err}");
     assert!(err.contains(": invalid JSON: "), "stderr: {err}");
+}
+
+#[test]
+fn validate_reports_retired_version_with_migration_hint() {
+    for version in ["1", "2"] {
+        let text = valid("retired").replace(
+            r#""schema_version": "3""#,
+            &format!(r#""schema_version": "{version}""#),
+        );
+        let files = write_files(&format!("retired_{version}"), &[("retired.json", &text)]);
+        let output = validate(&files);
+        let expected = format!(
+            r#"schema_version: version "{version}" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)"#
+        );
+        assert_errors(&output, &files[0], &[&expected]);
+    }
+}
+
+#[test]
+fn validate_reports_unsupported_version() {
+    // The unknown field is not reported: a newer version may define it.
+    let text = valid("future").replace(
+        r#""schema_version": "3","#,
+        r#""schema_version": "4", "new_field": true,"#,
+    );
+    let files = write_files("unsupported_version", &[("future.json", &text)]);
+    let output = validate(&files);
+    assert_errors(
+        &output,
+        &files[0],
+        &[r#"schema_version: unsupported version "4" (supported: "3")"#],
+    );
 }
 
 #[test]

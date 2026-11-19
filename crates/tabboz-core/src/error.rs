@@ -196,11 +196,12 @@ pub enum ScenarioErrorKind {
         /// The version found.
         version: String,
     },
-    /// A field that exists only in a later `schema_version` is used under
-    /// an earlier one (spec rule 11). The path names the field.
-    RequiresVersion {
-        /// The first version that defines the field.
-        version: &'static str,
+    /// The `schema_version` names a retired version, `"1"` or `"2"`, which
+    /// the format no longer supports (spec rule 9). Such a document plays identically once
+    /// relabeled `"3"`, and the message says so.
+    RetiredVersion {
+        /// The version found.
+        version: String,
     },
     /// A stat reference does not name a declared stat (spec rule 3).
     UnknownStat {
@@ -279,9 +280,6 @@ pub enum ScenarioErrorKind {
         /// The status id.
         id: String,
     },
-    /// A version 2 event has no non-empty `effects`, `apply_statuses`, or
-    /// `clear_statuses` (spec rule 12). The path names the event.
-    NoEventOutcome,
     /// An id is declared twice in the same collection (spec rule 2). The
     /// path names the later declaration.
     DuplicateId {
@@ -323,7 +321,7 @@ pub enum ScenarioErrorKind {
     /// Nothing is observable: no stat, item, or status is observable and no
     /// feed is declared (spec rule 8).
     NothingObservable,
-    /// A version 3 event has neither a `probability` nor a `deck`, or both
+    /// An event has neither a `probability` nor a `deck`, or both
     /// (spec rule 19). The path names the event.
     EventSource,
     /// A field is present together with another field it excludes, such as
@@ -333,7 +331,7 @@ pub enum ScenarioErrorKind {
         /// The excluded field already present.
         other: &'static str,
     },
-    /// A version 3 event has no non-empty `effects`, `item_effects`,
+    /// An event has no non-empty `effects`, `item_effects`,
     /// `apply_statuses`, or `clear_statuses`, and no `outcomes` (spec rule
     /// 21). The path names the event.
     NoEventContent,
@@ -425,14 +423,14 @@ impl fmt::Display for ScenarioErrorKind {
                 f.write_str("exactly one of \"stat\", \"item\", and \"status\" is required")
             }
             Self::UnsupportedVersion { version } => {
-                write!(
-                    f,
-                    "unsupported version {version:?} (supported: \"1\", \"2\", \"3\")"
-                )
+                write!(f, "unsupported version {version:?} (supported: \"3\")")
             }
-            Self::RequiresVersion { version } => {
-                write!(f, "requires schema_version {version:?}")
-            }
+            Self::RetiredVersion { version } => write!(
+                f,
+                "version {version:?} is no longer supported; change it to \"3\" \
+                 (every version 1 or 2 document is a valid version 3 document \
+                 and plays identically)"
+            ),
             Self::UnknownStat { id } => write!(f, "unknown stat {id:?}"),
             Self::UnknownItem { id } => write!(f, "unknown item {id:?}"),
             Self::UnknownTag { id } => write!(f, "unknown tag {id:?}"),
@@ -462,9 +460,6 @@ impl fmt::Display for ScenarioErrorKind {
             Self::AppliedAndCleared { id } => {
                 write!(f, "status {id:?} is also in apply_statuses")
             }
-            Self::NoEventOutcome => f.write_str(
-                "no outcome (expected a non-empty effects, apply_statuses, or clear_statuses)",
-            ),
             Self::DuplicateId { id, first } => {
                 write!(f, "duplicate id {id:?} (first declared at {first})")
             }

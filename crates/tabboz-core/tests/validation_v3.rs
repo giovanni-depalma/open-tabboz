@@ -1,9 +1,9 @@
 //! Loader validation of format version 3 (docs/scenario-format.md, *Loader
-//! validation rules* 9 and 18 to 25): `item_effects`, `once`, `cooldown`,
-//! `outcomes` on actions and events, decks and deck events, and the
-//! strictness of versions 1 and 2. The step does not deal decks yet (#130),
-//! so a fully valid scenario with a non-empty `decks` is rejected after
-//! validation rather than stepped without its deck draws.
+//! validation rules* 19 to 25): `item_effects`, `once`, `cooldown`,
+//! `outcomes` on actions and events, and decks and deck events. The step
+//! does not deal decks yet (#130), so a fully valid scenario with a
+//! non-empty `decks` is rejected after validation rather than stepped
+//! without its deck draws.
 //!
 //! Fixtures are built by editing a small valid base document, so each case
 //! breaks exactly one constraint.
@@ -137,89 +137,6 @@ fn once_false_is_no_memory() {
     let scenario = Scenario::from_json_str(&text).expect("valid");
     assert!(!scenario.events()[0].once());
     assert_eq!(scenario.events()[0].cooldown(), None);
-}
-
-/// The base document as `version`, without its version 3 content, with
-/// `value` inserted at `pointer` when one is given.
-fn as_version(version: &str, change: Option<(&str, Value)>) -> String {
-    edited(|doc| {
-        doc["schema_version"] = json!(version);
-        for action in doc["actions"].as_array_mut().expect("array") {
-            let action = action.as_object_mut().expect("object");
-            action.remove("item_effects");
-        }
-        for event in doc["events"].as_array_mut().expect("array") {
-            let event = event.as_object_mut().expect("object");
-            event.remove("once");
-            event.remove("cooldown");
-            event.remove("item_effects");
-            event.insert("effects".into(), json!({ "alpha": 1 }));
-        }
-        if let Some((pointer, value)) = change {
-            let (parent, key) = pointer.rsplit_once('/').expect("pointer has a parent");
-            let parent = doc.pointer_mut(parent).and_then(Value::as_object_mut);
-            parent
-                .expect("parent is an object")
-                .insert(key.to_owned(), value);
-        }
-    })
-}
-
-#[test]
-fn earlier_versions_reject_version_3_fields() {
-    let cases = [
-        ("2", "/decks", json!([]), "decks"),
-        (
-            "2",
-            "/actions/0/item_effects",
-            json!({ "token": 1 }),
-            "actions[0].item_effects",
-        ),
-        ("2", "/actions/0/outcomes", json!([]), "actions[0].outcomes"),
-        ("2", "/events/1/once", json!(true), "events[1].once"),
-        ("2", "/events/1/cooldown", json!(2), "events[1].cooldown"),
-        (
-            "2",
-            "/events/0/item_effects",
-            json!({ "token": 1 }),
-            "events[0].item_effects",
-        ),
-        ("2", "/events/0/deck", json!("street"), "events[0].deck"),
-        ("2", "/events/0/weight", json!(1), "events[0].weight"),
-        (
-            "2",
-            "/events/0/weight_modifiers",
-            json!([]),
-            "events[0].weight_modifiers",
-        ),
-        ("2", "/events/0/outcomes", json!([]), "events[0].outcomes"),
-        ("1", "/events/1/once", json!(true), "events[1].once"),
-        ("1", "/decks", json!([]), "decks"),
-    ];
-    let mut owned: Vec<(String, String, String)> = vec![
-        (
-            "v2 base".into(),
-            as_version("2", None),
-            "loaded successfully".into(),
-        ),
-        (
-            "v1 base".into(),
-            as_version("1", None),
-            "loaded successfully".into(),
-        ),
-    ];
-    owned.extend(cases.into_iter().map(|(version, pointer, value, path)| {
-        (
-            format!("v{version} {pointer}"),
-            as_version(version, Some((pointer, value))),
-            format!(r#"{path}: requires schema_version "3""#),
-        )
-    }));
-    let cases: Vec<(&str, String, &str)> = owned
-        .iter()
-        .map(|(name, text, expected)| (name.as_str(), text.clone(), expected.as_str()))
-        .collect();
-    check(&cases);
 }
 
 #[test]
@@ -638,28 +555,6 @@ fn outcome_content_is_checked() {
             "events[0].outcomes[0].id: unknown field (expected one of: weight, \
              weight_modifiers, text, effects, item_effects, apply_statuses, clear_statuses)",
         ),
-        (
-            "requires version 3",
-            edited(|d| {
-                d["schema_version"] = json!("2");
-                d["actions"][0]
-                    .as_object_mut()
-                    .expect("object")
-                    .remove("item_effects");
-                d["actions"][1]
-                    .as_object_mut()
-                    .expect("object")
-                    .remove("item_effects");
-                d["events"] = json!([{
-                    "id": "lucky",
-                    "label": "Lucky",
-                    "probability": 0.5,
-                    "effects": { "alpha": 1 },
-                    "outcomes": two_outcomes()
-                }]);
-            }),
-            "events[0].outcomes: requires schema_version \"3\"",
-        ),
     ]);
 }
 
@@ -822,15 +717,10 @@ fn decks_go_through_the_initial_state_validation() {
 }
 
 /// The deck examples of *Validation* in `docs/scenario-format.md`, rules
-/// 18, 19, 23, 24, and 25, with their exact paths and messages.
+/// 19, 23, 24, and 25, with their exact paths and messages.
 #[test]
 fn deck_examples_of_the_spec_are_reproduced() {
     check(&[
-        (
-            "decks under version 2",
-            as_version("2", Some(("/decks", json!([])))),
-            r#"decks: requires schema_version "3""#,
-        ),
         (
             "probability and deck",
             deck_set("/events/3/probability", json!(0.5)),
