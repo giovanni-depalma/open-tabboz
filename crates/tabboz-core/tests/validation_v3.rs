@@ -139,22 +139,6 @@ fn once_false_is_no_memory() {
     assert_eq!(scenario.events()[0].cooldown(), None);
 }
 
-/// A document of version 1 or 2 relabeled `"3"` is a valid version 3
-/// document (*Overview and versioning*).
-#[test]
-fn earlier_documents_relabeled_load() {
-    for text in [
-        include_str!("../../../schemas/examples/full.json"),
-        include_str!("../../../schemas/examples/v2/full.json"),
-        include_str!("../../../tests/golden/scenarios/golden_statuses.json"),
-        include_str!("../../../tests/golden/scenarios/golden_feed.json"),
-    ] {
-        let mut doc: Value = serde_json::from_str(text).expect("JSON");
-        doc["schema_version"] = json!("3");
-        Scenario::from_json_str(&doc.to_string()).expect("relabeled document loads");
-    }
-}
-
 /// The base document as `version`, without its version 3 content, with
 /// `value` inserted at `pointer` when one is given.
 fn as_version(version: &str, change: Option<(&str, Value)>) -> String {

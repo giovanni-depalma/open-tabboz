@@ -1,6 +1,6 @@
 {
-  "schema_version": "2",
-  "id": "full",
+  "schema_version": "3",
+  "id": "full_feed",
   "name": "The harbour noticeboard",
   "description": "Read the notices pinned at the harbour, keep your good name, and save enough to buy a boat.",
   "locale": "en",

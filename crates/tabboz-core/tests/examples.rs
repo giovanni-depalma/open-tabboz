@@ -5,8 +5,8 @@ use tabboz_core::{Op, Scenario, Subject, Threshold};
 
 const MINIMAL: &str = include_str!("../../../schemas/examples/minimal.json");
 const FULL: &str = include_str!("../../../schemas/examples/full.json");
-const FULL_V2: &str = include_str!("../../../schemas/examples/v2/full.json");
-const FULL_V3: &str = include_str!("../../../schemas/examples/v3/full.json");
+const FULL_FEED: &str = include_str!("../../../schemas/examples/full_feed.json");
+const FULL_DECKS: &str = include_str!("../../../schemas/examples/full_decks.json");
 
 fn load(text: &str) -> Scenario {
     match Scenario::from_json_str(text) {
@@ -135,12 +135,12 @@ fn model_serializes() {
     assert!(value.get("lookup").is_none());
 }
 
-/// The version 2 example (its `id` is also `full`, like its file stem) loads
-/// with its feed, cards, and reactions in declaration order.
+/// The feed example loads with its feed, cards, and reactions in
+/// declaration order.
 #[test]
-fn full_v2_example_loads() {
-    let scenario = load(FULL_V2);
-    assert_eq!(scenario.id().as_str(), "full");
+fn full_feed_example_loads() {
+    let scenario = load(FULL_FEED);
+    assert_eq!(scenario.id().as_str(), "full_feed");
     assert_eq!(scenario.feed().map(tabboz_core::Feed::size), Some(2));
     let card_ids: Vec<&str> = scenario.cards().iter().map(|c| c.id().as_str()).collect();
     assert_eq!(
@@ -165,12 +165,12 @@ fn full_v2_example_loads() {
     assert_eq!(value["actions"][2]["card"], 1);
 }
 
-/// The version 3 example loads, decks included, and its deck events keep
+/// The decks example loads, and its deck events keep
 /// their deck and weight instead of a probability.
 #[test]
-fn full_v3_example_loads() {
-    let scenario = load(FULL_V3);
-    assert_eq!(scenario.id().as_str(), "full");
+fn full_decks_example_loads() {
+    let scenario = load(FULL_DECKS);
+    assert_eq!(scenario.id().as_str(), "full_decks");
     assert!(!scenario.decks().is_empty());
     for deck in scenario.decks() {
         assert!(!deck.members().is_empty());
