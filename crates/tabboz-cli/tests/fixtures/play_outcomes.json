@@ -1,6 +1,6 @@
 {
   "schema_version": "3",
-  "id": "play_v3",
+  "id": "play_outcomes",
   "name": "Play fixture: outcomes, decks, and item effects",
   "locale": "en",
   "max_steps": 6,

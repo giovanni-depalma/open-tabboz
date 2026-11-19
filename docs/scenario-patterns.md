@@ -461,10 +461,10 @@ list it as a deviation in the scenario's validation report.
 
 These patterns use tags, statuses, and the feed
 ([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)). Every snippet comes from
-[`crates/tabboz-cli/tests/fixtures/patterns_v2_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_v2_fixture.json),
+[`crates/tabboz-cli/tests/fixtures/patterns_feed_status_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_feed_status_fixture.json),
 a small game on a two-day week (three slots a day) with a two-slot feed. The
 tests in
-[`crates/tabboz-cli/tests/patterns_v2.rs`](../crates/tabboz-cli/tests/patterns_v2.rs)
+[`crates/tabboz-cli/tests/patterns_feed_status.rs`](../crates/tabboz-cli/tests/patterns_feed_status.rs)
 play it through `tabboz play` and check each pattern. The fixture also uses
 the core [cycle](#cycle) (`slot`, reset by `new_day`) and the silent
 variant of [chance after an action](#chance-after-an-action) (`parked`).
@@ -839,11 +839,11 @@ them:
 These patterns use outcomes, decks, event memory, and item effects
 ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md)). Every
 snippet comes from
-[`crates/tabboz-cli/tests/fixtures/patterns_v3_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_v3_fixture.json),
+[`crates/tabboz-cli/tests/fixtures/patterns_outcome_deck_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_outcome_deck_fixture.json),
 ten steps of city life with a scooter, a parking permit, and a deck of street
 surprises. As in the core patterns, snippets show only the fields that
 matter. The tests in
-[`crates/tabboz-cli/tests/patterns_v3.rs`](../crates/tabboz-cli/tests/patterns_v3.rs)
+[`crates/tabboz-cli/tests/patterns_outcome_deck.rs`](../crates/tabboz-cli/tests/patterns_outcome_deck.rs)
 play it through `tabboz play` with forty seeds and check each pattern:
 what must hold on every trajectory, and that each random result shows up
 on at least one.

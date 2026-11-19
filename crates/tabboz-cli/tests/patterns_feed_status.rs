@@ -1,4 +1,4 @@
-//! Plays `tests/fixtures/patterns_v2_fixture.json` through `tabboz play` and
+//! Plays `tests/fixtures/patterns_feed_status_fixture.json` through `tabboz play` and
 //! checks every feed and status pattern of `docs/scenario-patterns.md`:
 //! algorithmic feed, free reactions and constrained turns, trend of the day,
 //! shadowban with a countermeasure, and passive perks. If a pattern in the
@@ -17,7 +17,7 @@ use serde_json::Value;
 const SEED: &str = "1";
 
 fn fixture() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/patterns_v2_fixture.json")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/patterns_feed_status_fixture.json")
 }
 
 /// Plays the fixture with `seed`, feeding one choice per line of `script`,
@@ -208,7 +208,7 @@ fn balance_reports_the_constrained_share_quoted_in_the_docs() {
 fn feed_loader_rules_are_enforced() {
     // A card whose only reactions have `requires` has no free reaction.
     let mut gated = load_fixture();
-    gated["id"] = "patterns_v2_gated".into();
+    gated["id"] = "patterns_feed_status_gated".into();
     for action in gated["actions"].as_array_mut().expect("actions") {
         if action["id"] == "scroll_cricket" {
             action["requires"] = serde_json::json!([
@@ -227,7 +227,7 @@ fn feed_loader_rules_are_enforced() {
     // With the weather able to drop to 0 and the outrage card starting at 0,
     // no card is always eligible.
     let mut fragile = load_fixture();
-    fragile["id"] = "patterns_v2_fragile".into();
+    fragile["id"] = "patterns_feed_status_fragile".into();
     fragile["cards"][0]["weight_modifiers"][0]["add"] = (-2).into();
     fragile["cards"][1]["weight"] = 0.into();
     let output = validate_variant(&fragile);

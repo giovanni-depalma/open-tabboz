@@ -5,7 +5,7 @@
    "action_scaling": [{"applies_to": "positive", "percent": 0, "stats": ["mood"], "tags": ["social"]}],
    "per_step_effects": {"mood": -1}, "duration": 3, "description": "Nessuno ti vede.", "label": "Oscurato", "id": "shadowban"},
    {"label": "In linea", "id": "online"}],
- "schema_version": "3", "name": "Bolla", "id": "messy_v2", "max_steps": 10, "locale": "it",
+ "schema_version": "3", "name": "Bolla", "id": "messy_feed", "max_steps": 10, "locale": "it",
  "stats": [{"initial": 5, "max": 10, "min": 0, "label": "Umore", "id": "mood"}],
  "actions": [{"clear_statuses": ["online"], "apply_statuses": ["shadowban"], "card": "cat", "tags": ["social"], "effects": {"mood": 1}, "label": "Mi piace", "id": "like"},
    {"card": "rant", "label": "Rispondi", "id": "reply"},

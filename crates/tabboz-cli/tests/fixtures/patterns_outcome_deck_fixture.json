@@ -1,6 +1,6 @@
 {
   "schema_version": "3",
-  "id": "patterns_v3_fixture",
+  "id": "patterns_outcome_deck_fixture",
   "name": "Outcome, deck, and memory patterns fixture",
   "description": "Test data for the outcome, deck, and memory patterns of docs/scenario-patterns.md: ten steps of city life with a scooter, a parking permit, and a deck of street surprises.",
   "locale": "en",

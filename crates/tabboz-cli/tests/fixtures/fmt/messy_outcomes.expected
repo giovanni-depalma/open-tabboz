@@ -1,6 +1,6 @@
 {
   "schema_version": "3",
-  "id": "messy_v3",
+  "id": "messy_outcomes",
   "name": "Mercatino",
   "locale": "it",
   "max_steps": 12,

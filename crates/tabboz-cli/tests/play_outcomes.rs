@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 /// cooldown. Every outcome list has two equal outcomes, so the output does
 /// not depend on the seed.
 fn fixture() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/play_v3.json")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/play_outcomes.json")
 }
 
 fn run(args: &[&str], stdin: &str) -> Output {
@@ -147,7 +147,7 @@ fn replay(record: &Path) -> Output {
 
 #[test]
 fn a_recording_replays_to_the_same_final_state_with_cooldowns() {
-    let path = record("play_v3_replay", "busk\nswap\nwait\nq\n");
+    let path = record("play_outcomes_replay", "busk\nswap\nwait\nq\n");
     let saved: Value =
         serde_json::from_str(&fs::read_to_string(&path).expect("record written")).expect("JSON");
     assert!(
@@ -169,7 +169,7 @@ fn a_recording_replays_to_the_same_final_state_with_cooldowns() {
 
 #[test]
 fn replay_reports_a_tampered_cooldown() {
-    let path = record("play_v3_tampered", "busk\nswap\nq\n");
+    let path = record("play_outcomes_tampered", "busk\nswap\nq\n");
     let mut saved: Value =
         serde_json::from_str(&fs::read_to_string(&path).expect("record written")).expect("JSON");
     let cooldowns = saved["final_state"]["cooldowns"]
@@ -192,7 +192,7 @@ fn replay_reports_a_tampered_cooldown() {
 #[test]
 fn an_acquired_item_removed_in_the_same_step_does_not_panic() {
     let scenario = r#"{
-  "schema_version": "3", "id": "play_v3_acquire", "name": "Acquire", "locale": "en",
+  "schema_version": "3", "id": "play_outcomes_acquire", "name": "Acquire", "locale": "en",
   "max_steps": 3,
   "stats": [ { "id": "coins", "label": "Coins", "min": 0, "max": 50, "initial": 10 } ],
   "items": [ { "id": "gem", "label": "Gem", "price": { "coins": 1 } } ],
@@ -201,8 +201,8 @@ fn an_acquired_item_removed_in_the_same_step_does_not_panic() {
     { "id": "thief", "label": "Thief", "probability": 1, "item_effects": { "gem": -1 } }
   ]
 }"#;
-    let dir = temp_dir("play_v3_acquire");
-    let path = dir.join("play_v3_acquire.json");
+    let dir = temp_dir("play_outcomes_acquire");
+    let path = dir.join("play_outcomes_acquire.json");
     fs::write(&path, scenario).expect("scenario is writable");
     let output = run(
         &["play", path.to_str().expect("UTF-8 path"), "--seed", "1"],

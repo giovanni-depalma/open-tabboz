@@ -8,4 +8,4 @@
  "actions": [{"outcomes": [{"item_effects": {"bell": -1, "torch": 1}, "weight": 2, "text": "Trovi una torcia."}, {"effects": {"luck": 1, "coins": 1}, "weight": 1}], "effects": {"coins": -1}, "label": "Cerca", "id": "search"},
   {"item_effects": {"bell": 1, "torch": -1}, "requires": [{"op": ">=", "value": 1, "item": "torch"}], "label": "Scambia", "id": "swap"}],
  "stats": [{"observable": false, "initial": 1, "max": 5, "min": 0, "label": "Fortuna", "id": "luck"}, {"initial": 5, "max": 20, "min": 0, "label": "Monete", "id": "coins"}],
- "max_steps": 12, "locale": "it", "id": "messy_v3", "name": "Mercatino", "schema_version": "3"}
+ "max_steps": 12, "locale": "it", "id": "messy_outcomes", "name": "Mercatino", "schema_version": "3"}

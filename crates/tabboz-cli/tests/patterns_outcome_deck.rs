@@ -1,4 +1,4 @@
-//! Plays `tests/fixtures/patterns_v3_fixture.json` through `tabboz play` and
+//! Plays `tests/fixtures/patterns_outcome_deck_fixture.json` through `tabboz play` and
 //! checks every outcome, deck, and memory pattern of
 //! `docs/scenario-patterns.md`:
 //! action with several results, surprise deck, once-only event, cooldown,
@@ -27,7 +27,7 @@ const NOTHING: &str = "Nobody notices.";
 const TOW: &str = "The tow truck takes the scooter away.";
 
 fn fixture() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/patterns_v3_fixture.json")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/patterns_outcome_deck_fixture.json")
 }
 
 /// Plays the fixture with `seed`, feeding one choice per line of `script`,

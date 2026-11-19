@@ -417,8 +417,8 @@ fn markdown_report_has_the_feed_and_status_tables() {
 /// `breeze` (0.2); decks `street` (probability 1, `parade` with two
 /// outcomes), `never` (probability 0, `fog`), `night` (0.5, needs mood >= 7,
 /// `owl`) and `empty` (0.3, `ghost` needs mood > 10: never a candidate).
-fn v3_fixture() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/balance_v3.json")
+fn outcomes_fixture() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/balance_outcomes.json")
 }
 
 /// The entry of the policy's `outcomes` list for the given source and id.
@@ -433,7 +433,7 @@ fn outcome_entry<'a>(policy: &'a Value, source: &str, id: &str) -> &'a Value {
 
 #[test]
 fn reports_outcome_rates_for_every_source_that_declares_outcomes() {
-    let report = report_of(&v3_fixture(), &["--episodes", "10"]);
+    let report = report_of(&outcomes_fixture(), &["--episodes", "10"]);
     let sulk = policy(&report, "greedy:sulk");
     let sources: Vec<(&str, &str)> = sulk["outcomes"]
         .as_array()
@@ -474,7 +474,7 @@ fn reports_outcome_rates_for_every_source_that_declares_outcomes() {
         .sum();
     assert_eq!(chosen, 40);
 
-    let many = report_of(&v3_fixture(), &["--episodes", "300"]);
+    let many = report_of(&outcomes_fixture(), &["--episodes", "300"]);
     let random = policy(&many, "random");
     let cheer = outcome_entry(random, "action", "cheer");
     let rate = cheer["rates"][0].as_f64().expect("a rate");
@@ -484,7 +484,7 @@ fn reports_outcome_rates_for_every_source_that_declares_outcomes() {
 
 #[test]
 fn reports_deck_deal_rates_over_steps_with_a_candidate() {
-    let report = report_of(&v3_fixture(), &["--episodes", "10"]);
+    let report = report_of(&outcomes_fixture(), &["--episodes", "10"]);
     let sulk = policy(&report, "greedy:sulk");
     let deck = |id: &str, field: &str| metric(sulk, "decks", id, field);
     assert_eq!(deck("street", "candidate_steps"), 40);
@@ -499,7 +499,7 @@ fn reports_deck_deal_rates_over_steps_with_a_candidate() {
     assert_eq!(deck("empty", "candidate_steps"), 0);
     assert_eq!(deck("empty", "dealt_steps"), 0);
 
-    let many = report_of(&v3_fixture(), &["--episodes", "300"]);
+    let many = report_of(&outcomes_fixture(), &["--episodes", "300"]);
     let random = policy(&many, "random");
     let candidates = metric(random, "decks", "night", "candidate_steps")
         .as_u64()
@@ -513,7 +513,7 @@ fn reports_deck_deal_rates_over_steps_with_a_candidate() {
 
 #[test]
 fn decks_are_judged_as_a_whole_and_their_members_are_not() {
-    let report = report_of(&v3_fixture(), &["--episodes", "100"]);
+    let report = report_of(&outcomes_fixture(), &["--episodes", "100"]);
     let ids: Vec<&str> = report["checks"]
         .as_array()
         .expect("an array")
@@ -558,7 +558,7 @@ fn decks_are_judged_as_a_whole_and_their_members_are_not() {
 
 #[test]
 fn markdown_report_has_the_outcome_and_deck_tables() {
-    let path = v3_fixture();
+    let path = outcomes_fixture();
     let output = balance(&[path.to_str().expect("UTF-8 path"), "--episodes", "10"]);
     assert!(output.status.success(), "stderr: {}", stderr(&output));
     let text = stdout(&output);
