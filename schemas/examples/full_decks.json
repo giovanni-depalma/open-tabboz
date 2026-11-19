@@ -1,6 +1,6 @@
 {
   "schema_version": "3",
-  "id": "full",
+  "id": "full_decks",
   "name": "The night market stall",
   "description": "Run a stall at the night market: sell, haggle, and keep your handcart away from the wardens.",
   "locale": "en",

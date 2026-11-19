@@ -75,27 +75,27 @@ def add_to_full_example(root: Path, name: str) -> None:
     path.write_text(json.dumps(example, indent=2) + "\n", encoding="utf-8")
 
 
-def add_to_v2_full_example(root: Path, name: str) -> None:
-    """Sets a property on the first status of ``schemas/examples/v2/full.json``.
+def add_to_feed_example(root: Path, name: str) -> None:
+    """Sets a property on the first status of ``schemas/examples/full_feed.json``.
 
     Args:
         root: Root holding the example copy.
         name: Name of the property to set.
     """
-    path = root / "schemas" / "examples" / "v2" / "full.json"
+    path = root / "schemas" / "examples" / "full_feed.json"
     example: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     example["statuses"][0][name] = True
     path.write_text(json.dumps(example, indent=2) + "\n", encoding="utf-8")
 
 
-def add_to_v3_full_example(root: Path, name: str) -> None:
-    """Sets a property on the first deck of ``schemas/examples/v3/full.json``.
+def add_to_decks_example(root: Path, name: str) -> None:
+    """Sets a property on the first deck of ``schemas/examples/full_decks.json``.
 
     Args:
         root: Root holding the example copy.
         name: Name of the property to set.
     """
-    path = root / "schemas" / "examples" / "v3" / "full.json"
+    path = root / "schemas" / "examples" / "full_decks.json"
     example: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     example["decks"][0][name] = True
     path.write_text(json.dumps(example, indent=2) + "\n", encoding="utf-8")
@@ -129,31 +129,31 @@ def test_documented_and_exemplified_property_passes(root: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
-def test_property_used_only_in_v2_example_passes(root: Path) -> None:
-    """A property used only in ``v2/full.json`` counts as exemplified."""
+def test_property_used_only_in_feed_example_passes(root: Path) -> None:
+    """A property used only in ``full_feed.json`` counts as exemplified."""
     add_schema_property(root, "pinned")
     add_doc_row(root, "pinned")
-    add_to_v2_full_example(root, "pinned")
+    add_to_feed_example(root, "pinned")
     result = run_check(root)
     assert result.returncode == 0, result.stderr
 
 
-def test_property_used_only_in_v3_example_passes(root: Path) -> None:
-    """A property used only in ``v3/full.json`` counts as exemplified."""
+def test_property_used_only_in_decks_example_passes(root: Path) -> None:
+    """A property used only in ``full_decks.json`` counts as exemplified."""
     add_schema_property(root, "pinned")
     add_doc_row(root, "pinned")
-    add_to_v3_full_example(root, "pinned")
+    add_to_decks_example(root, "pinned")
     result = run_check(root)
     assert result.returncode == 0, result.stderr
 
 
-@pytest.mark.parametrize("version", ["v2", "v3"])
-def test_missing_versioned_example_fails(root: Path, version: str) -> None:
+@pytest.mark.parametrize("name", ["full_feed.json", "full_decks.json"])
+def test_missing_full_example_fails(root: Path, name: str) -> None:
     """The check needs every full example."""
-    (root / "schemas" / "examples" / version / "full.json").unlink()
+    (root / "schemas" / "examples" / name).unlink()
     result = run_check(root)
     assert result.returncode == 1
-    assert f"{version}/full.json does not exist" in result.stderr
+    assert f"examples/{name} does not exist" in result.stderr
 
 
 def test_undocumented_property_fails(root: Path) -> None:
@@ -184,7 +184,7 @@ def test_property_missing_from_full_examples_fails(root: Path) -> None:
     assert result.returncode == 1
     assert (
         'property "pinned" is missing from schemas/examples/full.json,'
-        " schemas/examples/v2/full.json, and schemas/examples/v3/full.json"
+        " schemas/examples/full_feed.json, and schemas/examples/full_decks.json"
     ) in result.stderr
 
 

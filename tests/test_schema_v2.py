@@ -286,9 +286,9 @@ def test_v2_bounds(path: tuple[str | int, ...], value: object, tmp_path: Path) -
     assert not is_valid(scenario, tmp_path)
 
 
-def test_v2_full_example_is_valid(tmp_path: Path) -> None:
-    """``schemas/examples/v2/full.json`` validates and uses ``schema_version`` ``"2"``."""
-    path = EXAMPLES / "v2" / "full.json"
+def test_feed_example_is_valid(tmp_path: Path) -> None:
+    """``schemas/examples/full_feed.json`` validates and uses ``schema_version`` ``"3"``."""
+    path = EXAMPLES / "full_feed.json"
     scenario: Scenario = json.loads(path.read_text(encoding="utf-8"))
-    assert scenario["schema_version"] == "2"
+    assert scenario["schema_version"] == "3"
     assert is_valid(scenario, tmp_path)

@@ -9,11 +9,11 @@ The machine-readable part lives in
 
 Examples: [`schemas/examples/minimal.json`](../schemas/examples/minimal.json)
 (required fields only), [`schemas/examples/full.json`](../schemas/examples/full.json)
-(every version 1 field),
-[`schemas/examples/v2/full.json`](../schemas/examples/v2/full.json) (every
-field added by version 2), and
-[`schemas/examples/v3/full.json`](../schemas/examples/v3/full.json) (every
-field added by version 3). [Scenario design patterns](scenario-patterns.md)
+(every field outside the feed and the decks),
+[`schemas/examples/full_feed.json`](../schemas/examples/full_feed.json) (the
+feed, cards, and statuses), and
+[`schemas/examples/full_decks.json`](../schemas/examples/full_decks.json) (the
+version 3 fields: outcomes, event memory, decks, and item effects). [Scenario design patterns](scenario-patterns.md)
 shows how to build cycles, forced choices, ending texts, compound endings,
 countdowns (per step or per day), chance outcomes, and replaceable
 possessions from these fields.

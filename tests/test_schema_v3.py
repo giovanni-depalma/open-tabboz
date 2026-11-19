@@ -156,9 +156,9 @@ def test_older_event_needs_a_probability(version: str, tmp_path: Path) -> None:
     assert not is_valid(scenario, tmp_path)
 
 
-@pytest.mark.parametrize("name", ["minimal.json", "full.json", "v2/full.json"])
+@pytest.mark.parametrize("name", ["minimal.json", "full.json", "full_feed.json"])
 def test_older_document_is_valid_under_v3(name: str, tmp_path: Path) -> None:
-    """Every v1 and v2 example stays valid when its version is changed to ``"3"``."""
+    """Every example without version 3 content is valid under ``"3"``."""
     scenario: Scenario = json.loads((EXAMPLES / name).read_text(encoding="utf-8"))
     assert is_valid(scenario, tmp_path)
     scenario["schema_version"] = "3"
@@ -288,18 +288,18 @@ def test_outcome_limits_are_accepted(tmp_path: Path) -> None:
     assert is_valid(scenario, tmp_path)
 
 
-def test_v3_full_example_is_valid(tmp_path: Path) -> None:
-    """``schemas/examples/v3/full.json`` validates and uses ``schema_version`` ``"3"``."""
-    path = EXAMPLES / "v3" / "full.json"
+def test_decks_example_is_valid(tmp_path: Path) -> None:
+    """``schemas/examples/full_decks.json`` validates and uses ``schema_version`` ``"3"``."""
+    path = EXAMPLES / "full_decks.json"
     scenario: Scenario = json.loads(path.read_text(encoding="utf-8"))
     assert scenario["schema_version"] == "3"
     assert is_valid(scenario, tmp_path)
 
 
 @pytest.mark.parametrize("version", ["1", "2"])
-def test_v3_full_example_is_invalid_under_older_versions(version: str, tmp_path: Path) -> None:
-    """The v3 example uses fields that versions 1 and 2 forbid."""
-    path = EXAMPLES / "v3" / "full.json"
+def test_decks_example_is_invalid_under_older_versions(version: str, tmp_path: Path) -> None:
+    """The decks example uses fields that versions 1 and 2 forbid."""
+    path = EXAMPLES / "full_decks.json"
     scenario: Scenario = json.loads(path.read_text(encoding="utf-8"))
     scenario["schema_version"] = version
     assert not is_valid(scenario, tmp_path)
