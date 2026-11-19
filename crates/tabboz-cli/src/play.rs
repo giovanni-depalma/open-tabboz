@@ -14,8 +14,9 @@
 //! step applies, clears, or expires them.
 //!
 //! Each turn of `play` also lists the active observable statuses with their
-//! remaining steps (`GameState::statuses`) and the cards dealt to the feed (`GameState::feed`) with their text; only
-//! the reactions to dealt cards are listed among the actions. `play` and
+//! remaining steps (`GameState::statuses`) and the cards dealt to the feed
+//! (`GameState::feed`) with their text; only the reactions to dealt cards
+//! are listed among the actions. `play` and
 //! `replay` print the statuses applied, cleared, and expired by each step,
 //! and the screen after the last step shows the active statuses (and, when
 //! a replay stops before the end, the feed). Each block prints nothing when

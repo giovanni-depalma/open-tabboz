@@ -1,8 +1,6 @@
 //! Loader validation of `item_effects`, `once`, `cooldown`, `outcomes` on
 //! actions and events, and decks and deck events (docs/scenario-format.md,
-//! *Loader validation rules* 19 to 25). The step does not deal decks yet
-//! (#130), so a fully valid scenario with a non-empty `decks` is rejected
-//! after validation rather than stepped without its deck draws.
+//! *Loader validation rules* 19 to 25).
 //!
 //! Fixtures are built by editing a small valid base document, so each case
 //! breaks exactly one constraint.

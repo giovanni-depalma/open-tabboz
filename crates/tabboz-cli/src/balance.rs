@@ -24,7 +24,8 @@
 //! when every weight was `0`), and, per deck, its deal rate: the steps
 //! where a member fired over the steps where at least one member was a
 //! candidate. A deal on a step with no candidate is not observable. The
-//! deck, not its members, is the unit of the event-rate check; the members' trigger rates stay informational.
+//! deck, not its members, is the unit of the event-rate check; the
+//! members' trigger rates stay informational.
 
 use std::fmt::Write as _;
 use std::num::{NonZeroU32, NonZeroU64};
