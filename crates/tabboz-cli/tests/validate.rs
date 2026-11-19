@@ -6,7 +6,7 @@ use std::process::{Command, Output};
 
 /// A valid scenario whose `id` is `{id}`. Tests derive broken variants from it.
 const VALID: &str = r#"{
-  "schema_version": "1",
+  "schema_version": "3",
   "id": "{id}",
   "name": "Fixture",
   "locale": "en",
@@ -265,7 +265,7 @@ fn every_shipped_scenario_validates_and_is_formatted() {
 /// A valid version 2 scenario with a feed, whose `id` is `{id}`: `meme` is
 /// the always-eligible card, `rant` is dealt only above 3 energy.
 const VALID_V2: &str = r#"{
-  "schema_version": "2",
+  "schema_version": "3",
   "id": "{id}",
   "name": "Feed fixture",
   "locale": "en",

@@ -1049,7 +1049,7 @@ mod tests {
     /// Two stats (one hidden), an item, and a few actions.
     fn fixture() -> Value {
         json!({
-            "schema_version": "1", "id": "fixture", "name": "Fixture", "locale": "en",
+            "schema_version": "3", "id": "fixture", "name": "Fixture", "locale": "en",
             "max_steps": 10,
             "stats": [
                 { "id": "alpha", "label": "Alpha", "min": 0, "max": 10, "initial": 5 },
@@ -1194,7 +1194,7 @@ mod tests {
             }
         }
         let document = json!({
-            "schema_version": "1", "id": "ops", "name": "Ops", "locale": "en",
+            "schema_version": "3", "id": "ops", "name": "Ops", "locale": "en",
             "max_steps": 1,
             "stats": [ { "id": "s", "label": "S", "min": 0, "max": 10, "initial": 5 } ],
             "items": [ { "id": "t", "label": "T" } ],
@@ -1638,11 +1638,11 @@ mod tests {
         );
     }
 
-    /// Version 2: a hidden stat, an observable item, a timed observable
+    /// A hidden stat, an observable item, a timed observable
     /// status, a permanent observable status, and a timed hidden status.
     fn status_fixture() -> Value {
         json!({
-            "schema_version": "2", "id": "statuses", "name": "Statuses", "locale": "en",
+            "schema_version": "3", "id": "statuses", "name": "Statuses", "locale": "en",
             "max_steps": 10,
             "stats": [ { "id": "alpha", "label": "Alpha", "min": 0, "max": 10, "initial": 5,
                          "observable": false } ],

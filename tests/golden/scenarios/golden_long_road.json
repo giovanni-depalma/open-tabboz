@@ -1,5 +1,5 @@
 {
-  "schema_version": "1",
+  "schema_version": "3",
   "id": "golden_long_road",
   "name": "Golden fixture: long road",
   "description": "Test fixture for the golden trajectories: an episode that only ends by reaching max_steps, and an event whose condition sees the effect of an earlier event.",
