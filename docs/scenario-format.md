@@ -1362,8 +1362,8 @@ two subsections after them cover the additions of ADR-0003 and ADR-0004.
    never generates buy actions, so the declared actions are exactly the
    action space. The action is masked unless the price is affordable (every
    priced stat stays `>= min` after paying) and the owned count is below
-   `max_owned` (default `1`). [Item effects](#item-effects) give, take,
-   or sell items.
+   `max_owned` (default `1`). [Item effects](#item-effects) give or take
+   items; a sale adds a stat delta.
 2. **Item ownership.** Owned counts are part of the game state. Items have
    `observable` (default `true`); the Python env normalizes counts by
    `max_owned`. A condition names exactly one of `stat`, `item`, or
@@ -1417,8 +1417,8 @@ JavaScript.
 
 Two further rules were added while reviewing the specification: reward
 numbers are bounded to `±(2^53-1)` so the reward is always finite, and a
-scenario must observe at least one stat or item so the observation vector is
-never empty.
+scenario must observe something (rule 8: a stat, an item, a status, or a
+feed) so the observation vector is never empty.
 
 ### Tags, statuses, and the feed
 

@@ -30,12 +30,12 @@ memory, decks, and item effects.
 
 - Top level: `schema_version` (always `"3"`; a retired `"1"` or `"2"` file
   only needs relabeling to `"3"`, which keeps it valid and plays
-  identically), `id` (equals the file stem), `name`,
-  optional `description`, `locale`, `max_steps` (required, `>= 1`), `stats`,
-  optional `per_step_effects`, `tags`, `statuses`, `feed` and `cards`,
-  `actions`, optional `items`, `decks`, `events`,
-  `termination` (`failure` / `victory` lists), `reward` (`stat_weights`,
-  `victory_bonus`, `failure_penalty`). Unknown fields are errors everywhere.
+  identically), `id` (equals the file stem), `name`, `locale`,
+  `max_steps` (`>= 1`), `stats`, and `actions` are required; `description`,
+  `per_step_effects`, `tags`, `statuses`, `feed` and `cards`, `items`,
+  `decks`, `events`, `termination` (`failure` / `victory` lists), `reward` (`stat_weights`,
+  `victory_bonus`, `failure_penalty`) are optional. Unknown fields are
+  errors everywhere.
 - Stats: `id`, `label`, `min`, `max`, `initial`, optional `observable`
   (default `true`; hidden stats stay usable in conditions).
 - Conditions: exactly one of `stat` / `item` (owned count) / `status`
@@ -125,7 +125,8 @@ Verify each item and record pass/fail in the report:
       in `item_effects` is declared in `items`.
 - [ ] No JSON object has duplicate keys (rejected by `tabboz validate` and
       `tabboz fmt`).
-- [ ] At least one stat or item is observable.
+- [ ] At least one stat, item, or status is observable, or a feed is
+      declared.
 - [ ] For every stat, `min < max` and `min <= initial <= max`.
 - [ ] Every independent event `probability` lies in `[0, 1]`, and every
       event has a non-empty `effects`, `item_effects`, `apply_statuses`, or
