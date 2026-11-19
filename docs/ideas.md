@@ -10,8 +10,8 @@ Ideas are grouped by what they need:
 
 | Group | Needs | Status |
 |-------|-------|--------|
-| [A. Scenario content](#a-scenario-content-format-v1) | Only scenario JSON, format v1 | Ready to pick up |
-| [B. Format v2 mechanics](#b-format-v2-mechanics-adr-0003) | Tags, statuses, feed | Implemented ([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)); `outrage_bubble` uses them (#88). Their limits are solved by format v3 ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md)), used since #140 |
+| [A. Scenario content](#a-scenario-content-core-patterns) | Only scenario JSON, core patterns | Ready to pick up |
+| [B. Tags, statuses, and the feed](#b-tags-statuses-and-the-feed-adr-0003) | Tags, statuses, feed | Implemented ([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)); `outrage_bubble` uses them (#88). Their limits are solved by outcomes, decks, item effects, and event memory ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md)), used since #140 |
 | [C. Presentation and tooling](#c-presentation-and-tooling) | Adapters only (web, CLI), no format change | After the web MVP (#24) |
 | [D. Ambitious ideas](#d-ambitious-ideas) | New engine concepts or architecture | Tracked only, not planned |
 
@@ -29,7 +29,7 @@ groups.
 - Comic failure: losing should be funny, not frustrating.
 - Scarce resources that compete: money, school, reputation.
 
-## A. Scenario content (format v1)
+## A. Scenario content (core patterns)
 
 These use the patterns in [`scenario-patterns.md`](scenario-patterns.md) and
 need no engine change.
@@ -39,7 +39,7 @@ need no engine change.
 | Idea | Pattern |
 |------|---------|
 | **Cognitive dissonance meter.** Contradictory actions ("taxes are theft" and "the town must pave everything for free") each raise a hidden belief stat. A dissonance stat rises when opposite beliefs are both high. Above 80, a forced choice sends the character to the bar for a "reset" turn. | Hidden stats + forced choice |
-| **Skill tree ("University of Life").** Reaching a threshold of a stat sets a perk flag (`probability: 1` event). Perks unlock actions or variants of actions. Passive perks that change probabilities need v2 statuses. | Hidden flags |
+| **Skill tree ("University of Life").** Reaching a threshold of a stat sets a perk flag (`probability: 1` event). Perks unlock actions or variants of actions. Passive perks that change probabilities need statuses. | Hidden flags |
 | **The rival who remembers.** A fact-checking grandchild: blocking them sets a counter, and they come back with a new account after N days. Ignoring them raises a hidden "showed the screenshot to grandma" stat. | Countdown + hidden stat |
 | **Seven-minute voice messages.** A reaction with a length choice: longer messages give more fervor, but past three minutes a chance event says nobody listened. | Chance after an action |
 | **The fake-grandchild scam.** The higher the fervor, the more likely a "new number, I need 400 €" event. Credulity backfires. | Event conditioned on a stat |
@@ -78,7 +78,7 @@ A 17-year-old in the provinces today, the Gen Z counterpart of
 - **Satire targets:** trading-course gurus, dropshipping, mental coaches,
   energy drinks, scam collabs, loot boxes, school trips.
 
-## B. Format v2 mechanics (ADR-0003)
+## B. Tags, statuses, and the feed (ADR-0003)
 
 The easy, high-impact engine work. Decisions are in
 [ADR-0003](adr/0003-format-v2-feed-statuses-tags.md).
@@ -86,9 +86,9 @@ The easy, high-impact engine work. Decisions are in
 `outrage_bubble` now ships the feed, the profile, the shadowban, the trends of
 the day, and the perks. The limits found while writing it (an action with
 several weighted outcomes, an event deck without repeats, losing an item)
-are solved by format version 3
+are solved by outcomes, decks, item effects, and event memory
 ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md), #109), and
-`outrage_bubble` uses it (#140): the parking fine and the tow truck are
+`outrage_bubble` uses them (#140): the parking fine and the tow truck are
 outcomes of the parking actions, the street surprises and the encounters are
 decks with `once` and `cooldown` members, shares can go viral or flop, and
 cars can be towed, seized, or sold.
@@ -114,7 +114,7 @@ Content examples:
   status. Monday: an EU directive on boiler colours doubles the followers
   from anti-Brussels actions. Wednesday: a regional train strike, so the SUV
   costs no sanity (negative sanity deltas scaled to `0%`). Friday: a hacker attack on the
-  pension servers delays the pension by 2 turns (a v1 countdown), so you bet
+  pension servers delays the pension by 2 turns (a countdown), so you bet
   at the bar to get by.
 - **Passive perks.** "YouTube PhD" (level 1): your comments with grainy video
   links can't be removed. "Quantum parker" (level 2): the parking-fine event
@@ -140,8 +140,8 @@ returns.
   "local news" per turn.
 - **Beat the AI.** On the same seed, compare your score with the trained
   agent's (after P6).
-- **Shorter CLI menus for v2.** List only the reactions of the cards in the
-  feed (noted in ADR-0003).
+- **Shorter CLI menus with a feed.** List only the reactions of the cards
+  in the feed (noted in ADR-0003).
 
 ## D. Ambitious ideas
 
@@ -177,7 +177,7 @@ ADR, before any issue.
   history in the core, or a declarative `achievements` section evaluated by
   the core.
 - **Linear and formula-based weights.** Card weight `+= k × stat`, or a small
-  expression language. Rejected for v2 in ADR-0003, and could be revisited if
+  expression language. Rejected for card weights in ADR-0003, and could be revisited if
   `weight_modifiers` prove too coarse.
 - **Real-time multiplayer.** Out of scope for a static, backend-free web game
   (ADR-0001).

@@ -45,7 +45,7 @@ DEAL_CASES: list[tuple[int, list[tuple[int, int]], int]] = [
     (11, [(MAX_WEIGHT, 32770)], 4),
 ]
 
-# Proportional choice cases (format v3): (bound, run-length encoded weights, draws). Each draw
+# Proportional choice cases: (bound, run-length encoded weights, draws). Each draw
 # is below its bound. A weight of 0 marks an entry that is never chosen.
 MAPPING_CASES: list[tuple[int, list[tuple[int, int]], list[int]]] = [
     # Two equal weights over the full range: the two halves of the draws.
@@ -72,7 +72,7 @@ MAPPING_CASES: list[tuple[int, list[tuple[int, int]], list[int]]] = [
     (2**32, [(MAX_WEIGHT, 65536)], [0, 65536, 65537, 2**32 - 1]),
 ]
 
-# Seeded choices (format v3): (seed, probability, run-length encoded weights). One draw per
+# Seeded choices: (seed, probability, run-length encoded weights). One draw per
 # result: the roll fails or, with the threshold as bound, the same draw chooses an entry.
 # Probability 1 gives the bound 2**32 of action outcomes. Every total weight is positive.
 PICK_CASES: list[tuple[int, float, list[tuple[int, int]]]] = [

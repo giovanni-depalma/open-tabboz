@@ -166,8 +166,7 @@ pub enum Blocker {
         /// The price for that stat.
         price: i64,
     },
-    /// The action is a reaction to a card that is not in the feed (format
-    /// version 2).
+    /// The action is a reaction to a card that is not in the feed.
     NotInFeed {
         /// The position of the card in [`Scenario::cards`].
         card: usize,

@@ -1,4 +1,4 @@
-//! Format version 3 weighted outcomes of actions in the engine
+//! Weighted outcomes of actions in the engine
 //! (docs/scenario-format.md, *Outcomes*, *Step order* step 4, *Randomness*,
 //! and *Step result*), on small inline fixtures without events or a feed,
 //! so the step-4 draw is the only draw of a step. Expected choices are

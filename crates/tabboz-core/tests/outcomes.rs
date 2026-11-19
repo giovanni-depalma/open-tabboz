@@ -1,4 +1,4 @@
-//! Format version 3 weighted outcomes of events in the engine
+//! Weighted outcomes of events in the engine
 //! (docs/scenario-format.md, *Outcomes*, *Step order* step 7, and *Step
 //! result*), on small inline fixtures. Expected choices are computed with
 //! the public PRNG and `proportional_choice` from a copy of the engine's

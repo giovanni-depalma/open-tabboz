@@ -14,18 +14,18 @@ const MESSY: &str = include_str!("fixtures/fmt/messy.json");
 /// `MESSY` in canonical form, written by hand. Its extension keeps it out of
 /// `*.json` globs: its `id` does not match its file name.
 const EXPECTED: &str = include_str!("fixtures/fmt/messy.expected");
-/// A version 2 scenario with every v2 field (tags, statuses with scaling,
-/// feed, cards with weight modifiers, status conditions, action and event
-/// status lists) out of order and on few lines.
+/// A scenario with every tag, status, and feed field (tags, statuses with
+/// scaling, feed, cards with weight modifiers, status conditions, action and
+/// event status lists) out of order and on few lines.
 const MESSY_V2: &str = include_str!("fixtures/fmt/messy_v2.json");
 /// `MESSY_V2` in canonical form, checked by hand against the key orders
 /// in `src/fmt.rs`.
 const EXPECTED_V2: &str = include_str!("fixtures/fmt/messy_v2.expected");
-/// A version 3 scenario with the v3 fields (outcomes with weight modifiers,
-/// decks with conditions, deck events with `weight` and `weight_modifiers`,
-/// `once`, `cooldown`, and `item_effects` keyed out of item declaration
-/// order; stats declared out of alphabetical order) out of order and on
-/// few lines.
+/// A scenario with every outcome, deck, and memory field (outcomes with
+/// weight modifiers, decks with conditions, deck events with `weight` and
+/// `weight_modifiers`, `once`, `cooldown`, and `item_effects` keyed out of
+/// item declaration order; stats declared out of alphabetical order) out of
+/// order and on few lines.
 const MESSY_V3: &str = include_str!("fixtures/fmt/messy_v3.json");
 /// `MESSY_V3` in canonical form, written by hand from the key orders in
 /// `src/fmt.rs`.
@@ -256,7 +256,7 @@ fn fmt_preserves_semantics() {
 }
 
 #[test]
-fn fmt_lays_out_v2_fields_canonically() {
+fn fmt_lays_out_feed_and_status_fields_canonically() {
     let files = write_files("canonical_v2", &[("messy_v2.json", MESSY_V2)]);
     let output = fmt(&[], &files);
     assert_success(&output);
@@ -274,7 +274,7 @@ fn fmt_lays_out_v2_fields_canonically() {
 }
 
 #[test]
-fn fmt_lays_out_v3_fields_canonically() {
+fn fmt_lays_out_outcome_deck_and_memory_fields_canonically() {
     let files = write_files("canonical_v3", &[("messy_v3.json", MESSY_V3)]);
     let output = fmt(&[], &files);
     assert_success(&output);

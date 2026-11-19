@@ -13,20 +13,20 @@
 //! menu may skip numbers. Hidden statuses are never shown, nor named when a
 //! step applies, clears, or expires them.
 //!
-//! In a version 2 scenario each turn of `play` also lists the active
-//! observable statuses with their remaining steps (`GameState::statuses`)
-//! and the cards dealt to the feed (`GameState::feed`) with their text; only
+//! Each turn of `play` also lists the active observable statuses with their
+//! remaining steps (`GameState::statuses`) and the cards dealt to the feed (`GameState::feed`) with their text; only
 //! the reactions to dealt cards are listed among the actions. `play` and
 //! `replay` print the statuses applied, cleared, and expired by each step,
 //! and the screen after the last step shows the active statuses (and, when
 //! a replay stops before the end, the feed). Each block prints nothing when
-//! there is nothing to show, so version 1 output is unchanged.
+//! there is nothing to show, so a scenario without statuses or a feed
+//! shows none of them.
 //!
-//! In a version 3 scenario each step also prints the text of the chosen
-//! action outcome (`StepResult::action_outcome`) and, under each fired
-//! event, the text of its outcome (`StepResult::event_outcomes`), both read
-//! by index from the scenario; nothing is printed when the index is absent
-//! or the outcome has no text. Observable items gained or lost are shown as
+//! Each step also prints the text of the chosen action outcome
+//! (`StepResult::action_outcome`) and, under each fired event, the text of
+//! its outcome (`StepResult::event_outcomes`), both read by index from the
+//! scenario; nothing is printed when the index is absent or the outcome has
+//! no text. Observable items gained or lost are shown as
 //! the net difference between the states before and after the step.
 //!
 //! A record (`--record`) is a JSON object: `format` (`1`), `scenario` (the

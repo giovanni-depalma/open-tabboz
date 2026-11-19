@@ -129,7 +129,7 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   by an active status, an applied event outcome, and an event outcome
   chosen while an active status scaled the event, a fired deck event (also a `once` one, one with a cooldown, and one with
   weight modifiers), a step where no deck event fired although decks are
-  declared, and a deck event that chose an outcome (`golden_set_covers_version_3_features`).
+  declared, and a deck event that chose an outcome (`golden_set_covers_items_memory_outcomes_and_decks`).
 
 Every fixture declares `"schema_version": "3"`.
 

@@ -1,4 +1,4 @@
-//! Format version 3 item effects and event memory in the engine
+//! Item effects and event memory in the engine
 //! (docs/scenario-format.md, *Item effects*, *Event memory*, *Saved game
 //! state*, and *Step order* steps 4, 7, and 7a), on small inline fixtures.
 

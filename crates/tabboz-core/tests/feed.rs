@@ -1,5 +1,5 @@
-//! The card feed of format version 2 (`docs/scenario-format.md`, *Feed and
-//! cards*, *Dealing*): dealing at reset and at step 8a, card weights and
+//! The card feed (`docs/scenario-format.md`, *Feed and cards*,
+//! *Dealing*): dealing at reset and at step 8a, card weights and
 //! eligibility, reaction masking, the observation, and the saved state.
 //!
 //! The fixture has no events, so the only draws are those of the deals, and
