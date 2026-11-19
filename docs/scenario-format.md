@@ -1,4 +1,4 @@
-# Scenario format — version 3
+# Scenario format
 
 This document is the normative specification of `open-tabboz` scenario files.
 The machine-readable part lives in
@@ -12,8 +12,8 @@ Examples: [`schemas/examples/minimal.json`](../schemas/examples/minimal.json)
 (stats, items, actions, events, termination, and reward),
 [`schemas/examples/full_feed.json`](../schemas/examples/full_feed.json) (tags,
 statuses, the feed, and cards), and
-[`schemas/examples/full_decks.json`](../schemas/examples/full_decks.json) (the
-version 3 fields: outcomes, event memory, decks, and item effects). [Scenario design patterns](scenario-patterns.md)
+[`schemas/examples/full_decks.json`](../schemas/examples/full_decks.json) (outcomes,
+event memory, decks, and item effects). [Scenario design patterns](scenario-patterns.md)
 shows how to build cycles, forced choices, ending texts, compound endings,
 countdowns (per step or per day), chance outcomes, and replaceable
 possessions from these fields.
@@ -52,19 +52,16 @@ and how it is rewarded. The engine names no stat, action, item, or event:
 everything game-specific comes from this file.
 
 `schema_version` is a string holding a positive integer. This document
-defines version `"3"`, the only version the loader accepts.
+defines version `"3"`, the only version the loader accepts; older files are
+covered by the [migration note](#migrating-from-versions-1-and-2).
 
-Version 3 ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md))
-grew from versions 1 and 2: version 2
-([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)) added [tags](#tags),
-[statuses](#statuses), and a [feed](#feed-and-cards) of cards, and version 3
-added [item effects](#item-effects), weighted [outcomes](#outcomes),
-[event memory](#event-memory) (`once` and `cooldown`), and [decks](#decks)
-of events. In the field tables, a constraint that starts with **v2** or
-**v3** records the version that introduced the field; every such field is
-part of version 3.
-
-A scenario that declares none of these concepts has saved states and step
+Several concepts are optional: [tags](#tags), [statuses](#statuses), a
+[feed](#feed-and-cards) of cards, [item effects](#item-effects), weighted
+[outcomes](#outcomes), [event memory](#event-memory) (`once` and
+`cooldown`), and [decks](#decks) of events.
+[ADR-0003](adr/0003-format-v2-feed-statuses-tags.md) and
+[ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md) record why
+they were added. A scenario that declares none of these concepts has saved states and step
 results without the fields they add: `statuses`, `feed`, `applied`,
 `cleared`, `expired`, `cooldowns`, `action_outcome`, and `event_outcomes`
 are absent (see [Saved game state](#saved-game-state) and
@@ -87,8 +84,7 @@ schema_version: version "1" is no longer supported; change it to "3" (every vers
 The JSON Schema only reports that `"3"` was expected; `tabboz validate`
 reports the loader's message instead.
 
-`tabboz-core` implements version 3 in full: item effects, event memory,
-outcomes, and decks.
+`tabboz-core` implements the whole format described here.
 
 General rules:
 
@@ -110,12 +106,12 @@ General rules:
 | *text* | Non-empty player-facing string, written in the scenario `locale`. |
 | *int* | JSON integer in `[-(2^53-1), 2^53-1]` (`±9007199254740991`), so every value is exact in JavaScript. |
 | *positive int* | *int* `>= 1`. |
-| *percent* | *int* in `0..=10000` (v2). `100` means "unchanged". |
+| *percent* | *int* in `0..=10000`. `100` means "unchanged". |
 | *number* | Finite JSON number (floating point). Used only for `probability` and the `reward` fields. |
 | *effects* | Object mapping a stat *id* to an *int* delta. |
-| *item effects* | Object mapping an item *id* to a non-zero *int* delta on its owned count (v3). |
+| *item effects* | Object mapping an item *id* to a non-zero *int* delta on its owned count. |
 | *conditions* | Array of [conditions](#conditions-and-operators). |
-| *id list* | Array of distinct *id*s (v2). |
+| *id list* | Array of distinct *id*s. |
 
 Integers **must** be written without a fraction or exponent. JSON Schema
 accepts `2.0` as an integer; the loader rejects it.
@@ -135,13 +131,13 @@ All stats are integers. Engine arithmetic on them is exact; see
 | `max_steps` | *positive int* | yes | — | Truncation limit; see [Termination](#termination). |
 | `stats` | array of [stats](#stats) | yes | — | At least one. |
 | `per_step_effects` | *effects* | no | `{}` | Applied once at every step, after the action. |
-| `tags` | *id list* | no | `[]` | **v2.** The tags actions may carry; see [Tags](#tags). |
-| `statuses` | array of [statuses](#statuses) | no | `[]` | **v2.** Declaration order is the order in which statuses apply. |
-| `feed` | [feed](#feed-and-cards) | no | none | **v2.** Present exactly when `cards` is present. |
-| `cards` | array of [cards](#feed-and-cards) | no | none | **v2.** 1 to 65536 cards, present exactly when `feed` is present. Declaration order defines card indices and the walk order of the deal. |
+| `tags` | *id list* | no | `[]` | The tags actions may carry; see [Tags](#tags). |
+| `statuses` | array of [statuses](#statuses) | no | `[]` | Declaration order is the order in which statuses apply. |
+| `feed` | [feed](#feed-and-cards) | no | none | Present exactly when `cards` is present. |
+| `cards` | array of [cards](#feed-and-cards) | no | none | 1 to 65536 cards, present exactly when `feed` is present. Declaration order defines card indices and the walk order of the deal. |
 | `actions` | array of [actions](#actions) | yes | — | At least one. Declaration order defines action indices. |
 | `items` | array of [items](#items) | no | `[]` | |
-| `decks` | array of [decks](#decks) | no | `[]` | **v3.** Declaration order is the order in which the decks are processed. |
+| `decks` | array of [decks](#decks) | no | `[]` | Declaration order is the order in which the decks are processed. |
 | `events` | array of [events](#events) | no | `[]` | Declaration order is the roll order, and the order of the members inside a deck. |
 | `termination` | [termination](#termination) | no | `{}` | |
 | `reward` | [reward](#reward) | no | `{}` | |
@@ -175,7 +171,7 @@ A condition compares one value with an integer:
 |-------|------|----------|------------|
 | `stat` | *id* | one of `stat` / `item` / `status` | A declared stat; compares its current value. |
 | `item` | *id* | one of `stat` / `item` / `status` | A declared item; compares its owned count. |
-| `status` | *id* | one of `stat` / `item` / `status` | **v2.** A declared status; compares its [value](#status-values) (remaining steps; `0` when inactive, `1` for an active permanent status). |
+| `status` | *id* | one of `stat` / `item` / `status` | A declared status; compares its [value](#status-values) (remaining steps; `0` when inactive, `1` for an active permanent status). |
 | `op` | string | yes | One of the operators below. |
 | `value` | *int* | yes | Right-hand side. |
 
@@ -211,10 +207,9 @@ Implementations **may** use saturating 64-bit arithmetic instead, because
 every bound is within `±(2^53-1)`, so saturating and exact arithmetic clamp
 to the same value.
 
-In version 2 the deltas of an action's `effects` may first be scaled by the
-active statuses; see [Action scaling](#action-scaling). In version 3 the
-`effects` of the [outcome](#outcomes) chosen for an action are scaled the
-same way. No other effects are ever scaled.
+The deltas of an action's `effects`, and those of the `effects` of the
+[outcome](#outcomes) chosen for it, may first be scaled by the active
+statuses; see [Action scaling](#action-scaling). No other effects are ever scaled.
 
 ## Actions
 
@@ -226,12 +221,12 @@ same way. No other effects are ever scaled.
 | `requires` | *conditions* | no | `[]` | All must hold for the action to be legal. |
 | `acquires` | *id* | no | none | A declared item: taking the action buys one unit of it. |
 | `effects` | *effects* | no | `{}` | Applied when the action is taken. |
-| `item_effects` | *item effects* | no | `{}` | **v3.** Declared items; applied right after the action's `effects`. See [Item effects](#item-effects). |
-| `tags` | *id list* | no | `[]` | **v2.** Declared tags; [action scaling](#action-scaling) selects actions by them. |
-| `card` | *id* | no | none | **v2.** A declared card: the action is a **reaction** to it, legal only while the card is in the feed. |
-| `apply_statuses` | *id list* | no | `[]` | **v2.** Declared statuses applied right after the action's `effects` (in v3, after its `item_effects`). |
-| `clear_statuses` | *id list* | no | `[]` | **v2.** Declared statuses cleared right after `apply_statuses`. No id may be in both lists. |
-| `outcomes` | array of [outcomes](#outcomes) | no | none | **v3.** 2 to 256 alternative results. One is chosen by weight and applied after everything above. |
+| `item_effects` | *item effects* | no | `{}` | Declared items; applied right after the action's `effects`. See [Item effects](#item-effects). |
+| `tags` | *id list* | no | `[]` | Declared tags; [action scaling](#action-scaling) selects actions by them. |
+| `card` | *id* | no | none | A declared card: the action is a **reaction** to it, legal only while the card is in the feed. |
+| `apply_statuses` | *id list* | no | `[]` | Declared statuses applied right after the action's `item_effects`. |
+| `clear_statuses` | *id list* | no | `[]` | Declared statuses cleared right after `apply_statuses`. No id may be in both lists. |
+| `outcomes` | array of [outcomes](#outcomes) | no | none | 2 to 256 alternative results. One is chosen by weight and applied after everything above. |
 
 The declared actions are exactly the action space: action `k` is the `k`-th
 element of `actions` (0-based). The engine never generates actions, and a
@@ -244,7 +239,7 @@ An action is **legal** in a state when the episode has not ended, every
   - the owned count of `x` is less than `x.max_owned`, and
   - the price is affordable: for every stat `s` in `x.price`,
     `value(s) - price(s) >= s.min`;
-- if it has `card: "c"` (v2): the card `c` is in the current feed.
+- if it has `card: "c"`: the card `c` is in the current feed.
 
 Actions without `card` form the **static menu**; a feed does not affect them,
 so a scenario can mix reactions and fixed actions. A **free reaction** to a
@@ -252,7 +247,7 @@ card is a reaction with no `requires` (absent or `[]`) and no `acquires`: it
 is legal whenever its card is in the feed and the episode is running. It may
 still have effects and apply or clear statuses.
 
-Legality never depends on `item_effects` or `outcomes` (v3): an action is
+Legality never depends on `item_effects` or `outcomes`: an action is
 legal or not from its `requires`, `acquires`, and `card` alone. A free
 reaction may have both.
 
@@ -268,9 +263,9 @@ reaction may have both.
 | `max_owned` | *positive int* | no | `1` | Owned count never exceeds it. |
 | `observable` | boolean | no | `true` | `false` keeps the owned count out of the observation vector. |
 
-Items are bought only through an action with `acquires`; there is no
-other way to gain, sell, or lose an item in versions 1 and 2. In version 3,
-[item effects](#item-effects) also change owned counts. The owned count
+Items are bought only through an action with `acquires`;
+[item effects](#item-effects) are the only other way to gain, sell, or lose
+an item. The owned count
 of every item starts at `0` and is part of the game state.
 
 While an item is owned (count `n >= 1`), each delta `d` in its
@@ -279,7 +274,7 @@ acquired during a step applies its passives in that same step.
 
 ### Item effects
 
-**v3.** An *item effects* object maps item ids to integer deltas on their
+An *item effects* object maps item ids to integer deltas on their
 owned counts, e.g. `{ "handcart": -1 }`. Actions, events, and
 [outcomes](#outcomes) may have one in `item_effects`. Applying it adds each
 delta to the owned count of its item, computed exactly, and then clamps the
@@ -314,17 +309,17 @@ their clamp) and before its status changes.
 | `label` | *text* | yes | — | |
 | `text` | *text* | no | none | Narrative shown when the event fires. |
 | `probability` | *number* | one of `probability` / `deck` | — | In `[0, 1]`. Chance of firing at a step where `conditions` hold and the event is not on cooldown. An event with a `probability` is an **independent event**. |
-| `deck` | *id* | one of `probability` / `deck` | — | **v3.** A declared [deck](#decks): the event is a **deck event**, a member of that deck, and has no probability of its own. |
-| `weight` | *int* | with `deck`: yes | — | **v3.** Base weight in `1..=65535`. Required with `deck`, not allowed without. |
+| `deck` | *id* | one of `probability` / `deck` | — | A declared [deck](#decks): the event is a **deck event**, a member of that deck, and has no probability of its own. |
+| `weight` | *int* | with `deck`: yes | — | Base weight in `1..=65535`. Required with `deck`, not allowed without. |
 | `conditions` | *conditions* | no | `[]` | All must hold for the event to fire. |
-| `weight_modifiers` | array of [weight modifiers](#feed-and-cards) | no | `[]` | **v3.** Summed onto the base weight, as for cards. Allowed only with `deck`. |
-| `once` | boolean | no | `false` | **v3.** `true`: the event fires at most once per episode. Not allowed together with `cooldown`. See [Event memory](#event-memory). |
-| `cooldown` | *positive int* | no | none | **v3.** Number of steps during which the event can't fire again after it fires. |
+| `weight_modifiers` | array of [weight modifiers](#feed-and-cards) | no | `[]` | Summed onto the base weight, as for cards. Allowed only with `deck`. |
+| `once` | boolean | no | `false` | `true`: the event fires at most once per episode. Not allowed together with `cooldown`. See [Event memory](#event-memory). |
+| `cooldown` | *positive int* | no | none | Number of steps during which the event can't fire again after it fires. |
 | `effects` | *effects* | no | `{}` | See below. |
-| `item_effects` | *item effects* | no | `{}` | **v3.** Declared items; applied right after the event's `effects`, when it fires. See [Item effects](#item-effects). |
-| `apply_statuses` | *id list* | no | `[]` | **v2.** Declared statuses applied right after the event's `effects` (in v3, after its `item_effects`), when it fires. |
-| `clear_statuses` | *id list* | no | `[]` | **v2.** Declared statuses cleared right after `apply_statuses`, when it fires. No id may be in both lists. |
-| `outcomes` | array of [outcomes](#outcomes) | no | none | **v3.** 2 to 256 alternative results. When the event fires, one is chosen by weight and applied after everything above. |
+| `item_effects` | *item effects* | no | `{}` | Declared items; applied right after the event's `effects`, when it fires. See [Item effects](#item-effects). |
+| `apply_statuses` | *id list* | no | `[]` | Declared statuses applied right after the event's `item_effects`, when it fires. |
+| `clear_statuses` | *id list* | no | `[]` | Declared statuses cleared right after `apply_statuses`, when it fires. No id may be in both lists. |
+| `outcomes` | array of [outcomes](#outcomes) | no | none | 2 to 256 alternative results. When the event fires, one is chosen by weight and applied after everything above. |
 
 An event needs at least one of a non-empty `effects`, a non-empty
 `item_effects`, a non-empty `apply_statuses`, a non-empty `clear_statuses`,
@@ -334,18 +329,18 @@ an item away, or only choose between several texts.
 
 Independent events are rolled at every step, in declaration order, each at
 most once per step. They are independent: there is no chaining and no mutual
-exclusion (for "at most one of these", version 3 has [decks](#decks)).
+exclusion (for "at most one of these", use a [deck](#decks)).
 An event's `conditions` are evaluated after the effects (and status changes)
 of the earlier events of the same step. Every independent event consumes
 exactly one PRNG draw per step, whether or not its conditions hold and
 whatever its probability (including `0` and `1`); see
-[Randomness](#randomness). In version 2 the active statuses may
+[Randomness](#randomness). The active statuses may
 [scale](#event-scaling) the threshold of the roll, never the number of
 draws. A deck event is never rolled on its own: its deck draws for it.
 
 ### Event memory
 
-**v3.** An event **has memory** when it has `once: true` or a `cooldown`.
+An event **has memory** when it has `once: true` or a `cooldown`.
 Each such event has an integer **cooldown value** in the game state. It
 starts at `0` at reset.
 
@@ -374,7 +369,7 @@ happened" still uses a stat or a status. They are part of the
 
 ## Outcomes
 
-**v3.** An **outcome** is one of several alternative results of an action or
+An **outcome** is one of several alternative results of an action or
 of an event, which is its **source**. `outcomes` lists 2 to 256 of them, and
 each time the source is applied (the action is taken, or the event fires)
 at most one is chosen, by weight.
@@ -439,7 +434,7 @@ Which draw chooses the outcome depends on the source:
 
 ## Decks
 
-**v3.** A **deck** is a group of events of which at most one fires per step,
+A **deck** is a group of events of which at most one fires per step,
 chosen by weight. It gives one number for "how often does something
 happen", and its members can be many and rare.
 
@@ -496,7 +491,7 @@ separate kinds of surprise, or switch a deck on and off with `conditions`.
 
 ## Tags
 
-**v2.** `tags` declares a list of tag ids, and an action lists the tags it
+`tags` declares a list of tag ids, and an action lists the tags it
 carries in its own `tags` field. Every tag used by an action or by an
 [action scaling](#action-scaling) entry **must** be declared, so the loader
 catches typos.
@@ -507,7 +502,7 @@ declared tag that no action carries is allowed.
 
 ## Statuses
 
-**v2.** A status is a named, optionally timed, modifier: a temporary penalty,
+A status is a named, optionally timed, modifier: a temporary penalty,
 a daily trend, or a permanent perk.
 
 | Field | Type | Required | Default | Constraint |
@@ -538,10 +533,10 @@ and what the saved state stores, so the three always agree.
 **Applying** a status sets its value to `duration`, or to `1` when it is
 permanent. Applying an active status refreshes it the same way. **Clearing**
 a status sets its value to `0`; clearing an inactive status changes nothing.
-A source (an action, a fired event, or in version 3 a chosen
-[outcome](#outcomes)) applies its `apply_statuses` in list order, then
-clears its `clear_statuses` in list order, right after its own `effects`
-(in version 3, after its `item_effects`).
+A source (an action, a fired event, or a chosen [outcome](#outcomes))
+applies its `apply_statuses` in list order, then clears its
+`clear_statuses` in list order, right after its own `effects` and
+`item_effects`.
 
 When several sources change the same status in one step, they act in step
 order, so the **last change wins**. "The last change" of a status in a step
@@ -611,7 +606,7 @@ single entry at `50`, the result is `2` (`2.5` truncated). With `d = -5` and
 the same entry, it is `-2`.
 
 Action scaling applies only to the deltas of the action's own `effects`
-and, in version 3, to those of the `effects` of the
+and to those of the `effects` of the
 [outcome](#outcomes) chosen for it, each delta on its own. It never applies
 to an item `price`, to `per_step_effects`, to item or status passives, to
 `item_effects`, or to the effects of an event or of its outcome.
@@ -622,7 +617,7 @@ An event scaling entry changes the probability of the listed events:
 
 | Field | Type | Required | Default | Constraint |
 |-------|------|----------|---------|------------|
-| `events` | *id list* | yes | — | Declared independent events, at least one. A [deck event](#decks) is rejected (v3). |
+| `events` | *id list* | yes | — | Declared independent events, at least one. A [deck event](#decks) is rejected. |
 | `percent` | *percent* | yes | — | Scale factor of the threshold, in percent. |
 
 When an event is rolled (step 7), its [threshold](#probability-rolls) `t`
@@ -639,13 +634,13 @@ matters. For example, an event with probability `0.75` has
 The opposite order gives `1610612736`, then `3221225472` (`0.75`).
 `t * percent < 2^46`, so 64-bit integers are enough.
 
-The scaled event still consumes exactly one draw. In version 3 the scaled
+The scaled event still consumes exactly one draw. The scaled
 threshold is also the bound of the event's
 [outcome choice](#proportional-choice).
 
 ## Feed and cards
 
-**v2.** A feed is a set of slots that the engine fills with randomly dealt
+A feed is a set of slots that the engine fills with randomly dealt
 **cards** at reset and at the end of every step. A card is shown to the
 player (a "post") and the actions with that `card` are the possible
 reactions to it.
@@ -667,7 +662,7 @@ Each element of `cards`:
 | `conditions` | *conditions* | no | `[]` | All must hold for the card to be eligible. |
 | `weight_modifiers` | array of weight modifiers | no | `[]` | Summed onto the base weight. |
 
-Each weight modifier (in version 3 also on [deck events](#decks) and
+Each weight modifier (on cards, and also on [deck events](#decks) and
 [outcomes](#outcomes)):
 
 | Field | Type | Required | Default | Constraint |
@@ -756,7 +751,7 @@ order is never used. Statuses and the feed never enter the reward directly.
 - every stat at its `initial` value;
 - every item owned `0` times;
 - every status at value `0` (inactive);
-- every [cooldown value](#event-memory) at `0` (v3);
+- every [cooldown value](#event-memory) at `0`;
 - step counter `0`;
 - the PRNG seeded from the `u64` seed (see [Randomness](#randomness));
 - with a feed, a first feed dealt from that PRNG on the initial state (see
@@ -778,13 +773,13 @@ The **observation** is an integer vector, in this order:
 1. the values of the observable stats, in stat declaration order;
 2. the owned counts of the observable items, in item declaration order;
 3. the [values](#status-values) of the observable statuses, in status
-   declaration order (v2);
+   declaration order;
 4. one integer per feed slot, in slot order: `0` for an empty slot,
-   otherwise `1 +` the declaration index of the card (v2).
+   otherwise `1 +` the declaration index of the card.
 
-The observation's length is fixed for a scenario. Version 3 adds nothing
-to it: item effects change the owned counts already listed, and cooldown
-values are hidden. Normalization (for example dividing an
+The observation's length is fixed for a scenario. Item effects change the
+owned counts already listed, and cooldown values are hidden, so neither
+adds to it. Normalization (for example dividing an
 owned count by `max_owned`) and one-hot encoding of the feed slots belong to
 the Python environment, not to the core.
 
@@ -815,12 +810,12 @@ A saved state is a JSON object with exactly these fields (no others):
 - `stats`: one integer per declared stat, in stat declaration order.
 - `items`: one non-negative integer (owned count) per declared item, in item
   declaration order.
-- `statuses` (v2): one [status value](#status-values) per declared status,
+- `statuses`: one [status value](#status-values) per declared status,
   in status declaration order. Present exactly when the scenario declares at
   least one status.
-- `feed` (v2): one integer per feed slot, encoded as in the observation.
+- `feed`: one integer per feed slot, encoded as in the observation.
   Present exactly when the scenario declares a feed.
-- `cooldowns` (v3): one [cooldown value](#event-memory) per event that has
+- `cooldowns`: one [cooldown value](#event-memory) per event that has
   memory (`once: true` or a `cooldown`), in event declaration order;
   independent and deck events share the one list. Present exactly when at
   least one event has memory.
@@ -829,9 +824,8 @@ A saved state is a JSON object with exactly these fields (no others):
 - `rng`: the PRNG state, in the form given in [Saved state](#saved-state).
 - `status`: the episode status, as above.
 
-A scenario without statuses and without a feed therefore has the version 1
-saved-state form exactly, and a scenario without event memory has the
-version 2 form exactly.
+A scenario without statuses, a feed, and event memory therefore has a saved
+state with only `stats`, `items`, `step`, `rng`, and `status`.
 
 The state does not name its scenario: an adapter that saves states for
 several scenarios stores the scenario `id` next to them. Restoring a state
@@ -870,7 +864,7 @@ episode outcome (the field `outcome`; see the
 [step order](#step-order-normative)), and `events`: the ids of the events
 fired in the step, in the order they fired. That is the independent events
 in declaration order (step 7), then the deck events in deck declaration
-order (step 7′, v3). When the
+order (step 7′). When the
 scenario declares at least one status, it also returns three lists of status
 ids, each in status declaration order and with each id at most once:
 
@@ -884,10 +878,9 @@ ids, each in status declaration order and with each id at most once:
 - `expired`: the statuses that reached `0` in the tick (step 7a).
 
 A status is in at most one of the three lists. The three fields are absent
-when the scenario declares no status, so the step results of such a scenario
-have exactly the version 1 form.
+when the scenario declares no status.
 
-When the scenario declares `outcomes` on at least one action or event (v3),
+When the scenario declares `outcomes` on at least one action or event,
 the step result also reports the chosen [outcomes](#outcomes), each as the
 0-based index of the outcome in its source's list:
 
@@ -899,19 +892,18 @@ the step result also reports the chosen [outcomes](#outcomes), each as the
   has no `outcomes` or every weight was `0`. The list is always present in
   such a scenario, and empty when no event fired.
 
-Both fields are absent when the scenario declares no outcomes, so the step
-results of such a scenario have exactly the version 2 form. These two
+Both fields are absent when the scenario declares no outcomes. These two
 fields are not the episode outcome, which stays in `outcome`.
 
 ## Step order (normative)
 
 `step(action)` performs the following, in this order. "Clamp" means clamping
-each stat touched by the source to `[min, max]`. Steps 6a, 7a, and 8a were
-added by version 2 and do nothing in a scenario without statuses or a feed;
-the other numbers are the version 1 steps, unchanged. Version 3 adds step
-7′ (between 7 and 7a, so that 7a keeps its number) and the parts marked
-**v3** inside steps 4, 7, and 7a. They do nothing, and draw nothing, in a
-scenario without item effects, outcomes, event memory, and decks.
+each stat touched by the source to `[min, max]`. Steps 6a and 8a, and
+the status tick of step 7a, do nothing in a scenario without statuses or a
+feed. Step 7′ and the parts of steps 4, 7, and 7a about item effects,
+outcomes, and event memory do nothing, and draw nothing, in a scenario
+without them. The step numbers are stable (7′ sits between 7 and 7a)
+because other documents and code comments cite them.
 
 - **1. Check.** If the episode has ended, return an error. If the action
   index is out of range or the action is not legal (for a reaction, this
@@ -924,10 +916,10 @@ scenario without item effects, outcomes, event memory, and decks.
   scaled.
 - **4. Action effects.** Apply the action's `effects`, each delta first
   [scaled](#action-scaling) by the active set, clamp. Then apply its
-  `item_effects` (**v3**), then apply its `apply_statuses` and clear its
+  `item_effects`, then apply its `apply_statuses` and clear its
   `clear_statuses`.
 
-  **v3:** then, if the scenario declares at least one action with
+  Then, if the scenario declares at least one action with
   `outcomes`, draw once from the PRNG, whatever the action taken. If the
   action taken has `outcomes`, [choose](#outcomes) one from that draw with
   bound `2^32`, on the current state. If one is chosen, apply it as a
@@ -943,17 +935,17 @@ scenario without item effects, outcomes, event memory, and decks.
   from the PRNG and turn the draw into a yes/no using its threshold, first
   [scaled](#event-scaling) by the active set; the event fires when the draw
   says yes **and** its `conditions` hold on the current state **and**
-  (**v3**) its [cooldown value](#event-memory), if it has memory, is `0`. If
-  it fires, apply its `effects`, clamp, then apply its `item_effects`
-  (**v3**), then apply its `apply_statuses` and clear its `clear_statuses`,
+  its [cooldown value](#event-memory), if it has memory, is `0`. If
+  it fires, apply its `effects`, clamp, then apply its `item_effects`,
+  then apply its `apply_statuses` and clear its `clear_statuses`,
   and record its id.
 
-  **v3:** a fired event with `outcomes` then [chooses](#outcomes) one from
+  A fired event with `outcomes` then [chooses](#outcomes) one from
   the same draw, with the scaled threshold as bound, on the current state.
   If one is chosen, it is applied as a separate source, never scaled, and
   its index is recorded. Last, a fired event with memory sets its cooldown
   value. Deck events are skipped in this step: they take no draw here.
-- **7′. Decks** (**v3**). For each [deck](#decks) in declaration order: draw
+- **7′. Decks.** For each [deck](#decks) in declaration order: draw
   twice from the PRNG, then deal as described in [Decks](#decks). At most
   one member fires. It is applied exactly like a fired event of step 7
   (effects, clamp, item effects, status changes, outcome, cooldown value),
@@ -961,7 +953,7 @@ scenario without item effects, outcomes, event memory, and decks.
   id is recorded after the ids of step 7.
 - **7a. Status tick.** Decrement the timed statuses as described in
   [Activation timing](#activation-timing), and record the expired ones.
-  Then (**v3**) decrement the cooldown values as described in
+  Then decrement the cooldown values as described in
   [Event memory](#event-memory).
 - **8. Advance.** Increment the step counter by 1.
 - **8a. Deal.** If the scenario declares a feed, [deal](#dealing) a new feed
@@ -982,7 +974,7 @@ The **episode outcome** (the step-result field `outcome`, called "the
 outcome" in steps 10 to 12) is one of `"none"` (the episode goes on, or was
 truncated), `"victory"` (step 11), or `"failure"` (step 10 or 12). The two
 kinds of failure share one outcome; a failure with no `failure` condition
-holding is a dead end. It is unrelated to the version 3
+holding is a dead end. It is unrelated to the
 [outcomes](#outcomes) of actions and events, which the step result reports
 in `action_outcome` and `event_outcomes`.
 
@@ -990,8 +982,8 @@ The price step never needs clamping when the action was legal, because
 affordability is part of legality; the clamp is stated only so that every
 source is treated the same.
 
-[ADR-0003](adr/0003-format-v2-feed-statuses-tags.md) lists the version 2
-order in 12 phases. They map onto the steps above as: phases 1–6 to
+[ADR-0003](adr/0003-format-v2-feed-statuses-tags.md) lists the step
+order, before ADR-0004, in 12 phases. They map onto the steps above as: phases 1–6 to
 steps 1–6, phase 7 to step 6a, phase 8 to step 7, phase 9 to step 7a,
 phase 10 to step 8, phase 11 to step 8a, and phase 12 to steps 9–13.
 [ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md) uses the step
@@ -1007,22 +999,21 @@ All randomness comes from the project PRNG implemented in `tabboz-core`; no
 language or library RNG is ever used. This section fixes **when** draws
 happen, and nothing else is random:
 
-- (v3) exactly one draw per step for the outcome of the action (step 4),
+- exactly one draw per step for the outcome of the action (step 4),
   only in a scenario that declares at least one action with `outcomes`, and
   then whatever the action taken;
 - exactly one draw per declared independent event per step, in declaration
-  order (step 7); in version 3 the same draw also chooses the outcome of
+  order (step 7); the same draw also chooses the outcome of
   the event;
-- (v3) exactly two draws per declared deck per step, in deck declaration
+- exactly two draws per declared deck per step, in deck declaration
   order (step 7′);
-- with a feed (v2), the draws of a [deal](#dealing): at reset, and at
+- with a feed, the draws of a [deal](#dealing): at reset, and at
   step 8a of every step.
 
 These are all the draws of a step, in this order. All but the deal are
 constant in number for a scenario: they depend neither on the state nor on
 the action taken. A scenario without a feed draws nowhere else, and in
-particular not at reset. A scenario that declares no action outcomes and no
-decks draws exactly as in version 2.
+particular not at reset.
 
 ### Generator
 
@@ -1050,7 +1041,7 @@ exact in binary floating point (it only changes the exponent) and the floor
 of a non-negative value is a truncation, so every IEEE 754 platform agrees.
 A roll takes exactly one draw `d` and succeeds when `d < threshold`, an
 integer comparison. Probability `0` never succeeds and `1` always does, and
-both still consume their draw. In version 2 the threshold of a roll may
+both still consume their draw. The threshold of a roll may
 first be [scaled](#event-scaling), with integer arithmetic only.
 
 ### Bounded integers
@@ -1059,12 +1050,12 @@ A uniform integer in `0..bound` (`1 <= bound < 2^32`) uses the rejection
 method of the reference `pcg32_boundedrand_r`: let
 `reject_below = (2^32 - bound) mod bound`; draw until `d >= reject_below`,
 then return `d mod bound`. There is no modulo bias, and the number of draws
-consumed depends on the values drawn. Version 2 uses it to deal the feed.
+consumed depends on the values drawn. The [deal](#dealing) of the feed uses it.
 Adapters (e.g. random policies in tooling) use the same procedure.
 
 ### Dealing
 
-**v2.** A deal fills the `size` slots of the feed with distinct cards, on a
+A deal fills the `size` slots of the feed with distinct cards, on a
 given state:
 
 1. For each card, in declaration order, compute its
@@ -1088,7 +1079,7 @@ gives every set of cards one observation.
 
 ### Proportional choice
 
-**v3.** [Outcomes](#outcomes) and the members of a [deck](#decks) are chosen
+[Outcomes](#outcomes) and the members of a [deck](#decks) are chosen
 by weight with a mapping that takes no draw of its own. Its inputs are a
 draw `d` that is known to be uniform in `0..bound` (`1 <= bound <= 2^32`)
 and a list of weights, each in `0..=65535`:
@@ -1157,7 +1148,7 @@ hexadecimal digits (strings, because JavaScript numbers can't hold every
 
 `tests/golden/prng_vectors.json` publishes, for fixed seeds, the first raw
 draws, the threshold of sample probabilities, roll results, bounded
-outputs, (v2) weighted [deals](#dealing) over fixed weights, and (v3)
+outputs, weighted [deals](#dealing) over fixed weights, and
 [proportional choices](#proportional-choice): `mappings` over fixed draws,
 bounds, and weights, and seeded `picks` in which one draw is both the roll
 and the choice. It is the
@@ -1178,7 +1169,6 @@ path of the offending field, for example:
 
 ```text
 schema_version: unsupported version "4" (supported: "3")
-schema_version: version "1" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)
 stats[1].initial: 120 is outside [0, 100]
 actions[2].effects.cash: unknown stat "cash"
 actions[3].acquires: unknown item "boat"
@@ -1266,19 +1256,19 @@ the core does not use the schema):
 
 1. **Duplicate JSON keys** are invalid anywhere in the file.
 2. **Unique ids** within each of `stats`, `actions`, `items`, `events`,
-   (v2) `tags`, `statuses`, and `cards`, and (v3) `decks`. Independent and
+   `tags`, `statuses`, `cards`, and `decks`. Independent and
    deck events share the one `events` namespace. The top-level `tags` list declares
    tags, so a repeated tag there is a duplicate declaration
    (`tags[2]: duplicate id "quiet" (first declared at tags[0])`), not a
    rule 13 error.
 3. **References resolve:** every stat id in an `effects` object, `price`,
-   `reward.stat_weights`, condition `stat`, or (v2) action scaling `stats`
+   `reward.stat_weights`, condition `stat`, or action scaling `stats`
    is a declared stat; every item id in `acquires` or a condition `item` is
-   a declared item. In version 2 also: every tag in an action's `tags` or an
+   a declared item. Every tag in an action's `tags` or an
    action scaling `tags` is a declared tag; every status in
    `apply_statuses`, `clear_statuses`, or a condition `status` is a declared
    status; every event in an event scaling `events` is a declared event;
-   every action `card` is a declared card. In version 3 also: every key of
+   every action `card` is a declared card. Every key of
    an `item_effects` object is a declared item, and every event `deck` is a
    declared deck. All of this applies inside outcomes and inside the weight
    modifiers of deck events and outcomes too
@@ -1291,75 +1281,71 @@ the core does not use the schema):
 7. **Playable start:** in a scenario without a feed, at least one action is
    legal in the initial state. With a feed, rules 16 and 17 replace it,
    because the initial feed depends on the seed.
-8. **Something to observe:** at least one stat, item, or (v2) status is
-   observable, or (v2) a feed is declared, so the observation vector is
+8. **Something to observe:** at least one stat, item, or status is
+   observable, or a feed is declared, so the observation vector is
    never empty.
 9. **Version:** `schema_version` is `"3"`. A retired version, `"1"` or
-   `"2"`, gets a migration error (`schema_version: version "1" is no
-   longer supported; change it to "3" (every version 1 or 2 document is a
-   valid version 3 document and plays identically)`); any other version is
-   unsupported (`schema_version: unsupported version "4" (supported:
-   "3")`). See [Migrating from versions 1 and 2](#migrating-from-versions-1-and-2).
-10. **Finite numbers:** every `probability` (of an event or, in v3, of a
+   `"2"`, gets the migration error shown in
+   [Migrating from versions 1 and 2](#migrating-from-versions-1-and-2); any
+   other version is unsupported (`schema_version: unsupported version "4"
+   (supported: "3")`).
+10. **Finite numbers:** every `probability` (of an event or of a
     deck) and the reward numbers are finite (JSON has no infinity, but some
     parsers read `1e999` as one), and every `probability` is in `[0, 1]`.
-11. *Removed* with version 1 (it kept version 2 fields out of version 1
-    documents). The number is kept so that references to later rules stay
-    valid.
-12. *Removed* with version 2 (its event content rule is replaced by
-    rule 21).
-13. **Distinct lists** (v2): no id appears twice in an action `tags`, an
+11. *Removed* (it applied only to a retired version). The number is kept
+    so that references to later rules stay valid.
+12. *Removed* (replaced by rule 21).
+13. **Distinct lists**: no id appears twice in an action `tags`, an
     `apply_statuses`, a `clear_statuses`, or an action or event scaling
     `tags`, `stats`, or `events` list (`actions[1].tags[2]: duplicate tag
     "costly" (first listed at actions[1].tags[0])`). The scaling lists are
-    non-empty. In version 3 the lists of every outcome are checked too.
-14. **Apply or clear** (v2): no status is in both `apply_statuses` and
-    `clear_statuses` of the same action or event, or (v3) of the same
+    non-empty. The lists of every outcome are checked too.
+14. **Apply or clear**: no status is in both `apply_statuses` and
+    `clear_statuses` of the same action or event, or of the same
     outcome. An outcome and its source are different sources, so a status
     may be in one list of the source and in the other list of an outcome.
-15. **Feed bounds** (v2): `feed` and `cards` are both present or both
+15. **Feed bounds**: `feed` and `cards` are both present or both
     absent; there are 1 to 65536 cards; `1 <= feed.size <= len(cards)`;
     every card `weight` is in `0..=65535`; every `percent` is in
     `0..=10000`; every weight modifier has at least one condition.
-16. **Free reactions** (v2): every card has at least one free reaction: an
+16. **Free reactions**: every card has at least one free reaction: an
     action with that `card`, no `requires` (absent or `[]`), and no
     `acquires`.
-17. **Always-eligible card** (v2): with a feed, at least one card has no
+17. **Always-eligible card**: with a feed, at least one card has no
     `conditions` and a base `weight` plus the sum of its negative `add`
     values that is `>= 1`.
-18. *Removed* with versions 1 and 2 (it kept version 3 fields out of
-    them).
-19. **Event source** (v3): every event has exactly one of
+18. *Removed* (it applied only to retired versions).
+19. **Event source**: every event has exactly one of
     `probability` and `deck`; with both or neither the error is at the
     event (`events[3]: exactly one of "probability" and "deck" is
     required`). An event with `deck` has a `weight`
     (`events[3].weight: missing required field`). An event without `deck`
     has no `weight` and no `weight_modifiers`
     (`events[1].weight: not allowed without "deck"`).
-20. **Event memory** (v3): no event has both `once` and `cooldown`, whatever
+20. **Event memory**: no event has both `once` and `cooldown`, whatever
     the value of `once` (`events[2].cooldown: not allowed with "once"`).
-21. **Event content** (v3): every event has at least one of a
+21. **Event content**: every event has at least one of a
     non-empty `effects` object, a non-empty `item_effects` object, a
     non-empty `apply_statuses` list, a non-empty `clear_statuses` list, and
     an `outcomes` list (`events[1]: no content (expected a non-empty
     effects, item_effects, apply_statuses, or clear_statuses, or
     outcomes)`).
-22. **Item effects** (v3): every delta of an `item_effects` object is not
+22. **Item effects**: every delta of an `item_effects` object is not
     `0` (`actions[1].item_effects.handcart: the delta must not be 0`). Its
     keys are checked by rule 3.
-23. **Outcomes** (v3): an `outcomes` list has 2 to 256 entries
+23. **Outcomes**: an `outcomes` list has 2 to 256 entries
     (`actions[0].outcomes: 1 outcome (expected 2 to 256)`); every outcome
     `weight` and every deck event `weight` is in `1..=65535`
     (`actions[0].outcomes[2].weight: 0 is outside [1, 65535]`); every weight
     modifier of an outcome or of a deck event has at least one condition.
-24. **Deck members** (v3): every deck is named by at least one event and by
+24. **Deck members**: every deck is named by at least one event and by
     at most 65536 (`decks[1]: no event names deck "wardens"`).
-25. **No scaling of deck events** (v3): no event scaling `events` list names
+25. **No scaling of deck events**: no event scaling `events` list names
     a deck event (`statuses[0].event_scaling[0].events[1]: event
     "tow_truck" is in a deck`).
 
-The version 3 fields change nothing in rules 6, 7, 8, 16, and 17: legality
-ignores `item_effects` and `outcomes`, so a reaction that has them is still
+Item effects, outcomes, event memory, and decks change nothing in rules 6,
+7, 8, 16, and 17: legality ignores `item_effects` and `outcomes`, so a reaction that has them is still
 a free reaction, and cooldown values are not observable.
 
 After a successful load, the rest of the engine **may** trust the data.
@@ -1369,26 +1355,26 @@ does not know file names.
 
 ## Design decisions
 
-These decisions settle the open questions of version 1.
+These decisions settle the open questions of the first format revision. The
+two subsections after them cover the additions of ADR-0003 and ADR-0004.
 
 1. **Item acquisition.** An action declares `acquires: "<item>"`; the engine
    never generates buy actions, so the declared actions are exactly the
    action space. The action is masked unless the price is affordable (every
    priced stat stays `>= min` after paying) and the owned count is below
-   `max_owned` (default `1`). Items cannot be sold or lost in versions 1
-   and 2; version 3 adds [item effects](#item-effects).
+   `max_owned` (default `1`). [Item effects](#item-effects) give, take,
+   or sell items.
 2. **Item ownership.** Owned counts are part of the game state. Items have
    `observable` (default `true`); the Python env normalizes counts by
-   `max_owned`. A condition names exactly one of `stat` or `item` (v2 adds
-   `status`; see [Conditions and operators](#conditions-and-operators)).
+   `max_owned`. A condition names exactly one of `stat`, `item`, or
+   `status` (see [Conditions and operators](#conditions-and-operators)).
 3. **Events.** No chaining and no exclusivity groups. Events are rolled
    independently in declaration order, each at most once per step;
-   conditions see the effects of earlier events of the same step. Version 3
-   adds [decks](#decks) for exclusive, weighted choices; independent events
-   are unchanged.
+   conditions see the effects of earlier events of the same step.
+   [Decks](#decks) give exclusive, weighted choices.
 4. **PRNG draws.** Every independent event consumes exactly one draw per
-   step, whatever its conditions or probability, including `0` and `1`. (In
-   version 3 a deck event takes no draw of its own: its deck takes two
+   step, whatever its conditions or probability, including `0` and `1`. (A deck
+   event takes no draw of its own: its deck takes two
    draws per step, whatever its members.) Trajectories thus
    stay aligned when a condition changes. The roll procedure is in
    [Probability rolls](#probability-rolls).
@@ -1403,7 +1389,7 @@ These decisions settle the open questions of version 1.
 8. **Clamping.** Clamp after each source, in this order: price → action
    effects → `per_step_effects` → each owned item's passives (declaration
    order) → each fired event. Passives of an item acquired this step apply in
-   the same step. Version 2 adds status passives after the item passives;
+   the same step. Status passives come after the item passives;
    see the [step order](#step-order-normative).
 9. **No legal action.** A non-terminal state with no legal action ends the
    episode as a failure (terminated, `failure_penalty` applied), checked
@@ -1434,7 +1420,7 @@ numbers are bounded to `±(2^53-1)` so the reward is always finite, and a
 scenario must observe at least one stat or item so the observation vector is
 never empty.
 
-### Version 2
+### Tags, statuses, and the feed
 
 [ADR-0003](adr/0003-format-v2-feed-statuses-tags.md) records the decision
 to add tags, statuses, and a feed, and the contracts that cross component
@@ -1459,15 +1445,10 @@ boundaries. The entries below settle the open points of the PR #80 review.
     the observation shows, and what the saved state stores. Restoring a
     state rejects a permanent status value outside `0..=1` and a timed one
     outside `0..=duration`.
-16. **Versioning** (review finding 7). *Superseded: versions 1 and 2 are
-    retired (see [Migrating from versions 1 and 2](#migrating-from-versions-1-and-2)).*
-    The loader accepted `"1"` and `"2"`.
-    Version 1 stays strict: v2 fields are rejected under `"1"`, and v1
-    events keep their non-empty `effects`. A v1 document relabeled `"2"`
-    plays identically. A scenario without statuses and without a feed has
-    no `statuses` or `feed` field in its saved state and no `applied`,
-    `cleared`, or `expired` field in its step results, so the v1 forms stay
-    exact and the v1 golden trajectories don't change.
+16. **Optional fields stay absent** (review finding 7). A scenario without
+    statuses and without a feed has no `statuses` or `feed` field in its
+    saved state and no `applied`, `cleared`, or `expired` field in its step
+    results.
 17. **Edge rules** (review finding 8).
     - The loader rejects a status listed in both `apply_statuses` and
       `clear_statuses` of one source, and a duplicate inside one list.
@@ -1496,24 +1477,16 @@ boundaries. The entries below settle the open points of the PR #80 review.
     seed-dependent playable-start rule. A scenario with a feed always has a
     legal action while it runs.
 
-### Version 3
+### Item effects, outcomes, event memory, and decks
 
 [ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md) records the
 decision to add item effects, outcomes, event memory, and decks, and the
 contracts that cross component boundaries. The entries below settle the
 points the ADR left to this specification.
 
-21. **Versioning.** *Superseded: versions 1 and 2 are retired, and the
-    loader accepts only `"3"` (see
-    [Migrating from versions 1 and 2](#migrating-from-versions-1-and-2)).*
-    The loader accepted `"1"`, `"2"`, and `"3"`. Versions 1
-    and 2 stay strict: v3 fields are rejected under them. A v1 or v2
-    document relabeled `"3"` plays identically. A scenario without event
-    memory has no `cooldowns` field in its saved state, and a scenario
-    without outcomes has no `action_outcome` or `event_outcomes` field in
-    its step results, so the earlier forms stay exact and the v1 and v2
-    golden trajectories don't change. The project then converges on
-    version 3 alone (ADR-0004).
+21. **Optional fields stay absent.** A scenario without event memory has
+    no `cooldowns` field in its saved state, and a scenario without outcomes
+    has no `action_outcome` or `event_outcomes` field in its step results.
 22. **Step numbers.** Decks are step 7′, between steps 7 and 7a, as in the
     ADR, and the action outcome is part of step 4. No existing step is
     renumbered, so every reference to a step keeps its meaning.
@@ -1539,13 +1512,10 @@ points the ADR left to this specification.
     present in every step of a scenario that declares outcomes, with `null`
     for a fired event without a chosen outcome, so that it stays parallel
     to `events`.
-27. **Two meanings of "outcome".** *Partly superseded: with versions 1
-    and 2 retired, rule 12 and its "no outcome" message are gone.* The
-    step result already had `outcome` for how the episode ended, and loader
-    rule 12 said "no outcome" for an event without content. Neither was
-    renamed, because step results and error messages of versions 1 and 2
-    could not change. This document says *episode outcome* for the first,
-    and the content error says "no content" (rule 21).
+27. **Two meanings of "outcome".** The step result already had `outcome`
+    for how the episode ended when outcomes were added, and it was not
+    renamed. This document says *episode outcome* for it, and the error for
+    an event without content says "no content" (rule 21).
 28. **Edge rules.**
     - Within a source, item effects come after the clamp of `effects` and
       before the status changes. They are never scaled and never checked

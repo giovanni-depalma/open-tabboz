@@ -26,7 +26,7 @@ format spec. Every case starts from a fresh generator seeded with
 | `picks`      | `seed`, `probability`, `weights`, and the `results` of consecutive rolls that also choose an entry (see below). |
 
 Each `deals` case follows [Dealing](../../docs/scenario-format.md#dealing)
-(format v2) over fixed weights, so the state doesn't matter:
+over fixed weights, so the state doesn't matter:
 
 - `weights` is the clamped weight of every card in declaration order,
   run-length encoded as `[weight, count]` pairs (one case has 32770 cards);
@@ -39,8 +39,8 @@ Each `deals` case follows [Dealing](../../docs/scenario-format.md#dealing)
   a rejected bounded draw counts).
 
 The `mappings` and `picks` cases follow
-[Proportional choice](../../docs/scenario-format.md#proportional-choice)
-(format v3), which chooses an outcome or a deck member by weight. Their
+[Proportional choice](../../docs/scenario-format.md#proportional-choice),
+which chooses an outcome or a deck member by weight. Their
 `weights` use the same run-length encoding as `deals`, and an entry of
 weight `0` is never chosen.
 
@@ -116,13 +116,13 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   (`golden_list_matches_directory`);
 - checks that the set as a whole covers fired events, clamping, prices,
   passive effects scaled by an owned count above one, victory, failure, a
-  dead end, truncation, and (format v2) status passives and applied,
+  dead end, truncation, and status passives and applied,
   cleared, and expired statuses, including a status applied and cleared in
   the same step, action deltas scaled by one and by two active statuses,
   and an event fired while an active status scaled its probability, and
-  (format v2) a feed with an empty slot, a free reaction masked out
+  a feed with an empty slot, a free reaction masked out
   because its card is not in the feed, and a feed dealt on a step that
-  ends the episode (`golden_set_covers_engine_features`), and (format v3)
+  ends the episode (`golden_set_covers_engine_features`), and
   an owned count lowered by item effects, a cooldown value set by a fired
   event, a cooldown value ticked down, an applied action outcome, an action
   with outcomes whose weights were all `0`, an action-outcome delta scaled
@@ -131,11 +131,9 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   weight modifiers), a step where no deck event fired although decks are
   declared, and a deck event that chose an outcome (`golden_set_covers_version_3_features`).
 
-Every fixture declares `"schema_version": "3"`. The fixtures first written
-for versions 1 and 2 were relabeled without changing any trajectory, since
-version 3 is a strict superset of them.
+Every fixture declares `"schema_version": "3"`.
 
-`memory_item_effects.json` replays the version 3 fixture
+`memory_item_effects.json` replays the fixture
 `golden_memory.json`. Its states have a `cooldowns` field (one value per
 event with `once` or `cooldown`). The tow truck takes the scooter right
 after the scooter's passive (step 1) and again later (step 12); an action
@@ -144,7 +142,7 @@ sells an item with `item_effects`. Event memory blocks successful rolls:
 `jackpot` after it fired in step 6. Item effects are clamped at
 `max_owned` and at `0`.
 
-`outcomes_mixed.json` replays the version 3 fixture `golden_outcomes.json`,
+`outcomes_mixed.json` replays the fixture `golden_outcomes.json`,
 whose actions and events declare `outcomes`. Its steps have
 `event_outcomes` and, when an outcome was applied for the action,
 `action_outcome`. Since some action declares outcomes, every step takes one
@@ -155,7 +153,7 @@ weights are computed, which brings them all to `0`; `windfall` chooses its
 outcomes from its own roll, including while `lucky` doubles its
 probability, and its outcome is never scaled.
 
-`decks_mixed.json` replays the version 3 fixture `golden_decks.json`, whose
+`decks_mixed.json` replays the fixture `golden_decks.json`, whose
 three decks take two draws each per step after the independent event
 `gull`. `street` has a `once` member (`windfall`, dealt in step 8 and never
 again), a member on a cooldown (`busker`, in steps 3 and 13) and a member

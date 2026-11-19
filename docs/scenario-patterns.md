@@ -1,21 +1,20 @@
 # Scenario design patterns
 
-[Format version 1](scenario-format.md) has no built-in time slots, dialogs,
-cooldowns, or ending texts. It doesn't need them: each one is a combination of
+The [scenario format](scenario-format.md) has no built-in time slots,
+dialogs, or ending texts. It doesn't need them: each one is a combination of
 stats, `requires`, `per_step_effects`, and events, with no engine change.
-Version 2 adds tags, statuses, and a card feed, which make feeds, timed
-modifiers, and perks direct to write. Version 3 adds outcomes, decks, event
-memory, and item effects, for random results, rare surprises, one-off
-events, and possessions that come and go. This guide gives each pattern a
-minimal JSON example and lists its pitfalls. The patterns that use only
-fields introduced by version 1 come first; the
-[version 2 patterns](#version-2-patterns) and the
-[version 3 patterns](#version-3-patterns) follow. The loader now accepts
-only `"schema_version": "3"`, so every pattern here is written as a
-version 3 document; "version 1" and "version 2" name the format revision
-that introduced the fields a pattern uses.
+Tags, statuses, and a card feed make feeds, timed modifiers, and perks
+direct to write. Outcomes, decks, event memory, and item effects cover
+random results, rare surprises, one-off events, cooldowns, and possessions
+that come and go. This guide gives each pattern a minimal JSON example and
+lists its pitfalls. The [core patterns](#cycle), which use only stats,
+items, actions, and independent events, come first; the
+[feed and status patterns](#feed-and-status-patterns) and the
+[outcome, deck, and memory patterns](#outcome-deck-and-memory-patterns)
+follow. Every snippet belongs to a document with
+`"schema_version": "3"`.
 
-Every version 1 snippet comes from
+Every core snippet comes from
 [`crates/tabboz-cli/tests/fixtures/patterns_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_fixture.json),
 which combines all the patterns in one small game. The tests in
 [`crates/tabboz-cli/tests/patterns.rs`](../crates/tabboz-cli/tests/patterns.rs)
@@ -43,7 +42,7 @@ explain most of the pitfalls:
 9. [Hidden stats and the observation vector](#hidden-stats-and-the-observation-vector)
 10. [`tabboz balance` and pattern bookkeeping](#tabboz-balance-and-pattern-bookkeeping)
 
-[Version 2 patterns](#version-2-patterns):
+[Feed and status patterns](#feed-and-status-patterns):
 
 11. [Status timing](#status-timing)
 12. [Algorithmic feed](#algorithmic-feed)
@@ -51,16 +50,16 @@ explain most of the pitfalls:
 14. [Trend of the day](#trend-of-the-day)
 15. [Shadowban](#shadowban)
 16. [Passive perk](#passive-perk)
-17. [Version 1 patterns in version 2](#version-1-patterns-in-version-2)
+17. [Core patterns with statuses](#core-patterns-with-statuses)
 
-[Version 3 patterns](#version-3-patterns):
+[Outcome, deck, and memory patterns](#outcome-deck-and-memory-patterns):
 
 18. [Action with several results](#action-with-several-results)
 19. [Surprise deck](#surprise-deck)
 20. [Once-only event](#once-only-event)
 21. [Cooldown](#cooldown)
 22. [Losing or winning an item](#losing-or-winning-an-item)
-23. [Earlier patterns in version 3](#earlier-patterns-in-version-3)
+23. [Core patterns with outcomes, decks, and memory](#core-patterns-with-outcomes-decks-and-memory)
 
 ## Cycle
 
@@ -390,7 +389,8 @@ again.
 ## Replaceable possession
 
 A possession that can be lost, sold, or stolen, then bought again. Use a stat
-instead of an item, because items can't be lost or sold in version 1.
+instead of an item to build it from the core fields alone; with
+[item effects](#losing-or-winning-an-item) an item does the same job.
 
 ```json
 "stats": [
@@ -447,7 +447,7 @@ bookkeeping, so the command reports them as N/A (`"result":
 | Check | N/A on | Why |
 |-------|--------|-----|
 | Events matter but don't dominate | Every event with `probability` `0` or `1` (cycle reset, encounter, clear, ending, passive) | Its rate is fixed: it fires on none or all of the steps where its conditions hold. |
-| Events matter but don't dominate (decks, v3) | Every deck with `probability` `0` or `1` | Its rate is fixed: it deals on none or all of the steps where it has a candidate. |
+| Events matter but don't dominate (decks) | Every deck with `probability` `0` or `1` | Its rate is fixed: it deals on none or all of the steps where it has a candidate. |
 | Stats aren't pinned | Every two-value stat, `max - min == 1` (flags, possessions, a `0..1` ending stat) | It is always at `min` or `max`. |
 
 The fixture shows both: its `probability: 1` events and its `bike`,
@@ -457,15 +457,16 @@ just over 80 % of random steps. Both are real tuning questions. A wider
 bookkeeping stat such as `pending` (`0..2`) is judged too; if it fails,
 list it as a deviation in the scenario's validation report.
 
-## Version 2 patterns
+## Feed and status patterns
 
-These patterns use the fields version 2 introduced. Every snippet comes from
+These patterns use tags, statuses, and the feed
+([ADR-0003](adr/0003-format-v2-feed-statuses-tags.md)). Every snippet comes from
 [`crates/tabboz-cli/tests/fixtures/patterns_v2_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_v2_fixture.json),
 a small game on a two-day week (three slots a day) with a two-slot feed. The
 tests in
 [`crates/tabboz-cli/tests/patterns_v2.rs`](../crates/tabboz-cli/tests/patterns_v2.rs)
 play it through `tabboz play` and check each pattern. The fixture also uses
-the version 1 [cycle](#cycle) (`slot`, reset by `new_day`) and the silent
+the core [cycle](#cycle) (`slot`, reset by `new_day`) and the silent
 variant of [chance after an action](#chance-after-an-action) (`parked`).
 
 ## Status timing
@@ -627,7 +628,7 @@ table. For the fixture, `tabboz balance --episodes 1000 --seed 0` reports:
 - An always-eligible card is in the feed most of the time when the feed is
   small (`weather` is dealt on over 90 % of random steps). Make its free
   reaction cheap, since it is often the only one in reach.
-- A forced choice still uses the version 1 [pattern](#forced-choice): a card
+- A forced choice still uses the core [pattern](#forced-choice): a card
   can't force a costly answer, because it always has a free reaction.
 
 ## Trend of the day
@@ -687,8 +688,8 @@ followers instead of `+3`; on the strike's day parking costs no energy.
 - The first day has no trend: no reset runs before step 1. Start the game
   on a day without a trend, or say so in the scenario description (the
   fixture does the latter).
-- Version 2 events can have `apply_statuses` and no `effects`; version 1
-  events need an effect.
+- An event can have `apply_statuses` and no `effects`: it needs no dummy
+  stat delta.
 - Tag every action the trend should change, and only those: an entry with
   no `tags` scales every action.
 - Keep the weekday observable, so the agent can tell which trend comes next.
@@ -803,9 +804,9 @@ then on the fine never fires.
   `0`.
 - Status `per_step_effects` are never scaled, by this status or any other.
 
-## Version 1 patterns in version 2
+## Core patterns with statuses
 
-Some version 1 patterns get simpler with statuses:
+Some core patterns get simpler with statuses:
 
 - **Countdown** and **day-counted countdown**: a ban that blocks actions
   becomes a timed status and a `status` condition in `requires`, with no
@@ -821,7 +822,7 @@ Some version 1 patterns get simpler with statuses:
   event, which pays in the step of the purchase, the status pays from the
   next step.
 
-Others stay version 1 patterns, because statuses and the feed don't model
+Others stay core patterns, because statuses and the feed don't model
 them:
 
 - **Forced choice**: a card always has a free reaction, so it can't force
@@ -833,14 +834,14 @@ them:
   scales actions or events.
 - **Cycle**, **narrative ending**, and **compound ending** are unchanged.
 
-## Version 3 patterns
+## Outcome, deck, and memory patterns
 
-These patterns need `"schema_version": "3"`
+These patterns use outcomes, decks, event memory, and item effects
 ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md)). Every
 snippet comes from
 [`crates/tabboz-cli/tests/fixtures/patterns_v3_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_v3_fixture.json),
 ten steps of city life with a scooter, a parking permit, and a deck of street
-surprises. As in the version 1 section, snippets show only the fields that
+surprises. As in the core patterns, snippets show only the fields that
 matter. The tests in
 [`crates/tabboz-cli/tests/patterns_v3.rs`](../crates/tabboz-cli/tests/patterns_v3.rs)
 play it through `tabboz play` with forty seeds and check each pattern:
@@ -970,8 +971,8 @@ candidates.
 ## Once-only event
 
 An event that happens at most once in the episode: finding a phone on a
-bench. `once: true` replaces the status or flag that a version 1 or 2
-unlock event checks against itself.
+bench. `once: true` replaces the status or flag that an
+unlock event would otherwise check against itself.
 
 ```json
 { "id": "lucky_find", "label": "Lucky find",
@@ -1064,9 +1065,9 @@ change the owned count of an item; `acquires` is still the only way to buy.
   `pickpocket`, or it fires (and prints) with nothing to take. On a deck
   member the guard also keeps it out of the candidates.
 
-## Earlier patterns in version 3
+## Core patterns with outcomes, decks, and memory
 
-Version 3 replaces these patterns:
+Outcomes, decks, event memory, and item effects replace these patterns:
 
 - **Chance after an action** → [action with several results](#action-with-several-results).
   No flag stat and no clear event: the results are the action's
