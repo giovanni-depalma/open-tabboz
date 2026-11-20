@@ -1,0 +1,61 @@
+{
+  "actions": [
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong",
+    "ping",
+    "pong"
+  ],
+  "final_state": {
+    "items": [],
+    "rng": {
+      "inc": "000000000000006d",
+      "state": "547ebc2c1a92a277"
+    },
+    "stats": [
+      0,
+      20,
+      0
+    ],
+    "status": "victory",
+    "step": 40
+  },
+  "format": 1,
+  "scenario": "balance_witness",
+  "seed": "5"
+}

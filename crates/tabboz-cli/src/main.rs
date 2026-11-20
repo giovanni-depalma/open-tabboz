@@ -88,6 +88,12 @@ enum Command {
     /// for the policy. Prints a Markdown report, or JSON with `--json`. The
     /// file is validated like `tabboz validate` first; exits with 1 if it
     /// fails. Failed thresholds are reported, not turned into an exit code.
+    ///
+    /// Each `--witness` is a record written by `tabboz play --record`,
+    /// checked like `tabboz replay`; one that ends in victory makes the game
+    /// winnable even when no policy wins. Exits with 1 if a witness can't be
+    /// read, doesn't fit the scenario, or doesn't reach its recorded final
+    /// state.
     Balance {
         /// Scenario file.
         file: PathBuf,
@@ -100,6 +106,10 @@ enum Command {
         /// Print the report as JSON instead of Markdown.
         #[arg(long)]
         json: bool,
+        /// Record of a game on this scenario, as evidence that it can be
+        /// won (repeatable).
+        #[arg(long = "witness", value_name = "PATH")]
+        witnesses: Vec<PathBuf>,
     },
 }
 
@@ -114,7 +124,8 @@ fn main() -> ExitCode {
             episodes,
             seed,
             json,
-        } => run_balance(&file, episodes, seed, json),
+            witnesses,
+        } => run_balance(&file, episodes, seed, json, &witnesses),
     }
 }
 
@@ -181,16 +192,18 @@ fn run_play(file: &Path, seed: Option<u64>, record: Option<&Path>) -> ExitCode {
     }
 }
 
+/// Reads and parses a record file.
+fn read_record(record: &Path) -> Result<serde_json::Value, String> {
+    let text = fs::read_to_string(record).map_err(|error| format!("cannot read file: {error}"))?;
+    serde_json::from_str(&text).map_err(|error| format!("invalid JSON: {error}"))
+}
+
 fn run_replay(file: &Path, record: &Path) -> ExitCode {
     let Some(scenario) = load_scenario(file) else {
         return ExitCode::FAILURE;
     };
-    let parsed = fs::read_to_string(record)
-        .map_err(|error| format!("cannot read file: {error}"))
-        .and_then(|text| {
-            serde_json::from_str(&text).map_err(|error| format!("invalid JSON: {error}"))
-        });
-    let result = parsed.and_then(|value| play::replay(scenario, &value, &mut io::stdout().lock()));
+    let result = read_record(record)
+        .and_then(|value| play::replay(scenario, &value, &mut io::stdout().lock()));
     match result {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => {
@@ -207,7 +220,13 @@ fn run_replay(file: &Path, record: &Path) -> ExitCode {
     }
 }
 
-fn run_balance(file: &Path, episodes: NonZeroU64, seed: u64, json: bool) -> ExitCode {
+fn run_balance(
+    file: &Path,
+    episodes: NonZeroU64,
+    seed: u64,
+    json: bool,
+    witness_paths: &[PathBuf],
+) -> ExitCode {
     let validator = match validate::schema_validator() {
         Ok(validator) => validator,
         Err(message) => {
@@ -224,7 +243,27 @@ fn run_balance(file: &Path, episodes: NonZeroU64, seed: u64, json: bool) -> Exit
             return ExitCode::FAILURE;
         }
     };
-    match balance::run(scenario, episodes, seed) {
+    let mut witnesses = Vec::new();
+    let mut failed = false;
+    for path in witness_paths {
+        let verified = read_record(path).and_then(|record| play::verify(scenario.clone(), &record));
+        match verified {
+            Ok(verified) => witnesses.push(balance::Witness {
+                path: path.display().to_string(),
+                seed: verified.seed,
+                steps: verified.state.step(),
+                status: verified.state.status(),
+            }),
+            Err(message) => {
+                failed = true;
+                eprintln!("{}: {message}", path.display());
+            }
+        }
+    }
+    if failed {
+        return ExitCode::FAILURE;
+    }
+    match balance::run(scenario, episodes, seed, witnesses) {
         Ok(report) if json => println!("{:#}", report.to_json()),
         Ok(report) => print!("{}", report.to_markdown()),
         Err(message) => {

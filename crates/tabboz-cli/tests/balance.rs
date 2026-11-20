@@ -617,3 +617,163 @@ fn reports_without_outcomes_or_decks_have_no_outcome_or_deck_metrics() {
         }
     }
 }
+
+/// 60 steps; `ping` and `pong` must alternate (20 pongs win), and the
+/// always-legal `fumble` loses at once, so no policy wins by chance.
+fn witness_fixture() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/balance_witness.json")
+}
+
+/// A record of `balance_witness` made with `tabboz play --record`: `victory`
+/// (seed 5, 40 steps) or `failure` (seed 9, `ping` then `fumble`).
+fn witness_record(outcome: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(format!(
+        "tests/fixtures/balance_witness_{outcome}.record.json"
+    ))
+}
+
+/// Writes `record` with `edit` applied to a temporary file.
+fn edited_record(name: &str, record: &Path, edit: impl FnOnce(&mut Value)) -> PathBuf {
+    let text = std::fs::read_to_string(record).expect("the record can be read");
+    let mut value: Value = serde_json::from_str(&text).expect("the record is JSON");
+    edit(&mut value);
+    let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    std::fs::write(&path, value.to_string()).expect("the record can be written");
+    path
+}
+
+fn witness_report(witnesses: &[&Path]) -> Value {
+    let mut args = vec!["--episodes", "50"];
+    for w in witnesses {
+        args.extend(["--witness", w.to_str().expect("UTF-8 path")]);
+    }
+    report_of(&witness_fixture(), &args)
+}
+
+#[test]
+fn without_witnesses_no_policy_wins_the_witness_fixture() {
+    let report = witness_report(&[]);
+    for p in report["policies"].as_array().expect("an array") {
+        assert_eq!(p["wins"], 0, "{}", p["name"]);
+    }
+    assert_eq!(check(&report, "winnable")["result"], "fail");
+    assert!(report.get("witnesses").is_none(), "{report}");
+}
+
+#[test]
+fn a_victory_witness_makes_the_game_winnable() {
+    let victory = witness_record("victory");
+    let report = witness_report(&[&victory]);
+    let winnable = check(&report, "winnable");
+    assert_eq!(winnable["result"], "pass");
+    assert_eq!(
+        winnable["threshold"],
+        "some policy has win rate > 0 %, or a witness ends in victory"
+    );
+    let detail = winnable["detail"].as_str().expect("a detail");
+    assert!(
+        detail.contains(&format!("witness {} (seed 5, 40 steps)", victory.display())),
+        "{detail}"
+    );
+    assert_eq!(
+        report["witnesses"],
+        serde_json::json!([{
+            "path": victory.display().to_string(),
+            "seed": "5",
+            "steps": 40,
+            "status": "victory",
+        }])
+    );
+}
+
+#[test]
+fn a_non_victory_witness_is_listed_but_does_not_count() {
+    let failure = witness_record("failure");
+    let report = witness_report(&[&failure]);
+    assert_eq!(check(&report, "winnable")["result"], "fail");
+    let witnesses = report["witnesses"].as_array().expect("an array");
+    assert_eq!(witnesses.len(), 1);
+    assert_eq!(witnesses[0]["status"], "failure");
+    assert_eq!(witnesses[0]["steps"], 2);
+
+    let output = balance(&[
+        witness_fixture().to_str().expect("UTF-8 path"),
+        "--episodes",
+        "5",
+        "--witness",
+        failure.to_str().expect("UTF-8 path"),
+    ]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let text = stdout(&output);
+    assert!(
+        text.contains("\nWitnesses:\n\n| Witness | Seed | Steps | Status |\n|---------|------|-------|--------|\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains(&format!("| {} | 9 | 2 | failure |\n", failure.display())),
+        "{text}"
+    );
+}
+
+#[test]
+fn markdown_report_has_no_witness_table_without_witnesses() {
+    let output = balance(&[
+        witness_fixture().to_str().expect("UTF-8 path"),
+        "--episodes",
+        "5",
+    ]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    assert!(!stdout(&output).contains("Witnesses"));
+}
+
+/// Runs `balance` on the witness fixture with one bad witness and checks
+/// that it exits with 1, printing nothing on stdout and `<path>: <reason>`.
+fn assert_rejected(witness: &Path, reason: &str) {
+    let output = balance(&[
+        witness_fixture().to_str().expect("UTF-8 path"),
+        "--episodes",
+        "5",
+        "--witness",
+        witness_record("victory").to_str().expect("UTF-8 path"),
+        "--witness",
+        witness.to_str().expect("UTF-8 path"),
+    ]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(stdout(&output).is_empty(), "{}", stdout(&output));
+    let expected = format!("{}: {reason}", witness.display());
+    assert!(stderr(&output).contains(&expected), "{}", stderr(&output));
+}
+
+#[test]
+fn a_witness_recorded_on_another_scenario_is_rejected() {
+    let other = edited_record("witness_other.json", &witness_record("victory"), |r| {
+        r["scenario"] = "balance_fixture".into();
+    });
+    assert_rejected(
+        &other,
+        "recorded for scenario \"balance_fixture\", not \"balance_witness\"",
+    );
+}
+
+#[test]
+fn a_witness_whose_final_state_differs_is_rejected() {
+    let mismatch = edited_record("witness_mismatch.json", &witness_record("victory"), |r| {
+        r["final_state"]["stats"][1] = 19.into();
+    });
+    assert_rejected(&mismatch, "final state differs from the recording");
+}
+
+#[test]
+fn a_witness_with_an_illegal_action_is_rejected() {
+    let illegal = edited_record("witness_illegal.json", &witness_record("victory"), |r| {
+        r["actions"][0] = "pong".into();
+    });
+    assert_rejected(&illegal, "actions[0]: ");
+}
+
+#[test]
+fn a_witness_that_does_not_load_is_rejected() {
+    let missing = Path::new(env!("CARGO_TARGET_TMPDIR")).join("witness_missing.json");
+    let _ = std::fs::remove_file(&missing);
+    assert_rejected(&missing, "cannot read file: ");
+}

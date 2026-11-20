@@ -1,0 +1,33 @@
+{
+  "schema_version": "3",
+  "id": "balance_witness",
+  "name": "Witness fixture",
+  "description": "Test data for tabboz balance --witness: 60 steps; alternate ping and pong 20 times each to win, fumble loses at once.",
+  "locale": "en",
+  "max_steps": 60,
+  "stats": [
+    { "id": "turn", "label": "Turn", "min": 0, "max": 1, "initial": 0 },
+    { "id": "pongs", "label": "Pongs", "min": 0, "max": 20, "initial": 0 },
+    { "id": "doom", "label": "Doom", "min": 0, "max": 1, "initial": 0 }
+  ],
+  "actions": [
+    {
+      "id": "ping",
+      "label": "Ping",
+      "requires": [ { "stat": "turn", "op": "==", "value": 0 } ],
+      "effects": { "turn": 1 }
+    },
+    {
+      "id": "pong",
+      "label": "Pong",
+      "requires": [ { "stat": "turn", "op": "==", "value": 1 } ],
+      "effects": { "turn": -1, "pongs": 1 }
+    },
+    { "id": "fumble", "label": "Fumble", "effects": { "doom": 1 } }
+  ],
+  "termination": {
+    "failure": [ { "stat": "doom", "op": "==", "value": 1 } ],
+    "victory": [ { "stat": "pongs", "op": ">=", "value": 20 } ]
+  },
+  "reward": { "stat_weights": { "pongs": 0.1 }, "victory_bonus": 10.0, "failure_penalty": -10.0 }
+}
