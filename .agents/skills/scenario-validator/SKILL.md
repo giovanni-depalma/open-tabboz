@@ -169,8 +169,11 @@ scenario can be won when no policy wins by chance (long or tightly
 sequenced scenarios). Each `--witness` is replayed like `tabboz replay`:
 `balance` exits with 1, naming the file and the reason, if a record doesn't
 load, was made on another scenario, takes an illegal action, or doesn't reach
-its recorded final state. Commit the witnesses next to the scenario they
-prove, and record them again when a scenario change breaks them. The report
+its recorded final state. Commit the witnesses under
+`scenarios/witnesses/<scenario_id>/`, never directly in `scenarios/`, where
+every `*.json` file is treated as a scenario; record them again when a
+scenario change breaks them. Keep the recorded `final_state` (it is optional,
+as in `tabboz replay`) so a scenario change that alters the game is caught. The report
 lists them in a *Witnesses* table (`witnesses` in JSON); one that ends in
 victory passes *Game is winnable*, the others are listed and don't count.
 
