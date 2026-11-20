@@ -269,6 +269,51 @@ impl Game {
 /// names an action that is unknown or not legal when replayed; or an I/O
 /// error message from `out`.
 pub fn replay(scenario: Scenario, record: &Value, out: &mut impl Write) -> Result<bool, String> {
+    run_record(scenario, record, out).map(|run| run.matches)
+}
+
+/// A record that replayed on its scenario and reached its recorded final
+/// state.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Verified {
+    /// The seed of the record.
+    pub seed: u64,
+    /// The state after the last recorded action.
+    pub state: GameState,
+}
+
+/// Replays a record written by `--record` on `scenario` without printing,
+/// with the same checks as [`replay`].
+///
+/// A record without a final state is accepted, as in [`replay`].
+///
+/// # Errors
+///
+/// Returns the messages of [`replay`], or `final state differs from the
+/// recording` when the replayed state is not the recorded one.
+pub fn verify(scenario: Scenario, record: &Value) -> Result<Verified, String> {
+    let run = run_record(scenario, record, &mut io::sink())?;
+    if run.matches {
+        Ok(Verified {
+            seed: run.seed,
+            state: run.state,
+        })
+    } else {
+        Err("final state differs from the recording".to_owned())
+    }
+}
+
+/// The result of [`run_record`].
+struct Run {
+    seed: u64,
+    state: GameState,
+    /// Whether the state equals the recorded one (or none was recorded).
+    matches: bool,
+}
+
+/// Replays `record` on `scenario`, printing to `out`; shared by [`replay`]
+/// and [`verify`].
+fn run_record(scenario: Scenario, record: &Value, out: &mut impl Write) -> Result<Run, String> {
     let fields = record
         .as_object()
         .ok_or("expected a JSON object at the top level")?;
@@ -298,17 +343,23 @@ pub fn replay(scenario: Scenario, record: &Value, out: &mut impl Write) -> Resul
         write_statuses(out, engine.scenario(), engine.state()).map_err(io)?;
         write_feed(out, engine.scenario(), engine.state()).map_err(io)?;
     }
-    match parsed.final_state {
+    let state = game.engine.state().clone();
+    let matches = match parsed.final_state {
         None => {
             writeln!(out, "\nNo final state recorded; nothing to compare.").map_err(io)?;
-            Ok(true)
+            true
         }
-        Some(expected) if &expected == game.engine.state() => {
+        Some(expected) if expected == state => {
             writeln!(out, "\nFinal state matches the recording.").map_err(io)?;
-            Ok(true)
+            true
         }
-        Some(_) => Ok(false),
-    }
+        Some(_) => false,
+    };
+    Ok(Run {
+        seed: parsed.seed,
+        state,
+        matches,
+    })
 }
 
 /// The fields of a record, checked against the scenario.

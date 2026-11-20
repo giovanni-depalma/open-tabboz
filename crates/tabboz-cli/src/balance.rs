@@ -26,6 +26,11 @@
 //! candidate. A deal on a step with no candidate is not observable. The
 //! deck, not its members, is the unit of the event-rate check; the
 //! members' trigger rates stay informational.
+//!
+//! Witnesses (`--witness`) are recorded games, verified beforehand by
+//! [`crate::play::verify`]. One that ends in victory proves the game can be
+//! won, so it passes `winnable` even when no policy wins; the others are
+//! listed and don't count. Witnesses judge nothing else.
 
 use std::fmt::Write as _;
 use std::num::{NonZeroU32, NonZeroU64};
@@ -191,6 +196,43 @@ impl PolicyReport {
     }
 }
 
+/// A recorded game, verified against the scenario, given as evidence that
+/// the game can be won.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Witness {
+    /// Path of the record, as given on the command line.
+    pub path: String,
+    /// Seed of the recorded game.
+    pub seed: u64,
+    /// Steps the recorded game took.
+    pub steps: u64,
+    /// Status of the recorded game after its last action.
+    pub status: Status,
+}
+
+impl Witness {
+    fn is_victory(&self) -> bool {
+        self.status == Status::Victory
+    }
+
+    fn summary(&self) -> String {
+        format!(
+            "witness {} (seed {}, {} steps)",
+            self.path, self.seed, self.steps
+        )
+    }
+}
+
+/// The name of a status in the reports, as in the serialized game state.
+fn status_name(status: Status) -> &'static str {
+    match status {
+        Status::Running => "running",
+        Status::Victory => "victory",
+        Status::Failure => "failure",
+        Status::Truncated => "truncated",
+    }
+}
+
 /// The balance report of a scenario.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Report {
@@ -222,6 +264,8 @@ pub struct Report {
     episodes: u64,
     seed: u64,
     policies: Vec<PolicyReport>,
+    /// In command-line order; empty when none was given.
+    witnesses: Vec<Witness>,
     checks: Vec<Check>,
 }
 
@@ -290,14 +334,20 @@ fn percent(rate: f64) -> String {
     format!("{:.1}", rate * 100.0)
 }
 
-/// Runs every policy on `scenario` and evaluates the checks.
+/// Runs every policy on `scenario` and evaluates the checks, counting the
+/// already verified `witnesses` for `winnable`.
 ///
 /// # Errors
 ///
 /// Returns a message if the engine rejects an action the policy took from
 /// its legal actions, or if a running state has no legal action; neither
 /// happens with a scenario the core loaded.
-pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report, String> {
+pub fn run(
+    scenario: Scenario,
+    episodes: NonZeroU64,
+    seed: u64,
+    witnesses: Vec<Witness>,
+) -> Result<Report, String> {
     let episodes = episodes.get();
     let policies: Vec<(String, Policy)> = std::iter::once(("random".to_owned(), Policy::Random))
         .chain(
@@ -378,6 +428,7 @@ pub fn run(scenario: Scenario, episodes: NonZeroU64, seed: u64) -> Result<Report
         episodes,
         seed,
         policies,
+        witnesses,
         checks: Vec::new(),
     };
     report.checks = checks(&report);
@@ -680,12 +731,21 @@ fn checks(report: &Report) -> Vec<Check> {
         .iter()
         .max_by(|a, b| win_rate(a).total_cmp(&win_rate(b)))
         .unwrap_or(random);
+    let mut threshold = "some policy has win rate > 0 %".to_owned();
+    let mut detail = format!("best: {} {} %", best.name, percent(win_rate(best)));
+    let victory = report.witnesses.iter().find(|w| w.is_victory());
+    if !report.witnesses.is_empty() {
+        threshold.push_str(", or a witness ends in victory");
+        let evidence =
+            victory.map_or_else(|| "no witness ends in victory".to_owned(), Witness::summary);
+        detail = format!("{detail}; {evidence}");
+    }
     push(
         "winnable".to_owned(),
         "Game is winnable",
-        "some policy has win rate > 0 %".to_owned(),
-        best.wins > 0,
-        format!("best: {} {} %", best.name, percent(win_rate(best))),
+        threshold,
+        best.wins > 0 || victory.is_some(),
+        detail,
     );
 
     let dominant: Vec<String> = greedy
@@ -874,7 +934,8 @@ impl Report {
     ///
     /// Each check has a `result`: `"pass"`, `"fail"`, or `"not_applicable"`
     /// (skipped by construction). The top-level `passed` is `true` when no
-    /// check has `"fail"`.
+    /// check has `"fail"`. `witnesses` (path, seed as a decimal string,
+    /// steps, status) is present only when witnesses were given.
     #[must_use]
     pub fn to_json(&self) -> Value {
         let policies: Vec<Value> = self
@@ -946,7 +1007,7 @@ impl Report {
                 })
             })
             .collect();
-        json!({
+        let mut report = json!({
             "scenario": self.scenario,
             "max_steps": self.max_steps,
             "episodes": self.episodes,
@@ -955,7 +1016,23 @@ impl Report {
             "policies": policies,
             "checks": checks,
             "passed": self.checks.iter().all(|c| c.outcome != Outcome::Fail),
-        })
+        });
+        if !self.witnesses.is_empty() {
+            let witnesses: Vec<Value> = self
+                .witnesses
+                .iter()
+                .map(|w| {
+                    json!({
+                        "path": w.path,
+                        "seed": w.seed.to_string(),
+                        "steps": w.steps,
+                        "status": status_name(w.status),
+                    })
+                })
+                .collect();
+            report["witnesses"] = Value::Array(witnesses);
+        }
+        report
     }
 
     /// Adds the feed and status metrics of `p` to its JSON entry: `cards`
@@ -1126,6 +1203,22 @@ impl Report {
                 percent(ratio(p.stats[i].pinned_max, steps))
             )
         })?;
+
+        if !self.witnesses.is_empty() {
+            writeln!(out, "\nWitnesses:\n")?;
+            writeln!(out, "| Witness | Seed | Steps | Status |")?;
+            writeln!(out, "|---------|------|-------|--------|")?;
+            for w in &self.witnesses {
+                writeln!(
+                    out,
+                    "| {} | {} | {} | {} |",
+                    w.path,
+                    w.seed,
+                    w.steps,
+                    status_name(w.status)
+                )?;
+            }
+        }
 
         writeln!(out, "\nChecks:\n")?;
         writeln!(out, "| Check | Threshold | Result | Detail |")?;
@@ -1322,6 +1415,7 @@ mod tests {
             episodes: random.episodes(),
             seed: 0,
             policies: vec![random, greedy],
+            witnesses: Vec::new(),
             checks: Vec::new(),
         }
     }

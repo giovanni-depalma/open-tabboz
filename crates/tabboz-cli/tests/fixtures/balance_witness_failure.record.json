@@ -1,0 +1,23 @@
+{
+  "actions": [
+    "ping",
+    "fumble"
+  ],
+  "final_state": {
+    "items": [],
+    "rng": {
+      "inc": "000000000000006d",
+      "state": "b5c68ce14ce89f2b"
+    },
+    "stats": [
+      1,
+      0,
+      1
+    ],
+    "status": "failure",
+    "step": 2
+  },
+  "format": 1,
+  "scenario": "balance_witness",
+  "seed": "9"
+}

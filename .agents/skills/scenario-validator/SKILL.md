@@ -160,8 +160,19 @@ actions, and one "greedy" policy per action (always pick action *k* if legal,
 otherwise random legal). Use fixed seeds `0..999` so results are reproducible.
 
 ```bash
-cargo run --release -p tabboz-cli -- balance scenarios/<file>.json --episodes 1000 --seed 0
+cargo run --release -p tabboz-cli -- balance scenarios/<file>.json --episodes 1000 --seed 0 \
+  [--witness <record>.json ...]
 ```
+
+A **witness** is a game recorded with `tabboz play --record` that proves the
+scenario can be won when no policy wins by chance (long or tightly
+sequenced scenarios). Each `--witness` is replayed like `tabboz replay`:
+`balance` exits with 1, naming the file and the reason, if a record doesn't
+load, was made on another scenario, takes an illegal action, or doesn't reach
+its recorded final state. Commit the witnesses next to the scenario they
+prove, and record them again when a scenario change breaks them. The report
+lists them in a *Witnesses* table (`witnesses` in JSON); one that ends in
+victory passes *Game is winnable*, the others are listed and don't count.
 
 Report, per policy: mean/median episode length, win rate, loss rate,
 truncation rate, mean final value of each stat, and per-event trigger rate.
@@ -188,16 +199,17 @@ check (`"result": "pass" | "fail" | "not_applicable"` in JSON; the top-level
 `"passed"` is `true` when no check fails).
 Episode `e` uses seed `seed + e`; policy choices use a separate PRNG stream,
 so they never shift the engine's event rolls. The event and pinned-stat
-checks are measured under the random policy; an event whose conditions never
-held under it, or a deck that never had a candidate under it, fails its
-check, unless the check is N/A.
+checks are measured under the random policy only (not the greedy policies,
+and not the witnesses); an event whose conditions never held under it, or a
+deck that never had a candidate under it, fails its check, unless the check
+is N/A.
 
 Acceptance thresholds (defaults; a scenario may justify deviations in its PR):
 
 | Check | Threshold |
 |-------|-----------|
 | Random policy does not trivially win | win rate < 50 % |
-| Game is winnable | at least one policy has win rate > 0 % |
+| Game is winnable | at least one policy has win rate > 0 %, or a committed witness ends in victory |
 | No single dominant action | no greedy policy has win rate > 90 % |
 | Episodes aren't instant | random-policy median length ≥ 10 % of `max_steps` |
 | Events matter but don't dominate | each independent event triggers in 1 %–40 % of steps where its conditions hold; N/A for `probability` `0` or `1` |
