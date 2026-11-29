@@ -13,6 +13,11 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 tabboz-core.workspace = true
 wasm-bindgen = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde-wasm-bindgen = "0.6.5"
+# Generates the TypeScript declarations of the boundary types (ADR-0002).
+tsify = { version = "0.5.8", default-features = false, features = ["js"] }
 
 [dev-dependencies]
 serde_json = { version = "1", features = ["float_roundtrip"] }
