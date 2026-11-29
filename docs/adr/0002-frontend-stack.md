@@ -35,14 +35,15 @@ The measurements are on the unmerged branch `spike/22-frontend-prototypes`
 | Total transfer, gzip | 110.7 KB | 124.7 KB | 115.9 KB | 158.7 KB |
 | First load, Slow 4G + 4× CPU (median of 5) | 1264 ms | 1335 ms | 1266 ms | 1290 ms |
 | Edit → visible in the browser (median of 5) | 157 ms, state lost | 43 ms, HMR | 44 ms, HMR | 2511 ms, state lost |
-| UI code, same features | 40 lines | 42 lines | 46 lines | 153 lines |
+| UI code, excluding the shared layer | 40 lines | 42 lines | 46 lines | 153 lines (includes its own engine glue and i18n) |
+| Shared TS layer (engine glue, i18n, payload types) | 104 lines | 104 lines | 104 lines | n/a |
 | Boundary layer needed | bridge + TS types | same | same | none |
 | Third-party packages | 17 npm | 47 npm | 90 npm | 223 crates |
 
 Two findings shape the decision:
 - **No difference for players.** About 105 KB gzip of every bundle is the
   engine plus `serde_json`, and every option ships it. First-load times are
-  within 6 % of each other, and the UI is a few dozen elements, so no option
+  within 6% of each other, and the UI is a few dozen elements, so no option
   is noticeably faster to use. The options differ only for the people (and
   agents) who build the UI.
 - **The trade-off is boundary safety against iteration speed and
@@ -53,8 +54,11 @@ Two findings shape the decision:
     payload types can drift from the Rust types unless they are generated
     and tested.
   - In exchange, Vite's hot reload keeps the game state and is about 50
-    times faster than a Leptos rebuild. The UI code is about a third the
-    size, and the API has been stable for years.
+    times faster than a Leptos rebuild, and the API has been stable for
+    years. Counted with their shared glue, the TypeScript options and Leptos
+    need about the same number of lines (about 150 each). Line count doesn't
+    decide; the difference is that the Preact components are plain JSX,
+    while Leptos puts everything in `view!` and `engine.with(...)` code.
 
 The owner rated the subjective criteria:
 
@@ -87,29 +91,52 @@ The type safety that Leptos would give for free becomes a requirement on the
 bindings:
 
 - **Generated payload types.** The TypeScript types of every value crossing
-  the boundary (step result, blockers, state, errors) are generated from Rust
-  types in `tabboz-wasm`. They are never written by hand in `web/`.
-  `tabboz-core` keeps only `serde` and `serde_json`. Any type-generation
-  derive lives in `tabboz-wasm`, on boundary types that mirror the core's
-  serialized output.
-- **Drift is a test failure.** The golden conformance test of `tabboz-wasm`
-  converts every step of every file in `tests/golden/` through the boundary
-  types, and rejects unknown fields. A core change that adds or renames a
-  serialized field then fails CI instead of silently reaching the UI.
-- **`u64` values.**
+  the boundary (step result, blockers, the displayed state, errors) are
+  generated from Rust types in `tabboz-wasm`. They are never written by hand
+  in `web/`.
+  - `tabboz-core` keeps only `serde` and `serde_json`. Any type-generation
+    derive lives in `tabboz-wasm`, on *mirror types* of the core's serialized
+    output.
+  - Production values go through the mirror types, so the generated `.d.ts`
+    describes exactly what the UI receives.
+  - A core value reaches its mirror by a serde round trip: core `Serialize`,
+    then mirror `Deserialize` with unknown fields rejected. Hand-written
+    `From` conversions are not allowed. Several core enums are
+    `#[non_exhaustive]`, so matching them from another crate needs a
+    wildcard arm, which would silently absorb a new variant.
+- **Drift is a test failure.** The conformance tests of `tabboz-wasm` cover
+  every payload type:
+  - every step of every file in `tests/golden/`;
+  - the blockers of every action at every golden step;
+  - the errors from a small set of invalid-input fixtures (scenario, state,
+    and action errors).
+
+  A core change that adds or renames a serialized field or variant then
+  fails CI instead of silently reaching the UI.
+- **64-bit integers.** No integer that can leave ±(2^53 − 1) reaches a
+  JavaScript `number`.
   - Seeds cross as decimal strings, the same form `tabboz play --record`
     writes.
-  - Saved states cross as opaque strings, because their bitsets can exceed
-    2^53.
-  - No `u64` reaches a JavaScript `number`.
-- **Errors** become JS exceptions carrying the core message and its JSON
-  path.
+  - A stat change's `delta` crosses as a decimal string. It is the product
+    of a passive delta and an owned count, which the format bounds only
+    separately, so it can exceed 2^53 even in a valid scenario. The UI only
+    displays it.
+  - Other integers in the payloads (stat values, steps, owned counts, status
+    and feed values) are bounded by the format to ±(2^53 − 1), so they cross
+    as `number`. A future format change that lifts such a bound must revisit
+    this list.
+- **Saved games** cross as opaque strings (`saveState()` / `loadState()`).
+  This keeps them a byte-for-byte round trip of the core's saved state, and
+  the save format stays the core's business. The typed state from `state()`
+  is for display only.
+- **Errors** become JS exceptions carrying the core message and, for
+  scenario errors, its JSON path.
 
 ### Tooling and versions
 
 | Concern | Choice |
 |---------|--------|
-| Runtime and package manager | Node 22 LTS and npm, with a committed `package-lock.json` and `npm ci` in CI. |
+| Runtime and package manager | Node 24 LTS (the active LTS line; the spike ran on 22) and npm, with a committed `package-lock.json` and `npm ci` in CI. |
 | Framework and bundler | Preact 10 and Vite, starting from the versions the spike measured (Preact 10.29.8, Vite 8.3.8, TypeScript 5.9.3), pinned exactly. |
 | WASM build | `wasm-pack build crates/tabboz-wasm --target web`. The output is generated and not committed. |
 | Format | Prettier. |
@@ -117,8 +144,8 @@ bindings:
 | Unit tests | Vitest, for UI logic that doesn't need a browser (i18n table, record export, formatting). |
 | End-to-end tests | Playwright, driving the UI through the DOM and ARIA roles, as in the spike. |
 
-Updating a dependency within these choices (including Preact 10 → 11) is a
-normal change, not a new ADR.
+Updating a dependency within these choices (including Preact 10 → 11, or
+the next Node LTS line) is a normal change, not a new ADR.
 
 The web quality gates, run from `web/`, are fixed in `AGENTS.md` §6. #24
 creates the `package.json` scripts that implement them and adds them to CI.
@@ -131,8 +158,8 @@ creates the `package.json` scripts that implement them and adds them to CI.
   - the JS ecosystem available for UI polish (transitions, components);
   - a small UI codebase.
 - **Harder:**
-  - #23 has to be done in full: bindings, generated types, the `u64`
-    scheme, and golden conformance;
+  - #23 has to be done in full: bindings, generated mirror types, the
+    64-bit integer scheme, and conformance tests;
   - the repository gains a second toolchain (Node and npm) and a new set of
     gates, which `AGENTS.md`, CI, and the agent skills must cover.
 - **Boundary vigilance.** Nothing in TypeScript stops a component from
@@ -156,7 +183,8 @@ creates the `package.json` scripts that implement them and adds them to CI.
   architecture: one language, compile-time types up to the UI, and #23
   reduced to a golden test under `wasm32`. These costs decided against it:
   - an edit loop of about 2.5 s that loses the game state;
-  - 3× more UI code for the same features;
+  - every UI line written in `view!` and `engine.with(...)` code, where the
+    Preact components are plain JSX;
   - API churn across 0.x releases;
   - hard-to-read `view!` macro errors;
   - lower reliability of AI agents on its current API;
