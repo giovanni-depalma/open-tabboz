@@ -54,8 +54,8 @@ fn decimal<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Erro
 pub struct StepResult {
     /// The observation after the step, in the scenario's observation order.
     pub observation: Vec<i64>,
-    /// The index of the item acquired by the action; absent (`undefined` in
-    /// JavaScript, `null` in the core JSON) when none was.
+    /// The index of the item acquired by the action; `undefined` in
+    /// JavaScript (`null` in the core JSON) when none was.
     pub acquired: Option<usize>,
     /// Every stat change of the step, in the order the engine applied them.
     pub changes: Vec<StatChange>,
@@ -131,10 +131,11 @@ pub enum ChangeSource {
         /// The acquired item.
         item: usize,
     },
-    /// The action's own effects.
-    Action,
+    /// The action's own effects. (An empty struct variant, not a unit one,
+    /// so that serde rejects unknown fields on it too.)
+    Action {},
     /// The scenario's per-step effects.
-    PerStep,
+    PerStep {},
     /// The passive effects of an owned item.
     Passive {
         /// The owned item.
@@ -172,8 +173,8 @@ pub struct FiredEvent {
     pub index: usize,
     /// The id of the event.
     pub id: String,
-    /// The text to show; absent (`undefined` in JavaScript, `null` in the
-    /// core JSON) when the event has none.
+    /// The text to show; `undefined` in JavaScript (`null` in the core JSON)
+    /// when the event has none.
     pub text: Option<String>,
 }
 
@@ -219,7 +220,7 @@ pub enum Blocker {
 
 /// What a condition reads.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Tsify)]
-#[serde(rename_all = "snake_case", deny_unknown_fields)]
+#[serde(rename_all = "snake_case")]
 pub enum Subject {
     /// The value of a stat, by index.
     Stat(usize),
