@@ -168,8 +168,12 @@ fn run_play(file: &Path, seed: Option<u64>, record: Option<&Path>) -> ExitCode {
     let stop = game.play(&mut io::stdin().lock(), &mut io::stdout().lock(), style);
     let mut failed = false;
     if let Some(path) = record {
-        let text = format!("{:#}\n", game.record());
-        if let Err(error) = fs::write(path, text) {
+        // Through `Value`, whose object keys are sorted, so the file layout
+        // stays the one `--record` has always written.
+        let written = serde_json::to_value(game.record())
+            .map_err(io::Error::other)
+            .and_then(|value| fs::write(path, format!("{value:#}\n")));
+        if let Err(error) = written {
             failed = true;
             eprintln!("{}: cannot write record: {error}", path.display());
         }
