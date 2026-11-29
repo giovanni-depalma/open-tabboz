@@ -21,13 +21,18 @@ A record is a JSON object with these fields and no others:
 
 The seed is a string, as in the golden files, so that seeds above 2^53 − 1
 survive JSON readers that turn numbers into doubles (JavaScript, for one).
+Readers accept what Rust's `u64` parser accepts, including a leading `+` and
+leading zeros; writers always emit the plain form (`"7"`).
 
 Writers emit `final_state` when they have one and leave it out otherwise.
 The CLI writes the object with its keys sorted and two-space indentation.
 
 ```json
 {
-  "actions": ["rest", "work"],
+  "actions": [
+    "rest",
+    "work"
+  ],
   "final_state": { "...": "saved GameState" },
   "format": 1,
   "scenario": "tabboz_1997",
@@ -53,6 +58,9 @@ Checked against a scenario, a record is also rejected when `scenario` is not
 the scenario's id (`recorded for scenario "other", not "tabboz_1997"`) or an
 action id is not defined by the scenario (`actions[3]: unknown action "x"`).
 Action ids map to indices through the order of the scenario's `actions`.
+These two checks run only on a record that passed every check of the list
+above, so a record with several problems reports its first structural one
+(for example a bad `seed` before a wrong `scenario`).
 
 Replaying is the adapter's job: it resets the engine with the seed, takes
 each action in turn (an action that is not legal at that point rejects the

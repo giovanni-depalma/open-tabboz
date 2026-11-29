@@ -44,6 +44,7 @@ scenarios/         # Content: scenario JSON files (the only place for game data)
 tests/golden/      # Reference trajectories shared by all adapters
 docs/
 ├── adr/           # Architecture Decision Records (process: docs/adr/README.md)
+├── game-record.md   # Saved-game record shared by the adapters
 ├── scenario-format.md
 └── scenario-patterns.md   # How to build common mechanics from the format
 ```

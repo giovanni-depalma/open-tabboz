@@ -224,6 +224,30 @@ fn a_recorded_game_replays_to_the_same_final_state() {
     );
 }
 
+/// The record file keeps its layout: keys sorted, two-space indentation.
+#[test]
+fn the_record_file_has_sorted_keys() {
+    let dir = temp_dir("play_record_layout");
+    let record = dir.join("game.json");
+    let output = play(
+        &["--record", record.to_str().expect("UTF-8 path")],
+        "1\nq\n",
+    );
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let text = fs::read_to_string(&record).expect("record written");
+    let keys: Vec<&str> = text
+        .lines()
+        .filter_map(|line| line.strip_prefix("  \""))
+        .filter_map(|rest| rest.split('"').next())
+        .collect();
+    assert_eq!(
+        keys,
+        ["actions", "final_state", "format", "scenario", "seed"],
+        "{text}"
+    );
+    assert!(text.ends_with("}\n"), "{text}");
+}
+
 #[test]
 fn quitting_still_writes_the_record() {
     let dir = temp_dir("play_quit_record");
