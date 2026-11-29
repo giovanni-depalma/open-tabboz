@@ -181,6 +181,8 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
 scripts/check_core_purity.sh   # tabboz-core boundaries (§2 rules 1-2)
+wasm-pack build crates/tabboz-wasm --target web --profile wasm-release
+scripts/check_wasm_types.sh    # every boundary type declared in the .d.ts, no `any`
 
 # Python
 ruff format --check python tests && ruff check python tests
@@ -198,7 +200,7 @@ scripts/check_schema_coverage.sh   # every schema field documented and in a full
   cargo run -p tabboz-cli -- fmt --check "${files[@]}"; fi)   # canonical layout
 
 # Web (from web/; scripts defined in web/package.json by #24, ADR-0002)
-npm run build:wasm     # wasm-pack build of tabboz-wasm (generated, not committed);
+npm run build:wasm     # wasm-pack build of tabboz-wasm, profile wasm-release (generated);
                        # lint, typecheck, and tests need its .d.ts, so it runs first
 npm run format:check   # prettier --check
 npm run lint           # eslint

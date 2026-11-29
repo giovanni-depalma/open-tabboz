@@ -28,8 +28,9 @@ for name in WasmEngine StepResult Outcome StatChange ChangeSource FiredEvent \
 done
 
 # The wasm-bindgen init helpers below `export type InitInput` are generic
-# glue; check only the declarations above them.
-if sed '/^export type InitInput/,$d' "$dts" | grep -nE '\bany\b' >&2; then
+# glue; check only the declarations above them, without their doc comments.
+if sed '/^export type InitInput/,$d' "$dts" | grep -vE '^[[:space:]]*(/\*|\*)' |
+  grep -E '\bany\b' >&2; then
   echo "error: $dts uses \`any\` in a boundary declaration (lines above)" >&2
   status=1
 fi

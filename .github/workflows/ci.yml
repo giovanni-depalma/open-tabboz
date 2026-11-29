@@ -81,6 +81,17 @@ jobs:
         env:
           CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
         run: cargo test -p tabboz-wasm --target wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+      # Builds the package the web game imports (ADR-0002) and checks that
+      # it declares every boundary type.
+      - name: Build tabboz-wasm with wasm-pack
+        run: wasm-pack build crates/tabboz-wasm --target web --profile wasm-release
+      - name: Check the generated TypeScript declarations
+        run: scripts/check_wasm_types.sh crates/tabboz-wasm/pkg/tabboz_wasm.d.ts
+      - name: Report the gzipped .wasm size
+        run: echo "tabboz_wasm_bg.wasm gzip -9 $(gzip -9 -c crates/tabboz-wasm/pkg/tabboz_wasm_bg.wasm | wc -c) bytes"
 
   python:
     name: Python ${{ matrix.python-version }}
