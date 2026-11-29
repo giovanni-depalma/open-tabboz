@@ -15,6 +15,7 @@
 pub mod boundary;
 pub mod error;
 pub mod session;
+pub mod view;
 
 use tsify::{Ts, Tsify};
 use wasm_bindgen::JsValue;
@@ -23,6 +24,7 @@ use wasm_bindgen::prelude::wasm_bindgen;
 use boundary::{ActionMask, Blockers, GameState, StepResult};
 pub use error::{EngineError, ErrorKind};
 pub use session::Session;
+use view::ScenarioView;
 
 /// Returns the version of the underlying `tabboz-core` engine.
 #[wasm_bindgen]
@@ -123,6 +125,18 @@ impl WasmEngine {
     /// Throws an `internal` error on a boundary type mismatch.
     pub fn state(&self) -> Result<Ts<GameState>, JsValue> {
         to_js(&self.session.state().map_err(|err| throw(&err))?)
+    }
+
+    /// Returns the presentation data of the loaded scenario: labels, texts,
+    /// stat bounds, and the locale. The UI reads player-facing strings from
+    /// it, never from the raw scenario JSON.
+    ///
+    /// # Errors
+    ///
+    /// Throws an `internal` error on a boundary type mismatch.
+    #[wasm_bindgen(js_name = scenarioView)]
+    pub fn scenario_view(&self) -> Result<Ts<ScenarioView>, JsValue> {
+        to_js(&self.session.scenario_view().map_err(|err| throw(&err))?)
     }
 
     /// Returns the current game as an opaque string for `loadState`.

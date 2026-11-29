@@ -9,6 +9,7 @@ use tabboz_core::{GameState as CoreState, Scenario, SimulationEngine};
 
 use crate::boundary::{ActionMask, Blockers, GameState, StepResult, mirror};
 use crate::error::EngineError;
+use crate::view::ScenarioView;
 
 /// A loaded scenario and its running game.
 #[derive(Debug, Clone, PartialEq)]
@@ -80,6 +81,16 @@ impl Session {
     /// Returns an `internal` error on a boundary type mismatch.
     pub fn state(&self) -> Result<GameState, EngineError> {
         mirror(self.engine.state())
+    }
+
+    /// Returns the presentation data of the loaded scenario: labels, texts,
+    /// stat bounds, and the locale.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `internal` error on a boundary type mismatch.
+    pub fn scenario_view(&self) -> Result<ScenarioView, EngineError> {
+        mirror(self.engine.scenario())
     }
 
     /// Returns the current game as an opaque string, to be passed back to
