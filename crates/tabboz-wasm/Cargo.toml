@@ -24,6 +24,7 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
 wasm-bindgen-test = "0.3"
+js-sys = "0.3"
 
 # `--profile wasm-release` is a custom profile for wasm-pack: optimize for
 # size, like the spike measured in ADR-0002.

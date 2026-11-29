@@ -306,6 +306,15 @@ fn view_converts_to_javascript() {
         .scenario_view()
         .expect("view builds");
     let js: wasm_bindgen::JsValue = view.into_ts().expect("converts to JS").into();
+    // A required key whose value is `None` arrives as `undefined`, not
+    // `null`, as the declaration says; JSON can't tell the two apart.
+    let get = |value: &wasm_bindgen::JsValue, key: &str| {
+        js_sys::Reflect::get(value, &key.into()).expect("readable property")
+    };
+    let buy = js_sys::Reflect::get_u32(&get(&js, "actions"), 2).expect("third action");
+    let rest = js_sys::Reflect::get_u32(&get(&js, "actions"), 0).expect("first action");
+    assert!(get(&buy, "description").is_undefined());
+    assert!(get(&rest, "acquires").is_undefined());
     let seen: Value = serde_wasm_bindgen::from_value(js).expect("reads back as JSON");
     assert_eq!(seen["stats"][0]["max"], json!(5));
     assert_eq!(seen["actions"][1]["tags"], json!(["social"]));

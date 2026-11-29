@@ -52,7 +52,7 @@ where
 /// The presentation data of a scenario, in declaration order everywhere, so
 /// that the indices of step results, blockers, and the state index these
 /// lists.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Tsify)]
 pub struct ScenarioView {
     /// The scenario id.
     pub id: String,
