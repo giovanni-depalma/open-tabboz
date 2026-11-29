@@ -101,7 +101,8 @@ tests green. Apply the rules of every area you touch:
   move it (or open an issue).
 - Python: full type hints, `mypy --strict`, Google-style docstrings, keep
   `_core.pyi` in sync with the native module.
-- TypeScript: `strict: true`, no unjustified `any`.
+- TypeScript: `strict: true`, no unjustified `any`; boundary types come
+  from `tabboz-wasm`, never hand-written in `web/`.
 - Web UI always links to the source code (AGPL §13).
 
 **Scenarios and format**
@@ -140,7 +141,9 @@ ruff format --check python tests && ruff check python tests
 mypy --strict python tests
 pytest
 
-# Web: commands fixed by the frontend ADR
+# Web (from web/, ADR-0002)
+npm run format:check && npm run lint && npm run typecheck
+npm test && npm run build && npm run e2e
 ```
 
 If `crates/tabboz-core` changed, run the boundary self-check:
