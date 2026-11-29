@@ -30,26 +30,21 @@
 //! no text. Observable items gained or lost are shown as
 //! the net difference between the states before and after the step.
 //!
-//! A record (`--record`) is a JSON object: `format` (`1`), `scenario` (the
-//! scenario id, checked on replay), `seed` (a decimal string, like the
-//! golden files), `actions` (action ids, in order), and `final_state` (the
-//! saved game state, optional on replay). Golden trajectories
-//! (`tests/golden/`) store a scenario path and action indices instead; a
-//! record's ids map to indices through the scenario's `actions` order.
+//! A record (`--record`) is a [`GameRecord`] from `tabboz-core`, written as
+//! JSON (`docs/game-record.md`). Golden trajectories (`tests/golden/`) store
+//! a scenario path and action indices instead; a record's ids map to
+//! indices through the scenario's `actions` order.
 
 use std::io::{self, BufRead, Write};
 
-use serde_json::{Map, Value, json};
+use serde_json::Value;
 use tabboz_core::{
-    Blocker, GameState, InvalidActionError, Op, Scenario, SimulationEngine, Status, StatusId,
-    StepResult, Subject, WeightedOutcome,
+    Blocker, GameRecord, GameState, InvalidActionError, Op, Scenario, SimulationEngine, Status,
+    StatusId, StepResult, Subject, WeightedOutcome,
 };
 
 /// Number of characters in a stat bar.
 const BAR_WIDTH: i128 = 20;
-
-/// Version of the record file layout written by `--record`.
-const RECORD_FORMAT: u64 = 1;
 
 /// How an interactive game stopped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -240,20 +235,13 @@ impl Game {
 
     /// Returns the record of the game so far: scenario id, seed, action ids,
     /// and the current state.
-    pub fn record(&self) -> Value {
-        let scenario = self.engine.scenario();
-        let actions: Vec<&str> = self
-            .taken
-            .iter()
-            .map(|index| scenario.actions()[*index].id().as_str())
-            .collect();
-        json!({
-            "format": RECORD_FORMAT,
-            "scenario": scenario.id().as_str(),
-            "seed": self.seed.to_string(),
-            "actions": actions,
-            "final_state": self.engine.state(),
-        })
+    pub fn record(&self) -> GameRecord {
+        GameRecord::new(
+            self.engine.scenario(),
+            self.seed,
+            &self.taken,
+            self.engine.state(),
+        )
     }
 }
 
@@ -314,14 +302,14 @@ struct Run {
 /// Replays `record` on `scenario`, printing to `out`; shared by [`replay`]
 /// and [`verify`].
 fn run_record(scenario: Scenario, record: &Value, out: &mut impl Write) -> Result<Run, String> {
-    let fields = record
-        .as_object()
-        .ok_or("expected a JSON object at the top level")?;
-    let parsed = parse_record(&scenario, fields)?;
+    let parsed = GameRecord::from_value(record).map_err(|error| error.to_string())?;
+    let actions = parsed
+        .action_indices(&scenario)
+        .map_err(|error| error.to_string())?;
     let mut game = Game::new(scenario, parsed.seed);
     let io = |error: io::Error| error.to_string();
     write_header(out, game.engine.scenario(), parsed.seed).map_err(io)?;
-    for (position, index) in parsed.actions.into_iter().enumerate() {
+    for (position, index) in actions.into_iter().enumerate() {
         game.engine
             .check_action(index)
             .map_err(|error: InvalidActionError| format!("actions[{position}]: {error}"))?;
@@ -359,70 +347,6 @@ fn run_record(scenario: Scenario, record: &Value, out: &mut impl Write) -> Resul
         seed: parsed.seed,
         state,
         matches,
-    })
-}
-
-/// The fields of a record, checked against the scenario.
-struct Parsed {
-    seed: u64,
-    actions: Vec<usize>,
-    final_state: Option<GameState>,
-}
-
-fn parse_record(scenario: &Scenario, fields: &Map<String, Value>) -> Result<Parsed, String> {
-    for key in fields.keys() {
-        if !["format", "scenario", "seed", "actions", "final_state"].contains(&key.as_str()) {
-            return Err(format!("{key}: unknown field"));
-        }
-    }
-    let field = |key: &str| fields.get(key).ok_or(format!("missing field {key:?}"));
-    match field("format")?.as_u64() {
-        Some(RECORD_FORMAT) => {}
-        _ => {
-            return Err(format!(
-                "format: unsupported record format {}",
-                fields["format"]
-            ));
-        }
-    }
-    let id = field("scenario")?
-        .as_str()
-        .ok_or("scenario: expected a string")?;
-    if id != scenario.id().as_str() {
-        return Err(format!(
-            "recorded for scenario {id:?}, not {:?}",
-            scenario.id().as_str()
-        ));
-    }
-    let seed = field("seed")?
-        .as_str()
-        .and_then(|text| text.parse::<u64>().ok())
-        .ok_or("seed: expected a decimal string of an unsigned 64-bit integer")?;
-    let actions = field("actions")?
-        .as_array()
-        .ok_or("actions: expected an array of action ids")?
-        .iter()
-        .enumerate()
-        .map(|(position, value)| {
-            let id = value
-                .as_str()
-                .ok_or(format!("actions[{position}]: expected an action id"))?;
-            scenario
-                .action_index(id)
-                .ok_or(format!("actions[{position}]: unknown action {id:?}"))
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    let final_state = match fields.get("final_state") {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            serde_json::from_value(value.clone())
-                .map_err(|error| format!("final_state: {error}"))?,
-        ),
-    };
-    Ok(Parsed {
-        seed,
-        actions,
-        final_state,
     })
 }
 
