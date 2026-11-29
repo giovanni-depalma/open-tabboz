@@ -83,6 +83,10 @@ impl WasmEngine {
 
     /// Takes the action at index `action` and returns the step result.
     ///
+    /// `action` should be a non-negative integer index, as from the action
+    /// mask: the wasm-bindgen glue truncates a fractional number and wraps a
+    /// negative one (which is then out of range).
+    ///
     /// # Errors
     ///
     /// Throws an `action` error when the index is out of range, the action
