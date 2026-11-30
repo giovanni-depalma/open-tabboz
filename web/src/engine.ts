@@ -157,3 +157,32 @@ export function legality(
       .map((legal, index) => (legal ? null : engine.blockers(index))),
   );
 }
+
+/**
+ * Returns the running game as a game record (`docs/game-record.md`).
+ *
+ * @param engine - The engine of the running game.
+ * @returns The record, or the `state` error the engine throws when the game
+ *   has no history.
+ */
+export function gameRecord(engine: WasmEngine): Result<string> {
+  return attempt(() => engine.record());
+}
+
+/**
+ * Restores a game from its record by replaying it, and reads its state.
+ *
+ * @param engine - The engine of the record's scenario.
+ * @param record - A game record.
+ * @returns The restored state, or the `argument` or `state` error that
+ *   rejected the record; on error the engine's game is unchanged.
+ */
+export function restoreGame(
+  engine: WasmEngine,
+  record: string,
+): Result<GameState> {
+  return attempt(() => {
+    engine.loadRecord(record);
+    return engine.state();
+  });
+}

@@ -84,6 +84,13 @@ A saved game from `saveState()` holds only the state, not the history: after
 `loadRecord`. The web game therefore stores records, not saved states, for
 games it must be able to export.
 
+The web game keeps the running game in `localStorage` as its record, under
+the key `open-tabboz:game:<scenario id>` (`web/src/storage.ts`): stored after
+every step, deleted when a new game of that scenario starts, and offered for
+resuming on the next visit. Resuming goes through `loadRecord`, so a stored
+record that no longer replays (for example after a rebalance) is deleted
+with the engine's message. Without usable storage the game runs unsaved.
+
 ## Records and golden trajectories
 
 Golden trajectories (`tests/golden/`) serve another purpose: they fix the

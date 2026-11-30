@@ -4,14 +4,23 @@ import {
   type EngineError,
   type GameState,
   type LoadedScenario,
+  gameRecord,
   initEngine,
   loadScenario,
   newGame,
+  restoreGame,
 } from "./engine";
 import { GameScreen } from "./game";
 import { chooseLanguage, type Messages, messages } from "./i18n";
 import { scenarioFiles } from "./scenarios";
 import { MAX_SEED, parseSeed, randomSeed } from "./seed";
+import {
+  browserStorage,
+  forgetGame,
+  readGame,
+  recordSeed,
+  saveGame,
+} from "./storage";
 
 /** The repository with the source code of this game (AGPL-3.0 §13). */
 export const SOURCE_URL = "https://github.com/giovanni-depalma/open-tabboz";
@@ -134,6 +143,11 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
   const [seedText, setSeedText] = useState(randomSeed);
   const [problem, setProblem] = useState<string | null>(null);
   const [game, setGame] = useState<Game | null>(null);
+  const [storage] = useState(browserStorage);
+
+  // Offer the saved game of the selected scenario unless it is the one shown.
+  const saved =
+    game?.scenario.view.id === selected ? null : readGame(storage, selected);
 
   const start = (event: Event) => {
     event.preventDefault();
@@ -149,10 +163,40 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
     }
     const result = newGame(scenario.engine, seed);
     if (result.ok) {
+      forgetGame(storage, scenario.view.id);
       setProblem(null);
       setGame({ id: (game?.id ?? 0) + 1, scenario, seed, state: result.value });
     } else {
       setProblem(describeError(result.error));
+    }
+  };
+
+  const resume = () => {
+    const scenario = scenarios.find(({ view }) => view.id === selected);
+    if (scenario === undefined || saved === null) {
+      return;
+    }
+    const result = restoreGame(scenario.engine, saved);
+    if (result.ok) {
+      setProblem(null);
+      setGame({
+        id: (game?.id ?? 0) + 1,
+        scenario,
+        // The engine accepted the record, so its seed is valid.
+        seed: recordSeed(saved) ?? "?",
+        state: result.value,
+      });
+    } else {
+      forgetGame(storage, scenario.view.id);
+      setProblem(t.savedDropped(describeError(result.error)));
+    }
+  };
+
+  // Called after every step of the game on screen.
+  const save = (scenario: LoadedScenario) => {
+    const record = gameRecord(scenario.engine);
+    if (record.ok) {
+      saveGame(storage, scenario.view.id, record.value);
     }
   };
 
@@ -203,6 +247,11 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
         <button type="submit" disabled={scenarios.length === 0}>
           {t.newGame}
         </button>
+        {saved !== null && (
+          <button type="button" onClick={resume}>
+            {t.resume}
+          </button>
+        )}
       </form>
       {game !== null && (
         <GameScreen
@@ -210,6 +259,9 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
           scenario={game.scenario}
           seed={game.seed}
           initial={game.state}
+          onStep={() => {
+            save(game.scenario);
+          }}
         />
       )}
     </>

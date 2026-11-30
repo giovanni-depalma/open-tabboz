@@ -1,0 +1,130 @@
+/**
+ * Saving the running game in the browser, so that a reload can resume it.
+ *
+ * The game is stored as its game record (`docs/game-record.md`), one per
+ * scenario id, rather than as a `saveState()` string: a game restored with
+ * `loadRecord()` keeps its history and can still be exported.
+ *
+ * Storage is best effort. `localStorage` can be missing, blocked, or full,
+ * and every call here swallows what it throws: the game then runs without
+ * saving.
+ */
+
+import { parseSeed } from "./seed";
+
+/** The part of the Web Storage API used here; `localStorage` implements it. */
+export interface KeyValueStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+const KEY_PREFIX = "open-tabboz:game:";
+
+/**
+ * Returns the storage key of a scenario's game.
+ *
+ * @param scenarioId - The `id` of the scenario.
+ * @returns The key its record is stored under.
+ */
+export function storageKey(scenarioId: string): string {
+  return KEY_PREFIX + scenarioId;
+}
+
+/**
+ * Finds the browser's `localStorage`.
+ *
+ * @param scope - Where to look for it; `globalThis` by default.
+ * @returns The storage, or `null` when there is none or reading it throws
+ *   (some browsers throw when site data is blocked).
+ */
+export function browserStorage(
+  scope: { readonly localStorage?: KeyValueStorage } = globalThis,
+): KeyValueStorage | null {
+  try {
+    return scope.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Stores the record of a scenario's game, replacing the previous one.
+ *
+ * @param storage - The storage, or `null` when there is none.
+ * @param scenarioId - The `id` of the scenario.
+ * @param record - The game record, as returned by `record()`.
+ * @returns Whether the record was stored.
+ */
+export function saveGame(
+  storage: KeyValueStorage | null,
+  scenarioId: string,
+  record: string,
+): boolean {
+  try {
+    storage?.setItem(storageKey(scenarioId), record);
+    return storage !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Reads the stored record of a scenario's game.
+ *
+ * @param storage - The storage, or `null` when there is none.
+ * @param scenarioId - The `id` of the scenario.
+ * @returns The stored record, unchecked, or `null` when there is none or the
+ *   storage cannot be read.
+ */
+export function readGame(
+  storage: KeyValueStorage | null,
+  scenarioId: string,
+): string | null {
+  try {
+    return storage?.getItem(storageKey(scenarioId)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Removes the stored record of a scenario's game, if any.
+ *
+ * @param storage - The storage, or `null` when there is none.
+ * @param scenarioId - The `id` of the scenario.
+ */
+export function forgetGame(
+  storage: KeyValueStorage | null,
+  scenarioId: string,
+): void {
+  try {
+    storage?.removeItem(storageKey(scenarioId));
+  } catch {
+    // Nothing to do: the record stays, and the engine checks it on resume.
+  }
+}
+
+/**
+ * Reads the seed of a game record, to show it for a resumed game.
+ *
+ * Only for display: the engine's `loadRecord()` is what checks a record.
+ *
+ * @param record - A game record.
+ * @returns Its `seed` in plain decimal form, or `null` when the record has
+ *   no valid seed.
+ */
+export function recordSeed(record: string): string | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(record);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null) {
+    return null;
+  }
+  const { seed } = parsed as Record<string, unknown>;
+  // Record readers accept a leading `+`, as Rust's `u64` parser does.
+  return typeof seed === "string" ? parseSeed(seed.replace(/^\+/, "")) : null;
+}
