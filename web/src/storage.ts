@@ -14,8 +14,11 @@ import { parseSeed } from "./seed";
 
 /** The part of the Web Storage API used here; `localStorage` implements it. */
 export interface KeyValueStorage {
+  /** Returns the value stored under `key`, or `null` when there is none. */
   getItem(key: string): string | null;
+  /** Stores `value` under `key`; may throw when the storage is full. */
   setItem(key: string, value: string): void;
+  /** Removes the value stored under `key`, if any. */
   removeItem(key: string): void;
 }
 
@@ -54,7 +57,8 @@ export function browserStorage(
  * @param storage - The storage, or `null` when there is none.
  * @param scenarioId - The `id` of the scenario.
  * @param record - The game record, as returned by `record()`.
- * @returns Whether the record was stored.
+ * @returns Whether the record was stored. When it was not, the previous
+ *   record is removed if possible, so that an older step is never resumed.
  */
 export function saveGame(
   storage: KeyValueStorage | null,
@@ -65,6 +69,7 @@ export function saveGame(
     storage?.setItem(storageKey(scenarioId), record);
     return storage !== null;
   } catch {
+    forgetGame(storage, scenarioId);
     return false;
   }
 }
