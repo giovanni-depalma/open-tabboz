@@ -102,6 +102,30 @@ button:focus-visible,
 .changes {
   font-size: 0.875rem;
   color: #333;
+  margin: 0.25rem 0;
+}
+
+/* The sign is in the text too: color is never the only cue. */
+.changes .up {
+  color: #1b6e20;
+}
+
+.changes .down {
+  color: #a00000;
+}
+
+.cause h4 {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.cause p {
+  margin: 0.25rem 0;
+}
+
+.cause .note {
+  color: #555;
+  font-size: 0.875rem;
 }
 
 @media (max-width: 30rem) {

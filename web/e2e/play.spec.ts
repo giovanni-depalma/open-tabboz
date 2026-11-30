@@ -53,7 +53,44 @@ test("explains an action that is not available", async ({ page }) => {
   await expect(cash).toHaveAttribute("min", "0");
   await expect(cash).toHaveAttribute("max", "1000");
   await expect(cash).toHaveAttribute("value", "0");
-  await expect(game.locator(".latest")).toContainText(
-    "Soldi 10 → 0 (−10) · action",
-  );
+  await expect(
+    game.locator(".latest .cause-action .changes .down"),
+  ).toContainText(["Soldi 10 → 0 (−10)"]);
+});
+
+test("groups a turn's changes by cause", async ({ page }) => {
+  const game = page.getByRole("region", { name: "Tre mesi da tabbozzo" });
+  await game.getByRole("button", { name: "Studiare" }).click();
+
+  const latest = game.locator(".latest");
+  const action = latest.locator(".cause-action");
+  const turn = latest.locator(".cause-per_step");
+  await expect(
+    action.getByRole("heading", { name: "Your action: Studiare" }),
+  ).toBeVisible();
+  await expect(action.locator(".changes li")).toHaveText([
+    /^Zarria \d+ → \d+ \(−4\)$/,
+    /^Rendimento scolastico \d+ → \d+ \(\+6\)$/,
+  ]);
+  await expect(
+    turn.getByRole("heading", { name: "The turn passes" }),
+  ).toBeVisible();
+  await expect(turn).toContainText("on every turn, whatever you do");
+  await expect(turn.locator(".changes li")).toHaveText([
+    /^Zarria \d+ → \d+ \(−1\)$/,
+    /^Rendimento scolastico \d+ → \d+ \(−1\)$/,
+    /^Giorno \d+ → \d+ \(\+1\)$/,
+  ]);
+  await expect(turn.locator(".changes .up")).toHaveCount(1);
+
+  // The history shows the same groups.
+  await game.getByRole("button", { name: "Studiare" }).click();
+  await game.getByText("Earlier steps (1)").click();
+  const earlier = game.locator(".log > li").first();
+  await expect(
+    earlier.getByRole("heading", { name: "Your action: Studiare" }),
+  ).toBeVisible();
+  await expect(
+    earlier.getByRole("heading", { name: "The turn passes" }),
+  ).toBeVisible();
 });

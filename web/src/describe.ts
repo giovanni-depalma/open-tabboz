@@ -26,16 +26,45 @@ const OPS: Readonly<Record<Op, string>> = {
   ">": ">",
 };
 
+/** Whether a change raised or lowered its stat. */
+export type Direction = "up" | "down" | "none";
+
+/** One change to an observable stat, as the log shows it. */
+export interface ChangeLine {
+  /** For example `Cash 50 → 40 (−10)`. */
+  readonly text: string;
+  /** The sign of the delta the engine reported. */
+  readonly direction: Direction;
+}
+
+/** What caused the changes of a group. */
+export type CauseKind =
+  "action" | "per_step" | "price" | "passive" | "status" | "event";
+
+/** The changes of one step that share a cause, with the cause explained. */
+export interface ChangeGroup {
+  /** The kind of cause. */
+  readonly kind: CauseKind;
+  /** The English part of the heading, such as `Your action`. */
+  readonly title: string;
+  /** The scenario label in the heading (in the scenario's locale), if any. */
+  readonly name: string | undefined;
+  /** An English line that explains the cause, if any. */
+  readonly note: string | undefined;
+  /** Scenario texts (outcome, event), in the order they happened. */
+  readonly texts: readonly string[];
+  /** The changes to observable stats, in the engine's order. */
+  readonly changes: readonly ChangeLine[];
+}
+
 /** What the log shows for one step. */
 export interface LogEntry {
   /** The number of the step (1 for the first action). */
   readonly step: number;
   /** The label of the action taken. */
   readonly action: string;
-  /** The outcome and event texts, in the order they happened. */
-  readonly texts: readonly string[];
-  /** One line per change to an observable stat, in the engine's order. */
-  readonly changes: readonly string[];
+  /** The changes grouped by cause, in the engine's order. */
+  readonly groups: readonly ChangeGroup[];
   /** The statuses applied, cleared, or expired on the step. */
   readonly statuses: readonly string[];
 }
@@ -61,23 +90,42 @@ function subject(value: Subject, view: ScenarioView): string | null {
   return status?.observable === true ? status.label : null;
 }
 
-function source(value: Source, view: ScenarioView): string {
+interface Cause {
+  readonly kind: CauseKind;
+  /** The index of the item, status, or event, or -1. */
+  readonly index: number;
+}
+
+function cause(value: Source): Cause {
   switch (value.kind) {
     case "action":
     case "action_outcome":
-      return "action";
+      return { kind: "action", index: -1 };
     case "per_step":
-      return "every step";
+      return { kind: "per_step", index: -1 };
     case "price":
-      return `${labelOf(view.items, value.item)} price`;
+      return { kind: "price", index: value.item };
     case "passive":
-      return labelOf(view.items, value.item);
+      return { kind: "passive", index: value.item };
     case "status_passive":
-      return labelOf(view.statuses, value.status);
+      return { kind: "status", index: value.status };
     case "event":
     case "event_outcome":
-      return labelOf(view.events, value.event);
+      return { kind: "event", index: value.event };
   }
+}
+
+/**
+ * Tells the sign of a delta.
+ *
+ * @param delta - A delta as the engine reports it (a decimal string).
+ * @returns `up`, `down`, or `none` for a zero delta.
+ */
+export function direction(delta: string): Direction {
+  if (delta.startsWith("-")) {
+    return "down";
+  }
+  return delta === "0" ? "none" : "up";
 }
 
 /**
@@ -125,22 +173,70 @@ export function describeBlocker(blocker: Blocker, view: ScenarioView): string {
 }
 
 /**
- * Describes one stat change.
+ * Describes one stat change, without its cause (the group gives it).
  *
  * @param change - A change reported by `step()`.
  * @param view - The scenario view, for the labels and observability.
- * @returns A line such as `Cash 50 → 40 (−10) · action`, or `null` for a
- *   stat the scenario keeps hidden.
+ * @returns A line such as `Cash 50 → 40 (−10)` with its direction, or
+ *   `null` for a stat the scenario keeps hidden.
  */
 export function describeChange(
   change: StatChange,
   view: ScenarioView,
-): string | null {
+): ChangeLine | null {
   const stat = view.stats[change.stat];
   if (stat?.observable !== true) {
     return null;
   }
-  return `${stat.label} ${change.before.toString()} → ${change.after.toString()} (${signed(change.delta)}) · ${source(change.source, view)}`;
+  return {
+    text: `${stat.label} ${change.before.toString()} → ${change.after.toString()} (${signed(change.delta)})`,
+    direction: direction(change.delta),
+  };
+}
+
+function heading(
+  { kind, index }: Cause,
+  action: number,
+  view: ScenarioView,
+): Pick<ChangeGroup, "title" | "name" | "note"> {
+  switch (kind) {
+    case "action":
+      return {
+        title: "Your action",
+        name: labelOf(view.actions, action),
+        note: undefined,
+      };
+    case "per_step":
+      return {
+        title: "The turn passes",
+        name: undefined,
+        note: "These changes happen on every turn, whatever you do.",
+      };
+    case "price":
+      return {
+        title: "Price paid",
+        name: labelOf(view.items, index),
+        note: undefined,
+      };
+    case "passive":
+      return {
+        title: "Because you own",
+        name: labelOf(view.items, index),
+        note: undefined,
+      };
+    case "status":
+      return {
+        title: "Because of your status",
+        name: labelOf(view.statuses, index),
+        note: undefined,
+      };
+    case "event":
+      return {
+        title: "Event",
+        name: labelOf(view.events, index),
+        note: undefined,
+      };
+  }
 }
 
 function statusLines(
@@ -157,11 +253,17 @@ function statusLines(
 /**
  * Builds the log entry of one step.
  *
+ * The changes are grouped by cause in the engine's order: a new group
+ * starts whenever the cause changes. The action group is always shown, with
+ * the outcome text; every fired event has a group with its texts, even when
+ * it changes no observable stat. Other groups are shown only when they hold
+ * an observable change. Deltas are never summed.
+ *
  * @param step - The number of the step.
  * @param action - The index of the action taken.
  * @param result - What `step()` reported.
  * @param view - The scenario view.
- * @returns The texts and changes to show.
+ * @returns The groups and statuses to show.
  */
 export function describeStep(
   step: number,
@@ -169,37 +271,103 @@ export function describeStep(
   result: StepResult,
   view: ScenarioView,
 ): LogEntry {
-  const texts: string[] = [];
-  const taken = view.actions[action];
-  if (result.action_outcome !== undefined) {
-    const text = taken?.outcomes?.[result.action_outcome]?.text;
+  interface Draft {
+    readonly cause: Cause;
+    readonly texts: string[];
+    readonly changes: ChangeLine[];
+  }
+  const drafts: Draft[] = [];
+  const open = (next: Cause, texts: string[] = []): Draft => {
+    const draft = { cause: next, texts, changes: [] };
+    drafts.push(draft);
+    return draft;
+  };
+  const same = (left: Cause, right: Cause) =>
+    left.kind === right.kind && left.index === right.index;
+
+  const outcomeText =
+    result.action_outcome === undefined
+      ? undefined
+      : view.actions[action]?.outcomes?.[result.action_outcome]?.text;
+  const actionDraft: Draft = {
+    cause: { kind: "action", index: -1 },
+    texts: outcomeText === undefined ? [] : [outcomeText],
+    changes: [],
+  };
+  let actionPlaced = false;
+  const placeAction = () => {
+    if (!actionPlaced) {
+      drafts.push(actionDraft);
+      actionPlaced = true;
+    }
+  };
+  const fired = result.events.map((event, position) => {
+    const texts = event.text === undefined ? [] : [event.text];
+    const outcome = result.event_outcomes?.[position];
+    const text =
+      outcome === undefined
+        ? undefined
+        : view.events[event.index]?.outcomes?.[outcome]?.text;
     if (text !== undefined) {
       texts.push(text);
     }
-  }
-  result.events.forEach((fired, position) => {
-    const event = view.events[fired.index];
-    texts.push(
-      fired.text === undefined
-        ? labelOf(view.events, fired.index)
-        : `${labelOf(view.events, fired.index)}: ${fired.text}`,
-    );
-    const outcome = result.event_outcomes?.[position];
-    if (outcome !== undefined) {
-      const text = event?.outcomes?.[outcome]?.text;
-      if (text !== undefined) {
-        texts.push(text);
+    return { index: event.index, texts, placed: false };
+  });
+  // Places the fired events up to the given one, in the order they fired.
+  const placeEvent = (index: number): Draft | undefined => {
+    const position = fired.findIndex((event) => event.index === index);
+    let placed: Draft | undefined;
+    for (const event of fired.slice(0, position + 1)) {
+      if (!event.placed) {
+        event.placed = true;
+        placed = open({ kind: "event", index: event.index }, event.texts);
       }
     }
-  });
+    return placed;
+  };
+
+  let current: Draft | undefined;
+  for (const change of result.changes) {
+    const next = cause(change.source);
+    if (current === undefined || !same(current.cause, next)) {
+      if (next.kind !== "price") {
+        // Only a price comes before the action (step 3 of the step order).
+        placeAction();
+      }
+      if (next.kind === "action") {
+        current = actionDraft;
+      } else if (next.kind === "event") {
+        current = placeEvent(next.index) ?? open(next);
+      } else {
+        current = open(next);
+      }
+    }
+    const line = describeChange(change, view);
+    if (line !== null) {
+      current.changes.push(line);
+    }
+  }
+  placeAction();
+  const last = fired.at(-1);
+  if (last !== undefined) {
+    placeEvent(last.index);
+  }
+
   return {
     step,
     action: labelOf(view.actions, action),
-    texts,
-    changes: result.changes.flatMap((change) => {
-      const line = describeChange(change, view);
-      return line === null ? [] : [line];
-    }),
+    groups: drafts.flatMap(({ cause: which, texts, changes }) =>
+      which.kind === "action" || which.kind === "event" || changes.length > 0
+        ? [
+            {
+              kind: which.kind,
+              ...heading(which, action, view),
+              texts,
+              changes,
+            },
+          ]
+        : [],
+    ),
     statuses: [
       ...statusLines(result.applied, "Now", view),
       ...statusLines(result.cleared, "No longer", view),

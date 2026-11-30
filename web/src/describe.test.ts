@@ -5,6 +5,7 @@ import {
   describeChange,
   describeEnding,
   describeStep,
+  direction,
   signed,
 } from "./describe";
 import type { ScenarioView, StepResult } from "./engine";
@@ -131,7 +132,7 @@ describe("describeBlocker", () => {
 });
 
 describe("describeChange", () => {
-  it("shows the stat, the values, the delta, and the source", () => {
+  it("shows the stat, the values, the delta, and its direction", () => {
     expect(
       describeChange(
         {
@@ -143,7 +144,7 @@ describe("describeChange", () => {
         },
         view,
       ),
-    ).toBe("Alpha 50 → 58 (+8) · action");
+    ).toEqual({ text: "Alpha 50 → 58 (+8)", direction: "up" });
     expect(
       describeChange(
         {
@@ -155,7 +156,7 @@ describe("describeChange", () => {
         },
         view,
       ),
-    ).toBe("Alpha 58 → 53 (−5) · Rain");
+    ).toEqual({ text: "Alpha 58 → 53 (−5)", direction: "down" });
   });
 
   it("hides changes to stats that are not observable", () => {
@@ -174,44 +175,166 @@ describe("describeChange", () => {
   });
 });
 
+describe("direction", () => {
+  it.each([
+    ["5", "up"],
+    ["0", "none"],
+    ["-3", "down"],
+  ] as const)("tells that %s goes %s", (delta, expected) => {
+    expect(direction(delta)).toBe(expected);
+  });
+});
+
 describe("describeStep", () => {
-  const result: StepResult = {
-    observation: [53],
+  type Change = StepResult["changes"][number];
+  const change = (
+    source: Change["source"],
+    delta: string,
+    before: number,
+    after: number,
+    stat = 0,
+  ): Change => ({ source, stat, delta, before, after });
+  const step = (
+    changes: Change[],
+    extra: Partial<StepResult> = {},
+  ): StepResult => ({
+    observation: [],
     acquired: undefined,
-    changes: [
-      {
-        source: { kind: "action" },
-        stat: 0,
-        delta: "8",
-        before: 50,
-        after: 58,
-      },
-      {
-        source: { kind: "per_step" },
-        stat: 1,
-        delta: "1",
-        before: 0,
-        after: 1,
-      },
-    ],
-    events: [{ index: 0, id: "rain", text: "It rains." }],
-    action_outcome: 0,
-    event_outcomes: [0],
+    changes,
+    events: [],
     reward: 0,
     terminated: false,
     truncated: false,
     outcome: "none",
-    applied: ["tired"],
-  };
+    ...extra,
+  });
 
-  it("collects the texts and the visible changes of a step", () => {
+  it("groups the changes by cause, in the engine's order", () => {
+    const result = step(
+      [
+        change({ kind: "price", item: 0 }, "-20", 50, 30),
+        change({ kind: "action" }, "8", 30, 38),
+        change({ kind: "action_outcome", outcome: 0 }, "2", 38, 40),
+        change({ kind: "per_step" }, "-1", 40, 39),
+        change({ kind: "per_step" }, "1", 0, 1, 1),
+        change({ kind: "passive", item: 0 }, "3", 39, 42),
+        change({ kind: "status_passive", status: 0 }, "-2", 42, 40),
+        change({ kind: "event", event: 0 }, "0", 40, 40),
+        change({ kind: "event_outcome", event: 0, outcome: 0 }, "-5", 40, 35),
+      ],
+      {
+        events: [{ index: 0, id: "rain", text: "It rains." }],
+        action_outcome: 0,
+        event_outcomes: [0],
+        applied: ["tired"],
+      },
+    );
     expect(describeStep(3, 0, result, view)).toEqual({
       step: 3,
       action: "Go",
-      texts: ["It went well.", "Rain: It rains.", "You get wet."],
-      changes: ["Alpha 50 → 58 (+8) · action"],
+      groups: [
+        {
+          kind: "price",
+          title: "Price paid",
+          name: "Car",
+          note: undefined,
+          texts: [],
+          changes: [{ text: "Alpha 50 → 30 (−20)", direction: "down" }],
+        },
+        {
+          kind: "action",
+          title: "Your action",
+          name: "Go",
+          note: undefined,
+          texts: ["It went well."],
+          changes: [
+            { text: "Alpha 30 → 38 (+8)", direction: "up" },
+            { text: "Alpha 38 → 40 (+2)", direction: "up" },
+          ],
+        },
+        {
+          kind: "per_step",
+          title: "The turn passes",
+          name: undefined,
+          note: "These changes happen on every turn, whatever you do.",
+          texts: [],
+          changes: [{ text: "Alpha 40 → 39 (−1)", direction: "down" }],
+        },
+        {
+          kind: "passive",
+          title: "Because you own",
+          name: "Car",
+          note: undefined,
+          texts: [],
+          changes: [{ text: "Alpha 39 → 42 (+3)", direction: "up" }],
+        },
+        {
+          kind: "status",
+          title: "Because of your status",
+          name: "Tired",
+          note: undefined,
+          texts: [],
+          changes: [{ text: "Alpha 42 → 40 (−2)", direction: "down" }],
+        },
+        {
+          kind: "event",
+          title: "Event",
+          name: "Rain",
+          note: undefined,
+          texts: ["It rains.", "You get wet."],
+          changes: [
+            { text: "Alpha 40 → 40 (0)", direction: "none" },
+            { text: "Alpha 40 → 35 (−5)", direction: "down" },
+          ],
+        },
+      ],
       statuses: ["Now: Tired"],
     });
+  });
+
+  it("keeps one line per change of the same stat, never a sum", () => {
+    const result = step([
+      change({ kind: "action" }, "8", 54, 62),
+      change({ kind: "per_step" }, "-1", 62, 61),
+    ]);
+    const groups = describeStep(1, 0, result, view).groups;
+    expect(groups.map((group) => group.changes)).toEqual([
+      [{ text: "Alpha 54 → 62 (+8)", direction: "up" }],
+      [{ text: "Alpha 62 → 61 (−1)", direction: "down" }],
+    ]);
+  });
+
+  it("always shows the action and every fired event, in order", () => {
+    const twoEvents: ScenarioView = {
+      ...view,
+      events: [...view.events, { id: "sun", label: "Sun", text: undefined }],
+    };
+    const result = step([change({ kind: "event", event: 1 }, "4", 50, 54)], {
+      events: [
+        { index: 0, id: "rain", text: "It rains." },
+        { index: 1, id: "sun", text: undefined },
+      ],
+    });
+    const groups = describeStep(1, 0, result, twoEvents).groups;
+    expect(
+      groups.map(({ kind, name, texts, changes }) => ({
+        kind,
+        name,
+        texts,
+        changes: changes.length,
+      })),
+    ).toEqual([
+      { kind: "action", name: "Go", texts: [], changes: 0 },
+      { kind: "event", name: "Rain", texts: ["It rains."], changes: 0 },
+      { kind: "event", name: "Sun", texts: [], changes: 1 },
+    ]);
+  });
+
+  it("drops a group whose changes are all hidden", () => {
+    const result = step([change({ kind: "per_step" }, "1", 0, 1, 1)]);
+    expect(
+      describeStep(1, 0, result, view).groups.map((group) => group.kind),
+    ).toEqual(["action"]);
   });
 });
 

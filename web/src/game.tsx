@@ -2,6 +2,7 @@ import type { RefObject } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 
 import {
+  type ChangeGroup,
   describeBlocker,
   describeEnding,
   describeStep,
@@ -235,18 +236,45 @@ interface LogProps {
   readonly log: readonly LogEntry[];
 }
 
-function Entry({ view, entry }: { view: ScenarioView; entry: LogEntry }) {
+function Group({ view, group }: { view: ScenarioView; group: ChangeGroup }) {
   return (
-    <>
-      <strong lang={view.locale}>{entry.action}</strong>
-      {entry.texts.map((text, index) => (
+    <section class={`cause cause-${group.kind}`}>
+      <h4>
+        {group.title}
+        {group.name !== undefined && (
+          <>
+            : <span lang={view.locale}>{group.name}</span>
+          </>
+        )}
+      </h4>
+      {group.note !== undefined && <p class="note">{group.note}</p>}
+      {group.texts.map((text, index) => (
         <p key={index} lang={view.locale}>
           {text}
         </p>
       ))}
-      {entry.changes.length + entry.statuses.length > 0 && (
+      {group.changes.length > 0 && (
         <ul class="changes">
-          {[...entry.changes, ...entry.statuses].map((line, index) => (
+          {group.changes.map((line, index) => (
+            <li key={index} class={line.direction}>
+              {line.text}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Entry({ view, entry }: { view: ScenarioView; entry: LogEntry }) {
+  return (
+    <>
+      {entry.groups.map((group, index) => (
+        <Group key={index} view={view} group={group} />
+      ))}
+      {entry.statuses.length > 0 && (
+        <ul class="changes">
+          {entry.statuses.map((line, index) => (
             <li key={index}>{line}</li>
           ))}
         </ul>
