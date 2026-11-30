@@ -95,6 +95,38 @@ jobs:
           size="$(gzip -9 -c crates/tabboz-wasm/pkg/tabboz_wasm_bg.wasm | wc -c)"
           echo "tabboz_wasm_bg.wasm: $size bytes (gzip -9)" | tee -a "$GITHUB_STEP_SUMMARY"
 
+  web:
+    name: Web (format, lint, typecheck, test, build, e2e)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: web
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Lint, typecheck, and tests read the generated `.d.ts`, so it is built
+      # first (AGENTS.md §6).
+      - run: npm run build:wasm
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run e2e
+
   python:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
