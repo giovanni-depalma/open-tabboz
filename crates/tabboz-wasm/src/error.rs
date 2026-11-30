@@ -30,12 +30,14 @@ pub struct EngineError {
 pub enum ErrorKind {
     /// The scenario JSON failed to load.
     Scenario,
-    /// A saved game failed to load.
+    /// A saved game failed to load, a game record does not fit the
+    /// scenario or does not replay, or the game's history is unknown (after
+    /// `loadState`) so it cannot be recorded.
     State,
     /// The action index is out of range or not legal, or the episode ended.
     Action,
     /// An argument is malformed, for example a seed that is not a decimal
-    /// `u64` string.
+    /// `u64` string, or a string that is not a game record.
     Argument,
     /// The engine output did not match the boundary types. The conformance
     /// tests keep this from happening in a release.

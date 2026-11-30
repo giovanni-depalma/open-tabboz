@@ -905,6 +905,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tabboz-core",
+ "tabboz-wasm",
 ]
 
 [[package]]

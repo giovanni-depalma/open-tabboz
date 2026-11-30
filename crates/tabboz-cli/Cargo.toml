@@ -20,6 +20,8 @@ tabboz-core.workspace = true
 [dev-dependencies]
 # Unit tests read the schema's key order with a custom `Deserialize` impl.
 serde = "1"
+# Checks that records exported by the web game's engine replay in the CLI.
+tabboz-wasm = { path = "../tabboz-wasm" }
 
 [lints]
 workspace = true

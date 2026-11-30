@@ -8,8 +8,9 @@
 //! *Boundary contract*).
 //!
 //! Strings carry every value that a JavaScript `number` can't hold exactly:
-//! seeds are decimal `u64` strings, saved games are opaque strings, and stat
-//! change deltas are decimal strings. Errors are thrown as [`EngineError`]
+//! seeds are decimal `u64` strings, saved games are opaque strings, game
+//! records are JSON strings (`docs/game-record.md`), and stat change deltas
+//! are decimal strings. Errors are thrown as [`EngineError`]
 //! objects.
 
 pub mod boundary;
@@ -152,6 +153,10 @@ impl WasmEngine {
     /// Restores a game saved by `saveState`. On error the current game is
     /// unchanged.
     ///
+    /// A saved game holds no history: after it loads, `record()` throws a
+    /// `state` error until the next `reset` or `loadRecord`. Store a record
+    /// instead when the game must stay exportable.
+    ///
     /// # Errors
     ///
     /// Throws a `state` error when the string is not a saved game or does
@@ -159,6 +164,33 @@ impl WasmEngine {
     #[wasm_bindgen(js_name = loadState)]
     pub fn load_state(&mut self, saved: &str) -> Result<(), JsValue> {
         self.session.load_state(saved).map_err(|err| throw(&err))
+    }
+
+    /// Returns the current game as a game record, the JSON that
+    /// `tabboz replay` reads (`docs/game-record.md`): scenario id, seed,
+    /// action ids, and the current state as `final_state`.
+    ///
+    /// # Errors
+    ///
+    /// Throws a `state` error after `loadState`, whose saved game has no
+    /// history.
+    pub fn record(&self) -> Result<String, JsValue> {
+        self.session.record().map_err(|err| throw(&err))
+    }
+
+    /// Restores a game, and its history, from a record by replaying its
+    /// actions from its seed. The state reached must equal the record's
+    /// `final_state` when it has one. On error the current game is
+    /// unchanged.
+    ///
+    /// # Errors
+    ///
+    /// Throws an `argument` error when the string is not a game record, or a
+    /// `state` error when the record was made on another scenario, names an
+    /// unknown or illegal action, or reaches another final state.
+    #[wasm_bindgen(js_name = loadRecord)]
+    pub fn load_record(&mut self, record: &str) -> Result<(), JsValue> {
+        self.session.load_record(record).map_err(|err| throw(&err))
     }
 }
 
