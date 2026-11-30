@@ -89,7 +89,11 @@ the key `open-tabboz:game:<scenario id>` (`web/src/storage.ts`): stored after
 every step, deleted when a new game of that scenario starts, and offered for
 resuming on the next visit. Resuming goes through `loadRecord`, so a stored
 record that no longer replays (for example after a rebalance) is deleted
-with the engine's message. Without usable storage the game runs unsaved.
+with the engine's message. A save that fails (a full storage) deletes the
+older record rather than leave a stale step to resume. Without usable
+storage the game runs unsaved. A finished game stays stored, so it can still
+be exported after a reload. A resumed game shows its state, not the log of
+its earlier steps.
 
 ## Records and golden trajectories
 

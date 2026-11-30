@@ -97,6 +97,18 @@ describe("saveGame, readGame, forgetGame", () => {
   });
 });
 
+describe("a full storage", () => {
+  it("removes the older record when a save fails", () => {
+    const storage = new MemoryStorage();
+    saveGame(storage, "a", "step 3");
+    storage.setItem = () => {
+      throw new DOMException("full", "QuotaExceededError");
+    };
+    expect(saveGame(storage, "a", "step 4")).toBe(false);
+    expect(readGame(storage, "a")).toBeNull();
+  });
+});
+
 describe("browserStorage", () => {
   it("returns null when reading localStorage throws", () => {
     const scope = {
