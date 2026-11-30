@@ -208,7 +208,7 @@ npm run lint           # eslint
 npm run typecheck      # tsc --noEmit
 npm test               # vitest run
 npm run build          # vite build
-npm run e2e            # playwright: end-to-end tests through the UI
+npm run e2e            # playwright: end-to-end tests through the UI (golden replay: #24)
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of them, plus a WASM build of
