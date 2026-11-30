@@ -51,7 +51,8 @@ function loadAll(): Loading {
 }
 
 function describeError(error: EngineError): string {
-  return error.path === undefined
+  // The JSON path of the document root is empty.
+  return error.path === undefined || error.path === ""
     ? error.message
     : `${error.path}: ${error.message}`;
 }
@@ -186,9 +187,13 @@ function Launcher({ scenarios, rejected }: LauncherProps) {
 function GameSummary({ game }: { readonly game: Game }) {
   const { view } = game.scenario;
   return (
-    <section aria-labelledby="game-title" lang={view.locale}>
-      <h2 id="game-title">{view.name}</h2>
-      {view.description !== undefined && <p>{view.description}</p>}
+    <section aria-labelledby="game-title">
+      <h2 id="game-title" lang={view.locale}>
+        {view.name}
+      </h2>
+      {view.description !== undefined && (
+        <p lang={view.locale}>{view.description}</p>
+      )}
       <p>
         Seed {game.seed} · step {game.state.step} of {view.max_steps}
       </p>
@@ -196,7 +201,7 @@ function GameSummary({ game }: { readonly game: Game }) {
         {view.stats.map((stat, index) =>
           stat.observable ? (
             <div key={stat.id}>
-              <dt>{stat.label}</dt>
+              <dt lang={view.locale}>{stat.label}</dt>
               <dd>{game.state.stats[index]}</dd>
             </div>
           ) : null,
