@@ -49,6 +49,10 @@ test("explains an action that is not available", async ({ page }) => {
   await expect(game).toContainText(
     "Bigiare e andare in piazzetta: Needs Soldi ≥ 10",
   );
+  const cash = game.getByRole("meter", { name: "Soldi" });
+  await expect(cash).toHaveAttribute("min", "0");
+  await expect(cash).toHaveAttribute("max", "1000");
+  await expect(cash).toHaveAttribute("value", "0");
   await expect(game.locator(".latest")).toContainText(
     "Soldi 10 → 0 (−10) · action",
   );

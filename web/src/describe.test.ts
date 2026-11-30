@@ -105,6 +105,18 @@ describe("describeBlocker", () => {
     ).toBe("Needs Tired < 1");
   });
 
+  it("does not reveal a hidden stat or its threshold", () => {
+    expect(
+      describeBlocker(
+        { kind: "requirement", subject: { stat: 1 }, op: ">=", value: 5 },
+        view,
+      ),
+    ).toBe("A hidden condition is not met");
+    expect(
+      describeBlocker({ kind: "price", item: 0, stat: 1, price: 3 }, view),
+    ).toBe("Car costs more than you have");
+  });
+
   it("explains the other blockers", () => {
     expect(describeBlocker({ kind: "max_owned", item: 0 }, view)).toBe(
       "Car already owned the maximum number of times",

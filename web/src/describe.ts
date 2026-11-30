@@ -47,14 +47,18 @@ function labelOf(
   return list?.[index]?.label ?? `#${index.toString()}`;
 }
 
-function subject(value: Subject, view: ScenarioView): string {
+/** The subject of a requirement, or `null` when the scenario hides it. */
+function subject(value: Subject, view: ScenarioView): string | null {
   if ("stat" in value) {
-    return labelOf(view.stats, value.stat);
+    const stat = view.stats[value.stat];
+    return stat?.observable === true ? stat.label : null;
   }
   if ("item" in value) {
-    return `${labelOf(view.items, value.item)} owned`;
+    const item = view.items[value.item];
+    return item?.observable === true ? `${item.label} owned` : null;
   }
-  return labelOf(view.statuses, value.status);
+  const status = view.statuses?.[value.status];
+  return status?.observable === true ? status.label : null;
 }
 
 function source(value: Source, view: ScenarioView): string {
@@ -92,17 +96,28 @@ export function signed(delta: string): string {
 /**
  * Explains one reason an action is not available.
  *
+ * Like the log, it never names a stat, item, or status that the scenario
+ * keeps hidden, nor shows a threshold on it: it says that a hidden
+ * condition holds the action back instead.
+ *
  * @param blocker - A blocker reported by `blockers()`.
  * @param view - The scenario view, for the labels.
  * @returns A short sentence.
  */
 export function describeBlocker(blocker: Blocker, view: ScenarioView): string {
   switch (blocker.kind) {
-    case "requirement":
-      return `Needs ${subject(blocker.subject, view)} ${OPS[blocker.op]} ${blocker.value.toString()}`;
+    case "requirement": {
+      const name = subject(blocker.subject, view);
+      return name === null
+        ? "A hidden condition is not met"
+        : `Needs ${name} ${OPS[blocker.op]} ${blocker.value.toString()}`;
+    }
     case "max_owned":
       return `${labelOf(view.items, blocker.item)} already owned the maximum number of times`;
     case "price":
+      if (view.stats[blocker.stat]?.observable !== true) {
+        return `${labelOf(view.items, blocker.item)} costs more than you have`;
+      }
       return `${labelOf(view.items, blocker.item)} costs ${blocker.price.toString()} ${labelOf(view.stats, blocker.stat)}: not enough`;
     case "not_in_feed":
       return `${labelOf(view.cards, blocker.card)} is not in the feed`;
