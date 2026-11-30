@@ -200,7 +200,7 @@ scripts/check_schema_coverage.sh   # every schema field documented and in a full
 (shopt -s nullglob; files=(scenarios/*.json); if ((${#files[@]})); then \
   cargo run -p tabboz-cli -- fmt --check "${files[@]}"; fi)   # canonical layout
 
-# Web (from web/; scripts defined in web/package.json by #24, ADR-0002)
+# Web (from web/; scripts defined in web/package.json, ADR-0002)
 npm run build:wasm     # wasm-pack build of tabboz-wasm, profile wasm-release (generated);
                        # lint, typecheck, and tests need its .d.ts, so it runs first
 npm run format:check   # prettier --check
@@ -208,7 +208,7 @@ npm run lint           # eslint
 npm run typecheck      # tsc --noEmit
 npm test               # vitest run
 npm run build          # vite build
-npm run e2e            # playwright: golden replay through the UI
+npm run e2e            # playwright: end-to-end tests through the UI
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of them, plus a WASM build of
@@ -216,7 +216,7 @@ CI (`.github/workflows/ci.yml`) runs all of them, plus a WASM build of
 `cargo install wasm-bindgen-cli --version <wasm-bindgen version in Cargo.lock>`,
 then `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner
 cargo test -p tabboz-wasm --target wasm32-unknown-unknown`); a red CI blocks
-merge. The web gates join CI with the first commit that creates `web/` (#24).
+merge.
 
 ### Testing rules
 
