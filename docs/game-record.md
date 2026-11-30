@@ -70,7 +70,8 @@ state`), and compares the reached state with `final_state` when there is one.
 ## Records in the web game
 
 `WasmEngine` (`crates/tabboz-wasm`) keeps the seed and the actions taken
-since the last `reset`. `record()` returns the current game as a record, with
+since the last `reset` (a new engine starts as after `reset("0")`, with
+seed `0`). `record()` returns the current game as a record, with
 the current state as `final_state`; `loadRecord(record)` replays one with the
 checks above and restores the game together with its history, so `record()`
 afterwards returns an equal record. On error, `loadRecord` throws an

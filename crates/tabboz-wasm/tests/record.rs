@@ -46,7 +46,9 @@ fn played_session() -> Session {
     session
 }
 
-/// Replays `record` with the checks `tabboz replay` runs, on the core alone.
+/// Replays `record` on the core alone, as `tabboz replay` does, and requires
+/// a matching final state. This is a proxy that also runs on `wasm32`; the
+/// CLI test `tabboz-cli/tests/wasm_record.rs` runs the real `tabboz replay`.
 fn replay(scenario_json: &str, record: &str) -> Result<SimulationEngine, String> {
     let scenario = Scenario::from_json_str(scenario_json).map_err(|err| err.to_string())?;
     let value: Value = serde_json::from_str(record).map_err(|err| err.to_string())?;
@@ -148,8 +150,8 @@ fn load_record_rejects_bad_records_and_keeps_the_game() {
     other_scenario["scenario"] = json!("other");
     let mut unknown_action = good.clone();
     unknown_action["actions"][2] = json!("fly");
-    let mut illegal = good.clone();
-    illegal["actions"]
+    let mut ended = good.clone();
+    ended["actions"]
         .as_array_mut()
         .expect("actions")
         .push(json!("study"));
@@ -172,7 +174,11 @@ fn load_record_rejects_bad_records_and_keeps_the_game() {
             ErrorKind::State,
             "actions[2]: unknown action \"fly\"",
         ),
-        (illegal.to_string(), ErrorKind::State, "actions[25]: "),
+        (
+            ended.to_string(),
+            ErrorKind::State,
+            "actions[25]: the episode has ended",
+        ),
         (
             bad_seed.to_string(),
             ErrorKind::Argument,
@@ -210,4 +216,35 @@ fn load_state_drops_the_history() {
     session.load_state(&saved).expect("restores");
     session.reset("1").expect("seed");
     session.record().expect("new history");
+}
+
+#[test]
+fn load_record_rejects_an_action_blocked_mid_game() {
+    let scenario = json!({
+        "schema_version": "3", "id": "tiny", "name": "Tiny", "locale": "en",
+        "max_steps": 5,
+        "stats": [ { "id": "s", "label": "S", "min": 0, "max": 9, "initial": 0 } ],
+        "actions": [
+            { "id": "rest", "label": "Rest", "effects": { "s": 1 } },
+            { "id": "party", "label": "Party",
+              "requires": [ { "stat": "s", "op": ">=", "value": 2 } ] }
+        ]
+    })
+    .to_string();
+    let mut session = Session::new(&scenario).expect("fixture loads");
+    session.step(0).expect("rest is legal");
+    let saved = session.save_state().expect("saves");
+    let record = json!({
+        "format": 1, "scenario": "tiny", "seed": "0", "actions": ["rest", "party"]
+    })
+    .to_string();
+    let err = session
+        .load_record(&record)
+        .expect_err("party needs s >= 2");
+    assert_eq!(err.kind, ErrorKind::State);
+    assert!(
+        err.message.starts_with("actions[1]: ") && err.message.contains("not legal"),
+        "{err}"
+    );
+    assert_eq!(session.save_state().expect("saves"), saved);
 }
