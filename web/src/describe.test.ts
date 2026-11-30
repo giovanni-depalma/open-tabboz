@@ -386,7 +386,7 @@ describe("describeStep", () => {
         note: "Questi cambiamenti avvengono a ogni turno, qualunque cosa tu faccia.",
       },
     ]);
-    expect(entry.statuses).toEqual(["Non più: Tired", "Finito: Tired"]);
+    expect(entry.statuses).toEqual(["Non più: Tired", "Fine: Tired"]);
   });
 
   it("drops a group whose changes are all hidden", () => {

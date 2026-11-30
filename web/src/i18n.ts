@@ -217,7 +217,7 @@ const it: Messages = {
   causeEvent: "Evento",
   statusApplied: (status) => `Ora: ${status}`,
   statusCleared: (status) => `Non più: ${status}`,
-  statusExpired: (status) => `Finito: ${status}`,
+  statusExpired: (status) => `Fine: ${status}`,
 };
 
 const TABLES: Readonly<Record<Language, Messages>> = { it, en };
