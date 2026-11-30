@@ -8,6 +8,7 @@ import {
   loadScenario,
   newGame,
 } from "./engine";
+import { GameScreen } from "./game";
 import { scenarioFiles } from "./scenarios";
 import { MAX_SEED, parseSeed, randomSeed } from "./seed";
 
@@ -31,6 +32,8 @@ type Loading =
 
 /** A game started from the picker. */
 interface Game {
+  /** Tells games apart, so that a new game starts a fresh screen. */
+  readonly id: number;
   readonly scenario: LoadedScenario;
   readonly seed: string;
   readonly state: GameState;
@@ -125,7 +128,7 @@ function Launcher({ scenarios, rejected }: LauncherProps) {
     const result = newGame(scenario.engine, seed);
     if (result.ok) {
       setProblem(null);
-      setGame({ scenario, seed, state: result.value });
+      setGame({ id: (game?.id ?? 0) + 1, scenario, seed, state: result.value });
     } else {
       setProblem(describeError(result.error));
     }
@@ -179,34 +182,14 @@ function Launcher({ scenarios, rejected }: LauncherProps) {
           New game
         </button>
       </form>
-      {game !== null && <GameSummary game={game} />}
-    </>
-  );
-}
-
-function GameSummary({ game }: { readonly game: Game }) {
-  const { view } = game.scenario;
-  return (
-    <section aria-labelledby="game-title">
-      <h2 id="game-title" lang={view.locale}>
-        {view.name}
-      </h2>
-      {view.description !== undefined && (
-        <p lang={view.locale}>{view.description}</p>
+      {game !== null && (
+        <GameScreen
+          key={game.id}
+          scenario={game.scenario}
+          seed={game.seed}
+          initial={game.state}
+        />
       )}
-      <p>
-        Seed {game.seed} · step {game.state.step} of {view.max_steps}
-      </p>
-      <dl>
-        {view.stats.map((stat, index) =>
-          stat.observable ? (
-            <div key={stat.id}>
-              <dt lang={view.locale}>{stat.label}</dt>
-              <dd>{game.state.stats[index]}</dd>
-            </div>
-          ) : null,
-        )}
-      </dl>
-    </section>
+    </>
   );
 }
