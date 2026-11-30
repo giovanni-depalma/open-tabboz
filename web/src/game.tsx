@@ -254,7 +254,7 @@ function Group({ view, group }: { view: ScenarioView; group: ChangeGroup }) {
         </p>
       ))}
       {group.changes.length > 0 && (
-        <ul class="changes">
+        <ul class="changes" lang={view.locale}>
           {group.changes.map((line, index) => (
             <li key={index} class={line.direction}>
               {line.text}
