@@ -8,11 +8,13 @@ import {
   describeStep,
   type LogEntry,
 } from "./describe";
+import { downloadJson, recordFileName } from "./download";
 import {
   type Blocker,
   type GameState,
   type LoadedScenario,
   type ScenarioView,
+  gameRecord,
   legality,
   takeAction,
 } from "./engine";
@@ -84,6 +86,22 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
     onStep();
   };
 
+  // The file is the record exactly as the engine returned it.
+  const download = () => {
+    const record = gameRecord(engine);
+    if (record.ok) {
+      setProblem(null);
+      downloadJson(recordFileName(view.id, seed), record.value);
+    } else {
+      setProblem(record.error.message);
+    }
+  };
+  const downloadButton = (
+    <button type="button" onClick={download}>
+      {t.downloadRecord}
+    </button>
+  );
+
   return (
     <section aria-labelledby="game-title" class="game" lang={lang}>
       <h2 id="game-title" lang={view.locale}>
@@ -93,12 +111,14 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
         <p lang={view.locale}>{view.description}</p>
       )}
       <p>{t.progress(seed, state.step, view.max_steps)}</p>
+      {ending === null && <p>{downloadButton}</p>}
       {ending !== null && (
         <div class="ending">
           <h3 ref={endRef} tabIndex={-1}>
             {ending}
           </h3>
           <p>{t.ended(state.step)}</p>
+          <p>{downloadButton}</p>
         </div>
       )}
       <Log view={view} log={log} t={t} />

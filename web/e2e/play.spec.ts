@@ -25,7 +25,10 @@ test("plays tabboz_1997 to the end with the keyboard", async ({ page }) => {
 
   await expect(ending).toBeFocused();
   await expect(ending).toHaveText(/^(Hai vinto!|Hai perso\.|Tempo scaduto\.)$/);
-  await expect(game.getByRole("button")).toHaveCount(0);
+  // No action is left: the only button saves the record of the game.
+  await expect(game.getByRole("button")).toHaveText([
+    "Scarica la registrazione",
+  ]);
   await expect(game.locator(".ending")).toContainText(
     `La partita è finita dopo ${String(steps)} turni.`,
   );

@@ -51,6 +51,8 @@ export interface Messages {
   readonly progress: (seed: string, step: number, maxSteps: number) => string;
   /** How many steps the game lasted, once it has ended. */
   readonly ended: (steps: number) => string;
+  /** The button that saves the game record as a file. */
+  readonly downloadRecord: string;
   /** The heading of the stat panel. */
   readonly stats: string;
   /** The prefix of the list of owned items. */
@@ -139,6 +141,7 @@ const en: Messages = {
   ended: (steps) =>
     `The game ended after ${steps.toString()} ${steps === 1 ? "step" : "steps"}. ` +
     "Start a new game above.",
+  downloadRecord: "Download record",
   stats: "Stats",
   owned: "Owned: ",
   activeStatuses: "Statuses: ",
@@ -196,6 +199,7 @@ const it: Messages = {
   ended: (steps) =>
     `La partita è finita dopo ${steps.toString()} ${steps === 1 ? "turno" : "turni"}. ` +
     "Inizia una nuova partita qui sopra.",
+  downloadRecord: "Scarica la registrazione",
   stats: "Statistiche",
   owned: "Possiedi: ",
   activeStatuses: "Stati: ",
