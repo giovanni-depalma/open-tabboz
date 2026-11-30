@@ -26,12 +26,14 @@ export interface GameProps {
   readonly seed: string;
   /** The state right after the reset. */
   readonly initial: GameState;
+  /** Called after every step the player takes, once the state has moved. */
+  readonly onStep: () => void;
 }
 
 type Legality = readonly (readonly Blocker[] | null)[];
 
 /** The game screen: stats, actions, log, and the ending. */
-export function GameScreen({ scenario, seed, initial }: GameProps) {
+export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
   const { engine, view } = scenario;
   // The game screen speaks the language of its own scenario.
   const lang = chooseLanguage(view.locale);
@@ -79,6 +81,7 @@ export function GameScreen({ scenario, seed, initial }: GameProps) {
     );
     setLog((previous) => [entry, ...previous]);
     setState(result.value.state);
+    onStep();
   };
 
   return (

@@ -33,6 +33,10 @@ export interface Messages {
   readonly randomSeed: string;
   /** The button that starts a game. */
   readonly newGame: string;
+  /** The button that resumes the game saved for the selected scenario. */
+  readonly resume: string;
+  /** The saved game was rejected and deleted, with the reason. */
+  readonly savedDropped: (reason: string) => string;
   /** No scenario is selected. */
   readonly chooseScenario: string;
   /** The seed text is not a valid seed. */
@@ -120,6 +124,9 @@ const en: Messages = {
   seed: "Seed",
   randomSeed: "Random seed",
   newGame: "New game",
+  resume: "Resume saved game",
+  savedDropped: (reason) =>
+    `The saved game could not be resumed and was deleted: ${reason}`,
   chooseScenario: "Choose a scenario.",
   badSeed: (max) => `The seed must be a whole number from 0 to ${max}.`,
   license:
@@ -174,6 +181,9 @@ const it: Messages = {
   seed: "Seed",
   randomSeed: "Seed casuale",
   newGame: "Nuova partita",
+  resume: "Riprendi la partita salvata",
+  savedDropped: (reason) =>
+    `Non è stato possibile riprendere la partita salvata, che è stata eliminata: ${reason}`,
   chooseScenario: "Scegli uno scenario.",
   badSeed: (max) => `Il seed deve essere un numero intero da 0 a ${max}.`,
   license:
