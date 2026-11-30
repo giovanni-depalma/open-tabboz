@@ -259,6 +259,11 @@ function statusLines(
  * it changes no observable stat. Other groups are shown only when they hold
  * an observable change. Deltas are never summed.
  *
+ * The placement follows the normative step order of
+ * `docs/scenario-format.md` (*Step order*): a price (step 3) is the only
+ * source before the action (step 4), and events (step 7) are the last
+ * sources, so fired events without changes are placed at the end.
+ *
  * @param step - The number of the step.
  * @param action - The index of the action taken.
  * @param result - What `step()` reported.
