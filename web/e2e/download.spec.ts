@@ -79,3 +79,27 @@ test("downloads the record of an unfinished game", async ({ page }) => {
   // Downloading does not change the game.
   await expect(game(page)).toContainText("turno 2 di 89");
 });
+
+test("downloads the record of a resumed game", async ({ page }) => {
+  await game(page).getByRole("button", { name: "Studiare" }).click();
+  await expect(game(page)).toContainText("turno 1 di 89");
+
+  await page.reload();
+  await page.getByLabel("Scenario").selectOption("tabboz_1997");
+  await page
+    .getByRole("button", { name: "Riprendi la partita salvata" })
+    .click();
+  await expect(game(page)).toContainText("Seed 1997 · turno 1 di 89");
+
+  const { file, text } = await download(page);
+
+  // The seed of the file name comes from the record, not from the launcher.
+  expect(file.suggestedFilename()).toBe("tabboz_1997-1997.json");
+  expect(text).toBe(await savedRecord(page));
+  expect(JSON.parse(text)).toMatchObject({
+    format: 1,
+    scenario: "tabboz_1997",
+    seed: "1997",
+    actions: ["study"],
+  });
+});
