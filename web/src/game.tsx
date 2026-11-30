@@ -16,6 +16,7 @@ import {
   legality,
   takeAction,
 } from "./engine";
+import { chooseLanguage, type Messages, messages } from "./i18n";
 
 /** A game as started from the picker. */
 export interface GameProps {
@@ -32,13 +33,16 @@ type Legality = readonly (readonly Blocker[] | null)[];
 /** The game screen: stats, actions, log, and the ending. */
 export function GameScreen({ scenario, seed, initial }: GameProps) {
   const { engine, view } = scenario;
+  // The game screen speaks the language of its own scenario.
+  const lang = chooseLanguage(view.locale);
+  const t = messages(lang);
   const [state, setState] = useState(initial);
   const [log, setLog] = useState<readonly LogEntry[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const actionsRef = useRef<HTMLUListElement>(null);
   const endRef = useRef<HTMLHeadingElement>(null);
 
-  const ending = describeEnding(state.status);
+  const ending = describeEnding(state.status, t);
   // Legality changes only with the state; the engine is fixed per game.
   const checked = useMemo(
     () => (ending === null ? legality(engine) : null),
@@ -71,38 +75,40 @@ export function GameScreen({ scenario, seed, initial }: GameProps) {
       action,
       result.value.result,
       view,
+      t,
     );
     setLog((previous) => [entry, ...previous]);
     setState(result.value.state);
   };
 
   return (
-    <section aria-labelledby="game-title" class="game">
+    <section aria-labelledby="game-title" class="game" lang={lang}>
       <h2 id="game-title" lang={view.locale}>
         {view.name}
       </h2>
       {view.description !== undefined && (
         <p lang={view.locale}>{view.description}</p>
       )}
-      <p>
-        Seed {seed} · step {state.step} of {view.max_steps}
-      </p>
+      <p>{t.progress(seed, state.step, view.max_steps)}</p>
       {ending !== null && (
         <div class="ending">
           <h3 ref={endRef} tabIndex={-1}>
             {ending}
           </h3>
-          <p>
-            The game ended after {state.step}{" "}
-            {state.step === 1 ? "step" : "steps"}. Start a new game above.
-          </p>
+          <p>{t.ended(state.step)}</p>
         </div>
       )}
-      <Log view={view} log={log} />
-      <StatPanel view={view} state={state} />
+      <Log view={view} log={log} t={t} />
+      <StatPanel view={view} state={state} t={t} lang={lang} />
       {alert !== null && <p role="alert">{alert}</p>}
       {legal !== null && (
-        <Actions view={view} legal={legal} take={take} listRef={actionsRef} />
+        <Actions
+          view={view}
+          legal={legal}
+          take={take}
+          listRef={actionsRef}
+          t={t}
+        />
       )}
     </section>
   );
@@ -111,9 +117,12 @@ export function GameScreen({ scenario, seed, initial }: GameProps) {
 interface StatPanelProps {
   readonly view: ScenarioView;
   readonly state: GameState;
+  readonly t: Messages;
+  /** The interface language, for the chrome inside scenario text. */
+  readonly lang: string;
 }
 
-function StatPanel({ view, state }: StatPanelProps) {
+function StatPanel({ view, state, t, lang }: StatPanelProps) {
   const owned = view.items.filter(
     (item, index) => item.observable && (state.items[index] ?? 0) > 0,
   );
@@ -126,7 +135,7 @@ function StatPanel({ view, state }: StatPanelProps) {
   });
   return (
     <div lang={view.locale}>
-      <h3 lang="en">Stats</h3>
+      <h3 lang={lang}>{t.stats}</h3>
       <dl class="stats">
         {view.stats.map((stat, index) =>
           stat.observable ? (
@@ -150,19 +159,19 @@ function StatPanel({ view, state }: StatPanelProps) {
       </dl>
       {owned.length > 0 && (
         <p>
-          <span lang="en">Owned: </span>
+          <span lang={lang}>{t.owned}</span>
           {owned.map((item) => item.label).join(", ")}
         </p>
       )}
       {active.length > 0 && (
         <p>
-          <span lang="en">Statuses: </span>
+          <span lang={lang}>{t.activeStatuses}</span>
           {active.map((status) => status.label).join(", ")}
         </p>
       )}
       {feed.length > 0 && (
         <>
-          <h3 lang="en">Feed</h3>
+          <h3 lang={lang}>{t.feed}</h3>
           <ul>
             {feed.map((card, position) => (
               <li key={position}>
@@ -182,9 +191,10 @@ interface ActionsProps {
   readonly legal: Legality;
   readonly take: (action: number) => void;
   readonly listRef: RefObject<HTMLUListElement>;
+  readonly t: Messages;
 }
 
-function Actions({ view, legal, take, listRef }: ActionsProps) {
+function Actions({ view, legal, take, listRef, t }: ActionsProps) {
   const available = view.actions.flatMap((action, index) =>
     legal[index] === null ? [{ action, index }] : [],
   );
@@ -194,7 +204,7 @@ function Actions({ view, legal, take, listRef }: ActionsProps) {
   });
   return (
     <>
-      <h3>Actions</h3>
+      <h3>{t.actions}</h3>
       <ul ref={listRef} class="actions" lang={view.locale}>
         {available.map(({ action, index }) => (
           <li key={action.id}>
@@ -214,13 +224,13 @@ function Actions({ view, legal, take, listRef }: ActionsProps) {
       </ul>
       {blocked.length > 0 && (
         <details>
-          <summary>Unavailable actions ({blocked.length})</summary>
+          <summary>{t.unavailable(blocked.length)}</summary>
           <ul class="blocked">
             {blocked.map(({ action, blockers }) => (
               <li key={action.id}>
                 <span lang={view.locale}>{action.label}</span>:{" "}
                 {blockers
-                  .map((blocker) => describeBlocker(blocker, view))
+                  .map((blocker) => describeBlocker(blocker, view, t))
                   .join("; ")}
               </li>
             ))}
@@ -234,6 +244,7 @@ function Actions({ view, legal, take, listRef }: ActionsProps) {
 interface LogProps {
   readonly view: ScenarioView;
   readonly log: readonly LogEntry[];
+  readonly t: Messages;
 }
 
 function Group({ view, group }: { view: ScenarioView; group: ChangeGroup }) {
@@ -283,7 +294,7 @@ function Entry({ view, entry }: { view: ScenarioView; entry: LogEntry }) {
   );
 }
 
-function Log({ view, log }: LogProps) {
+function Log({ view, log, t }: LogProps) {
   const [latest, ...earlier] = log;
   return (
     <>
@@ -292,14 +303,14 @@ function Log({ view, log }: LogProps) {
       <div class={latest && "latest"} aria-live="polite">
         {latest && (
           <>
-            <h3>Step {latest.step}</h3>
+            <h3>{t.stepHeading(latest.step)}</h3>
             <Entry view={view} entry={latest} />
           </>
         )}
       </div>
       {earlier.length > 0 && (
         <details class="history">
-          <summary>Earlier steps ({earlier.length})</summary>
+          <summary>{t.earlierSteps(earlier.length)}</summary>
           <ol class="log">
             {earlier.map((entry) => (
               <li key={entry.step} value={entry.step}>

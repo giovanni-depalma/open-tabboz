@@ -9,6 +9,7 @@ import {
   newGame,
 } from "./engine";
 import { GameScreen } from "./game";
+import { chooseLanguage, type Messages, messages } from "./i18n";
 import { scenarioFiles } from "./scenarios";
 import { MAX_SEED, parseSeed, randomSeed } from "./seed";
 
@@ -39,7 +40,7 @@ interface Game {
   readonly state: GameState;
 }
 
-function loadAll(): Loading {
+function loadAll(): Extract<Loading, { phase: "ready" }> {
   const scenarios: LoadedScenario[] = [];
   const rejected: Rejected[] = [];
   for (const { file, json } of scenarioFiles) {
@@ -63,11 +64,26 @@ function describeError(error: EngineError): string {
 /** The web game. */
 export function App() {
   const [loading, setLoading] = useState<Loading>({ phase: "loading" });
+  const [selected, setSelected] = useState("");
+
+  // The interface speaks the language of the selected scenario.
+  const locale =
+    loading.phase === "ready"
+      ? loading.scenarios.find(({ view }) => view.id === selected)?.view.locale
+      : undefined;
+  const lang = chooseLanguage(locale);
+  const t = messages(lang);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     initEngine().then(
       () => {
-        setLoading(loadAll());
+        const ready = loadAll();
+        setSelected(ready.scenarios[0]?.view.id ?? "");
+        setLoading(ready);
       },
       (err: unknown) => {
         setLoading({ phase: "failed", message: String(err) });
@@ -81,19 +97,23 @@ export function App() {
         <h1>open-tabboz</h1>
       </header>
       <main>
-        {loading.phase === "loading" && <p>Loading the engine…</p>}
+        {loading.phase === "loading" && <p>{t.loading}</p>}
         {loading.phase === "failed" && (
-          <p role="alert">The engine failed to load: {loading.message}</p>
+          <p role="alert">{t.engineFailed(loading.message)}</p>
         )}
         {loading.phase === "ready" && (
-          <Launcher scenarios={loading.scenarios} rejected={loading.rejected} />
+          <Launcher
+            scenarios={loading.scenarios}
+            rejected={loading.rejected}
+            selected={selected}
+            select={setSelected}
+            t={t}
+          />
         )}
       </main>
       <footer>
         <p>
-          open-tabboz is free software, licensed under the GNU Affero General
-          Public License v3.0 (AGPL-3.0-only).{" "}
-          <a href={SOURCE_URL}>Source code</a>
+          {t.license} <a href={SOURCE_URL}>{t.sourceCode}</a>
         </p>
       </footer>
     </>
@@ -103,10 +123,14 @@ export function App() {
 interface LauncherProps {
   readonly scenarios: readonly LoadedScenario[];
   readonly rejected: readonly Rejected[];
+  /** The id of the selected scenario. */
+  readonly selected: string;
+  readonly select: (id: string) => void;
+  /** The interface text. */
+  readonly t: Messages;
 }
 
-function Launcher({ scenarios, rejected }: LauncherProps) {
-  const [selected, setSelected] = useState(scenarios[0]?.view.id ?? "");
+function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
   const [seedText, setSeedText] = useState(randomSeed);
   const [problem, setProblem] = useState<string | null>(null);
   const [game, setGame] = useState<Game | null>(null);
@@ -115,14 +139,12 @@ function Launcher({ scenarios, rejected }: LauncherProps) {
     event.preventDefault();
     const scenario = scenarios.find(({ view }) => view.id === selected);
     if (scenario === undefined) {
-      setProblem("Choose a scenario.");
+      setProblem(t.chooseScenario);
       return;
     }
     const seed = parseSeed(seedText);
     if (seed === null) {
-      setProblem(
-        `The seed must be a whole number from 0 to ${MAX_SEED.toString()}.`,
-      );
+      setProblem(t.badSeed(MAX_SEED.toString()));
       return;
     }
     const result = newGame(scenario.engine, seed);
@@ -138,16 +160,16 @@ function Launcher({ scenarios, rejected }: LauncherProps) {
     <>
       {rejected.map(({ file, error }) => (
         <p key={file} role="alert">
-          Scenario {file} did not load: {describeError(error)}
+          {t.scenarioRejected(file, describeError(error))}
         </p>
       ))}
       <form onSubmit={start}>
         <label>
-          Scenario
+          {t.scenario}
           <select
             value={selected}
             onChange={(event) => {
-              setSelected(event.currentTarget.value);
+              select(event.currentTarget.value);
             }}
           >
             {scenarios.map(({ view }) => (
@@ -159,7 +181,7 @@ function Launcher({ scenarios, rejected }: LauncherProps) {
         </label>
         <div class="seed-row">
           <label>
-            Seed
+            {t.seed}
             <input
               inputMode="numeric"
               value={seedText}
@@ -174,12 +196,12 @@ function Launcher({ scenarios, rejected }: LauncherProps) {
               setSeedText(randomSeed());
             }}
           >
-            Random seed
+            {t.randomSeed}
           </button>
         </div>
         {problem !== null && <p role="alert">{problem}</p>}
         <button type="submit" disabled={scenarios.length === 0}>
-          New game
+          {t.newGame}
         </button>
       </form>
       {game !== null && (

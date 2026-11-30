@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Scenario").selectOption("tabboz_1997");
   await page.getByLabel("Seed").fill("1997");
-  await page.getByRole("button", { name: "New game" }).click();
+  await page.getByRole("button", { name: "Nuova partita" }).click();
 });
 
 test("plays tabboz_1997 to the end with the keyboard", async ({ page }) => {
@@ -19,15 +19,18 @@ test("plays tabboz_1997 to the end with the keyboard", async ({ page }) => {
     await expect(study).toBeFocused();
     await page.keyboard.press("Enter");
     steps += 1;
-    await expect(game).toContainText(`step ${String(steps)} of 89`);
+    await expect(game).toContainText(`turno ${String(steps)} di 89`);
     expect(steps).toBeLessThanOrEqual(89);
   }
 
   await expect(ending).toBeFocused();
-  await expect(ending).toHaveText(/^(You won!|Game over\.|Time is up\.)$/);
+  await expect(ending).toHaveText(/^(Hai vinto!|Hai perso\.|Tempo scaduto\.)$/);
   await expect(game.getByRole("button")).toHaveCount(0);
+  await expect(game.locator(".ending")).toContainText(
+    `La partita è finita dopo ${String(steps)} turni.`,
+  );
   await expect(
-    game.getByRole("heading", { name: `Step ${String(steps)}` }),
+    game.getByRole("heading", { name: `Turno ${String(steps)}` }),
   ).toBeVisible();
   await expect(game.locator(".log > li")).toHaveCount(steps - 1);
 });
@@ -45,9 +48,9 @@ test("explains an action that is not available", async ({ page }) => {
 
   await expect(hangOut).toHaveCount(0);
   await expect(game.getByRole("button", { name: "Studiare" })).toBeFocused();
-  await game.getByText("Unavailable actions (1)").click();
+  await game.getByText("Azioni non disponibili (1)").click();
   await expect(game).toContainText(
-    "Bigiare e andare in piazzetta: Needs Soldi ≥ 10",
+    "Bigiare e andare in piazzetta: Serve Soldi ≥ 10",
   );
   const cash = game.getByRole("meter", { name: "Soldi" });
   await expect(cash).toHaveAttribute("min", "0");
@@ -66,16 +69,16 @@ test("groups a turn's changes by cause", async ({ page }) => {
   const action = latest.locator(".cause-action");
   const turn = latest.locator(".cause-per_step");
   await expect(
-    action.getByRole("heading", { name: "Your action: Studiare" }),
+    action.getByRole("heading", { name: "La tua azione: Studiare" }),
   ).toBeVisible();
   await expect(action.locator(".changes li")).toHaveText([
     /^Zarria \d+ → \d+ \(−4\)$/,
     /^Rendimento scolastico \d+ → \d+ \(\+6\)$/,
   ]);
   await expect(
-    turn.getByRole("heading", { name: "The turn passes" }),
+    turn.getByRole("heading", { name: "Il turno passa" }),
   ).toBeVisible();
-  await expect(turn).toContainText("on every turn, whatever you do");
+  await expect(turn).toContainText("a ogni turno, qualunque cosa tu faccia");
   await expect(turn.locator(".changes li")).toHaveText([
     /^Zarria \d+ → \d+ \(−1\)$/,
     /^Rendimento scolastico \d+ → \d+ \(−1\)$/,
@@ -85,12 +88,12 @@ test("groups a turn's changes by cause", async ({ page }) => {
 
   // The history shows the same groups.
   await game.getByRole("button", { name: "Studiare" }).click();
-  await game.getByText("Earlier steps (1)").click();
+  await game.getByText("Turni precedenti (1)").click();
   const earlier = game.locator(".log > li").first();
   await expect(
-    earlier.getByRole("heading", { name: "Your action: Studiare" }),
+    earlier.getByRole("heading", { name: "La tua azione: Studiare" }),
   ).toBeVisible();
   await expect(
-    earlier.getByRole("heading", { name: "The turn passes" }),
+    earlier.getByRole("heading", { name: "Il turno passa" }),
   ).toBeVisible();
 });

@@ -9,6 +9,10 @@ import {
   signed,
 } from "./describe";
 import type { ScenarioView, StepResult } from "./engine";
+import { messages } from "./i18n";
+
+const en = messages("en");
+const it_ = messages("it");
 
 // A hand-written view, shaped like the one `scenarioView()` returns.
 const view: ScenarioView = {
@@ -90,18 +94,21 @@ describe("describeBlocker", () => {
       describeBlocker(
         { kind: "requirement", subject: { stat: 0 }, op: ">=", value: 10 },
         view,
+        en,
       ),
     ).toBe("Needs Alpha ≥ 10");
     expect(
       describeBlocker(
         { kind: "requirement", subject: { item: 0 }, op: "==", value: 0 },
         view,
+        en,
       ),
     ).toBe("Needs Car owned = 0");
     expect(
       describeBlocker(
         { kind: "requirement", subject: { status: 0 }, op: "<", value: 1 },
         view,
+        en,
       ),
     ).toBe("Needs Tired < 1");
   });
@@ -111,23 +118,53 @@ describe("describeBlocker", () => {
       describeBlocker(
         { kind: "requirement", subject: { stat: 1 }, op: ">=", value: 5 },
         view,
+        en,
       ),
     ).toBe("A hidden condition is not met");
     expect(
-      describeBlocker({ kind: "price", item: 0, stat: 1, price: 3 }, view),
+      describeBlocker({ kind: "price", item: 0, stat: 1, price: 3 }, view, en),
     ).toBe("Car costs more than you have");
   });
 
   it("explains the other blockers", () => {
-    expect(describeBlocker({ kind: "max_owned", item: 0 }, view)).toBe(
+    expect(describeBlocker({ kind: "max_owned", item: 0 }, view, en)).toBe(
       "Car already owned the maximum number of times",
     );
     expect(
-      describeBlocker({ kind: "price", item: 0, stat: 0, price: 30 }, view),
+      describeBlocker({ kind: "price", item: 0, stat: 0, price: 30 }, view, en),
     ).toBe("Car costs 30 Alpha: not enough");
-    expect(describeBlocker({ kind: "not_in_feed", card: 0 }, view)).toBe(
+    expect(describeBlocker({ kind: "not_in_feed", card: 0 }, view, en)).toBe(
       "Big news is not in the feed",
     );
+  });
+});
+
+describe("describeBlocker in Italian", () => {
+  it.each([
+    [
+      { kind: "requirement", subject: { stat: 0 }, op: ">=", value: 10 },
+      "Serve Alpha ≥ 10",
+    ],
+    [
+      { kind: "requirement", subject: { item: 0 }, op: "==", value: 0 },
+      "Serve Car in possesso = 0",
+    ],
+    [
+      { kind: "requirement", subject: { stat: 1 }, op: ">=", value: 5 },
+      "Una condizione nascosta non è soddisfatta",
+    ],
+    [{ kind: "max_owned", item: 0 }, "Car: ne possiedi già il numero massimo"],
+    [
+      { kind: "price", item: 0, stat: 1, price: 3 },
+      "Car costa più di quanto hai",
+    ],
+    [
+      { kind: "price", item: 0, stat: 0, price: 30 },
+      "Car costa 30 Alpha: non basta",
+    ],
+    [{ kind: "not_in_feed", card: 0 }, "Big news non è nel feed"],
+  ] as const)("explains %o", (blocker, text) => {
+    expect(describeBlocker(blocker, view, it_)).toBe(text);
   });
 });
 
@@ -229,7 +266,7 @@ describe("describeStep", () => {
         applied: ["tired"],
       },
     );
-    expect(describeStep(3, 0, result, view)).toEqual({
+    expect(describeStep(3, 0, result, view, en)).toEqual({
       step: 3,
       action: "Go",
       groups: [
@@ -297,7 +334,7 @@ describe("describeStep", () => {
       change({ kind: "action" }, "8", 54, 62),
       change({ kind: "per_step" }, "-1", 62, 61),
     ]);
-    const groups = describeStep(1, 0, result, view).groups;
+    const groups = describeStep(1, 0, result, view, en).groups;
     expect(groups.map((group) => group.changes)).toEqual([
       [{ text: "Alpha 54 → 62 (+8)", direction: "up" }],
       [{ text: "Alpha 62 → 61 (−1)", direction: "down" }],
@@ -315,7 +352,7 @@ describe("describeStep", () => {
         { index: 1, id: "sun", text: undefined },
       ],
     });
-    const groups = describeStep(1, 0, result, twoEvents).groups;
+    const groups = describeStep(1, 0, result, twoEvents, en).groups;
     expect(
       groups.map(({ kind, name, texts, changes }) => ({
         kind,
@@ -330,10 +367,32 @@ describe("describeStep", () => {
     ]);
   });
 
+  it("uses the interface language for headings and statuses", () => {
+    const result = step(
+      [
+        change({ kind: "action" }, "8", 30, 38),
+        change({ kind: "per_step" }, "-1", 38, 37),
+      ],
+      { cleared: ["tired"], expired: ["tired"] },
+    );
+    const entry = describeStep(1, 0, result, view, it_);
+    expect(
+      entry.groups.map(({ title, name, note }) => ({ title, name, note })),
+    ).toEqual([
+      { title: "La tua azione", name: "Go", note: undefined },
+      {
+        title: "Il turno passa",
+        name: undefined,
+        note: "Questi cambiamenti avvengono a ogni turno, qualunque cosa tu faccia.",
+      },
+    ]);
+    expect(entry.statuses).toEqual(["Non più: Tired", "Finito: Tired"]);
+  });
+
   it("drops a group whose changes are all hidden", () => {
     const result = step([change({ kind: "per_step" }, "1", 0, 1, 1)]);
     expect(
-      describeStep(1, 0, result, view).groups.map((group) => group.kind),
+      describeStep(1, 0, result, view, en).groups.map((group) => group.kind),
     ).toEqual(["action"]);
   });
 });
@@ -344,10 +403,18 @@ describe("describeEnding", () => {
     ["failure", "Game over."],
     ["truncated", "Time is up."],
   ] as const)("describes %s", (status, text) => {
-    expect(describeEnding(status)).toBe(text);
+    expect(describeEnding(status, en)).toBe(text);
+  });
+
+  it.each([
+    ["victory", "Hai vinto!"],
+    ["failure", "Hai perso."],
+    ["truncated", "Tempo scaduto."],
+  ] as const)("describes %s in Italian", (status, text) => {
+    expect(describeEnding(status, it_)).toBe(text);
   });
 
   it("returns null while the game is running", () => {
-    expect(describeEnding("running")).toBeNull();
+    expect(describeEnding("running", en)).toBeNull();
   });
 });
