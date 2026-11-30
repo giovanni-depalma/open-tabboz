@@ -67,6 +67,22 @@ each action in turn (an action that is not legal at that point rejects the
 record, e.g. `actions[0]: action 2 ("party") is not legal in the current
 state`), and compares the reached state with `final_state` when there is one.
 
+## Records in the web game
+
+`WasmEngine` (`crates/tabboz-wasm`) keeps the seed and the actions taken
+since the last `reset`. `record()` returns the current game as a record, with
+the current state as `final_state`; `loadRecord(record)` replays one with the
+checks above and restores the game together with its history, so `record()`
+afterwards returns an equal record. On error, `loadRecord` throws an
+`argument` error when the string is not a record and a `state` error when the
+record does not fit the scenario or does not replay, and leaves the current
+game unchanged.
+
+A saved game from `saveState()` holds only the state, not the history: after
+`loadState`, `record()` throws a `state` error until the next `reset` or
+`loadRecord`. The web game therefore stores records, not saved states, for
+games it must be able to export.
+
 ## Records and golden trajectories
 
 Golden trajectories (`tests/golden/`) serve another purpose: they fix the
