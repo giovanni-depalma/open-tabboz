@@ -95,6 +95,11 @@ storage the game runs unsaved. A finished game stays stored, so it can still
 be exported after a reload. A resumed game shows its state, not the log of
 its earlier steps.
 
+The game screen's *Download record* button exports the game on screen,
+running or finished: it saves the string `record()` returns, unchanged, as
+`<scenario id>-<seed>.json` (`web/src/download.ts`), the same document
+`tabboz play --record` writes.
+
 ## Records and golden trajectories
 
 Golden trajectories (`tests/golden/`) serve another purpose: they fix the
