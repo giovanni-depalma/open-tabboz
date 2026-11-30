@@ -7,13 +7,26 @@
  */
 import init, { WasmEngine } from "tabboz-wasm";
 import type {
+  Blocker,
   EngineError,
   ErrorKind,
   GameState,
   ScenarioView,
+  StatChange,
+  Status,
+  StepResult,
 } from "tabboz-wasm";
 
-export type { EngineError, GameState, ScenarioView, WasmEngine };
+export type {
+  Blocker,
+  EngineError,
+  GameState,
+  ScenarioView,
+  StatChange,
+  Status,
+  StepResult,
+  WasmEngine,
+};
 
 /** The value of a call that either returns or throws an `EngineError`. */
 export type Result<T> =
@@ -103,4 +116,44 @@ export function loadScenario(json: string): Result<LoadedScenario> {
  */
 export function newGame(engine: WasmEngine, seed: string): Result<GameState> {
   return attempt(() => engine.reset(seed));
+}
+
+/** The game after a step: what the step reported and the state it reached. */
+export interface Turn {
+  /** What the engine reported for the step. */
+  readonly result: StepResult;
+  /** The state after the step. */
+  readonly state: GameState;
+}
+
+/**
+ * Takes an action and reads the state it leads to.
+ *
+ * @param engine - The engine of the running game.
+ * @param action - The index of the action in the scenario's actions.
+ * @returns The step result and the new state, or the `action` error for an
+ *   illegal action or an ended game.
+ */
+export function takeAction(engine: WasmEngine, action: number): Result<Turn> {
+  return attempt(() => {
+    const result = engine.step(action);
+    return { result, state: engine.state() };
+  });
+}
+
+/**
+ * Reports why each illegal action is illegal, as the engine says.
+ *
+ * @param engine - The engine of a running game.
+ * @returns For each action in declaration order, `null` when it is legal,
+ *   otherwise its blockers; or the error the engine threw.
+ */
+export function legality(
+  engine: WasmEngine,
+): Result<readonly (readonly Blocker[] | null)[]> {
+  return attempt(() =>
+    engine
+      .actionMask()
+      .map((legal, index) => (legal ? null : engine.blockers(index))),
+  );
 }

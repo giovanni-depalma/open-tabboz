@@ -39,3 +39,84 @@ footer {
   margin-top: 2rem;
   font-size: 0.875rem;
 }
+
+h3 {
+  margin-bottom: 0.25rem;
+}
+
+.stats div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 2fr;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.stats dd {
+  margin: 0;
+}
+
+.stats meter {
+  width: 60%;
+  vertical-align: middle;
+}
+
+.bounds,
+.description {
+  color: #555;
+  font-size: 0.875rem;
+}
+
+.actions {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.actions li {
+  display: grid;
+  gap: 0.125rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  min-height: 2.75rem;
+}
+
+button:focus-visible,
+.ending h3:focus-visible {
+  outline: 3px solid #1f5fbf;
+  outline-offset: 2px;
+}
+
+.ending {
+  border: 2px solid currentColor;
+  padding: 0 1rem;
+}
+
+.log p {
+  margin: 0.25rem 0;
+}
+
+.changes {
+  font-size: 0.875rem;
+  color: #333;
+}
+
+@media (max-width: 30rem) {
+  .stats div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .stats meter {
+    width: 100%;
+  }
+}
+
+.latest {
+  border-left: 4px solid #1f5fbf;
+  padding: 0 0.75rem 0.25rem;
+  background: #eef3fb;
+}
