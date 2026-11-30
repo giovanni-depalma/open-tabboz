@@ -1,5 +1,5 @@
 import type { RefObject } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 
 import {
   describeBlocker,
@@ -38,8 +38,13 @@ export function GameScreen({ scenario, seed, initial }: GameProps) {
   const endRef = useRef<HTMLHeadingElement>(null);
 
   const ending = describeEnding(state.status);
-  const checked = ending === null ? legality(engine) : null;
+  // Legality changes only with the state; the engine is fixed per game.
+  const checked = useMemo(
+    () => (ending === null ? legality(engine) : null),
+    [engine, state, ending],
+  );
   const legal = checked?.ok === true ? checked.value : null;
+  const alert = checked?.ok === false ? checked.error.message : problem;
 
   useEffect(() => {
     if (ending !== null) {
@@ -87,13 +92,14 @@ export function GameScreen({ scenario, seed, initial }: GameProps) {
             {ending}
           </h3>
           <p>
-            The game ended after {state.step} steps. Start a new game above.
+            The game ended after {state.step}{" "}
+            {state.step === 1 ? "step" : "steps"}. Start a new game above.
           </p>
         </div>
       )}
       <Log view={view} log={log} />
       <StatPanel view={view} state={state} />
-      {problem !== null && <p role="alert">{problem}</p>}
+      {alert !== null && <p role="alert">{alert}</p>}
       {legal !== null && (
         <Actions view={view} legal={legal} take={take} listRef={actionsRef} />
       )}
@@ -251,14 +257,17 @@ function Entry({ view, entry }: { view: ScenarioView; entry: LogEntry }) {
 
 function Log({ view, log }: LogProps) {
   const [latest, ...earlier] = log;
-  if (latest === undefined) {
-    return null;
-  }
   return (
     <>
-      <div class="latest" aria-live="polite">
-        <h3>Step {latest.step}</h3>
-        <Entry view={view} entry={latest} />
+      {/* Always rendered: screen readers announce changes to a live region
+          that already exists, not one inserted with its content. */}
+      <div class={latest && "latest"} aria-live="polite">
+        {latest && (
+          <>
+            <h3>Step {latest.step}</h3>
+            <Entry view={view} entry={latest} />
+          </>
+        )}
       </div>
       {earlier.length > 0 && (
         <details class="history">
