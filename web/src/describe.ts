@@ -3,7 +3,8 @@
  *
  * Formatting only: every value shown here (blockers, deltas, values before
  * and after, texts, endings) comes from the engine. Nothing is computed,
- * summed, or decided in the UI (AGENTS.md §4, *TypeScript*).
+ * summed, or decided in the UI (AGENTS.md §4, *TypeScript*). The
+ * interface words come from the {@link Messages} table passed in.
  */
 import type {
   Blocker,
@@ -12,6 +13,7 @@ import type {
   Status,
   StepResult,
 } from "./engine";
+import type { Messages } from "./i18n";
 
 type Op = Extract<Blocker, { kind: "requirement" }>["op"];
 type Subject = Extract<Blocker, { kind: "requirement" }>["subject"];
@@ -45,11 +47,11 @@ export type CauseKind =
 export interface ChangeGroup {
   /** The kind of cause. */
   readonly kind: CauseKind;
-  /** The English part of the heading, such as `Your action`. */
+  /** The interface part of the heading, such as `Your action`. */
   readonly title: string;
   /** The scenario label in the heading (in the scenario's locale), if any. */
   readonly name: string | undefined;
-  /** An English line that explains the cause, if any. */
+  /** An interface line that explains the cause, if any. */
   readonly note: string | undefined;
   /** Scenario texts (outcome, event), in the order they happened. */
   readonly texts: readonly string[];
@@ -77,14 +79,18 @@ function labelOf(
 }
 
 /** The subject of a requirement, or `null` when the scenario hides it. */
-function subject(value: Subject, view: ScenarioView): string | null {
+function subject(
+  value: Subject,
+  view: ScenarioView,
+  t: Messages,
+): string | null {
   if ("stat" in value) {
     const stat = view.stats[value.stat];
     return stat?.observable === true ? stat.label : null;
   }
   if ("item" in value) {
     const item = view.items[value.item];
-    return item?.observable === true ? `${item.label} owned` : null;
+    return item?.observable === true ? t.itemOwned(item.label) : null;
   }
   const status = view.statuses?.[value.status];
   return status?.observable === true ? status.label : null;
@@ -150,25 +156,34 @@ export function signed(delta: string): string {
  *
  * @param blocker - A blocker reported by `blockers()`.
  * @param view - The scenario view, for the labels.
+ * @param t - The interface text.
  * @returns A short sentence.
  */
-export function describeBlocker(blocker: Blocker, view: ScenarioView): string {
+export function describeBlocker(
+  blocker: Blocker,
+  view: ScenarioView,
+  t: Messages,
+): string {
   switch (blocker.kind) {
     case "requirement": {
-      const name = subject(blocker.subject, view);
+      const name = subject(blocker.subject, view, t);
       return name === null
-        ? "A hidden condition is not met"
-        : `Needs ${name} ${OPS[blocker.op]} ${blocker.value.toString()}`;
+        ? t.hiddenCondition
+        : t.needs(name, OPS[blocker.op], blocker.value.toString());
     }
     case "max_owned":
-      return `${labelOf(view.items, blocker.item)} already owned the maximum number of times`;
+      return t.maxOwned(labelOf(view.items, blocker.item));
     case "price":
       if (view.stats[blocker.stat]?.observable !== true) {
-        return `${labelOf(view.items, blocker.item)} costs more than you have`;
+        return t.tooExpensive(labelOf(view.items, blocker.item));
       }
-      return `${labelOf(view.items, blocker.item)} costs ${blocker.price.toString()} ${labelOf(view.stats, blocker.stat)}: not enough`;
+      return t.price(
+        labelOf(view.items, blocker.item),
+        blocker.price.toString(),
+        labelOf(view.stats, blocker.stat),
+      );
     case "not_in_feed":
-      return `${labelOf(view.cards, blocker.card)} is not in the feed`;
+      return t.notInFeed(labelOf(view.cards, blocker.card));
   }
 }
 
@@ -198,41 +213,42 @@ function heading(
   { kind, index }: Cause,
   action: number,
   view: ScenarioView,
+  t: Messages,
 ): Pick<ChangeGroup, "title" | "name" | "note"> {
   switch (kind) {
     case "action":
       return {
-        title: "Your action",
+        title: t.causeAction,
         name: labelOf(view.actions, action),
         note: undefined,
       };
     case "per_step":
       return {
-        title: "The turn passes",
+        title: t.causePerStep,
         name: undefined,
-        note: "These changes happen on every turn, whatever you do.",
+        note: t.causePerStepNote,
       };
     case "price":
       return {
-        title: "Price paid",
+        title: t.causePrice,
         name: labelOf(view.items, index),
         note: undefined,
       };
     case "passive":
       return {
-        title: "Because you own",
+        title: t.causePassive,
         name: labelOf(view.items, index),
         note: undefined,
       };
     case "status":
       return {
-        title: "Because of your status",
+        title: t.causeStatus,
         name: labelOf(view.statuses, index),
         note: undefined,
       };
     case "event":
       return {
-        title: "Event",
+        title: t.causeEvent,
         name: labelOf(view.events, index),
         note: undefined,
       };
@@ -241,12 +257,12 @@ function heading(
 
 function statusLines(
   ids: readonly string[] | undefined,
-  prefix: string,
+  line: (status: string) => string,
   view: ScenarioView,
 ): string[] {
   return (ids ?? []).flatMap((id) => {
     const status = view.statuses?.find((candidate) => candidate.id === id);
-    return status?.observable === true ? [`${prefix}: ${status.label}`] : [];
+    return status?.observable === true ? [line(status.label)] : [];
   });
 }
 
@@ -268,6 +284,7 @@ function statusLines(
  * @param action - The index of the action taken.
  * @param result - What `step()` reported.
  * @param view - The scenario view.
+ * @param t - The interface text.
  * @returns The groups and statuses to show.
  */
 export function describeStep(
@@ -275,6 +292,7 @@ export function describeStep(
   action: number,
   result: StepResult,
   view: ScenarioView,
+  t: Messages,
 ): LogEntry {
   interface Draft {
     readonly cause: Cause;
@@ -366,7 +384,7 @@ export function describeStep(
         ? [
             {
               kind: which.kind,
-              ...heading(which, action, view),
+              ...heading(which, action, view, t),
               texts,
               changes,
             },
@@ -374,9 +392,9 @@ export function describeStep(
         : [],
     ),
     statuses: [
-      ...statusLines(result.applied, "Now", view),
-      ...statusLines(result.cleared, "No longer", view),
-      ...statusLines(result.expired, "Over", view),
+      ...statusLines(result.applied, t.statusApplied, view),
+      ...statusLines(result.cleared, t.statusCleared, view),
+      ...statusLines(result.expired, t.statusExpired, view),
     ],
   };
 }
@@ -385,17 +403,18 @@ export function describeStep(
  * Describes how the game ended.
  *
  * @param status - The status of the game state.
+ * @param t - The interface text.
  * @returns The ending text, or `null` while the game is running.
  */
-export function describeEnding(status: Status): string | null {
+export function describeEnding(status: Status, t: Messages): string | null {
   switch (status) {
     case "running":
       return null;
     case "victory":
-      return "You won!";
+      return t.victory;
     case "failure":
-      return "Game over.";
+      return t.failure;
     case "truncated":
-      return "Time is up.";
+      return t.truncated;
   }
 }
