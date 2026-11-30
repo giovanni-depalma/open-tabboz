@@ -1,0 +1,81 @@
+import { readFile } from "node:fs/promises";
+
+import { type Download, expect, type Page, test } from "@playwright/test";
+
+const KEY = "open-tabboz:game:tabboz_1997";
+
+function game(page: Page) {
+  return page.getByRole("region", { name: "Tre mesi da tabbozzo" });
+}
+
+/** Clicks the download button of the game on screen and reads the file. */
+async function download(page: Page): Promise<{ file: Download; text: string }> {
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    game(page)
+      .getByRole("button", { name: "Scarica la registrazione" })
+      .click(),
+  ]);
+  return { file, text: await readFile(await file.path(), "utf8") };
+}
+
+/** The record the engine returned for the last step, as saved by the game. */
+async function savedRecord(page: Page): Promise<string | null> {
+  return page.evaluate((key) => localStorage.getItem(key), KEY);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.clear();
+  });
+  await page.reload();
+  await page.getByLabel("Scenario").selectOption("tabboz_1997");
+  await page.getByLabel("Seed").fill("1997");
+  await page.getByRole("button", { name: "Nuova partita" }).click();
+});
+
+test("downloads the record of a finished game", async ({ page }) => {
+  const study = game(page).getByRole("button", { name: "Studiare" });
+  const ending = game(page).locator(".ending h3");
+  let steps = 0;
+  while (!(await ending.isVisible())) {
+    await study.click();
+    steps += 1;
+    await expect(game(page)).toContainText(`turno ${String(steps)} di 89`);
+    expect(steps).toBeLessThanOrEqual(89);
+  }
+
+  const { file, text } = await download(page);
+
+  expect(file.suggestedFilename()).toBe("tabboz_1997-1997.json");
+  // The file is exactly the string `record()` returned, not a rebuilt copy.
+  expect(text).toBe(await savedRecord(page));
+  expect(JSON.parse(text)).toMatchObject({
+    format: 1,
+    scenario: "tabboz_1997",
+    seed: "1997",
+    actions: Array.from({ length: steps }, () => "study"),
+  });
+});
+
+test("downloads the record of an unfinished game", async ({ page }) => {
+  await game(page).getByRole("button", { name: "Studiare" }).click();
+  await game(page)
+    .getByRole("button", { name: "Bigiare e andare in piazzetta" })
+    .click();
+  await expect(game(page)).toContainText("turno 2 di 89");
+
+  const { file, text } = await download(page);
+
+  expect(file.suggestedFilename()).toBe("tabboz_1997-1997.json");
+  expect(text).toBe(await savedRecord(page));
+  expect(JSON.parse(text)).toMatchObject({
+    format: 1,
+    scenario: "tabboz_1997",
+    seed: "1997",
+    actions: ["study", "hang_out"],
+  });
+  // Downloading does not change the game.
+  await expect(game(page)).toContainText("turno 2 di 89");
+});
