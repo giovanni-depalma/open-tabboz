@@ -1,0 +1,95 @@
+import { readFileSync } from "node:fs";
+
+import { expect, type Page, test } from "@playwright/test";
+
+interface Scenario {
+  readonly cards: readonly { readonly id: string; readonly label: string }[];
+  readonly actions: readonly {
+    readonly label: string;
+    readonly card?: string;
+  }[];
+}
+
+// The scenario as the game bundles it, to tell which post a reaction is for.
+const outrage = JSON.parse(
+  readFileSync(
+    new URL("../../scenarios/outrage_bubble.json", import.meta.url),
+    "utf8",
+  ),
+) as Scenario;
+
+/** The card id of each reaction, by action label. */
+const cardOf = new Map(
+  outrage.actions.flatMap((action) =>
+    action.card === undefined ? [] : [[action.label, action.card] as const],
+  ),
+);
+
+async function startGame(page: Page, scenario: string, seed: string) {
+  await page.goto("/");
+  await page.getByLabel("Scenario").selectOption(scenario);
+  await page.getByLabel("Seed").fill(seed);
+  await page.getByRole("button", { name: "Nuova partita" }).click();
+}
+
+test("each post carries its own reactions", async ({ page }) => {
+  await startGame(page, "outrage_bubble", "1997");
+  const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
+  const posts = game.locator(".post");
+
+  for (let step = 0; step < 3; step += 1) {
+    await expect(posts.first()).toBeVisible();
+    const feed: string[] = [];
+    for (const post of await posts.all()) {
+      const label = await post.getByRole("heading", { level: 4 }).innerText();
+      const card = outrage.cards.find((candidate) => candidate.label === label);
+      expect(card, label).toBeDefined();
+      feed.push(card?.id ?? "");
+      // Every button of a post is a reaction to that post.
+      for (const button of await post.getByRole("button").all()) {
+        expect(cardOf.get(await button.innerText())).toBe(card?.id);
+      }
+    }
+    // The static menu holds no reaction to a post in the feed.
+    const menu = game
+      .getByRole("heading", { name: "E adesso che si fa?" })
+      .locator("xpath=following-sibling::ul[1]");
+    for (const button of await menu.getByRole("button").all()) {
+      const card = cardOf.get(await button.innerText());
+      expect(card === undefined || !feed.includes(card)).toBe(true);
+    }
+    // Reactions to posts that are not in the feed are not listed.
+    await expect(game.locator(".choices > .note")).toHaveText(
+      "Le reazioni ai post che non sono nel feed sono nascoste.",
+    );
+    for (const line of await game.locator(".blocked li").allTextContents()) {
+      const blockers = line.slice(line.indexOf(": ") + 2).split("; ");
+      expect(
+        blockers.every((blocker) => blocker.endsWith(" non è nel feed")),
+        line,
+      ).toBe(false);
+    }
+
+    // Taking a reaction plays the step.
+    const reaction = posts.getByRole("button").first();
+    const label = await reaction.innerText();
+    await reaction.click();
+    await expect(game).toContainText(`turno ${String(step + 1)} di`);
+    await expect(
+      game
+        .locator(".latest")
+        .getByRole("heading", { name: `La tua azione: ${label}` }),
+    ).toBeVisible();
+  }
+});
+
+test("a scenario without a feed has no posts", async ({ page }) => {
+  await startGame(page, "tabboz_1997", "1997");
+  const game = page.getByRole("region", { name: "Tre mesi da tabbozzo" });
+  await expect(
+    game.getByRole("heading", { name: "E adesso che si fa?" }),
+  ).toBeVisible();
+  await expect(game.getByRole("button", { name: "Studiare" })).toBeVisible();
+  await expect(game.locator(".feed")).toHaveCount(0);
+  await expect(game.locator(".choices > .note")).toHaveCount(0);
+});

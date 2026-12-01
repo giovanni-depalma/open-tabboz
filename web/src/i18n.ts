@@ -77,6 +77,8 @@ export interface Messages {
   readonly actions: string;
   /** The summary of the unavailable actions. */
   readonly unavailable: (count: number) => string;
+  /** Says that the reactions to posts not in the feed are not listed. */
+  readonly hiddenReactions: string;
   /** The heading of the latest log entry. */
   readonly stepHeading: (step: number) => string;
   /** The summary of the earlier log entries. */
@@ -173,6 +175,7 @@ const en: Messages = {
   feed: "Meanwhile, on the feed",
   actions: "What now?",
   unavailable: (count) => `Unavailable actions (${count.toString()})`,
+  hiddenReactions: "Reactions to posts that are not in the feed are hidden.",
   stepHeading: (step) => `Step ${step.toString()}`,
   earlierSteps: (count) => `Earlier steps (${count.toString()})`,
 
@@ -243,6 +246,7 @@ const it: Messages = {
   feed: "Intanto, sul feed",
   actions: "E adesso che si fa?",
   unavailable: (count) => `Azioni non disponibili (${count.toString()})`,
+  hiddenReactions: "Le reazioni ai post che non sono nel feed sono nascoste.",
   stepHeading: (step) => `Turno ${step.toString()}`,
   earlierSteps: (count) => `Turni precedenti (${count.toString()})`,
 

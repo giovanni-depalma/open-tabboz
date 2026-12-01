@@ -477,15 +477,38 @@ h3 {
   font-size: 0.875rem;
 }
 
-/* The feed, right above the actions that react to it. */
+/* The feed: each post carries the action cards that react to it. */
 .feed {
+  list-style: none;
+  padding: 0;
   margin: 0;
-  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.post {
+  padding: 0.75rem;
+  border: 3px dashed var(--ink);
+  border-radius: var(--radius);
+}
+
+.post h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.post p {
+  margin: 0.25rem 0 0;
   font-size: 0.9375rem;
 }
 
-.feed li + li {
-  margin-top: 0.25rem;
+.post .actions {
+  margin-top: 0.75rem;
+}
+
+.choices > .note {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 /* Actions: cards that can be clicked anywhere. */
