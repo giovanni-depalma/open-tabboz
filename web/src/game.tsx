@@ -54,6 +54,7 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const latestRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLUListElement>(null);
+  const endingRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLHeadingElement>(null);
 
   const ending = describeEnding(state.status, t);
@@ -73,8 +74,8 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
 
   useEffect(() => {
     if (ending !== null) {
-      // The end screen sits at the top of the play area: show it whole.
-      sectionRef.current?.scrollIntoView({ block: "start" });
+      // Show the end screen whole, wherever the layout put it.
+      endingRef.current?.scrollIntoView({ block: "start" });
       endRef.current?.focus({ preventScroll: true });
       return;
     }
@@ -167,7 +168,7 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
         />
         <div class="play">
           {ending !== null && (
-            <div class={`ending ending-${state.status}`}>
+            <div ref={endingRef} class={`ending ending-${state.status}`}>
               {/* The mark of the ending is drawn by the style sheet. */}
               <span class="emblem" aria-hidden="true" />
               <h3 ref={endRef} tabIndex={-1}>
