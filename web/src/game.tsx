@@ -190,6 +190,7 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
               take={take}
               actionsRef={actionsRef}
               t={t}
+              lang={lang}
             />
           )}
           <History view={view} log={log} t={t} />
@@ -359,13 +360,23 @@ interface ActionsProps {
   readonly take: (action: number) => void;
   readonly actionsRef: RefObject<HTMLDivElement>;
   readonly t: Messages;
+  /** The interface language, for the chrome inside scenario text. */
+  readonly lang: string;
 }
 
 /**
  * The available actions: the posts in the feed, each with its reactions,
  * then the static menu, then the unavailable actions.
  */
-function Actions({ view, state, legal, take, actionsRef, t }: ActionsProps) {
+function Actions({
+  view,
+  state,
+  legal,
+  take,
+  actionsRef,
+  t,
+  lang,
+}: ActionsProps) {
   const { posts, menu, blocked, hidden } = groupActions(
     view,
     state.feed,
@@ -386,6 +397,7 @@ function Actions({ view, state, legal, take, actionsRef, t }: ActionsProps) {
           take={take}
           showDescription={showDescriptions}
           tagsLabel={t.actionTags}
+          lang={lang}
         />
       )
     );
@@ -463,6 +475,8 @@ interface ActionCardProps {
   readonly showDescription: boolean;
   /** The name of the list of tags, in the interface language. */
   readonly tagsLabel: string;
+  /** The interface language, for the name of the list of tags. */
+  readonly lang: string;
 }
 
 /**
@@ -477,6 +491,7 @@ function ActionCard({
   take,
   showDescription,
   tagsLabel,
+  lang,
 }: ActionCardProps) {
   const tags = action.tags ?? [];
   return (
@@ -494,9 +509,13 @@ function ActionCard({
         {action.label}
       </button>
       {tags.length > 0 && (
-        <ul class="tags" aria-label={tagsLabel}>
+        // The format gives tags no labels: the chips show the tag ids,
+        // which are English snake_case whatever the scenario locale.
+        <ul class="tags" aria-label={tagsLabel} lang={lang}>
           {tags.map((tag) => (
-            <li key={tag}>{tag}</li>
+            <li key={tag} lang="en">
+              {tag}
+            </li>
           ))}
         </ul>
       )}
