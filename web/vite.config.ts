@@ -6,6 +6,9 @@ import { defineConfig } from "vitest/config";
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 
 export default defineConfig({
+  // Relative asset URLs: the same bundle works at the site root (preview,
+  // e2e) and under a subpath (GitHub Pages serves it at `/open-tabboz/`).
+  base: "./",
   plugins: [preact()],
   resolve: {
     alias: {
