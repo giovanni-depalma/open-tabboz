@@ -209,6 +209,14 @@ interface StatPanelProps {
 }
 
 function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
+  // On a phone the panel is a bar; the player opens the whole panel.
+  const [expanded, setExpanded] = useState(false);
+  const recent = view.stats.flatMap((stat, index) => {
+    const badges = deltas[index] ?? [];
+    return stat.observable && badges.length > 0
+      ? [{ stat, value: state.stats[index] ?? stat.min, badges }]
+      : [];
+  });
   const owned = view.items.filter(
     (item, index) => item.observable && (state.items[index] ?? 0) > 0,
   );
@@ -217,7 +225,7 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
   );
   return (
     <section
-      class="dashboard"
+      class={expanded ? "dashboard expanded" : "dashboard"}
       aria-labelledby="stats-title"
       lang={view.locale}
       // The dashboard scrolls on its own when taller than the screen: it
@@ -228,65 +236,113 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
       <h3 id="stats-title" lang={lang}>
         {t.stats}
       </h3>
-      <dl class="stats">
-        {view.stats.map((stat, index) => {
-          if (!stat.observable) {
-            return null;
-          }
-          const value = state.stats[index] ?? stat.min;
-          const changed = deltas[index] ?? [];
-          const pulse = changed.length > 0 ? state.step : -1;
-          return (
-            <div key={stat.id} class="stat">
-              <dt id={`stat-${stat.id}`}>{stat.label}</dt>
-              <dd>
-                <span class="reading">
-                  {changed.length > 0 && (
-                    // The log reads the same deltas out; this is decoration.
-                    // A new key on every step restarts its animation.
-                    <span key={pulse} class="pop" aria-hidden="true">
-                      {changed.map((delta, position) => (
-                        <span key={position} class={delta.direction}>
-                          {delta.text}
-                        </span>
-                      ))}
-                    </span>
-                  )}
-                  <span class="value">{value}</span>
-                </span>
-                <span class={changed.length > 0 ? "bar changed" : "bar"}>
-                  {/* The bounds are the meter's tooltip and description. */}
-                  <meter
-                    class={`level-${statLevel(value, stat.min, stat.max)}`}
-                    aria-labelledby={`stat-${stat.id}`}
-                    title={`${String(stat.min)}–${String(stat.max)}`}
-                    min={stat.min}
-                    max={stat.max}
-                    value={value}
-                  />
-                  {/* The meter stays mounted; a new key on every step
+      {/* The phone bar, hidden by the style sheet beside the play area. */}
+      <div class="stat-bar" lang={lang}>
+        <p class="turn">
+          <span aria-hidden="true">
+            {t.turnShort(state.step, view.max_steps)}
+          </span>
+          <span class="visually-hidden">
+            {t.turnLong(state.step, view.max_steps)}
+          </span>
+        </p>
+        {recent.length > 0 && (
+          <ul
+            class="changed-stats"
+            aria-label={t.changedStats}
+            lang={view.locale}
+            // The strip scrolls sideways when the changes do not fit: it
+            // takes the focus so that the keyboard can scroll it too.
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+            tabIndex={0}
+          >
+            {recent.map(({ stat, value, badges }) => (
+              <li key={stat.id}>
+                <span class="name">{stat.label}</span>{" "}
+                <span class="value">{value}</span>
+                {badges.map((delta, position) => (
+                  <span key={position} class={delta.direction}>
+                    {" "}
+                    {delta.text}
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          class="stat-toggle"
+          aria-expanded={expanded}
+          aria-controls="stats-panel"
+          onClick={() => {
+            setExpanded((open) => !open);
+          }}
+        >
+          {t.allStats}
+        </button>
+      </div>
+      <div id="stats-panel" class="stats-panel">
+        <dl class="stats">
+          {view.stats.map((stat, index) => {
+            if (!stat.observable) {
+              return null;
+            }
+            const value = state.stats[index] ?? stat.min;
+            const changed = deltas[index] ?? [];
+            const pulse = changed.length > 0 ? state.step : -1;
+            return (
+              <div key={stat.id} class="stat">
+                <dt id={`stat-${stat.id}`}>{stat.label}</dt>
+                <dd>
+                  <span class="reading">
+                    {changed.length > 0 && (
+                      // The log reads the same deltas out; this is decoration.
+                      // A new key on every step restarts its animation.
+                      <span key={pulse} class="pop" aria-hidden="true">
+                        {changed.map((delta, position) => (
+                          <span key={position} class={delta.direction}>
+                            {delta.text}
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                    <span class="value">{value}</span>
+                  </span>
+                  <span class={changed.length > 0 ? "bar changed" : "bar"}>
+                    {/* The bounds are the meter's tooltip and description. */}
+                    <meter
+                      class={`level-${statLevel(value, stat.min, stat.max)}`}
+                      aria-labelledby={`stat-${stat.id}`}
+                      title={`${String(stat.min)}–${String(stat.max)}`}
+                      min={stat.min}
+                      max={stat.max}
+                      value={value}
+                    />
+                    {/* The meter stays mounted; a new key on every step
                       restarts the pulse of this decorative ring. */}
-                  {changed.length > 0 && (
-                    <span key={pulse} class="ring" aria-hidden="true" />
-                  )}
-                </span>
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
-      {owned.length > 0 && (
-        <p>
-          <span lang={lang}>{t.owned}</span>
-          {owned.map((item) => item.label).join(", ")}
-        </p>
-      )}
-      {active.length > 0 && (
-        <p>
-          <span lang={lang}>{t.activeStatuses}</span>
-          {active.map((status) => status.label).join(", ")}
-        </p>
-      )}
+                    {changed.length > 0 && (
+                      <span key={pulse} class="ring" aria-hidden="true" />
+                    )}
+                  </span>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+        {owned.length > 0 && (
+          <p>
+            <span lang={lang}>{t.owned}</span>
+            {owned.map((item) => item.label).join(", ")}
+          </p>
+        )}
+        {active.length > 0 && (
+          <p>
+            <span lang={lang}>{t.activeStatuses}</span>
+            {active.map((status) => status.label).join(", ")}
+          </p>
+        )}
+      </div>
     </section>
   );
 }

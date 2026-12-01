@@ -267,6 +267,79 @@ h3 {
   }
 }
 
+.stat-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.turn {
+  flex: none;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Only the changes of the latest step; it scrolls sideways if they do not
+   fit, never the page. */
+.changed-stats {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-x: auto;
+  list-style: none;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.changed-stats li {
+  padding: 0 0.5rem;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+
+/* The sign is in the text too: color is never the only cue. */
+.changed-stats .up {
+  font-weight: 900;
+  color: var(--up);
+}
+
+.changed-stats .down {
+  font-weight: 900;
+  color: var(--down);
+}
+
+.stat-toggle {
+  flex: none;
+  margin-left: auto;
+  min-width: 2.75rem;
+}
+
+/* Decorative arrows, with empty alternative text: the state is exposed. */
+.stat-toggle::after {
+  content: "▾" / "";
+  margin-left: 0.25rem;
+}
+
+.stat-toggle[aria-expanded="true"]::after {
+  content: "▴" / "";
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* The stats dashboard: thin outlined bars, colored by level. */
 .dashboard {
   padding: 0.25rem 1rem 0.75rem;
@@ -774,5 +847,54 @@ summary {
   }
   75% {
     transform: rotate(15deg);
+  }
+}
+
+/* On one column the dashboard is a bar stuck to the top of the screen: the
+   turn and the stats the latest step changed, with the whole panel one tap
+   away. */
+@media (width < 60rem) {
+  .dashboard {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 1;
+    max-height: calc(100vh - env(safe-area-inset-top, 0px));
+    overflow-y: auto;
+    padding: 0.375rem 0.75rem;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  .dashboard > h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dashboard:not(.expanded) .stats-panel {
+    display: none;
+  }
+
+  .dashboard.expanded .stats-panel {
+    margin-top: 0.5rem;
+  }
+
+  /* The outcome of a step and the ending scroll into view below the bar. */
+  .latest {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .ending {
+    scroll-margin-top: 5rem;
+  }
+}
+
+/* Beside the play area the whole panel is always shown: no phone bar. */
+@media (min-width: 60rem) {
+  .stat-bar {
+    display: none;
   }
 }

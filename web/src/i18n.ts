@@ -59,6 +59,14 @@ export interface Messages {
   readonly gameInfo: string;
   /** The heading of the stat panel. */
   readonly stats: string;
+  /** The turn in the phone stat bar, short: `T6/270`. */
+  readonly turnShort: (step: number, maxSteps: number) => string;
+  /** The turn in the phone stat bar, read out in full. */
+  readonly turnLong: (step: number, maxSteps: number) => string;
+  /** The name of the list of stats the latest step changed. */
+  readonly changedStats: string;
+  /** The button that shows the whole stat panel on a phone. */
+  readonly allStats: string;
   /** The prefix of the list of owned items. */
   readonly owned: string;
   /** The prefix of the list of active statuses. */
@@ -155,6 +163,11 @@ const en: Messages = {
   downloadRecord: "Download record",
   gameInfo: "Game",
   stats: "How life is going",
+  turnShort: (step, maxSteps) => `T${step.toString()}/${maxSteps.toString()}`,
+  turnLong: (step, maxSteps) =>
+    `Step ${step.toString()} of ${maxSteps.toString()}`,
+  changedStats: "Changed in the last step",
+  allStats: "All",
   owned: "In your pockets: ",
   activeStatuses: "Right now: ",
   feed: "Meanwhile, on the feed",
@@ -220,6 +233,11 @@ const it: Messages = {
   downloadRecord: "Scarica la registrazione",
   gameInfo: "Partita",
   stats: "Come ti va la vita",
+  turnShort: (step, maxSteps) => `T${step.toString()}/${maxSteps.toString()}`,
+  turnLong: (step, maxSteps) =>
+    `Turno ${step.toString()} di ${maxSteps.toString()}`,
+  changedStats: "Cambiate nell'ultimo turno",
+  allStats: "Tutte",
   owned: "Nelle tasche: ",
   activeStatuses: "Al momento: ",
   feed: "Intanto, sul feed",

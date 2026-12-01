@@ -68,6 +68,9 @@ test.describe("on a desktop screen", () => {
     if (dashboard !== null && play !== null) {
       expect(dashboard.x + dashboard.width).toBeLessThanOrEqual(play.x);
     }
+    // Beside the play area the whole panel is shown: no phone bar.
+    await expect(game.getByRole("button", { name: "Tutte" })).toBeHidden();
+    await expect(game.getByRole("meter").first()).toBeVisible();
     // One line per stat: the label and the value; the bounds are the
     // meter's description.
     const zarria = game.getByRole("meter", { name: "Zarria" });
@@ -109,4 +112,108 @@ test.describe("on one column", () => {
       await expect(ending).toBeInViewport({ ratio: 1 });
     });
   }
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+
+  test("keeps a bar with the latest changes on top", async ({ page }) => {
+    await startGame(page, "outrage_bubble", "1997");
+    const game = page.getByRole("region", {
+      name: "La bolla dell'indignazione",
+    });
+    const dashboard = game.getByRole("region", { name: "Come ti va la vita" });
+    const toggle = dashboard.getByRole("button", { name: "Tutte" });
+    const changed = dashboard.getByRole("list", {
+      name: "Cambiate nell'ultimo turno",
+    });
+    const actions = game.locator(".actions .card");
+
+    // Before the first step the bar shows the turn and nothing more.
+    await expect(dashboard.locator(".turn")).toContainText("T0/270");
+    await expect(changed).toHaveCount(0);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(dashboard.getByRole("meter").first()).toBeHidden();
+    const box = await toggle.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+
+    let shown = 0;
+    for (let step = 1; step <= 3; step += 1) {
+      await actions.last().scrollIntoViewIfNeeded();
+      await actions.last().getByRole("button").click();
+      await expect(game).toContainText(`turno ${String(step)} di`);
+      // While the actions are scrolled, the bar sticks to the top.
+      await actions.last().scrollIntoViewIfNeeded();
+      await expect(dashboard).toBeInViewport();
+      const top = await dashboard.boundingBox();
+      expect(top?.y).toBeLessThanOrEqual(1);
+      await expect(dashboard.locator(".turn")).toContainText(
+        `T${String(step)}/270`,
+      );
+      // The strip lists the stats the last step changed, and only those:
+      // the same ones the full panel marks as changed.
+      const marked = await dashboard
+        .locator(".stat:has(.bar.changed) dt")
+        .allTextContents();
+      const listed = await changed.locator(".name").allTextContents();
+      expect(listed).toEqual(marked);
+      shown += listed.length;
+      if (listed.length > 0) {
+        await expect(changed.getByRole("listitem").first()).toContainText(
+          /[+−]\d/,
+        );
+      }
+    }
+    expect(shown).toBeGreaterThan(0);
+
+    // A bar without horizontal page scroll passes the WCAG AA checks.
+    const wcag = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+    let { violations } = await new AxeBuilder({ page })
+      .withTags(wcag)
+      .analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+
+    // "All" opens the full panel in place, which scrolls inside itself.
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const panelId = await toggle.getAttribute("aria-controls");
+    expect(panelId).not.toBeNull();
+    await expect(page.locator(`[id="${String(panelId)}"]`)).toBeVisible();
+    await expect(dashboard.getByRole("meter").first()).toBeVisible();
+    const fits = await dashboard.evaluate(
+      (element) => element.getBoundingClientRect().bottom <= window.innerHeight,
+    );
+    expect(fits).toBe(true);
+    ({ violations } = await new AxeBuilder({ page }).withTags(wcag).analyze());
+    expect(violations.map(({ id }) => id)).toEqual([]);
+
+    // And closes it again.
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(dashboard.getByRole("meter").first()).toBeHidden();
+  });
+
+  test("has no horizontal page scroll at 360px", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await startGame(page, "outrage_bubble", "1997");
+    const game = page.getByRole("region", {
+      name: "La bolla dell'indignazione",
+    });
+    for (let step = 1; step <= 3; step += 1) {
+      await game.locator(".actions .card button").first().click();
+      await expect(game).toContainText(`turno ${String(step)} di`);
+    }
+    for (const expanded of [false, true]) {
+      if (expanded) {
+        await game.getByRole("button", { name: "Tutte" }).click();
+      }
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(0);
+    }
+  });
 });
