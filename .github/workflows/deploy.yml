@@ -21,8 +21,10 @@ concurrency:
 jobs:
   build:
     name: Build the web game
+    # A manual run deploys `main` as it is, without waiting for CI; it is
+    # refused on any other branch.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
@@ -76,17 +78,21 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
       # The live site answers and serves the engine with the WASM MIME type,
-      # which `WebAssembly.instantiateStreaming` requires.
+      # which `WebAssembly.instantiateStreaming` requires. The `.wasm` name is
+      # read from the entry chunk, where Vite puts it while `engine.ts`
+      # imports `tabboz-wasm` statically; a lazy import would move it.
       - name: Smoke-test the live site
+        shell: bash
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           get() { curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "$@"; }
-          script="$(get "$PAGE_URL" | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -n 1)"
-          test -n "$script"
+          script="$(get "$PAGE_URL" | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -n 1)" \
+            || { echo "no entry script found in $PAGE_URL" >&2; exit 1; }
           wasm="$(get "${PAGE_URL}${script}" \
-            | grep -oE 'tabboz_wasm_bg-[A-Za-z0-9_-]+\.wasm' | head -n 1)"
-          test -n "$wasm"
+            | grep -oE 'tabboz_wasm_bg-[A-Za-z0-9_-]+\.wasm' | head -n 1)" \
+            || { echo "no .wasm reference found in ${PAGE_URL}${script}" >&2; exit 1; }
+          test -n "$script" && test -n "$wasm"
           type="$(get -o /dev/null -w '%{content_type}' "${PAGE_URL}assets/${wasm}")"
           echo "${wasm}: ${type}"
           test "$type" = "application/wasm"
