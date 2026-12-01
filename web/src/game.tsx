@@ -400,10 +400,14 @@ function Actions({ view, state, legal, take, actionsRef, t }: ActionsProps) {
           </ul>
         </>
       )}
-      <h3>{t.actions}</h3>
-      <ul class="actions" lang={view.locale}>
-        {menu.map(actionCard)}
-      </ul>
+      {menu.length > 0 && (
+        <>
+          <h3>{t.actions}</h3>
+          <ul class="actions" lang={view.locale}>
+            {menu.map(actionCard)}
+          </ul>
+        </>
+      )}
       {blocked.length > 0 && (
         <details>
           <summary>{t.unavailable(blocked.length)}</summary>

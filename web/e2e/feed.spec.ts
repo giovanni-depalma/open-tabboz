@@ -58,7 +58,8 @@ test("each post carries its own reactions", async ({ page }) => {
       const card = cardOf.get(await button.innerText());
       expect(card === undefined || !feed.includes(card)).toBe(true);
     }
-    // Reactions to posts that are not in the feed are not listed.
+    // Reactions to posts that are not in the feed are not listed. With seed
+    // 1997 most cards are out of the feed at every one of these steps.
     await expect(game.locator(".choices > .note")).toHaveText(
       "Le reazioni ai post che non sono nel feed sono nascoste.",
     );
