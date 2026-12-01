@@ -14,7 +14,6 @@ import {
 } from "./describe";
 import { downloadJson, recordFileName } from "./download";
 import {
-  type Blocker,
   type GameState,
   type LoadedScenario,
   type ScenarioView,
@@ -23,6 +22,7 @@ import {
   takeAction,
 } from "./engine";
 import { chooseLanguage, type Messages, messages } from "./i18n";
+import { groupActions, type Legality } from "./menu";
 
 /** A game as started from the picker. */
 export interface GameProps {
@@ -35,8 +35,6 @@ export interface GameProps {
   /** Called after every step the player takes, once the state has moved. */
   readonly onStep: () => void;
 }
-
-type Legality = readonly (readonly Blocker[] | null)[];
 
 /** The game screen: stats, actions, log, and the ending. */
 export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
@@ -53,7 +51,7 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
   const [infoOpen, setInfoOpen] = useState(initial.step === 0);
   const sectionRef = useRef<HTMLElement>(null);
   const latestRef = useRef<HTMLDivElement>(null);
-  const actionsRef = useRef<HTMLUListElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const endingRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLHeadingElement>(null);
 
@@ -86,7 +84,8 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
       document.activeElement === null ||
       document.activeElement === document.body
     ) {
-      // The button just pressed may now be gone: keep the keyboard in the list.
+      // The button just pressed may now be gone: keep the keyboard on the
+      // first available action.
       actionsRef.current
         ?.querySelector("button")
         ?.focus({ preventScroll: true });
@@ -180,14 +179,14 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
             </div>
           )}
           <Latest view={view} log={log} t={t} latestRef={latestRef} />
-          <Feed view={view} state={state} t={t} />
           {alert !== null && <p role="alert">{alert}</p>}
           {legal !== null && (
             <Actions
               view={view}
+              state={state}
               legal={legal}
               take={take}
-              listRef={actionsRef}
+              actionsRef={actionsRef}
               t={t}
             />
           )}
@@ -351,86 +350,67 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
   );
 }
 
-interface FeedProps {
-  readonly view: ScenarioView;
-  readonly state: GameState;
-  readonly t: Messages;
-}
-
-/** The cards in the feed: what the actions next to it react to. */
-function Feed({ view, state, t }: FeedProps) {
-  const feed = (state.feed ?? []).flatMap((slot) => {
-    const card = slot > 0 ? view.cards?.[slot - 1] : undefined;
-    return card === undefined ? [] : [card];
-  });
-  if (feed.length === 0) {
-    return null;
-  }
-  return (
-    <>
-      <h3>{t.feed}</h3>
-      <ul class="feed" lang={view.locale}>
-        {feed.map((card, position) => (
-          <li key={position}>
-            <strong>{card.label}</strong>
-            {card.text !== undefined && <> — {card.text}</>}
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
 interface ActionsProps {
   readonly view: ScenarioView;
+  readonly state: GameState;
   readonly legal: Legality;
   readonly take: (action: number) => void;
-  readonly listRef: RefObject<HTMLUListElement>;
+  readonly actionsRef: RefObject<HTMLDivElement>;
   readonly t: Messages;
 }
 
-function Actions({ view, legal, take, listRef, t }: ActionsProps) {
-  const available = view.actions.flatMap((action, index) =>
-    legal[index] === null ? [{ action, index }] : [],
+/**
+ * The available actions: the posts in the feed, each with its reactions,
+ * then the static menu, then the unavailable actions.
+ */
+function Actions({ view, state, legal, take, actionsRef, t }: ActionsProps) {
+  const { posts, menu, blocked, hidden } = groupActions(
+    view,
+    state.feed,
+    legal,
   );
-  const blocked = view.actions.flatMap((action, index) => {
-    const blockers = legal[index];
-    return blockers ? [{ action, blockers }] : [];
-  });
+  const actionCard = (index: number) => {
+    const action = view.actions[index];
+    return (
+      action !== undefined && (
+        <ActionCard key={action.id} index={index} action={action} take={take} />
+      )
+    );
+  };
   return (
-    <>
+    <div ref={actionsRef} class="choices">
+      {posts.length > 0 && (
+        <>
+          <h3>{t.feed}</h3>
+          <ul class="feed" lang={view.locale}>
+            {posts.map(({ card: index, reactions }) => {
+              const post = view.cards?.[index];
+              return (
+                post !== undefined && (
+                  <li key={post.id} class="post">
+                    <h4>{post.label}</h4>
+                    {post.text !== undefined && <p>{post.text}</p>}
+                    {reactions.length > 0 && (
+                      <ul class="actions">{reactions.map(actionCard)}</ul>
+                    )}
+                  </li>
+                )
+              );
+            })}
+          </ul>
+        </>
+      )}
       <h3>{t.actions}</h3>
-      <ul ref={listRef} class="actions" lang={view.locale}>
-        {available.map(({ action, index }) => (
-          <li key={action.id} class="card">
-            <button
-              type="button"
-              aria-describedby={
-                action.description === undefined
-                  ? undefined
-                  : `action-${action.id}`
-              }
-              onClick={() => {
-                take(index);
-              }}
-            >
-              {action.label}
-            </button>
-            {action.description !== undefined && (
-              <span id={`action-${action.id}`} class="description">
-                {action.description}
-              </span>
-            )}
-          </li>
-        ))}
+      <ul class="actions" lang={view.locale}>
+        {menu.map(actionCard)}
       </ul>
       {blocked.length > 0 && (
         <details>
           <summary>{t.unavailable(blocked.length)}</summary>
           <ul class="blocked">
             {blocked.map(({ action, blockers }) => (
-              <li key={action.id}>
-                <span lang={view.locale}>{action.label}</span>:{" "}
+              <li key={action}>
+                <span lang={view.locale}>{view.actions[action]?.label}</span>:{" "}
                 {blockers
                   .map((blocker) => describeBlocker(blocker, view, t))
                   .join("; ")}
@@ -439,7 +419,38 @@ function Actions({ view, legal, take, listRef, t }: ActionsProps) {
           </ul>
         </details>
       )}
-    </>
+      {hidden > 0 && <p class="note">{t.hiddenReactions}</p>}
+    </div>
+  );
+}
+
+interface ActionCardProps {
+  readonly index: number;
+  readonly action: ScenarioView["actions"][number];
+  readonly take: (action: number) => void;
+}
+
+/** An available action: a card that can be clicked anywhere. */
+function ActionCard({ index, action, take }: ActionCardProps) {
+  return (
+    <li class="card">
+      <button
+        type="button"
+        aria-describedby={
+          action.description === undefined ? undefined : `action-${action.id}`
+        }
+        onClick={() => {
+          take(index);
+        }}
+      >
+        {action.label}
+      </button>
+      {action.description !== undefined && (
+        <span id={`action-${action.id}`} class="description">
+          {action.description}
+        </span>
+      )}
+    </li>
   );
 }
 

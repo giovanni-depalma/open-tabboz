@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+
+import type { Blocker, ScenarioView } from "./engine";
+import { groupActions } from "./menu";
+
+function action(id: string, card?: number): ScenarioView["actions"][number] {
+  return {
+    id,
+    label: id,
+    description: undefined,
+    acquires: undefined,
+    ...(card === undefined ? {} : { card }),
+  };
+}
+
+// A hand-written view, shaped like the one `scenarioView()` returns.
+const view: ScenarioView = {
+  id: "fixture",
+  name: "Fixture",
+  description: undefined,
+  locale: "en",
+  max_steps: 10,
+  stats: [
+    { id: "a", label: "A", min: 0, max: 9, initial: 0, observable: true },
+  ],
+  actions: [
+    action("rest"), // 0
+    action("news_like", 0), // 1
+    action("ad_skip", 1), // 2
+    action("news_share", 0), // 3
+    action("gossip_read", 2), // 4
+    action("shop"), // 5
+    action("news_buy", 0), // 6
+  ],
+  items: [],
+  cards: [
+    { id: "news", label: "News", text: undefined },
+    { id: "ad", label: "Ad", text: "Buy now" },
+    { id: "gossip", label: "Gossip", text: undefined },
+  ],
+  feed: { size: 3 },
+  events: [],
+};
+
+const notInFeed = (card: number): Blocker => ({ kind: "not_in_feed", card });
+const requirement: Blocker = {
+  kind: "requirement",
+  subject: { stat: 0 },
+  op: ">=",
+  value: 5,
+};
+
+describe("groupActions", () => {
+  it("puts each card's legal reactions under its post, in scenario order", () => {
+    // The feed holds `ad` then `news`, and an empty slot.
+    const menu = groupActions(
+      view,
+      [2, 1, 0],
+      [null, null, null, null, [notInFeed(2)], null, [requirement]],
+    );
+    expect(menu.posts).toEqual([
+      { card: 1, reactions: [2] },
+      { card: 0, reactions: [1, 3] },
+    ]);
+    expect(menu.menu).toEqual([0, 5]);
+  });
+
+  it("keeps a post whose reactions are all blocked, with none", () => {
+    const menu = groupActions(
+      view,
+      [3],
+      [null, null, null, null, [requirement], null, null],
+    );
+    expect(menu.posts).toEqual([{ card: 2, reactions: [] }]);
+    expect(menu.blocked).toEqual([{ action: 4, blockers: [requirement] }]);
+  });
+
+  it("hides the reactions blocked only because their post is not in the feed", () => {
+    const both = [notInFeed(0), requirement];
+    const menu = groupActions(
+      view,
+      [2],
+      [
+        null,
+        [notInFeed(0)],
+        null,
+        both,
+        [notInFeed(2)],
+        [requirement],
+        [notInFeed(0)],
+      ],
+    );
+    expect(menu.blocked).toEqual([
+      { action: 3, blockers: both },
+      { action: 5, blockers: [requirement] },
+    ]);
+    expect(menu.hidden).toBe(3);
+  });
+
+  it("never drops a legal action, even a reaction to a card not in the feed", () => {
+    const legal = view.actions.map(() => null);
+    const menu = groupActions(view, [2, 0, 0], legal);
+    expect(menu.posts).toEqual([{ card: 1, reactions: [2] }]);
+    // Legal reactions to cards not in the feed join the static menu.
+    expect(menu.menu).toEqual([0, 1, 3, 4, 5, 6]);
+    const shown = [
+      ...menu.posts.flatMap((post) => post.reactions),
+      ...menu.menu,
+    ];
+    expect(shown.sort((left, right) => left - right)).toEqual([
+      0, 1, 2, 3, 4, 5, 6,
+    ]);
+    expect(menu.blocked).toEqual([]);
+    expect(menu.hidden).toBe(0);
+  });
+
+  it("shows a card in the feed twice as a single post", () => {
+    const legal = view.actions.map(() => null);
+    const menu = groupActions(view, [1, 1], legal);
+    expect(menu.posts).toEqual([{ card: 0, reactions: [1, 3, 6] }]);
+  });
+
+  it("lists every action in the static menu without a feed", () => {
+    const menu = groupActions(view, undefined, [
+      null,
+      null,
+      null,
+      null,
+      null,
+      [requirement],
+      null,
+    ]);
+    expect(menu.posts).toEqual([]);
+    expect(menu.menu).toEqual([0, 1, 2, 3, 4, 6]);
+    expect(menu.blocked).toEqual([{ action: 5, blockers: [requirement] }]);
+    expect(menu.hidden).toBe(0);
+  });
+});
