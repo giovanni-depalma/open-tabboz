@@ -23,6 +23,8 @@ import {
 } from "./engine";
 import { chooseLanguage, type Messages, messages } from "./i18n";
 import { groupActions, type Legality } from "./menu";
+import { readShowDescriptions, writeShowDescriptions } from "./preferences";
+import { browserStorage } from "./storage";
 
 /** A game as started from the picker. */
 export interface GameProps {
@@ -369,16 +371,41 @@ function Actions({ view, state, legal, take, actionsRef, t }: ActionsProps) {
     state.feed,
     legal,
   );
+  // Compact buttons unless the player asked for the descriptions.
+  const [showDescriptions, setShowDescriptions] = useState(() =>
+    readShowDescriptions(browserStorage()),
+  );
   const actionCard = (index: number) => {
     const action = view.actions[index];
     return (
       action !== undefined && (
-        <ActionCard key={action.id} index={index} action={action} take={take} />
+        <ActionCard
+          key={action.id}
+          index={index}
+          action={action}
+          take={take}
+          showDescription={showDescriptions}
+          tagsLabel={t.actionTags}
+        />
       )
     );
   };
   return (
     <div ref={actionsRef} class="choices">
+      {(posts.length > 0 || menu.length > 0) && (
+        <label class="toggle">
+          <input
+            type="checkbox"
+            checked={showDescriptions}
+            onChange={(event) => {
+              const show = event.currentTarget.checked;
+              setShowDescriptions(show);
+              writeShowDescriptions(browserStorage(), show);
+            }}
+          />
+          {t.showDescriptions}
+        </label>
+      )}
       {posts.length > 0 && (
         <>
           <h3>{t.feed}</h3>
@@ -432,14 +459,31 @@ interface ActionCardProps {
   readonly index: number;
   readonly action: ScenarioView["actions"][number];
   readonly take: (action: number) => void;
+  /** Whether the description is shown under the label. */
+  readonly showDescription: boolean;
+  /** The name of the list of tags, in the interface language. */
+  readonly tagsLabel: string;
 }
 
-/** An available action: a card that can be clicked anywhere. */
-function ActionCard({ index, action, take }: ActionCardProps) {
+/**
+ * An available action: a compact card that can be clicked anywhere, with
+ * the label and the tags of the action. The description is always the
+ * button's accessible description and tooltip; it is shown under the label
+ * only when the player asks for it.
+ */
+function ActionCard({
+  index,
+  action,
+  take,
+  showDescription,
+  tagsLabel,
+}: ActionCardProps) {
+  const tags = action.tags ?? [];
   return (
     <li class="card">
       <button
         type="button"
+        title={action.description}
         aria-describedby={
           action.description === undefined ? undefined : `action-${action.id}`
         }
@@ -449,8 +493,20 @@ function ActionCard({ index, action, take }: ActionCardProps) {
       >
         {action.label}
       </button>
+      {tags.length > 0 && (
+        <ul class="tags" aria-label={tagsLabel}>
+          {tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+      )}
       {action.description !== undefined && (
-        <span id={`action-${action.id}`} class="description">
+        // A hidden element still gives the button its description.
+        <span
+          id={`action-${action.id}`}
+          class="description"
+          hidden={!showDescription}
+        >
           {action.description}
         </span>
       )}
