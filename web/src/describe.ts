@@ -418,3 +418,80 @@ export function describeEnding(status: Status, t: Messages): string | null {
       return t.truncated;
   }
 }
+
+/**
+ * Gives the comment shown under an ending.
+ *
+ * @param status - The status reported by the engine.
+ * @param t - The interface text.
+ * @returns The comment, or `null` while the game is running.
+ */
+export function endingQuip(status: Status, t: Messages): string | null {
+  switch (status) {
+    case "running":
+      return null;
+    case "victory":
+      return t.victoryQuip;
+    case "failure":
+      return t.failureQuip;
+    case "truncated":
+      return t.truncatedQuip;
+  }
+}
+
+/** Which third of its range a stat value is in, for the color of its bar. */
+export type StatLevel = "low" | "mid" | "high";
+
+/**
+ * Tells which third of its range a stat value sits in.
+ *
+ * A presentation band, like the fill of the bar: it says where the value
+ * the engine reported sits between the bounds the scenario declares, not
+ * whether that is good or bad (the scenario does not say).
+ *
+ * @param value - The stat value, as the engine reported it.
+ * @param min - The smallest value of the stat.
+ * @param max - The largest value of the stat.
+ * @returns `low` in the bottom third, `mid` in the middle one, `high` in the
+ *   top one; `high` for a stat whose range holds a single value.
+ */
+export function statLevel(value: number, min: number, max: number): StatLevel {
+  const span = max - min;
+  const position = 3 * (value - min);
+  if (position < span) {
+    return "low";
+  }
+  return position < 2 * span ? "mid" : "high";
+}
+
+/** One delta of a stat, as the feedback on its bar shows it. */
+export interface DeltaBadge {
+  /** The delta with its sign, for example `−4`. */
+  readonly text: string;
+  /** The sign of the delta the engine reported. */
+  readonly direction: Direction;
+}
+
+/**
+ * Lists the deltas of one step for each observable stat.
+ *
+ * Every nonzero delta the engine reported is kept on its own, signed, in the
+ * engine's order: the deltas are never summed.
+ *
+ * @param result - What `step()` reported.
+ * @param view - The scenario view, for observability.
+ * @returns One list per stat of the view, in declaration order; empty for a
+ *   hidden stat or one the step did not change.
+ */
+export function deltasByStat(
+  result: StepResult,
+  view: ScenarioView,
+): DeltaBadge[][] {
+  const deltas = view.stats.map((): DeltaBadge[] => []);
+  for (const { stat, delta } of result.changes) {
+    if (view.stats[stat]?.observable === true && delta !== "0") {
+      deltas[stat]?.push({ text: signed(delta), direction: direction(delta) });
+    }
+  }
+  return deltas;
+}

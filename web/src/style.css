@@ -1,24 +1,119 @@
+/*
+ * The look of open-tabboz: a comic sticker book. Thick ink outlines, hard
+ * offset shadows, a cream paper background, and loud accents.
+ *
+ * Every visual here is original and made of CSS and Unicode glyphs only: no
+ * image, icon set, or web font is bundled. Text colors keep at least the
+ * WCAG AA contrast ratio (4.5:1) on the surface they sit on; the e2e tests
+ * check it with axe.
+ */
+
 :root {
-  font-family: system-ui, sans-serif;
+  color-scheme: light;
+
+  --paper: #fff6e0;
+  --card: #ffffff;
+  --ink: #1e1b2e;
+  --muted: #4a4560;
+  --accent: #b0154f;
+  --accent-ink: #ffffff;
+  --focus: #1d4ed8;
+  --up: #1b6e20;
+  --down: #b3261e;
+  --this-turn: #fff1b8;
+
+  /* Bar fills by level: a cold-to-hot scale, not a judgment (the scenario
+     does not say whether more is better). Each has 3:1 against the track. */
+  --level-low: #2f63c9;
+  --level-mid: #b36200;
+  --level-high: #b0154f;
+  --track: #ffffff;
+
+  --outline: 3px solid var(--ink);
+  --shadow: 4px 4px 0 var(--ink);
+  --radius: 12px;
+
+  --font-body: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --font-display:
+    "Arial Black", "Helvetica Neue", Impact, system-ui, sans-serif;
+
+  font-family: var(--font-body);
   line-height: 1.5;
-  color: #1a1a1a;
-  background: #fafafa;
+  color: var(--ink);
+  background: var(--paper);
 }
 
 body {
   margin: 0 auto;
-  max-width: 40rem;
+  max-width: 46rem;
   padding: 1rem;
+  background: var(--paper);
 }
 
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+/* Page header: a tilted sticker logo. */
+header {
+  margin: 0.5rem 0 1.5rem;
+}
+
+h1 {
+  display: inline-block;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  font-size: clamp(2rem, 8vw, 3rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  background: #ffd23f;
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transform: rotate(-2deg);
+}
+
+.tagline {
+  margin: 0.75rem 0 0;
+  font-style: italic;
+  color: var(--muted);
+}
+
+a {
+  color: var(--focus);
+}
+
+/* Picker. */
 form {
   display: grid;
   gap: 0.75rem;
+  padding: 1rem;
+  background: var(--card);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 label {
   display: grid;
   gap: 0.25rem;
+  font-weight: 700;
+}
+
+input,
+select {
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
 }
 
 .seed-row {
@@ -31,17 +126,79 @@ label {
   flex: 1;
 }
 
+button {
+  font: inherit;
+  font-weight: 700;
+  padding: 0.5rem 0.9rem;
+  min-height: 2.75rem;
+  color: var(--ink);
+  background: var(--card);
+  border: var(--outline);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+
+button:hover {
+  background: #fff1b8;
+}
+
+button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+button[type="submit"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+:focus-visible,
+.ending h3:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 [role="alert"] {
-  color: #a00000;
+  color: var(--down);
+  font-weight: 700;
 }
 
 footer {
-  margin-top: 2rem;
+  margin-top: 2.5rem;
   font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Game screen. */
+.game {
+  margin-top: 2rem;
+}
+
+.game > h2 {
+  margin-bottom: 0.25rem;
+  font-size: clamp(1.5rem, 5vw, 2rem);
 }
 
 h3 {
-  margin-bottom: 0.25rem;
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+/* Stats: thick outlined bars, colored by level. */
+.stats {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .stats div {
@@ -51,48 +208,207 @@ h3 {
   align-items: center;
 }
 
+.stats dt {
+  font-weight: 700;
+}
+
 .stats dd {
   margin: 0;
 }
 
-.stats meter {
+.bar {
+  position: relative;
+  display: inline-block;
   width: 60%;
   vertical-align: middle;
 }
 
+.stats meter {
+  display: block;
+  width: 100%;
+  height: 1.125rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--track);
+  appearance: none;
+  --fill: var(--level-mid);
+}
+
+.stats meter.level-low {
+  --fill: var(--level-low);
+}
+
+.stats meter.level-high {
+  --fill: var(--level-high);
+}
+
+.stats meter::-webkit-meter-bar {
+  height: 100%;
+  background: var(--track);
+  border: 0;
+  border-radius: 999px;
+}
+
+.stats meter::-webkit-meter-optimum-value,
+.stats meter::-webkit-meter-suboptimum-value,
+.stats meter::-webkit-meter-even-less-good-value {
+  background: var(--fill);
+  border-radius: 999px;
+}
+
+.stats meter::-moz-meter-bar {
+  background: var(--fill);
+  border-radius: 999px;
+}
+
+.value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Outlines a bar the latest step changed; it pulses where motion is fine. */
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--ink);
+  pointer-events: none;
+}
+
+/* The deltas of the latest step, next to the value. */
+.pop {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  vertical-align: middle;
+}
+
+.pop span {
+  padding: 0 0.3rem;
+  background: var(--card);
+  border: 2px solid currentColor;
+  border-radius: 6px;
+}
+
+.pop .up {
+  color: var(--up);
+}
+
+.pop .down {
+  color: var(--down);
+}
+
 .bounds,
 .description {
-  color: #555;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
+/* Actions: cards that can be clicked anywhere. */
 .actions {
   list-style: none;
   padding: 0;
+  margin: 0;
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
 }
 
-.actions li {
+.card {
+  position: relative;
   display: grid;
-  gap: 0.125rem;
+  align-content: start;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  background: var(--card);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
 }
 
-button {
-  font: inherit;
-  padding: 0.5rem 0.75rem;
+.card:hover {
+  background: #fff1b8;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.card button {
+  padding: 0;
   min-height: 2.75rem;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
 }
 
-button:focus-visible,
-.ending h3:focus-visible {
-  outline: 3px solid #1f5fbf;
-  outline-offset: 2px;
+.card button:active {
+  transform: none;
 }
 
-.ending {
-  border: 2px solid currentColor;
-  padding: 0 1rem;
+/* The whole card is the button's target. */
+.card button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.card:has(button:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.card button:focus-visible {
+  outline: none;
+}
+
+.description {
+  color: var(--muted);
+}
+
+details {
+  margin-top: 0.75rem;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+
+/* The latest step: the "this turn" panel. */
+.latest {
+  margin-top: 1rem;
+  padding: 0 1rem 0.5rem;
+  background: var(--this-turn);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.latest > h3 {
+  display: inline-block;
+  margin-top: -0.9rem;
+  padding: 0.125rem 0.6rem;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: var(--outline);
+  border-radius: 8px;
+  transform: rotate(-1.5deg);
 }
 
 .log p {
@@ -101,21 +417,21 @@ button:focus-visible,
 
 .changes {
   font-size: 0.875rem;
-  color: #333;
   margin: 0.25rem 0;
+  padding-left: 1.25rem;
 }
 
 /* The sign is in the text too: color is never the only cue. */
 .changes .up {
-  color: #1b6e20;
+  color: var(--up);
 }
 
 .changes .down {
-  color: #a00000;
+  color: var(--down);
 }
 
 .cause h4 {
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0 0;
   font-size: 0.9375rem;
 }
 
@@ -124,8 +440,90 @@ button:focus-visible,
 }
 
 .cause .note {
-  color: #555;
+  color: var(--muted);
   font-size: 0.875rem;
+}
+
+/* End screens: one look per ending. */
+.ending {
+  position: relative;
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  text-align: center;
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.ending h3 {
+  margin: 0.25rem 0;
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+}
+
+.ending .quip {
+  font-style: italic;
+  font-size: 1.0625rem;
+}
+
+.emblem {
+  display: block;
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+/* Decorative marks, with empty alternative text: the heading says it. */
+.ending-victory .emblem::before {
+  content: "★" / "";
+}
+
+.ending-failure .emblem::before {
+  content: "✗" / "";
+}
+
+.ending-truncated .emblem::before {
+  content: "⌛" / "";
+}
+
+.ending-victory {
+  background: #ffd23f;
+}
+
+/* The sunburst stays behind the emblem: text sits on plain colors only. */
+.ending-victory .emblem {
+  width: 6rem;
+  height: 6rem;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border: var(--outline);
+  border-radius: 50%;
+  background: repeating-conic-gradient(#fff1b8 0 15deg, #ffffff 15deg 30deg);
+}
+
+.ending-failure {
+  background: #ece7df;
+}
+
+.ending-failure h3 {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  color: var(--down);
+  border: 4px double var(--down);
+  border-radius: 8px;
+  transform: rotate(-4deg);
+  text-transform: uppercase;
+}
+
+.ending-failure .emblem {
+  color: var(--down);
+}
+
+.ending-truncated {
+  background: #dce7ff;
+}
+
+.ending-truncated .emblem {
+  color: var(--focus);
 }
 
 @media (max-width: 30rem) {
@@ -134,13 +532,117 @@ button:focus-visible,
     gap: 0;
   }
 
-  .stats meter {
+  .bar {
     width: 100%;
+  }
+
+  .seed-row {
+    flex-wrap: wrap;
+  }
+
+  .actions {
+    grid-template-columns: 1fr;
   }
 }
 
-.latest {
-  border-left: 4px solid #1f5fbf;
-  padding: 0 0.75rem 0.25rem;
-  background: #eef3fb;
+/* Short feedback, only for players who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .ring {
+    animation: pulse 700ms ease-out;
+  }
+
+  .pop {
+    animation: pop 1800ms ease-out forwards;
+  }
+
+  .latest {
+    animation: land 300ms ease-out;
+  }
+
+  .ending-victory .emblem {
+    animation: spin-in 700ms ease-out;
+  }
+
+  .ending-failure h3 {
+    animation: stamp 400ms ease-in;
+  }
+
+  .ending-truncated .emblem {
+    animation: wobble 900ms ease-in-out 2;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--focus);
+  }
+  40% {
+    box-shadow: 0 0 0 6px var(--focus);
+  }
+  100% {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.8);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+  25%,
+  75% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    visibility: hidden;
+  }
+}
+
+@keyframes land {
+  from {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes spin-in {
+  from {
+    transform: rotate(-200deg) scale(0.2);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-4deg) scale(2.2);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+}
+
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-15deg);
+  }
+  75% {
+    transform: rotate(15deg);
+  }
 }

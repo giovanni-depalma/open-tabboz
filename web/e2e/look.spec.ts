@@ -1,0 +1,172 @@
+import { readFileSync } from "node:fs";
+
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+/** The WCAG 2.1 A and AA rules, contrast included. */
+const WCAG_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+
+async function expectAccessible(page: Page) {
+  const { violations, incomplete } = await new AxeBuilder({ page })
+    .withTags(WCAG_AA)
+    .analyze();
+  expect(
+    violations.map(({ id, nodes }) => ({ id, nodes: nodes.length })),
+  ).toEqual([]);
+  // axe cannot judge contrast over an image or a gradient and calls it
+  // incomplete: text must sit on plain colors, so that it can be checked.
+  expect(
+    incomplete
+      .filter(({ id }) => id === "color-contrast")
+      .flatMap(({ nodes }) => nodes.map(({ target }) => target.join(" "))),
+  ).toEqual([]);
+}
+
+/**
+ * The ending fixtures: records without a final state, so the engine replays
+ * their actions on resume and reaches the ending again. Each was found with
+ * seeded rollouts; `victory` and `failure` play tabboz_1997 (a three-action
+ * cycle on seed 0, and studying until bored), `truncated` plays
+ * outrage_bubble to its last step.
+ */
+const ENDINGS = [
+  {
+    status: "victory",
+    scenario: "tabboz_1997",
+    heading: "Hai vinto!",
+    quip: "Contro ogni pronostico",
+  },
+  {
+    status: "failure",
+    scenario: "tabboz_1997",
+    heading: "Hai perso.",
+    quip: "Rialzati, che il pavimento è freddo.",
+  },
+  {
+    status: "truncated",
+    scenario: "outrage_bubble",
+    heading: "Tempo scaduto.",
+    quip: "Il calendario è finito",
+  },
+] as const;
+
+/** Resumes the game a fixture record holds, through the saved-game flow. */
+async function resumeEnding(page: Page, status: string, scenario: string) {
+  const record = readFileSync(
+    new URL(`./endings/${status}.json`, import.meta.url),
+    "utf8",
+  );
+  await page.goto("/");
+  await page.evaluate(
+    ([key, value]) => {
+      localStorage.clear();
+      localStorage.setItem(key, value);
+    },
+    [`open-tabboz:game:${scenario}`, record] as const,
+  );
+  await page.reload();
+  await page.getByLabel("Scenario").selectOption(scenario);
+  await page
+    .getByRole("button", { name: "Riprendi la partita salvata" })
+    .click();
+}
+
+async function startGame(page: Page) {
+  await page.goto("/");
+  await page.getByLabel("Scenario").selectOption("tabboz_1997");
+  await page.getByLabel("Seed").fill("1997");
+  await page.getByRole("button", { name: "Nuova partita" }).click();
+  return page.getByRole("region", { name: "Tre mesi da tabbozzo" });
+}
+
+test.describe("with reduced motion", () => {
+  test.use({ colorScheme: "light", reducedMotion: "reduce" });
+
+  test("the picker passes the WCAG AA checks", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByLabel("Scenario")).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test("the game screen passes the WCAG AA checks", async ({ page }) => {
+    const game = await startGame(page);
+    await game.getByRole("button", { name: "Studiare" }).click();
+    await game.getByRole("button", { name: "Studiare" }).click();
+    await game.getByText("Turni precedenti (1)").click();
+    await expect(game.locator(".pop").first()).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  for (const ending of ENDINGS) {
+    test(`the ${ending.status} screen is its own and passes the WCAG AA checks`, async ({
+      page,
+    }) => {
+      await resumeEnding(page, ending.status, ending.scenario);
+      const screen = page.locator(`.ending-${ending.status}`);
+      await expect(screen.getByRole("heading", { level: 3 })).toHaveText(
+        ending.heading,
+      );
+      await expect(screen.locator(".quip")).toContainText(ending.quip);
+      // Only this ending's screen is on the page.
+      await expect(page.locator(".ending")).toHaveCount(1);
+      await expectAccessible(page);
+    });
+  }
+
+  test("the deltas stay on screen without animation", async ({ page }) => {
+    const game = await startGame(page);
+    await game.getByRole("button", { name: "Studiare" }).click();
+    const zarria = game.locator(".stats div", { hasText: "Zarria" });
+    await expect(zarria.locator(".pop span")).toHaveText(["−4", "−1"]);
+    await expect(zarria.locator(".pop")).toHaveCSS("animation-name", "none");
+    await expect(zarria.locator(".bar .ring")).toHaveCSS(
+      "animation-name",
+      "none",
+    );
+  });
+});
+
+test("a changed stat pulses and pops its deltas", async ({ page }) => {
+  const game = await startGame(page);
+  await game.getByRole("button", { name: "Studiare" }).click();
+
+  const zarria = game.locator(".stats div", { hasText: "Zarria" });
+  await expect(zarria.locator(".bar")).toHaveClass(/\bchanged\b/);
+  await expect(zarria.locator(".bar .ring")).toHaveCSS(
+    "animation-name",
+    "pulse",
+  );
+  await expect(zarria.locator(".pop")).toHaveCSS("animation-name", "pop");
+  // Soldi did not change: no pulse, no deltas.
+  const cash = game.locator(".stats div", { hasText: "Soldi" });
+  await expect(cash.locator(".bar")).not.toHaveClass(/\bchanged\b/);
+  await expect(cash.locator(".pop")).toHaveCount(0);
+});
+
+test("colors each stat bar by its level", async ({ page }) => {
+  const game = await startGame(page);
+  // tabboz_1997 starts at Zarria 40/100, Soldi 50/1000, Rendimento 60/100.
+  await expect(game.getByRole("meter", { name: "Zarria" })).toHaveClass(
+    "level-mid",
+  );
+  await expect(game.getByRole("meter", { name: "Soldi" })).toHaveClass(
+    "level-low",
+  );
+  await expect(
+    game.getByRole("meter", { name: "Rendimento scolastico" }),
+  ).toHaveClass("level-mid");
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce" });
+
+  test("fits the screen and passes the WCAG AA checks", async ({ page }) => {
+    const game = await startGame(page);
+    await game.getByRole("button", { name: "Studiare" }).click();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    await expectAccessible(page);
+  });
+});
