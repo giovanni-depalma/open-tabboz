@@ -3,10 +3,14 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 
 import {
   type ChangeGroup,
+  deltasByStat,
   describeBlocker,
   describeEnding,
   describeStep,
+  type DeltaBadge,
+  endingQuip,
   type LogEntry,
+  statLevel,
 } from "./describe";
 import { downloadJson, recordFileName } from "./download";
 import {
@@ -42,11 +46,14 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
   const t = messages(lang);
   const [state, setState] = useState(initial);
   const [log, setLog] = useState<readonly LogEntry[]>([]);
+  // The deltas of the latest step, per stat, for the feedback on the bars.
+  const [deltas, setDeltas] = useState<readonly (readonly DeltaBadge[])[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const actionsRef = useRef<HTMLUListElement>(null);
   const endRef = useRef<HTMLHeadingElement>(null);
 
   const ending = describeEnding(state.status, t);
+  const quip = endingQuip(state.status, t);
   // Legality changes only with the state; the engine is fixed per game.
   const checked = useMemo(
     () => (ending === null ? legality(engine) : null),
@@ -82,6 +89,7 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
       t,
     );
     setLog((previous) => [entry, ...previous]);
+    setDeltas(deltasByStat(result.value.result, view));
     setState(result.value.state);
     onStep();
   };
@@ -113,16 +121,19 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
       <p>{t.progress(seed, state.step, view.max_steps)}</p>
       {ending === null && <p>{downloadButton}</p>}
       {ending !== null && (
-        <div class="ending">
+        <div class={`ending ending-${state.status}`}>
+          {/* The mark of the ending is drawn by the style sheet. */}
+          <span class="emblem" aria-hidden="true" />
           <h3 ref={endRef} tabIndex={-1}>
             {ending}
           </h3>
+          {quip !== null && <p class="quip">{quip}</p>}
           <p>{t.ended(state.step)}</p>
           <p>{downloadButton}</p>
         </div>
       )}
       <Log view={view} log={log} t={t} />
-      <StatPanel view={view} state={state} t={t} lang={lang} />
+      <StatPanel view={view} state={state} deltas={deltas} t={t} lang={lang} />
       {alert !== null && <p role="alert">{alert}</p>}
       {legal !== null && (
         <Actions
@@ -140,12 +151,14 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
 interface StatPanelProps {
   readonly view: ScenarioView;
   readonly state: GameState;
+  /** The deltas of the latest step, per stat, as `deltasByStat` lists them. */
+  readonly deltas: readonly (readonly DeltaBadge[])[];
   readonly t: Messages;
   /** The interface language, for the chrome inside scenario text. */
   readonly lang: string;
 }
 
-function StatPanel({ view, state, t, lang }: StatPanelProps) {
+function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
   const owned = view.items.filter(
     (item, index) => item.observable && (state.items[index] ?? 0) > 0,
   );
@@ -160,25 +173,50 @@ function StatPanel({ view, state, t, lang }: StatPanelProps) {
     <div lang={view.locale}>
       <h3 lang={lang}>{t.stats}</h3>
       <dl class="stats">
-        {view.stats.map((stat, index) =>
-          stat.observable ? (
+        {view.stats.map((stat, index) => {
+          if (!stat.observable) {
+            return null;
+          }
+          const value = state.stats[index] ?? stat.min;
+          const changed = deltas[index] ?? [];
+          const pulse = changed.length > 0 ? state.step : -1;
+          return (
             <div key={stat.id}>
               <dt id={`stat-${stat.id}`}>{stat.label}</dt>
               <dd>
-                <meter
-                  aria-labelledby={`stat-${stat.id}`}
-                  min={stat.min}
-                  max={stat.max}
-                  value={state.stats[index]}
-                />{" "}
-                {state.stats[index]}{" "}
+                <span class={changed.length > 0 ? "bar changed" : "bar"}>
+                  <meter
+                    class={`level-${statLevel(value, stat.min, stat.max)}`}
+                    aria-labelledby={`stat-${stat.id}`}
+                    min={stat.min}
+                    max={stat.max}
+                    value={value}
+                  />
+                  {/* The meter stays mounted; a new key on every step
+                      restarts the pulse of this decorative ring. */}
+                  {changed.length > 0 && (
+                    <span key={pulse} class="ring" aria-hidden="true" />
+                  )}
+                </span>{" "}
+                <span class="value">{value}</span>{" "}
                 <span class="bounds">
                   ({stat.min}–{stat.max})
                 </span>
+                {changed.length > 0 && (
+                  // The log reads the same deltas out; this is decoration.
+                  // A new key on every step restarts its animation.
+                  <span key={pulse} class="pop" aria-hidden="true">
+                    {changed.map((delta, position) => (
+                      <span key={position} class={delta.direction}>
+                        {delta.text}
+                      </span>
+                    ))}
+                  </span>
+                )}
               </dd>
             </div>
-          ) : null,
-        )}
+          );
+        })}
       </dl>
       {owned.length > 0 && (
         <p>
@@ -230,9 +268,14 @@ function Actions({ view, legal, take, listRef, t }: ActionsProps) {
       <h3>{t.actions}</h3>
       <ul ref={listRef} class="actions" lang={view.locale}>
         {available.map(({ action, index }) => (
-          <li key={action.id}>
+          <li key={action.id} class="card">
             <button
               type="button"
+              aria-describedby={
+                action.description === undefined
+                  ? undefined
+                  : `action-${action.id}`
+              }
               onClick={() => {
                 take(index);
               }}
@@ -240,7 +283,9 @@ function Actions({ view, legal, take, listRef, t }: ActionsProps) {
               {action.label}
             </button>
             {action.description !== undefined && (
-              <span class="description">{action.description}</span>
+              <span id={`action-${action.id}`} class="description">
+                {action.description}
+              </span>
             )}
           </li>
         ))}

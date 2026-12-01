@@ -104,6 +104,7 @@ export function App() {
     <>
       <header>
         <h1>open-tabboz</h1>
+        <p class="tagline">{t.tagline}</p>
       </header>
       <main>
         {loading.phase === "loading" && <p>{t.loading}</p>}

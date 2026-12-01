@@ -5,8 +5,11 @@ import {
   describeChange,
   describeEnding,
   describeStep,
+  deltasByStat,
+  endingQuip,
   direction,
   signed,
+  statLevel,
 } from "./describe";
 import type { ScenarioView, StepResult } from "./engine";
 import { messages } from "./i18n";
@@ -416,5 +419,88 @@ describe("describeEnding", () => {
 
   it("returns null while the game is running", () => {
     expect(describeEnding("running", en)).toBeNull();
+  });
+});
+
+describe("endingQuip", () => {
+  it("has a distinct comment for each ending", () => {
+    const quips = (["victory", "failure", "truncated"] as const).map((status) =>
+      endingQuip(status, it_),
+    );
+    expect(new Set(quips).size).toBe(3);
+    expect(quips).not.toContain(null);
+  });
+
+  it("returns null while the game is running", () => {
+    expect(endingQuip("running", en)).toBeNull();
+  });
+});
+
+describe("statLevel", () => {
+  it.each([
+    [0, 0, 90, "low"],
+    [29, 0, 90, "low"],
+    [30, 0, 90, "mid"],
+    [59, 0, 90, "mid"],
+    [60, 0, 90, "high"],
+    [90, 0, 90, "high"],
+    [1, 1, 90, "low"],
+    [-10, -10, 20, "low"],
+    [0, -10, 20, "mid"],
+  ] as const)(
+    "puts %i in [%i, %i] in the %s band",
+    (value, min, max, level) => {
+      expect(statLevel(value, min, max)).toBe(level);
+    },
+  );
+
+  it("calls a stat with a single value full", () => {
+    expect(statLevel(5, 5, 5)).toBe("high");
+  });
+});
+
+describe("deltasByStat", () => {
+  const result: StepResult = {
+    observation: [],
+    acquired: undefined,
+    changes: [
+      { source: { kind: "action" }, stat: 0, delta: "8", before: 1, after: 9 },
+      {
+        source: { kind: "per_step" },
+        stat: 1,
+        delta: "1",
+        before: 0,
+        after: 1,
+      },
+      {
+        source: { kind: "per_step" },
+        stat: 0,
+        delta: "-1",
+        before: 9,
+        after: 8,
+      },
+      {
+        source: { kind: "event", event: 0 },
+        stat: 0,
+        delta: "0",
+        before: 8,
+        after: 8,
+      },
+    ],
+    events: [],
+    reward: 0,
+    terminated: false,
+    truncated: false,
+    outcome: "none",
+  };
+
+  it("lists each stat's deltas in the engine's order, unsummed", () => {
+    expect(deltasByStat(result, view)).toEqual([
+      [
+        { text: "+8", direction: "up" },
+        { text: "−1", direction: "down" },
+      ],
+      [],
+    ]);
   });
 });

@@ -19,6 +19,8 @@ export const DEFAULT_LANGUAGE: Language = "en";
 /** Every interface string, as text or as a function of its values. */
 export interface Messages {
   // Page and picker.
+  /** The tongue-in-cheek line under the title. */
+  readonly tagline: string;
   /** Shown while the engine loads. */
   readonly loading: string;
   /** The engine failed to load, with the reason. */
@@ -77,6 +79,12 @@ export interface Messages {
   readonly failure: string;
   /** The game reached its last step. */
   readonly truncated: string;
+  /** The comment under a victory. */
+  readonly victoryQuip: string;
+  /** The comment under a failure. */
+  readonly failureQuip: string;
+  /** The comment under a game that reached its last step. */
+  readonly truncatedQuip: string;
 
   // Blockers.
   /** A requirement on a stat, item, or status the scenario hides. */
@@ -118,13 +126,14 @@ export interface Messages {
 }
 
 const en: Messages = {
-  loading: "Loading the engine…",
+  tagline: "The life simulator nobody asked for.",
+  loading: "Warming up the engine…",
   engineFailed: (reason) => `The engine failed to load: ${reason}`,
   scenarioRejected: (file, reason) =>
     `Scenario ${file} did not load: ${reason}`,
   scenario: "Scenario",
   seed: "Seed",
-  randomSeed: "Random seed",
+  randomSeed: "Let fate decide",
   newGame: "New game",
   resume: "Resume saved game",
   savedDropped: (reason) =>
@@ -142,11 +151,11 @@ const en: Messages = {
     `The game ended after ${steps.toString()} ${steps === 1 ? "step" : "steps"}. ` +
     "Start a new game above.",
   downloadRecord: "Download record",
-  stats: "Stats",
-  owned: "Owned: ",
-  activeStatuses: "Statuses: ",
-  feed: "Feed",
-  actions: "Actions",
+  stats: "How life is going",
+  owned: "In your pockets: ",
+  activeStatuses: "Right now: ",
+  feed: "Meanwhile, on the feed",
+  actions: "What now?",
   unavailable: (count) => `Unavailable actions (${count.toString()})`,
   stepHeading: (step) => `Step ${step.toString()}`,
   earlierSteps: (count) => `Earlier steps (${count.toString()})`,
@@ -154,6 +163,11 @@ const en: Messages = {
   victory: "You won!",
   failure: "Game over.",
   truncated: "Time is up.",
+  victoryQuip:
+    "Against all odds, you made it. Nobody saw that coming, least of all you.",
+  failureQuip: "It went exactly as expected. Get up, the floor is cold.",
+  truncatedQuip:
+    "The calendar ran out before your ideas did. It waits for no one.",
 
   hiddenCondition: "A hidden condition is not met",
   needs: (subject, op, value) => `Needs ${subject} ${op} ${value}`,
@@ -176,13 +190,14 @@ const en: Messages = {
 };
 
 const it: Messages = {
-  loading: "Caricamento del motore…",
+  tagline: "Il simulatore di vita che nessuno aveva chiesto.",
+  loading: "Scaldo il motore…",
   engineFailed: (reason) => `Il motore non si è caricato: ${reason}`,
   scenarioRejected: (file, reason) =>
     `Lo scenario ${file} non si è caricato: ${reason}`,
   scenario: "Scenario",
   seed: "Seed",
-  randomSeed: "Seed casuale",
+  randomSeed: "Lascia fare al caso",
   newGame: "Nuova partita",
   resume: "Riprendi la partita salvata",
   savedDropped: (reason) =>
@@ -200,11 +215,11 @@ const it: Messages = {
     `La partita è finita dopo ${steps.toString()} ${steps === 1 ? "turno" : "turni"}. ` +
     "Inizia una nuova partita qui sopra.",
   downloadRecord: "Scarica la registrazione",
-  stats: "Statistiche",
-  owned: "Possiedi: ",
-  activeStatuses: "Stati: ",
-  feed: "Feed",
-  actions: "Azioni",
+  stats: "Come ti va la vita",
+  owned: "Nelle tasche: ",
+  activeStatuses: "Al momento: ",
+  feed: "Intanto, sul feed",
+  actions: "E adesso che si fa?",
   unavailable: (count) => `Azioni non disponibili (${count.toString()})`,
   stepHeading: (step) => `Turno ${step.toString()}`,
   earlierSteps: (count) => `Turni precedenti (${count.toString()})`,
@@ -212,6 +227,12 @@ const it: Messages = {
   victory: "Hai vinto!",
   failure: "Hai perso.",
   truncated: "Tempo scaduto.",
+  victoryQuip:
+    "Contro ogni pronostico, ce l'hai fatta. Nessuno se l'aspettava, tu meno di tutti.",
+  failureQuip:
+    "È andata esattamente come doveva andare. Rialzati, che il pavimento è freddo.",
+  truncatedQuip:
+    "Il calendario è finito prima delle tue idee. Non aspetta nessuno.",
 
   hiddenCondition: "Una condizione nascosta non è soddisfatta",
   needs: (subject, op, value) => `Serve ${subject} ${op} ${value}`,
