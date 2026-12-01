@@ -557,6 +557,7 @@ summary {
 .ending {
   position: relative;
   margin: 0 0 1rem;
+  scroll-margin-top: 1rem;
   padding: 1rem 1.25rem;
   text-align: center;
   border: var(--outline);

@@ -86,3 +86,27 @@ test.describe("on a desktop screen", () => {
     await expect(ending).toBeInViewport({ ratio: 1 });
   });
 });
+
+test.describe("on one column", () => {
+  for (const viewport of [
+    { width: 360, height: 740 },
+    { width: 900, height: 800 },
+  ]) {
+    test(`shows the whole end screen, focused, at ${String(viewport.width)}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      // With many stats, the dashboard comes first and pushes the ending down.
+      await startGame(page, "outrage_bubble", "1997");
+      const game = page.getByRole("region", {
+        name: "La bolla dell'indignazione",
+      });
+      const ending = game.locator(".ending");
+      while (!(await ending.isVisible())) {
+        await game.locator(".actions .card button").first().click();
+      }
+      await expect(ending.getByRole("heading", { level: 3 })).toBeFocused();
+      await expect(ending).toBeInViewport({ ratio: 1 });
+    });
+  }
+});
