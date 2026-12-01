@@ -21,6 +21,7 @@
   --up: #1b6e20;
   --down: #b3261e;
   --this-turn: #fff1b8;
+  --pulse: #e0a100;
 
   /* Bar fills by level: a cold-to-hot scale, not a judgment (the scenario
      does not say whether more is better). Each has 3:1 against the track. */
@@ -139,15 +140,12 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  background: #fff1b8;
-}
-
 button:active {
-  transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--ink);
 }
 
+/* The magenta submit button keeps its color on hover (see the hover
+   rules below, which only apply to the other buttons). */
 button[type="submit"] {
   color: var(--accent-ink);
   background: var(--accent);
@@ -326,20 +324,6 @@ h3 {
   border: var(--outline);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  transition:
-    transform 120ms ease-out,
-    box-shadow 120ms ease-out;
-}
-
-.card:hover {
-  background: #fff1b8;
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--ink);
-}
-
-.card:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--ink);
 }
 
 .card button {
@@ -545,8 +529,37 @@ summary {
   }
 }
 
+/* Hover feedback only where a pointer can hover: on touch screens it
+   would stick to the tapped card. */
+@media (hover: hover) {
+  button:not([type="submit"]):hover {
+    background: #fff1b8;
+  }
+
+  .card:hover {
+    background: #fff1b8;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+}
+
 /* Short feedback, only for players who have not asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
+  button:active {
+    transform: translate(2px, 2px);
+  }
+
+  .card {
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out;
+  }
+
+  .card:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
   .ring {
     animation: pulse 700ms ease-out;
   }
@@ -574,10 +587,10 @@ summary {
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 var(--focus);
+    box-shadow: 0 0 0 0 var(--pulse);
   }
   40% {
-    box-shadow: 0 0 0 6px var(--focus);
+    box-shadow: 0 0 0 6px var(--pulse);
   }
   100% {
     box-shadow: 0 0 0 2px var(--ink);

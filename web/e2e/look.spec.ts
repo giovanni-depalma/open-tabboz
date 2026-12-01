@@ -24,10 +24,15 @@ async function expectAccessible(page: Page) {
 
 /**
  * The ending fixtures: records without a final state, so the engine replays
- * their actions on resume and reaches the ending again. Each was found with
- * seeded rollouts; `victory` and `failure` play tabboz_1997 (a three-action
- * cycle on seed 0, and studying until bored), `truncated` plays
- * outrage_bubble to its last step.
+ * their actions on resume and reaches the ending again. They depend on the
+ * balance of the bundled scenarios: `victory` plays tabboz_1997 on seed 0
+ * with the cycle hang_out, study, work_bar; `failure` studies on seed 0
+ * until Zarria runs out; `truncated` is a random outrage_bubble game (seed
+ * 1319) that reached its last step. After a scenario change, check them
+ * from the repository root with
+ * `cargo run -p tabboz-cli -- replay scenarios/<scenario>.json
+ * web/e2e/endings/<status>.json`, and record a new one with
+ * `tabboz play --record` (dropping `final_state`) if the ending moved.
  */
 const ENDINGS = [
   {
@@ -103,6 +108,11 @@ test.describe("with reduced motion", () => {
     }) => {
       await resumeEnding(page, ending.status, ending.scenario);
       const screen = page.locator(`.ending-${ending.status}`);
+      await expect(
+        screen,
+        `e2e/endings/${ending.status}.json no longer ends in ${ending.status}: ` +
+          "see the comment on ENDINGS",
+      ).toBeVisible();
       await expect(screen.getByRole("heading", { level: 3 })).toHaveText(
         ending.heading,
       );
