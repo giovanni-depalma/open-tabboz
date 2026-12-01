@@ -75,6 +75,10 @@ export interface Messages {
   readonly feed: string;
   /** The heading of the actions. */
   readonly actions: string;
+  /** The switch that shows the action descriptions under the buttons. */
+  readonly showDescriptions: string;
+  /** The name of the list of tags of an action. */
+  readonly actionTags: string;
   /** The summary of the unavailable actions. */
   readonly unavailable: (count: number) => string;
   /** Says that the reactions to posts not in the feed are not listed. */
@@ -174,6 +178,8 @@ const en: Messages = {
   activeStatuses: "Right now: ",
   feed: "Meanwhile, on the feed",
   actions: "What now?",
+  showDescriptions: "Show descriptions",
+  actionTags: "Tags",
   unavailable: (count) => `Unavailable actions (${count.toString()})`,
   hiddenReactions: "Reactions to posts that are not in the feed are hidden.",
   stepHeading: (step) => `Step ${step.toString()}`,
@@ -245,6 +251,8 @@ const it: Messages = {
   activeStatuses: "Al momento: ",
   feed: "Intanto, sul feed",
   actions: "E adesso che si fa?",
+  showDescriptions: "Mostra le descrizioni",
+  actionTags: "Etichette",
   unavailable: (count) => `Azioni non disponibili (${count.toString()})`,
   hiddenReactions: "Le reazioni ai post che non sono nel feed sono nascoste.",
   stepHeading: (step) => `Turno ${step.toString()}`,
