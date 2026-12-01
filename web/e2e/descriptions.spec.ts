@@ -73,7 +73,8 @@ test("reactions in posts are compact cards with their tags", async ({
   const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
   // Posts and the menu share one card style.
   await expect(game.locator(".post .actions .card").first()).toBeVisible();
-  const reaction = game.locator(".card:has(.description)").first();
+  // With seed 1997, a post in the first feed has a described reaction.
+  const reaction = game.locator(".post .card:has(.description)").first();
   await expect(reaction.locator(".description")).toBeHidden();
   await expect(reaction.getByRole("button")).toHaveAccessibleDescription(/.+/);
 
