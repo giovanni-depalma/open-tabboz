@@ -55,6 +55,8 @@ export interface Messages {
   readonly ended: (steps: number) => string;
   /** The button that saves the game record as a file. */
   readonly downloadRecord: string;
+  /** The disclosure with the scenario description and the record download. */
+  readonly gameInfo: string;
   /** The heading of the stat panel. */
   readonly stats: string;
   /** The prefix of the list of owned items. */
@@ -151,6 +153,7 @@ const en: Messages = {
     `The game ended after ${steps.toString()} ${steps === 1 ? "step" : "steps"}. ` +
     "Start a new game above.",
   downloadRecord: "Download record",
+  gameInfo: "Game",
   stats: "How life is going",
   owned: "In your pockets: ",
   activeStatuses: "Right now: ",
@@ -215,6 +218,7 @@ const it: Messages = {
     `La partita è finita dopo ${steps.toString()} ${steps === 1 ? "turno" : "turni"}. ` +
     "Inizia una nuova partita qui sopra.",
   downloadRecord: "Scarica la registrazione",
+  gameInfo: "Partita",
   stats: "Come ti va la vita",
   owned: "Nelle tasche: ",
   activeStatuses: "Al momento: ",

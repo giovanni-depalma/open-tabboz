@@ -10,11 +10,16 @@ function game(page: Page) {
 
 /** Clicks the download button of the game on screen and reads the file. */
 async function download(page: Page): Promise<{ file: Download; text: string }> {
+  const button = game(page).getByRole("button", {
+    name: "Scarica la registrazione",
+  });
+  // During the game the button is in the game info, closed after a step.
+  if (!(await button.isVisible())) {
+    await game(page).getByText("Partita", { exact: true }).click();
+  }
   const [file] = await Promise.all([
     page.waitForEvent("download"),
-    game(page)
-      .getByRole("button", { name: "Scarica la registrazione" })
-      .click(),
+    button.click(),
   ]);
   return { file, text: await readFile(await file.path(), "utf8") };
 }

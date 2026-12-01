@@ -49,6 +49,10 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
   // The deltas of the latest step, per stat, for the feedback on the bars.
   const [deltas, setDeltas] = useState<readonly (readonly DeltaBadge[])[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
+  // The game info is open until the first step, then the player decides.
+  const [infoOpen, setInfoOpen] = useState(initial.step === 0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const latestRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLUListElement>(null);
   const endRef = useRef<HTMLHeadingElement>(null);
 
@@ -62,15 +66,29 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
   const legal = checked?.ok === true ? checked.value : null;
   const alert = checked?.ok === false ? checked.error.message : problem;
 
+  // A new game brings its screen into view, below the picker.
+  useEffect(() => {
+    sectionRef.current?.scrollIntoView({ block: "start" });
+  }, []);
+
   useEffect(() => {
     if (ending !== null) {
-      endRef.current?.focus();
-    } else if (
+      // The end screen sits at the top of the play area: show it whole.
+      sectionRef.current?.scrollIntoView({ block: "start" });
+      endRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    // The outcome of a step is above the actions: bring it back into view
+    // if the player scrolled down to pick an action.
+    latestRef.current?.scrollIntoView({ block: "nearest" });
+    if (
       document.activeElement === null ||
       document.activeElement === document.body
     ) {
       // The button just pressed may now be gone: keep the keyboard in the list.
-      actionsRef.current?.querySelector("button")?.focus();
+      actionsRef.current
+        ?.querySelector("button")
+        ?.focus({ preventScroll: true });
     }
   }, [state, ending]);
 
@@ -91,6 +109,7 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
     setLog((previous) => [entry, ...previous]);
     setDeltas(deltasByStat(result.value.result, view));
     setState(result.value.state);
+    setInfoOpen(false);
     onStep();
   };
 
@@ -111,39 +130,69 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
   );
 
   return (
-    <section aria-labelledby="game-title" class="game" lang={lang}>
-      <h2 id="game-title" lang={view.locale}>
-        {view.name}
-      </h2>
-      {view.description !== undefined && (
-        <p lang={view.locale}>{view.description}</p>
-      )}
-      <p>{t.progress(seed, state.step, view.max_steps)}</p>
-      {ending === null && <p>{downloadButton}</p>}
-      {ending !== null && (
-        <div class={`ending ending-${state.status}`}>
-          {/* The mark of the ending is drawn by the style sheet. */}
-          <span class="emblem" aria-hidden="true" />
-          <h3 ref={endRef} tabIndex={-1}>
-            {ending}
-          </h3>
-          {quip !== null && <p class="quip">{quip}</p>}
-          <p>{t.ended(state.step)}</p>
-          <p>{downloadButton}</p>
-        </div>
-      )}
-      <Log view={view} log={log} t={t} />
-      <StatPanel view={view} state={state} deltas={deltas} t={t} lang={lang} />
-      {alert !== null && <p role="alert">{alert}</p>}
-      {legal !== null && (
-        <Actions
+    <section
+      ref={sectionRef}
+      aria-labelledby="game-title"
+      class="game"
+      lang={lang}
+    >
+      <div class="game-header">
+        <h2 id="game-title" lang={view.locale}>
+          {view.name}
+        </h2>
+        <p class="progress">{t.progress(seed, state.step, view.max_steps)}</p>
+        <details
+          class="game-info"
+          open={infoOpen}
+          onToggle={(event) => {
+            setInfoOpen(event.currentTarget.open);
+          }}
+        >
+          <summary>{t.gameInfo}</summary>
+          <div class="game-info-body">
+            {view.description !== undefined && (
+              <p lang={view.locale}>{view.description}</p>
+            )}
+            {ending === null && <p>{downloadButton}</p>}
+          </div>
+        </details>
+      </div>
+      <div class="board">
+        <StatPanel
           view={view}
-          legal={legal}
-          take={take}
-          listRef={actionsRef}
+          state={state}
+          deltas={deltas}
           t={t}
+          lang={lang}
         />
-      )}
+        <div class="play">
+          {ending !== null && (
+            <div class={`ending ending-${state.status}`}>
+              {/* The mark of the ending is drawn by the style sheet. */}
+              <span class="emblem" aria-hidden="true" />
+              <h3 ref={endRef} tabIndex={-1}>
+                {ending}
+              </h3>
+              {quip !== null && <p class="quip">{quip}</p>}
+              <p>{t.ended(state.step)}</p>
+              <p>{downloadButton}</p>
+            </div>
+          )}
+          <Latest view={view} log={log} t={t} latestRef={latestRef} />
+          <Feed view={view} state={state} t={t} />
+          {alert !== null && <p role="alert">{alert}</p>}
+          {legal !== null && (
+            <Actions
+              view={view}
+              legal={legal}
+              take={take}
+              listRef={actionsRef}
+              t={t}
+            />
+          )}
+          <History view={view} log={log} t={t} />
+        </div>
+      </div>
     </section>
   );
 }
@@ -165,13 +214,19 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
   const active = (view.statuses ?? []).filter(
     (status, index) => status.observable && (state.statuses?.[index] ?? 0) > 0,
   );
-  const feed = (state.feed ?? []).flatMap((slot) => {
-    const card = slot > 0 ? view.cards?.[slot - 1] : undefined;
-    return card === undefined ? [] : [card];
-  });
   return (
-    <div lang={view.locale}>
-      <h3 lang={lang}>{t.stats}</h3>
+    <section
+      class="dashboard"
+      aria-labelledby="stats-title"
+      lang={view.locale}
+      // The dashboard scrolls on its own when taller than the screen: it
+      // takes the focus so that the keyboard can scroll it too.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+    >
+      <h3 id="stats-title" lang={lang}>
+        {t.stats}
+      </h3>
       <dl class="stats">
         {view.stats.map((stat, index) => {
           if (!stat.observable) {
@@ -181,13 +236,29 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
           const changed = deltas[index] ?? [];
           const pulse = changed.length > 0 ? state.step : -1;
           return (
-            <div key={stat.id}>
+            <div key={stat.id} class="stat">
               <dt id={`stat-${stat.id}`}>{stat.label}</dt>
               <dd>
+                <span class="reading">
+                  {changed.length > 0 && (
+                    // The log reads the same deltas out; this is decoration.
+                    // A new key on every step restarts its animation.
+                    <span key={pulse} class="pop" aria-hidden="true">
+                      {changed.map((delta, position) => (
+                        <span key={position} class={delta.direction}>
+                          {delta.text}
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                  <span class="value">{value}</span>
+                </span>
                 <span class={changed.length > 0 ? "bar changed" : "bar"}>
+                  {/* The bounds are the meter's tooltip and description. */}
                   <meter
                     class={`level-${statLevel(value, stat.min, stat.max)}`}
                     aria-labelledby={`stat-${stat.id}`}
+                    title={`${String(stat.min)}–${String(stat.max)}`}
                     min={stat.min}
                     max={stat.max}
                     value={value}
@@ -197,22 +268,7 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
                   {changed.length > 0 && (
                     <span key={pulse} class="ring" aria-hidden="true" />
                   )}
-                </span>{" "}
-                <span class="value">{value}</span>{" "}
-                <span class="bounds">
-                  ({stat.min}–{stat.max})
                 </span>
-                {changed.length > 0 && (
-                  // The log reads the same deltas out; this is decoration.
-                  // A new key on every step restarts its animation.
-                  <span key={pulse} class="pop" aria-hidden="true">
-                    {changed.map((delta, position) => (
-                      <span key={position} class={delta.direction}>
-                        {delta.text}
-                      </span>
-                    ))}
-                  </span>
-                )}
               </dd>
             </div>
           );
@@ -230,20 +286,37 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
           {active.map((status) => status.label).join(", ")}
         </p>
       )}
-      {feed.length > 0 && (
-        <>
-          <h3 lang={lang}>{t.feed}</h3>
-          <ul>
-            {feed.map((card, position) => (
-              <li key={position}>
-                <strong>{card.label}</strong>
-                {card.text !== undefined && <> — {card.text}</>}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </div>
+    </section>
+  );
+}
+
+interface FeedProps {
+  readonly view: ScenarioView;
+  readonly state: GameState;
+  readonly t: Messages;
+}
+
+/** The cards in the feed: what the actions next to it react to. */
+function Feed({ view, state, t }: FeedProps) {
+  const feed = (state.feed ?? []).flatMap((slot) => {
+    const card = slot > 0 ? view.cards?.[slot - 1] : undefined;
+    return card === undefined ? [] : [card];
+  });
+  if (feed.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      <h3>{t.feed}</h3>
+      <ul class="feed" lang={view.locale}>
+        {feed.map((card, position) => (
+          <li key={position}>
+            <strong>{card.label}</strong>
+            {card.text !== undefined && <> — {card.text}</>}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -362,32 +435,43 @@ function Entry({ view, entry }: { view: ScenarioView; entry: LogEntry }) {
   );
 }
 
-function Log({ view, log, t }: LogProps) {
-  const [latest, ...earlier] = log;
+interface LatestProps extends LogProps {
+  readonly latestRef: RefObject<HTMLDivElement>;
+}
+
+/** The latest step, the "this turn" panel above the actions. */
+function Latest({ view, log, t, latestRef }: LatestProps) {
+  const latest = log[0];
   return (
-    <>
-      {/* Always rendered: screen readers announce changes to a live region
-          that already exists, not one inserted with its content. */}
-      <div class={latest && "latest"} aria-live="polite">
-        {latest && (
-          <>
-            <h3>{t.stepHeading(latest.step)}</h3>
-            <Entry view={view} entry={latest} />
-          </>
-        )}
-      </div>
-      {earlier.length > 0 && (
-        <details class="history">
-          <summary>{t.earlierSteps(earlier.length)}</summary>
-          <ol class="log">
-            {earlier.map((entry) => (
-              <li key={entry.step} value={entry.step}>
-                <Entry view={view} entry={entry} />
-              </li>
-            ))}
-          </ol>
-        </details>
+    // Always rendered: screen readers announce changes to a live region
+    // that already exists, not one inserted with its content.
+    <div ref={latestRef} class={latest && "latest"} aria-live="polite">
+      {latest && (
+        <>
+          <h3>{t.stepHeading(latest.step)}</h3>
+          <Entry view={view} entry={latest} />
+        </>
       )}
-    </>
+    </div>
+  );
+}
+
+/** The steps before the latest one, collapsed. */
+function History({ view, log, t }: LogProps) {
+  const earlier = log.slice(1);
+  if (earlier.length === 0) {
+    return null;
+  }
+  return (
+    <details class="history">
+      <summary>{t.earlierSteps(earlier.length)}</summary>
+      <ol class="log">
+        {earlier.map((entry) => (
+          <li key={entry.step} value={entry.step}>
+            <Entry view={view} entry={entry} />
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
