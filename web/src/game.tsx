@@ -211,6 +211,10 @@ interface StatPanelProps {
 function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
   // On a phone the panel is a bar; the player opens the whole panel.
   const [expanded, setExpanded] = useState(false);
+  // A step closes it: the outcome of the step must not be hidden under it.
+  useEffect(() => {
+    setExpanded(false);
+  }, [state.step]);
   const recent = view.stats.flatMap((stat, index) => {
     const badges = deltas[index] ?? [];
     return stat.observable && badges.length > 0

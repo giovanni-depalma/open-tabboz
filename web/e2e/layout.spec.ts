@@ -192,6 +192,21 @@ test.describe("on a phone", () => {
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(dashboard.getByRole("meter").first()).toBeHidden();
+
+    // A step closes it too, so that it does not hide the outcome.
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await actions.first().getByRole("button").focus();
+    await page.keyboard.press("Enter");
+    await expect(game).toContainText("turno 4 di");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    const latest = await game.locator(".latest").boundingBox();
+    const bar = await dashboard.boundingBox();
+    expect(latest).not.toBeNull();
+    expect(bar).not.toBeNull();
+    if (latest !== null && bar !== null) {
+      expect(latest.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+    }
   });
 
   test("has no horizontal page scroll at 360px", async ({ page }) => {
