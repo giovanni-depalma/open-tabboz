@@ -32,9 +32,10 @@ loader, the schema, and the specification now describe only version 3.
 We will define **scenario format version 4** and retire version 3 in the
 same change, the way versions 1 and 2 were retired.
 
-- Version 4 is a strict superset of version 3. It adds only
-  **presentation-only** optional fields, starting with stat value labels
-  (#190) and headline statuses (#193). No such field changes a rule, a
+- Version 4 accepts every version 3 document once relabeled. On top of
+  version 3 it adds only **presentation-only** optional fields: stat value
+  labels (#190) and headline statuses (#193), each in its own change after
+  this one. Until they land, the two versions differ only in the label. No such field changes a rule, a
   condition, an effect, a PRNG draw, the observation, the action mask, the
   reward, the saved state, or a trajectory. Adapters may show them; the core
   validates them and passes them through.
@@ -67,7 +68,8 @@ Negative:
 
 - Every v3 file outside the repository stops loading until it is relabeled.
   The loader's message says exactly what to change.
-- About 53 files change in one commit, though each only in its version line.
+- About 50 shipped documents and fixtures change, each only in its version
+  line.
 - A version bump for each later batch of fields. Grouping the presentation
   fields of #190 and #193 under one bump keeps this cost to one change here.
 
