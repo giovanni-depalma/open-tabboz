@@ -37,7 +37,11 @@ memory, decks, and item effects.
   `victory_bonus`, `failure_penalty`) are optional. Unknown fields are
   errors everywhere.
 - Stats: `id`, `label`, `min`, `max`, `initial`, optional `observable`
-  (default `true`; hidden stats stay usable in conditions).
+  (default `true`; hidden stats stay usable in conditions), and optional
+  `value_labels`: a non-empty list of `{ "value": int, "label": text }`
+  naming some or all values (each within `[min, max]`, no value twice; any
+  order). Presentation only: they never change a trajectory. Use them for
+  counters whose numbers mean something (days, time slots, ranks).
 - Conditions: exactly one of `stat` / `item` (owned count) / `status`
   (remaining steps, `1` for an active permanent status), `op` in
   `"<"`, `"<="`, `"=="`, `"!="`, `">="`, `">"`, and an integer `value`.
@@ -128,6 +132,8 @@ Verify each item and record pass/fail in the report:
 - [ ] At least one stat, item, or status is observable, or a feed is
       declared.
 - [ ] For every stat, `min < max` and `min <= initial <= max`.
+- [ ] Every `value_labels` value lies in its stat's `[min, max]`, appears
+      once, and has a non-empty label in the scenario `locale`.
 - [ ] Every independent event `probability` lies in `[0, 1]`, and every
       event has a non-empty `effects`, `item_effects`, `apply_statuses`, or
       `clear_statuses`, or an `outcomes` list (all enforced by the schema).

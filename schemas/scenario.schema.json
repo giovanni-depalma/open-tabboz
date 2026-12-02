@@ -168,7 +168,23 @@
         "min": { "$ref": "#/$defs/int" },
         "max": { "$ref": "#/$defs/int" },
         "initial": { "$ref": "#/$defs/int" },
-        "observable": { "type": "boolean", "default": true }
+        "observable": { "type": "boolean", "default": true },
+        "value_labels": {
+          "description": "Player-facing names of some of the stat's values. Presentation only. Values within [min, max] and distinct (checked by the loader).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/value_label" },
+          "default": []
+        }
+      }
+    },
+    "value_label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "label"],
+      "properties": {
+        "value": { "$ref": "#/$defs/int" },
+        "label": { "$ref": "#/$defs/text" }
       }
     },
     "action": {
