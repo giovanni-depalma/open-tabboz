@@ -12,7 +12,7 @@ items, actions, and independent events, come first; the
 [feed and status patterns](#feed-and-status-patterns) and the
 [outcome, deck, and memory patterns](#outcome-deck-and-memory-patterns)
 follow. Every snippet belongs to a document with
-`"schema_version": "3"`.
+`"schema_version": "4"`.
 
 Every core snippet comes from
 [`crates/tabboz-cli/tests/fixtures/patterns_fixture.json`](../crates/tabboz-cli/tests/fixtures/patterns_fixture.json),
