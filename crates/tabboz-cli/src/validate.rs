@@ -10,8 +10,8 @@
 //!    check works on, would silently keep the last of two duplicate keys.
 //!    Other errors of the strict reader (integers beyond `±(2^53-1)`) are
 //!    also schema violations, so the schema check reports them. A
-//!    `schema_version` other than `"3"` is reported here too, with the
-//!    loader's message: the schema only says `"3"` was expected, while the
+//!    `schema_version` other than `"4"` is reported here too, with the
+//!    loader's message: the schema only says `"4"` was expected, while the
 //!    loader tells how to migrate a retired version and does not report
 //!    fields that a newer version may define.
 //! 3. The embedded JSON Schema. All schema errors are reported, sorted by

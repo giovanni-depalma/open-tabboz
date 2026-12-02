@@ -2,7 +2,7 @@
 
 Each test builds a scenario from ``schemas/examples/minimal.json``, changes it, and
 validates it with ``check-jsonschema`` (see ``schema_helpers``). It also checks that
-``schema_version`` accepts only ``"3"``.
+``schema_version`` accepts only ``"4"``.
 """
 
 import copy
@@ -110,11 +110,11 @@ def test_event_with_empty_status_lists_needs_content(event: dict[str, Any], tmp_
     assert not is_valid(scenario, tmp_path)
 
 
-@pytest.mark.parametrize("version", ["1", "2", "4", "0", "3.0"])
-def test_only_version_3_is_accepted(version: str, tmp_path: Path) -> None:
-    """``schema_version`` is ``"3"``; retired and unknown versions are invalid."""
+@pytest.mark.parametrize("version", ["1", "2", "3", "5", "0", "4.0"])
+def test_only_version_4_is_accepted(version: str, tmp_path: Path) -> None:
+    """``schema_version`` is ``"4"``; retired and unknown versions are invalid."""
     scenario = minimal()
-    assert scenario["schema_version"] == "3"
+    assert scenario["schema_version"] == "4"
     assert is_valid(scenario, tmp_path)
     scenario["schema_version"] = version
     assert not is_valid(scenario, tmp_path)
@@ -175,8 +175,8 @@ def test_feed_and_status_bounds(path: tuple[str | int, ...], value: object, tmp_
 
 
 def test_feed_example_is_valid(tmp_path: Path) -> None:
-    """``schemas/examples/full_feed.json`` validates and uses ``schema_version`` ``"3"``."""
+    """``schemas/examples/full_feed.json`` validates and uses ``schema_version`` ``"4"``."""
     path = EXAMPLES / "full_feed.json"
     scenario: Scenario = json.loads(path.read_text(encoding="utf-8"))
-    assert scenario["schema_version"] == "3"
+    assert scenario["schema_version"] == "4"
     assert is_valid(scenario, tmp_path)

@@ -1,5 +1,5 @@
 {
-  "schema_version": "3",
+  "schema_version": "4",
   "id": "balance_outcomes",
   "name": "Balance outcomes",
   "description": "Test fixture: an action with outcomes, an action whose outcome weights are always 0, an event with outcomes, and four decks: always dealing, never dealing, dealing half the time when mood is high, and one whose only member is never a candidate.",

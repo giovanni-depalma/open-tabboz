@@ -1,5 +1,5 @@
 {
-  "schema_version": "3",
+  "schema_version": "4",
   "id": "balance_feed",
   "name": "Balance feed",
   "description": "Test fixture: a two-slot feed with an always-eligible card and a card dealt only at high mood, a static action that needs mood, and a timed and a hidden permanent status.",

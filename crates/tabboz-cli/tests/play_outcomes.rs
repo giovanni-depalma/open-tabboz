@@ -192,7 +192,7 @@ fn replay_reports_a_tampered_cooldown() {
 #[test]
 fn an_acquired_item_removed_in_the_same_step_does_not_panic() {
     let scenario = r#"{
-  "schema_version": "3", "id": "play_outcomes_acquire", "name": "Acquire", "locale": "en",
+  "schema_version": "4", "id": "play_outcomes_acquire", "name": "Acquire", "locale": "en",
   "max_steps": 3,
   "stats": [ { "id": "coins", "label": "Coins", "min": 0, "max": 50, "initial": 10 } ],
   "items": [ { "id": "gem", "label": "Gem", "price": { "coins": 1 } } ],

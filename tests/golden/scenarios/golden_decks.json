@@ -1,5 +1,5 @@
 {
-  "schema_version": "3",
+  "schema_version": "4",
   "id": "golden_decks",
   "name": "Golden fixture: event decks",
   "description": "Test fixture for the golden trajectories: three decks deal one weighted event per step, with a deck whose conditions fail at first, a once-only member, a member on cooldown, a status-driven weight, a member with outcomes, and a deal with no candidate.",

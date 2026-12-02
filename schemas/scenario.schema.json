@@ -2,14 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/giovanni-depalma/open-tabboz/main/schemas/scenario.schema.json",
   "title": "open-tabboz scenario",
-  "description": "Scenario file, format version 3. Normative specification: docs/scenario-format.md. Rules this schema cannot express (references, bounds, duplicate keys, feed rules, deck rules) are enforced by the tabboz-core loader.",
+  "description": "Scenario file, format version 4. Normative specification: docs/scenario-format.md. Rules this schema cannot express (references, bounds, duplicate keys, feed rules, deck rules) are enforced by the tabboz-core loader.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "id", "name", "locale", "max_steps", "stats", "actions"],
   "properties": {
     "schema_version": {
-      "description": "Format version: always \"3\". Versions \"1\" and \"2\" are retired; this schema only reports that \"3\" was expected, while the tabboz-core loader (and tabboz validate) also says how to migrate: relabel the document \"3\", which keeps it valid and its trajectories identical.",
-      "const": "3"
+      "description": "Format version: always \"4\". Versions \"1\", \"2\", and \"3\" are retired; this schema only reports that \"4\" was expected, while the tabboz-core loader (and tabboz validate) also says how to migrate: relabel the document \"4\", which keeps it valid and its trajectories identical.",
+      "const": "4"
     },
     "id": { "$ref": "#/$defs/id" },
     "name": { "$ref": "#/$defs/text" },

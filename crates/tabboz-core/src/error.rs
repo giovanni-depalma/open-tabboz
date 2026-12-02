@@ -196,9 +196,9 @@ pub enum ScenarioErrorKind {
         /// The version found.
         version: String,
     },
-    /// The `schema_version` names a retired version, `"1"` or `"2"`, which
-    /// the format no longer supports (spec rule 9). Such a document plays
-    /// identically once relabeled `"3"`, and the message says so.
+    /// The `schema_version` names a retired version, `"1"`, `"2"`, or `"3"`,
+    /// which the format no longer supports (spec rule 9). Such a document
+    /// plays identically once relabeled `"4"`, and the message says so.
     RetiredVersion {
         /// The version found.
         version: String,
@@ -423,12 +423,12 @@ impl fmt::Display for ScenarioErrorKind {
                 f.write_str("exactly one of \"stat\", \"item\", and \"status\" is required")
             }
             Self::UnsupportedVersion { version } => {
-                write!(f, "unsupported version {version:?} (supported: \"3\")")
+                write!(f, "unsupported version {version:?} (supported: \"4\")")
             }
             Self::RetiredVersion { version } => write!(
                 f,
-                "version {version:?} is no longer supported; change it to \"3\" \
-                 (every version 1 or 2 document is a valid version 3 document \
+                "version {version:?} is no longer supported; change it to \"4\" \
+                 (every version 1, 2, or 3 document is a valid version 4 document \
                  and plays identically)"
             ),
             Self::UnknownStat { id } => write!(f, "unknown stat {id:?}"),

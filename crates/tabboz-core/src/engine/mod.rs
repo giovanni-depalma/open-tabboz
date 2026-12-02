@@ -1049,7 +1049,7 @@ mod tests {
     /// Two stats (one hidden), an item, and a few actions.
     fn fixture() -> Value {
         json!({
-            "schema_version": "3", "id": "fixture", "name": "Fixture", "locale": "en",
+            "schema_version": "4", "id": "fixture", "name": "Fixture", "locale": "en",
             "max_steps": 10,
             "stats": [
                 { "id": "alpha", "label": "Alpha", "min": 0, "max": 10, "initial": 5 },
@@ -1081,7 +1081,7 @@ mod tests {
     #[test]
     fn independent_events_skip_deck_events() {
         let text = json!({
-            "schema_version": "3", "id": "fixture", "name": "Fixture", "locale": "en",
+            "schema_version": "4", "id": "fixture", "name": "Fixture", "locale": "en",
             "max_steps": 5,
             "stats": [ { "id": "alpha", "label": "Alpha", "min": 0, "max": 10, "initial": 5 } ],
             "actions": [ { "id": "wait", "label": "Wait" } ],
@@ -1194,7 +1194,7 @@ mod tests {
             }
         }
         let document = json!({
-            "schema_version": "3", "id": "ops", "name": "Ops", "locale": "en",
+            "schema_version": "4", "id": "ops", "name": "Ops", "locale": "en",
             "max_steps": 1,
             "stats": [ { "id": "s", "label": "S", "min": 0, "max": 10, "initial": 5 } ],
             "items": [ { "id": "t", "label": "T" } ],
@@ -1642,7 +1642,7 @@ mod tests {
     /// status, a permanent observable status, and a timed hidden status.
     fn status_fixture() -> Value {
         json!({
-            "schema_version": "3", "id": "statuses", "name": "Statuses", "locale": "en",
+            "schema_version": "4", "id": "statuses", "name": "Statuses", "locale": "en",
             "max_steps": 10,
             "stats": [ { "id": "alpha", "label": "Alpha", "min": 0, "max": 10, "initial": 5,
                          "observable": false } ],
@@ -1817,7 +1817,7 @@ mod tests {
     /// action, the given independent events, decks, and deck events.
     fn deck_engine(decks: &Value, events: &Value) -> SimulationEngine {
         let document = json!({
-            "schema_version": "3", "id": "fixture", "name": "Fixture", "locale": "en",
+            "schema_version": "4", "id": "fixture", "name": "Fixture", "locale": "en",
             "max_steps": 20,
             "stats": [ { "id": "alpha", "label": "Alpha", "min": 0, "max": 100, "initial": 50 } ],
             "actions": [ { "id": "wait", "label": "Wait" } ],

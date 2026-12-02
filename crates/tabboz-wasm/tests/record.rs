@@ -221,7 +221,7 @@ fn load_state_drops_the_history() {
 #[test]
 fn load_record_rejects_an_action_blocked_mid_game() {
     let scenario = json!({
-        "schema_version": "3", "id": "tiny", "name": "Tiny", "locale": "en",
+        "schema_version": "4", "id": "tiny", "name": "Tiny", "locale": "en",
         "max_steps": 5,
         "stats": [ { "id": "s", "label": "S", "min": 0, "max": 9, "initial": 0 } ],
         "actions": [

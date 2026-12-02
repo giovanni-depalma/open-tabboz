@@ -1,5 +1,5 @@
 {
-  "schema_version": "3",
+  "schema_version": "4",
   "id": "balance_witness",
   "name": "Witness fixture",
   "description": "Test data for tabboz balance --witness: 60 steps; alternate ping and pong 20 times each to win, fumble loses at once.",

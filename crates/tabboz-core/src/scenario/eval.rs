@@ -373,7 +373,7 @@ mod tests {
     fn shop() -> Scenario {
         Scenario::from_json_str(
             r#"{
-                "schema_version": "3", "id": "shop", "name": "Shop", "locale": "en",
+                "schema_version": "4", "id": "shop", "name": "Shop", "locale": "en",
                 "max_steps": 5,
                 "stats": [
                     { "id": "gold", "label": "Gold", "min": 1, "max": 100, "initial": 10 },

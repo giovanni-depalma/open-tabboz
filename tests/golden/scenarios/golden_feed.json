@@ -1,5 +1,5 @@
 {
-  "schema_version": "3",
+  "schema_version": "4",
   "id": "golden_feed",
   "name": "Golden feed",
   "description": "Test fixture: a weighted card feed with conditional cards, weight modifiers on stats and a status, reactions with and without requires, a static action, and an event.",

@@ -16,7 +16,7 @@ fn engine(document: &Value) -> SimulationEngine {
 /// 1 alpha) and `token` (`max_owned` 1).
 fn items_fixture() -> Value {
     json!({
-        "schema_version": "3",
+        "schema_version": "4",
         "id": "items",
         "name": "Items",
         "locale": "en",
@@ -105,7 +105,7 @@ fn passives_use_the_count_left_by_the_action() {
 /// gadget away.
 fn memory_fixture() -> Value {
     json!({
-        "schema_version": "3",
+        "schema_version": "4",
         "id": "memory",
         "name": "Memory",
         "locale": "en",
