@@ -343,6 +343,11 @@
       "id": "rank_candidate",
       "label": "Grado 4 · Candidato di bandiera",
       "description": "Alla vittoria mancano solo i follower: duecentomila, prima che il cuore o il pubblico ti abbandonino."
+    },
+    {
+      "id": "open_door",
+      "label": "Un posto a tavola",
+      "description": "Giada ti ha lasciato la porta aperta. Con la famiglia unita, il sangue freddo e un feed che non ti trova più arrabbiato, dalla bolla si può uscire."
     }
   ],
   "feed": {
@@ -7555,6 +7560,16 @@
   ],
   "events": [
     {
+      "id": "welcome_to_urlami",
+      "label": "Benvenuto su Urlami",
+      "text": "Ogni post ti offre le stesse reazioni. Commentare in maiuscolo fa ribollire il sangue e ti fa notare, ma alza la pressione; condividere porta follower e segnalazioni, e se è una bufala la famiglia se ne accorge; verificare calma il sangue e il rischio di farti sbufalare; scorrere oltre lo raffredda un poco. Primo traguardo: diecimila follower e un fervore patriottico da almeno quaranta, e il gruppo del quartiere ti fa amministratore. In cima alla bolla ti aspettano la candidatura e duecentomila follower.",
+      "probability": 1,
+      "once": true,
+      "apply_statuses": [
+        "rank_newcomer"
+      ]
+    },
+    {
       "id": "someone_is_waiting",
       "label": "Ti stanno aspettando",
       "text": "Scorri il telefono, ma la faccenda è ancora lì che aspetta una risposta, e ogni turno che la lasci lì ti costa un po' di cuore.",
@@ -9414,6 +9429,33 @@
       ],
       "clear_statuses": [
         "rank_talk_guest"
+      ]
+    },
+    {
+      "id": "granddaughter_way_out",
+      "label": "Un messaggio di Giada",
+      "text": "Giada ti scrive in privato, senza link: «Nonno, a pranzo si stava bene quando parlavi d'altro. Se un giorno ti stanchi di urlare, la sedia accanto alla mia è sempre libera.»",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "once": true,
+      "apply_statuses": [
+        "open_door"
       ]
     },
     {
