@@ -24,7 +24,7 @@ pub use model::{
     Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, Deck, DeckId, Effects,
     EventId, EventScaling, Feed, Item, ItemEffects, ItemId, ItemIndex, Op, RandomEvent, Reward,
     Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex,
-    Subject, TagId, Termination, WeightModifier, WeightedOutcome,
+    Subject, TagId, Termination, ValueLabel, WeightModifier, WeightedOutcome,
 };
 
 use crate::error::ScenarioError;

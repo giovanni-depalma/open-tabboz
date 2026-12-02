@@ -35,8 +35,8 @@ use super::model::{
     Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, Deck, DeckId, EventId,
     EventScaling, Feed, Item, ItemEffects, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward,
     Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex,
-    Subject, TagId, Termination, WeightModifier, WeightedOutcome, item_index, stat_index,
-    status_index,
+    Subject, TagId, Termination, ValueLabel, WeightModifier, WeightedOutcome, item_index,
+    stat_index, status_index,
 };
 use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
 use crate::rng::Threshold;
@@ -71,7 +71,16 @@ const ROOT_FIELDS: &[&str] = &[
     "termination",
     "reward",
 ];
-const STAT_FIELDS: &[&str] = &["id", "label", "min", "max", "initial", "observable"];
+const STAT_FIELDS: &[&str] = &[
+    "id",
+    "label",
+    "min",
+    "max",
+    "initial",
+    "observable",
+    "value_labels",
+];
+const VALUE_LABEL_FIELDS: &[&str] = &["value", "label"];
 const ACTION_FIELDS: &[&str] = &[
     "id",
     "label",
@@ -356,15 +365,21 @@ fn decode_stat(
     let obj = Obj::new(value, path.clone())?;
     obj.deny_unknown(STAT_FIELDS)?;
     let id = obj.required_with("id", id_value)?;
-    let stat = Stat {
+    let mut stat = Stat {
         label: obj.required_with("label", text_value)?,
         min: obj.required_with("min", int)?,
         max: obj.required_with("max", int)?,
         initial: obj.required_with("initial", int)?,
         observable: obj.optional_with("observable", boolean)?.unwrap_or(true),
         id: StatId::new(id.clone()),
+        value_labels: Vec::new(),
     };
     check_bounds(&stat, path)?;
+    // Decoded after `check_bounds`, so each value is checked against a
+    // well-formed `[min, max]`.
+    stat.value_labels = obj
+        .optional_with("value_labels", |v, p| value_labels(v, p, &stat))?
+        .unwrap_or_default();
     register(lookup, id, stat_index(index), path, "stats", StatIndex::get)?;
     Ok(stat)
 }
@@ -959,6 +974,40 @@ fn check_bounds(stat: &Stat, path: &JsonPath) -> Result<()> {
         ));
     }
     Ok(())
+}
+
+/// Decodes a stat's `value_labels`: a non-empty array of entries whose
+/// values are distinct and within the stat's `[min, max]`.
+fn value_labels(value: &Json, path: &JsonPath, stat: &Stat) -> Result<Vec<ValueLabel>> {
+    let mut first_labeled = BTreeMap::new();
+    non_empty_array(value, path, |i, v, p| {
+        let obj = Obj::new(v, p.clone())?;
+        obj.deny_unknown(VALUE_LABEL_FIELDS)?;
+        let labeled = obj.required_with("value", int)?;
+        let value_path = p.key("value");
+        if !(stat.min..=stat.max).contains(&labeled) {
+            return Err(out_of_range(
+                &value_path,
+                labeled.to_string(),
+                &stat.min.to_string(),
+                &stat.max.to_string(),
+            ));
+        }
+        if let Some(&first) = first_labeled.get(&labeled) {
+            return Err(fail(
+                &value_path,
+                Kind::DuplicateValue {
+                    value: labeled,
+                    first: path.index(first),
+                },
+            ));
+        }
+        first_labeled.insert(labeled, i);
+        Ok(ValueLabel {
+            value: labeled,
+            label: obj.required_with("label", text_value)?,
+        })
+    })
 }
 
 /// Adds `id` to a lookup table, rejecting a second declaration (spec rule

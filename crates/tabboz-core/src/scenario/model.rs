@@ -740,6 +740,8 @@ pub struct Stat {
     pub(crate) max: i64,
     pub(crate) initial: i64,
     pub(crate) observable: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) value_labels: Vec<ValueLabel>,
 }
 
 impl Stat {
@@ -777,6 +779,44 @@ impl Stat {
     #[must_use]
     pub fn observable(&self) -> bool {
         self.observable
+    }
+
+    /// Returns the player-facing names of some of the stat's values, in
+    /// declaration order (empty when the scenario names none). They are
+    /// presentation only: the simulation never reads them.
+    #[must_use]
+    pub fn value_labels(&self) -> &[ValueLabel] {
+        &self.value_labels
+    }
+
+    /// Returns the player-facing name of `value`, if the scenario gives one.
+    #[must_use]
+    pub fn value_label(&self, value: i64) -> Option<&str> {
+        self.value_labels
+            .iter()
+            .find(|entry| entry.value == value)
+            .map(ValueLabel::label)
+    }
+}
+
+/// A player-facing name for one value of a [`Stat`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ValueLabel {
+    pub(crate) value: i64,
+    pub(crate) label: String,
+}
+
+impl ValueLabel {
+    /// Returns the named value, within the stat's `[min, max]`.
+    #[must_use]
+    pub fn value(&self) -> i64 {
+        self.value
+    }
+
+    /// Returns the name of the value, in the scenario locale.
+    #[must_use]
+    pub fn label(&self) -> &str {
+        &self.label
     }
 }
 

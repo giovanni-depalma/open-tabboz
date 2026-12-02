@@ -288,6 +288,14 @@ pub enum ScenarioErrorKind {
         /// Path of the first declaration.
         first: JsonPath,
     },
+    /// A stat's `value_labels` names the same value twice. The path names
+    /// the later entry's `value`.
+    DuplicateValue {
+        /// The repeated value.
+        value: i64,
+        /// Path of the first entry naming it.
+        first: JsonPath,
+    },
     /// A stat's `max` is not greater than its `min` (spec rule 4). The path
     /// names `max`.
     EmptyRange {
@@ -462,6 +470,9 @@ impl fmt::Display for ScenarioErrorKind {
             }
             Self::DuplicateId { id, first } => {
                 write!(f, "duplicate id {id:?} (first declared at {first})")
+            }
+            Self::DuplicateValue { value, first } => {
+                write!(f, "duplicate value {value} (first labeled at {first})")
             }
             Self::EmptyRange { min, max } => {
                 write!(f, "{max} is not greater than min ({min})")
