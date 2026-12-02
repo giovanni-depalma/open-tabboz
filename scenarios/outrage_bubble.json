@@ -2,7 +2,7 @@
   "schema_version": "3",
   "id": "outrage_bubble",
   "name": "La bolla dell'indignazione",
-  "description": "Novanta giorni da pensionato in prima linea su Urlami, tra tappi attaccati, monopattini e direttive europee. Reagisci ai post che l'algoritmo sceglie per te e scala la bolla fino alla candidatura, prima che cedano il cuore, il portafoglio, la famiglia o la dignità. Più ti indigni, più il feed si stringe. Le tendenze del giorno partono dal secondo giorno. Ogni nome, marchio e prodotto è inventato.",
+  "description": "Novanta giorni da pensionato in prima linea su Urlami, tra tappi attaccati, monopattini e direttive europee. Reagisci ai post che l'algoritmo sceglie per te e scala la bolla fino alla candidatura, prima che cedano il cuore, il portafoglio, la famiglia o la dignità. Più ti indigni, più il feed si stringe. Le tendenze del giorno partono dal secondo giorno. Ogni nome, marchio e prodotto è inventato. L'obiettivo: duecentomila follower e la candidatura, un grado alla volta; ogni promozione ti dice cosa serve per la successiva.",
   "locale": "it",
   "max_steps": 270,
   "stats": [
@@ -318,6 +318,31 @@
       "label": "Sospeso da Urlami",
       "description": "Sette giorni di sola lettura: puoi scorrere, non puoi commentare né condividere.",
       "duration": 21
+    },
+    {
+      "id": "rank_newcomer",
+      "label": "Grado 0 · Indignato qualunque",
+      "description": "Per farti nominare amministratore del gruppo del quartiere ti servono diecimila follower e un fervore patriottico da almeno quaranta."
+    },
+    {
+      "id": "rank_group_admin",
+      "label": "Grado 1 · Amministratore del gruppo",
+      "description": "Per diventare la voce del territorio ti servono quarantamila follower e un fervore patriottico da almeno cinquantacinque."
+    },
+    {
+      "id": "rank_local_voice",
+      "label": "Grado 2 · Voce del territorio",
+      "description": "Per farti invitare in TV ti servono novantamila follower e un fervore patriottico da almeno settanta. Ogni mattina qualche follower ti dimentica."
+    },
+    {
+      "id": "rank_talk_guest",
+      "label": "Grado 3 · Ospite dei talk",
+      "description": "Per entrare in lista ti servono centocinquantamila follower e un fervore patriottico da almeno ottanta. Ogni mattina i follower ti dimenticano più in fretta."
+    },
+    {
+      "id": "rank_candidate",
+      "label": "Grado 4 · Candidato di bandiera",
+      "description": "Alla vittoria mancano solo i follower: duecentomila, prima che il cuore o il pubblico ti abbandonino."
     }
   ],
   "feed": {
@@ -7532,7 +7557,7 @@
     {
       "id": "someone_is_waiting",
       "label": "Ti stanno aspettando",
-      "text": "Scorri il telefono, ma la faccenda è ancora lì davanti a te che aspetta una risposta.",
+      "text": "Scorri il telefono, ma la faccenda è ancora lì che aspetta una risposta, e ogni turno che la lasci lì ti costa un po' di cuore.",
       "probability": 1,
       "conditions": [
         {
@@ -7567,6 +7592,7 @@
     {
       "id": "short_memory_local",
       "label": "Il pubblico dimentica",
+      "text": "Più sei noto, più in fretta si stufano: stamattina qualche follower se n'è andato. Posta o sparisci.",
       "probability": 1,
       "conditions": [
         {
@@ -7587,6 +7613,7 @@
     {
       "id": "short_memory_national",
       "label": "Il pubblico dimentica in fretta",
+      "text": "Ti conoscono in tanti, e in tanti ti dimenticano: la fama si paga in follower, ogni mattina.",
       "probability": 1,
       "conditions": [
         {
@@ -7607,6 +7634,7 @@
     {
       "id": "short_memory_candidate",
       "label": "Il pubblico vuole sempre di più",
+      "text": "Da candidato il pubblico vuole sempre di più: chi non sente la tua voce ogni giorno passa a un altro.",
       "probability": 1,
       "conditions": [
         {
@@ -9243,7 +9271,7 @@
     {
       "id": "promotion_group_admin",
       "label": "Amministratore del gruppo",
-      "text": "Ti nominano amministratore di «Orgoglio di Quartiere - Quelli Veri». Ora puoi bannare anche tu.",
+      "text": "Ti nominano amministratore di «Orgoglio di Quartiere - Quelli Veri». Ora puoi bannare anche tu. Per diventare la voce del territorio ti servono quarantamila follower e un fervore patriottico da almeno cinquantacinque.",
       "probability": 0.2,
       "conditions": [
         {
@@ -9269,12 +9297,18 @@
       ],
       "effects": {
         "rank": 1
-      }
+      },
+      "apply_statuses": [
+        "rank_group_admin"
+      ],
+      "clear_statuses": [
+        "rank_newcomer"
+      ]
     },
     {
       "id": "promotion_local_voice",
       "label": "Voce del territorio",
-      "text": "Radio Ringhiera ti invita a telefonare in diretta ogni lunedì mattina. Inizia il secondo atto.",
+      "text": "Radio Ringhiera ti invita a telefonare in diretta ogni lunedì mattina. Inizia il secondo atto. Per farti invitare in TV ti servono novantamila follower e un fervore patriottico da almeno settanta. Attento: più sei noto, più in fretta si stufano, e ogni mattina qualche follower se ne va.",
       "probability": 0.2,
       "conditions": [
         {
@@ -9300,12 +9334,18 @@
       ],
       "effects": {
         "rank": 1
-      }
+      },
+      "apply_statuses": [
+        "rank_local_voice"
+      ],
+      "clear_statuses": [
+        "rank_group_admin"
+      ]
     },
     {
       "id": "promotion_talk_guest",
       "label": "Ospite dei talk",
-      "text": "TeleBalcone ti vuole in studio, terza fila a sinistra, a urlare al momento giusto. Inizia il terzo atto.",
+      "text": "TeleBalcone ti vuole in studio, terza fila a sinistra, a urlare al momento giusto. Inizia il terzo atto. Per entrare in lista ti servono centocinquantamila follower e un fervore patriottico da almeno ottanta.",
       "probability": 0.2,
       "conditions": [
         {
@@ -9331,12 +9371,18 @@
       ],
       "effects": {
         "rank": 1
-      }
+      },
+      "apply_statuses": [
+        "rank_talk_guest"
+      ],
+      "clear_statuses": [
+        "rank_local_voice"
+      ]
     },
     {
       "id": "promotion_candidate",
       "label": "Candidato di bandiera",
-      "text": "La Lista Civica Orgoglio di Quartiere ti mette in lista per il consiglio di circoscrizione. Simbolicamente, s'intende.",
+      "text": "La Lista Civica Orgoglio di Quartiere ti mette in lista per il consiglio di circoscrizione. Simbolicamente, s'intende. Alla vittoria mancano solo i follower: duecentomila, prima che il cuore o il pubblico ti abbandonino.",
       "probability": 0.2,
       "conditions": [
         {
@@ -9362,7 +9408,13 @@
       ],
       "effects": {
         "rank": 1
-      }
+      },
+      "apply_statuses": [
+        "rank_candidate"
+      ],
+      "clear_statuses": [
+        "rank_talk_guest"
+      ]
     },
     {
       "id": "coronary_collapse",
