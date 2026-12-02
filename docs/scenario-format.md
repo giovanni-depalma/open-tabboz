@@ -73,11 +73,11 @@ either.
 Versions `"1"`, `"2"`, and `"3"` are retired
 ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md), *Converging
 on version 3*, and [ADR-0005](adr/0005-format-v4-presentation-fields.md)).
-Each was a strict subset of the next, so every version 1, 2, or 3 document
-is a valid version 4 document once its `schema_version` is changed to `"4"`,
-and it plays identically: same observations, action masks, PRNG draws,
-rewards, and trajectories. The loader rejects the old versions with a message that
-says so (rule 9):
+Each version accepts every document of the previous one once relabeled, so
+every version 1, 2, or 3 document is a valid version 4 document once its
+`schema_version` is changed to `"4"`, and it plays identically: same
+observations, action masks, PRNG draws, rewards, and trajectories. The
+loader rejects the old versions with a message that says so (rule 9):
 
 ```text
 schema_version: version "3" is no longer supported; change it to "4" (every version 1, 2, or 3 document is a valid version 4 document and plays identically)
