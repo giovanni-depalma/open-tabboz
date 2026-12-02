@@ -2185,7 +2185,7 @@
     {
       "id": "boiler_share",
       "label": "Caldaie: condividere senza leggere",
-      "description": "Il titolo basta, il resto lo immagini. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "description": "Il titolo basta, il resto lo immagini. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2323,7 +2323,7 @@
     {
       "id": "caps_share",
       "label": "Tappi: condividere con la foto della tua camicia",
-      "description": "La camicia con la macchia di tappo fa la sua figura. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "La camicia con la macchia di tappo fa la sua figura. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -2432,7 +2432,7 @@
     {
       "id": "ragu_share",
       "label": "Ragù: far girare prima che lo cancellino",
-      "description": "Prima che lo cancellino, o che qualcuno lo legga. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "description": "Prima che lo cancellino, o che qualcuno lo legga. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2570,7 +2570,7 @@
     {
       "id": "cricket_share",
       "label": "Grilli: condividere con sei punti esclamativi",
-      "description": "Sei punti esclamativi, perché cinque sembravano pochi. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "description": "Sei punti esclamativi, perché cinque sembravano pochi. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2708,7 +2708,7 @@
     {
       "id": "clam_share",
       "label": "Vongole: condividere con la foto di un righello",
-      "description": "Il righello parla da solo. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "Il righello parla da solo. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -2817,7 +2817,7 @@
     {
       "id": "bidet_share",
       "label": "Bidet: condividere, non si sa mai",
-      "description": "Non si sa mai. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "description": "Non si sa mai. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2955,7 +2955,7 @@
     {
       "id": "pump_share",
       "label": "Pompa di calore: girare il sondaggio alla chat della bocciofila",
-      "description": "La bocciofila vota compatta. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "La bocciofila vota compatta. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -3064,7 +3064,7 @@
     {
       "id": "hob_share",
       "label": "Fornello: condividere il titolo",
-      "description": "Del fornello resta solo il titolo. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "description": "Del fornello resta solo il titolo. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -3202,7 +3202,7 @@
     {
       "id": "scooter_share",
       "label": "Monopattino: condividere taggando il sindaco",
-      "description": "Il sindaco non risponde, i tuoi sì. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "Il sindaco non risponde, i tuoi sì. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -3281,7 +3281,7 @@
     {
       "id": "lane_rage",
       "label": "Ciclabile: commentare «UNDICI POSTI. LI HO CONTATI.»",
-      "description": "Le hai contate due volte. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "description": "Li hai contati due volte. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3311,7 +3311,7 @@
     {
       "id": "lane_share",
       "label": "Ciclabile: condividere cerchiando in rosso le rastrelliere",
-      "description": "Le rastrelliere cerchiate di rosso si vedono da lontano. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "Le rastrelliere cerchiate di rosso si vedono da lontano. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -3420,7 +3420,7 @@
     {
       "id": "zone30_share",
       "label": "Zona 30: condividere con il tuo record personale sulla tangenziale",
-      "description": "Il tuo record sulla tangenziale lo vedono anche i vigili. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E la figuraccia è in agguato.",
+      "description": "Il tuo record sulla tangenziale lo vedono anche i vigili. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E la figuraccia è in agguato.",
       "requires": [
         {
           "stat": "pending",
@@ -3530,7 +3530,7 @@
     {
       "id": "ecar_share",
       "label": "Auto elettrica: condividere i primi quattro secondi",
-      "description": "Gli altri cinque secondi li tieni per te. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "description": "Gli altri cinque secondi li tieni per te. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -3668,7 +3668,7 @@
     {
       "id": "cargo_share",
       "label": "Cargo bike: condividere chiedendo il bollo per le biciclette",
-      "description": "Il bollo per le biciclette lo chiedi in maiuscolo. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "Il bollo per le biciclette lo chiedi in maiuscolo. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -3777,7 +3777,7 @@
     {
       "id": "ltz_share",
       "label": "ZTL: condividere la mappa dei vicoli senza telecamere",
-      "description": "La mappa dei vicoli è un po' approssimativa. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E sale un poco il rischio di farti sbufalare.",
+      "description": "La mappa dei vicoli è un po' approssimativa. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -3887,7 +3887,7 @@
     {
       "id": "begonia_share",
       "label": "Begonie: condividere aggiungendo le auto col pennarello",
-      "description": "Le auto disegnate col pennarello migliorano il progetto. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "Le auto disegnate col pennarello migliorano il progetto. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -3966,7 +3966,7 @@
     {
       "id": "trio_rage",
       "label": "In tre sul monopattino: commentare «E SE ERA MIO NIPOTE?»",
-      "description": "I tuoi nipoti hanno quarant'anni, ma non importa. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "description": "Tua nipote ha ventitré anni e va a piedi, ma non importa. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3996,7 +3996,7 @@
     {
       "id": "trio_share",
       "label": "In tre sul monopattino: condividere con «NO COMMENT» e poi commentare",
-      "description": "«NO COMMENT», e sotto tre paragrafi. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "«NO COMMENT», e sotto tre paragrafi. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -4104,7 +4104,7 @@
     {
       "id": "anti5g_review",
       "label": "Scudo Anti-5G: scrivere «A ME HA TOLTO LA CERVICALE»",
-      "description": "La cervicale c'è ancora, ma la recensione gira. Il sangue scalda, qualcuno ti nota e sale un poco il rischio di farti sbufalare.",
+      "description": "La cervicale c'è ancora, ma la recensione gira. Il sangue si scalda, qualcuno ti nota e sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -4457,7 +4457,7 @@
     {
       "id": "kittens_polemic",
       "label": "Gattini: commentare «E I PENSIONATI CHI LI ADOTTA?»",
-      "description": "I gattini non c'entrano, ma ormai è scritto. Il sangue scalda e in famiglia qualcuno sospira.",
+      "description": "I gattini non c'entrano, ma ormai è scritto. Il sangue si scalda e in famiglia qualcuno sospira.",
       "requires": [
         {
           "stat": "pending",
@@ -4495,7 +4495,7 @@
     {
       "id": "recipe_polemic",
       "label": "Pasta al forno: commentare «CON LA BESCIAMELLA?! VERGOGNA»",
-      "description": "Il sangue scalda e la pressione sale, per una teglia.",
+      "description": "Il sangue si scalda e la pressione sale, per una teglia.",
       "requires": [
         {
           "stat": "pending",
@@ -4523,7 +4523,7 @@
     {
       "id": "weather_check",
       "label": "Meteo: controllare se piove domenica",
-      "description": "Sole, forse. Una domanda semplice, e il il feed si allarga un poco.",
+      "description": "Sole, forse. Una domanda semplice, e il feed si allarga un poco.",
       "effects": {
         "outrage_profile": -1
       },
@@ -4532,7 +4532,7 @@
     {
       "id": "weather_polemic",
       "label": "Meteo: commentare «IL TEMPO LO DECIDONO LORO»",
-      "description": "Il sangue scalda, e sale un poco il rischio di farti sbufalare.",
+      "description": "Il sangue si scalda, e sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -4561,7 +4561,7 @@
     {
       "id": "bocce_thumb",
       "label": "Bocciofila: mettere un pollice",
-      "description": "Un pollice per la bocciofila. Il il feed si allarga un poco.",
+      "description": "Un pollice per la bocciofila. Il feed si allarga un poco.",
       "effects": {
         "outrage_profile": -1
       },
@@ -4599,7 +4599,7 @@
     {
       "id": "fair_note",
       "label": "Sagra: segnarsi la data",
-      "description": "Polenta, salsiccia e nessuna direttiva. Il il feed si allarga un poco.",
+      "description": "Polenta, salsiccia e nessuna direttiva. Il feed si allarga un poco.",
       "effects": {
         "outrage_profile": -1
       },
@@ -4608,7 +4608,7 @@
     {
       "id": "fair_politics",
       "label": "Sagra: annunciare che ci vai «a dire due cose»",
-      "description": "Alla sagra si va per la polenta, ma tu no. Il sangue scalda, qualcuno ti nota e in famiglia qualcuno sbuffa.",
+      "description": "Alla sagra si va per la polenta, ma tu no. Il sangue si scalda, qualcuno ti nota e in famiglia qualcuno sbuffa.",
       "requires": [
         {
           "stat": "pending",
@@ -4634,7 +4634,7 @@
     {
       "id": "dog_look",
       "label": "Birillo: guardare dal balcone se passa",
-      "description": "Birillo non passa, ma guardi la strada con occhi nuovi. Il il feed si allarga un poco.",
+      "description": "Birillo non passa, ma guardi la strada con occhi nuovi. Il feed si allarga un poco.",
       "effects": {
         "outrage_profile": -1
       },
@@ -4711,7 +4711,7 @@
     {
       "id": "tullio_thumb",
       "label": "Bar Sport: mettere un pollice",
-      "description": "Un pollice per Tullio e il suo bancone. Il il feed si allarga un poco.",
+      "description": "Un pollice per Tullio e il suo bancone. Il feed si allarga un poco.",
       "effects": {
         "outrage_profile": -1
       },
@@ -4760,7 +4760,7 @@
     {
       "id": "recital_polemic",
       "label": "Saggio di Matilde: commentare che ai tuoi tempi si cantava l'inno",
-      "description": "Matilde legge i commenti. Il sangue scalda, la famiglia si raffredda.",
+      "description": "Matilde legge i commenti. Il sangue si scalda, la famiglia si raffredda.",
       "requires": [
         {
           "stat": "pending",
@@ -4797,7 +4797,7 @@
     {
       "id": "graduation_polemic",
       "label": "Laurea di Giada: chiedere quanto è costata allo Stato",
-      "description": "Giada lo legge durante il rinfresco. Il sangue scalda, e in famiglia ti tolgono il saluto.",
+      "description": "Giada lo legge durante il rinfresco. Il sangue si scalda, e in famiglia ti tolgono il saluto.",
       "requires": [
         {
           "stat": "pending",
@@ -4873,7 +4873,7 @@
     {
       "id": "wife_reply",
       "label": "Post di Marisa: rispondere pubblicamente, punto per punto",
-      "description": "Punto primo, punto secondo, punto ventitré. Il sangue scalda, la famiglia si raffredda e tutti assistono alla figuraccia.",
+      "description": "Punto primo, punto secondo, punto ventitré. Il sangue si scalda, la famiglia si raffredda e tutti assistono alla figuraccia.",
       "requires": [
         {
           "stat": "pending",
@@ -4991,7 +4991,7 @@
     {
       "id": "radio_share",
       "label": "Clip della radio: condividere la sigla con orgoglio",
-      "description": "La sigla la canticchi anche nel vocale. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "La sigla la canticchi anche nel vocale. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -5125,7 +5125,7 @@
     {
       "id": "committee_share",
       "label": "Comitato: rilanciare la raccolta firme",
-      "description": "La raccolta firme rimbalza in tutte le chat. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "La raccolta firme rimbalza in tutte le chat. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -5271,7 +5271,7 @@
     {
       "id": "tvclip_share",
       "label": "Clip di TeleBalcone: condividerla a tutti i contatti",
-      "description": "Arriva anche ai contatti che non senti da anni, e gira più del solito. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "description": "Arriva anche ai contatti che non senti da anni, e più lontano del solito. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -5340,7 +5340,7 @@
     {
       "id": "tvclip_fix",
       "label": "Clip di TeleBalcone: spiegare che eri «a tempo, erano gli altri in ritardo»",
-      "description": "Nessuno ci crede, ma la spiegazione gira. Il sangue scalda, qualcuno ti nota e la figuraccia raddoppia.",
+      "description": "Nessuno ci crede, ma la spiegazione gira. Il sangue si scalda, qualcuno ti nota e la figuraccia raddoppia.",
       "requires": [
         {
           "stat": "pending",
@@ -5476,7 +5476,7 @@
     {
       "id": "rival_share",
       "label": "Begonie Civiche: condividere il manifesto coi baffi disegnati",
-      "description": "I baffi disegnati fanno ridere, e non tutti ridono di loro. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E la figuraccia è in agguato.",
+      "description": "I baffi disegnati fanno ridere, e non tutti ridono di loro. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E la figuraccia è in agguato.",
       "requires": [
         {
           "stat": "pending",
@@ -5693,7 +5693,7 @@
     {
       "id": "memory_caps_reshare",
       "label": "Tuo post sui tappi: ricondividere te stesso",
-      "description": "Il post sui tappi merita un secondo giro. Il sangue scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
+      "description": "Il post sui tappi merita un secondo giro. Il sangue si scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
       "requires": [
         {
           "stat": "pending",
@@ -5729,7 +5729,7 @@
     {
       "id": "memory_scooters_reshare",
       "label": "Tuo post sui monopattini: ricondividere te stesso",
-      "description": "Il post sui monopattini è ancora attuale, e lo sarà sempre. Il sangue scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
+      "description": "Il post sui monopattini è ancora attuale, e lo sarà sempre. Il sangue si scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
       "requires": [
         {
           "stat": "pending",
@@ -5765,7 +5765,7 @@
     {
       "id": "memory_parking_reshare",
       "label": "Tuo post sul parcheggio: ricondividere te stesso",
-      "description": "Il post sul parcheggio torna in cima, come la tua auto sulle strisce. Il sangue scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
+      "description": "Il post sul parcheggio torna in cima, come la tua auto sulle strisce. Il sangue si scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
       "requires": [
         {
           "stat": "pending",
@@ -7562,7 +7562,7 @@
     {
       "id": "welcome_to_urlami",
       "label": "Benvenuto su Urlami",
-      "text": "Ogni post ti offre le stesse reazioni. Commentare in maiuscolo fa ribollire il sangue e ti fa notare, ma alza la pressione; condividere porta follower e segnalazioni, e se è una bufala la famiglia se ne accorge; verificare calma il sangue e il rischio di farti sbufalare; scorrere oltre lo raffredda un poco. Primo traguardo: diecimila follower e un fervore patriottico da almeno quaranta, e il gruppo del quartiere ti fa amministratore. In cima alla bolla ti aspettano la candidatura e duecentomila follower.",
+      "text": "Ogni post ti offre le stesse reazioni. Commentare con rabbia fa ribollire il sangue e ti fa notare, ma alza la pressione; condividere porta follower e segnalazioni, e se è una bufala la famiglia se ne accorge; verificare calma il sangue e il rischio di farti sbufalare; scorrere oltre lo raffredda un poco. Primo traguardo: diecimila follower e un fervore patriottico da almeno quaranta, e il gruppo del quartiere ti fa amministratore. In cima alla bolla ti aspettano la candidatura e duecentomila follower.",
       "probability": 1,
       "once": true,
       "apply_statuses": [
