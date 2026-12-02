@@ -126,6 +126,24 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run e2e
+      # Issue #169: the records the golden e2e test downloaded from the
+      # browser, on desktop and on a phone, replay with the CLI to the same
+      # final state. `replay` also accepts a record without a final state, so
+      # the step requires the line that says it was checked.
+      - name: Replay the records exported by the web game
+        run: |
+          for project in chromium mobile; do
+            record="test-results/records/tabboz_1997_study_failure-${project}.json"
+            out="$(cargo run -q -p tabboz-cli -- replay ../scenarios/tabboz_1997.json "$record")"
+            grep -qx "Final state matches the recording." <<<"$out"
+            echo "${record}: final state matches the recording"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-game-records
+          path: web/test-results/records/
+          if-no-files-found: ignore
 
   python:
     name: Python ${{ matrix.python-version }}
