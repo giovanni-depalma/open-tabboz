@@ -39,8 +39,8 @@ use std::io::{self, BufRead, Write};
 
 use serde_json::Value;
 use tabboz_core::{
-    Blocker, GameRecord, GameState, InvalidActionError, Op, Scenario, SimulationEngine, Status,
-    StatusId, StepResult, Subject, WeightedOutcome,
+    Blocker, GameRecord, GameState, InvalidActionError, Op, Scenario, SimulationEngine, Stat,
+    Status, StatusId, StepResult, Subject, WeightedOutcome,
 };
 
 /// Number of characters in a stat bar.
@@ -382,15 +382,24 @@ fn write_stats(
             continue;
         }
         let hidden = if stat.observable() { "" } else { "  (hidden)" };
+        let shown = match stat.value_label(*value) {
+            Some(name) => format!("{name} ({value}/{})", stat.max()),
+            None => format!("{value:>value_width$}/{}", stat.max()),
+        };
         writeln!(
             out,
-            "{:<label_width$}  {}  {value:>value_width$}/{}{hidden}",
+            "{:<label_width$}  {}  {shown}{hidden}",
             stat.label(),
             bar(*value, stat.min(), stat.max()),
-            stat.max()
         )?;
     }
     Ok(())
+}
+
+/// The scenario's name for `value` of `stat`, or the number when it has none.
+fn value_text(stat: &Stat, value: i64) -> String {
+    stat.value_label(value)
+        .map_or_else(|| value.to_string(), str::to_owned)
 }
 
 /// A bar of [`BAR_WIDTH`] characters, `#` for the share of `[min, max]`
@@ -574,7 +583,12 @@ fn write_result(
         .filter(|(stat, (old, new))| stat.observable() && old != new)
         .map(|(stat, (old, new))| {
             let delta = i128::from(*new) - i128::from(*old);
-            format!("  {}: {old} -> {new} ({delta:+})", stat.label())
+            format!(
+                "  {}: {} -> {} ({delta:+})",
+                stat.label(),
+                value_text(stat, *old),
+                value_text(stat, *new)
+            )
         })
         .collect();
     if !changed.is_empty() {

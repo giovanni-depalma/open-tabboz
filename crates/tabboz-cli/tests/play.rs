@@ -474,3 +474,41 @@ fn replay_shows_the_same_status_changes() {
     );
     assert!(!out.contains("Tracked"), "{out}");
 }
+
+/// A weekday with labels for its first three values, and an unlabeled
+/// energy that runs out after two steps.
+fn value_labels_fixture() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/play_value_labels.json")
+}
+
+#[test]
+fn play_shows_stat_value_labels() {
+    let path = value_labels_fixture();
+    let output = run(
+        &["play", path.to_str().expect("UTF-8 path"), "--seed", "1"],
+        "1\n1\n",
+    );
+    let out = stdout(&output);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let first = step_screen(&out, 1);
+    assert!(
+        first.contains("Giorno  [--------------------]  lunedì (0/6)\n"),
+        "{first}"
+    );
+    // An unlabeled stat keeps the plain number.
+    assert!(
+        first.contains("Forza   [#############-------]  2/3\n"),
+        "{first}"
+    );
+    let step = after(&out, "You chose: Aspetta");
+    assert!(
+        step.contains("  Giorno: martedì -> mercoledì (+1)\n"),
+        "{step}"
+    );
+    assert!(step.contains("  Forza: 1 -> 0 (-1)\n"), "{step}");
+    let end = after(&out, "=== Game over");
+    assert!(
+        end.contains("Giorno  [######--------------]  mercoledì (2/6)\n"),
+        "{end}"
+    );
+}
