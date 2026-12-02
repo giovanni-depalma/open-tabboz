@@ -1039,6 +1039,11 @@ fn stat_value_labels() {
             "stats[0].value_labels[0].label: missing required field",
         ),
         (
+            "missing label before out of range value",
+            labels(json!([{ "value": 99 }])),
+            "stats[0].value_labels[0].label: missing required field",
+        ),
+        (
             "not an array",
             labels(json!({ "1": "one" })),
             "stats[0].value_labels: expected an array, found object",

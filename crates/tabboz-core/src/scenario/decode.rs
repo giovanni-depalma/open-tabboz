@@ -983,7 +983,10 @@ fn value_labels(value: &Json, path: &JsonPath, stat: &Stat) -> Result<Vec<ValueL
     non_empty_array(value, path, |i, v, p| {
         let obj = Obj::new(v, p.clone())?;
         obj.deny_unknown(VALUE_LABEL_FIELDS)?;
+        // Every field is decoded before the semantic checks, as in
+        // `decode_stat`.
         let labeled = obj.required_with("value", int)?;
+        let label = obj.required_with("label", text_value)?;
         let value_path = p.key("value");
         if !(stat.min..=stat.max).contains(&labeled) {
             return Err(out_of_range(
@@ -1005,7 +1008,7 @@ fn value_labels(value: &Json, path: &JsonPath, stat: &Stat) -> Result<Vec<ValueL
         first_labeled.insert(labeled, i);
         Ok(ValueLabel {
             value: labeled,
-            label: obj.required_with("label", text_value)?,
+            label,
         })
     })
 }
