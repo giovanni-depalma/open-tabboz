@@ -1,0 +1,21 @@
+{
+  "schema_version": "4",
+  "id": "play_value_labels",
+  "name": "Value labels",
+  "locale": "it",
+  "max_steps": 10,
+  "stats": [
+    {
+      "id": "weekday", "label": "Giorno", "min": 0, "max": 6, "initial": 0,
+      "value_labels": [
+        { "value": 0, "label": "lunedì" },
+        { "value": 1, "label": "martedì" },
+        { "value": 2, "label": "mercoledì" }
+      ]
+    },
+    { "id": "energy", "label": "Forza", "min": 0, "max": 3, "initial": 2 }
+  ],
+  "per_step_effects": { "energy": -1 },
+  "actions": [ { "id": "wait", "label": "Aspetta", "effects": { "weekday": 1 } } ],
+  "termination": { "failure": [ { "stat": "energy", "op": "==", "value": 0 } ] }
+}

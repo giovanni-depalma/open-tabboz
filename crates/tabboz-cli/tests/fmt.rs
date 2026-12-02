@@ -7,9 +7,10 @@ use std::time::{Duration, SystemTime};
 
 use tabboz_core::Scenario;
 
-/// A scenario with every kind of layout problem: keys out of order, stat maps
-/// out of declaration order, single-line objects, escaped non-ASCII text,
-/// floats in non-shortest form, no trailing newline.
+/// A scenario with every kind of layout problem: keys out of order (also
+/// inside stat value labels), stat maps out of declaration order,
+/// single-line objects, escaped non-ASCII text, floats in non-shortest form,
+/// no trailing newline.
 const MESSY: &str = include_str!("fixtures/fmt/messy.json");
 /// `MESSY` in canonical form, written by hand. Its extension keeps it out of
 /// `*.json` globs: its `id` does not match its file name.

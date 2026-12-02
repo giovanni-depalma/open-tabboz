@@ -35,6 +35,8 @@ enum Shape {
     Root,
     /// An element of `stats`.
     Stat,
+    /// An element of a stat's `value_labels`.
+    ValueLabel,
     /// An element of `actions`.
     Action,
     /// An element of `items`.
@@ -91,7 +93,16 @@ const ROOT_KEYS: &[&str] = &[
     "termination",
     "reward",
 ];
-const STAT_KEYS: &[&str] = &["id", "label", "min", "max", "initial", "observable"];
+const STAT_KEYS: &[&str] = &[
+    "id",
+    "label",
+    "min",
+    "max",
+    "initial",
+    "observable",
+    "value_labels",
+];
+const VALUE_LABEL_KEYS: &[&str] = &["value", "label"];
 const ACTION_KEYS: &[&str] = &[
     "id",
     "label",
@@ -175,6 +186,7 @@ impl Shape {
         match self {
             Self::Root => ROOT_KEYS,
             Self::Stat => STAT_KEYS,
+            Self::ValueLabel => VALUE_LABEL_KEYS,
             Self::Action => ACTION_KEYS,
             Self::Item => ITEM_KEYS,
             Self::Event => EVENT_KEYS,
@@ -198,6 +210,7 @@ impl Shape {
     fn child(self, key: &str) -> Self {
         match (self, key) {
             (Self::Root, "stats") => Self::Stat,
+            (Self::Stat, "value_labels") => Self::ValueLabel,
             (Self::Root, "actions") => Self::Action,
             (Self::Root, "items") => Self::Item,
             (Self::Root, "events") => Self::Event,
