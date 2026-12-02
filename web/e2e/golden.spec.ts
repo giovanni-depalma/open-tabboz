@@ -103,8 +103,19 @@ test("replays the golden trajectory with the keyboard only", async ({
   await page.reload();
 
   // The new-game form, filled and submitted from the keyboard.
-  await tabTo(page, page.getByLabel("Scenario"));
-  await page.getByLabel("Scenario").selectOption(scenario.id);
+  const picker = page.getByLabel("Scenario");
+  await tabTo(page, picker);
+  // Step through the options with the arrow keys until the scenario is
+  // chosen; the list is short, so 20 presses each way cover it.
+  for (const key of ["ArrowUp", "ArrowDown"]) {
+    for (let presses = 0; presses < 20; presses += 1) {
+      if ((await picker.inputValue()) === scenario.id) {
+        break;
+      }
+      await page.keyboard.press(key);
+    }
+  }
+  await expect(picker).toHaveValue(scenario.id);
   await tabTo(page, page.getByLabel("Seed"));
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type(golden.seed);
@@ -129,9 +140,11 @@ test("replays the golden trajectory with the keyboard only", async ({
   if (last === undefined) {
     throw new Error("the golden file has no steps");
   }
-  await expect(game.locator(".ending h3")).toHaveText(
-    ENDINGS[last.status] ?? last.status,
-  );
+  // Not checked for focus: on a phone the test has just opened the stats
+  // panel, which moved it (play.spec.ts checks the focus on the ending).
+  await expect(
+    game.getByRole("heading", { name: ENDINGS[last.status] ?? last.status }),
+  ).toBeVisible();
 
   // Download the record from the end screen, still by keyboard, and keep
   // it: CI replays it with `tabboz replay` (issue #169).

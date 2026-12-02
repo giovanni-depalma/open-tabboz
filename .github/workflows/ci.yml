@@ -129,7 +129,9 @@ jobs:
       # Issue #169: the records the golden e2e test downloaded from the
       # browser, on desktop and on a phone, replay with the CLI to the same
       # final state. `replay` also accepts a record without a final state, so
-      # the step requires the line that says it was checked.
+      # the step requires the line that says it was checked. The loop lists
+      # the Playwright projects that run golden.spec.ts
+      # (web/playwright.config.ts); keep the two in step.
       - name: Replay the records exported by the web game
         run: |
           for project in chromium mobile; do
