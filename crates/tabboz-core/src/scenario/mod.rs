@@ -38,7 +38,7 @@ impl Scenario {
     /// found when the text is not valid JSON, has a duplicate key, breaks a
     /// constraint of the scenario JSON Schema (including integers written
     /// with a fraction or exponent, or outside `±(2^53-1)`), declares an
-    /// unsupported or retired `schema_version` (anything but `"3"`),
+    /// unsupported or retired `schema_version` (anything but `"4"`),
     /// references an undeclared stat, item, tag, status, or event,
     /// declares an id twice in the same collection, lists a tag, a status,
     /// a scaled stat, or a scaled event twice, has an empty scaling list or

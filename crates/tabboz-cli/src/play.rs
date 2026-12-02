@@ -708,7 +708,7 @@ mod tests {
     fn hidden_rules() -> Game {
         let scenario = Scenario::from_json_str(
             r#"{
-                "schema_version": "3", "id": "hidden_rules", "name": "Hidden rules",
+                "schema_version": "4", "id": "hidden_rules", "name": "Hidden rules",
                 "locale": "en", "max_steps": 5,
                 "stats": [
                     { "id": "shown", "label": "Shown", "min": 0, "max": 9, "initial": 5 },
@@ -775,7 +775,7 @@ mod tests {
     fn reactions_to_cards_outside_the_feed_are_left_out() {
         let scenario = Scenario::from_json_str(
             r#"{
-                "schema_version": "3", "id": "feed", "name": "Feed", "locale": "en",
+                "schema_version": "4", "id": "feed", "name": "Feed", "locale": "en",
                 "max_steps": 5,
                 "stats": [ { "id": "mood", "label": "Mood", "min": 0, "max": 9, "initial": 5 } ],
                 "feed": { "size": 1 },
@@ -830,7 +830,7 @@ mod tests {
     fn feed_and_statuses() -> Game {
         let scenario = Scenario::from_json_str(
             r#"{
-                "schema_version": "3", "id": "feed_statuses", "name": "Feed statuses",
+                "schema_version": "4", "id": "feed_statuses", "name": "Feed statuses",
                 "locale": "en", "max_steps": 1,
                 "stats": [ { "id": "mood", "label": "Mood", "min": 0, "max": 9, "initial": 5 } ],
                 "statuses": [

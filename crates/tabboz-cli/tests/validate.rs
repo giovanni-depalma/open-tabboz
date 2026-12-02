@@ -6,7 +6,7 @@ use std::process::{Command, Output};
 
 /// A valid scenario whose `id` is `{id}`. Tests derive broken variants from it.
 const VALID: &str = r#"{
-  "schema_version": "3",
+  "schema_version": "4",
   "id": "{id}",
   "name": "Fixture",
   "locale": "en",
@@ -156,7 +156,7 @@ fn validate_sorts_indices_numerically() {
 
 #[test]
 fn validate_reports_syntax_error() {
-    let files = write_files("syntax", &[("syntax.json", r#"{ "schema_version": "3", "#)]);
+    let files = write_files("syntax", &[("syntax.json", r#"{ "schema_version": "4", "#)]);
     let output = validate(&files);
     let err = stderr(&output);
     assert_eq!(output.status.code(), Some(1), "stderr: {err}");
@@ -166,15 +166,15 @@ fn validate_reports_syntax_error() {
 
 #[test]
 fn validate_reports_retired_version_with_migration_hint() {
-    for version in ["1", "2"] {
+    for version in ["1", "2", "3"] {
         let text = valid("retired").replace(
-            r#""schema_version": "3""#,
+            r#""schema_version": "4""#,
             &format!(r#""schema_version": "{version}""#),
         );
         let files = write_files(&format!("retired_{version}"), &[("retired.json", &text)]);
         let output = validate(&files);
         let expected = format!(
-            r#"schema_version: version "{version}" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)"#
+            r#"schema_version: version "{version}" is no longer supported; change it to "4" (every version 1, 2, or 3 document is a valid version 4 document and plays identically)"#
         );
         assert_errors(&output, &files[0], &[&expected]);
     }
@@ -184,15 +184,15 @@ fn validate_reports_retired_version_with_migration_hint() {
 fn validate_reports_unsupported_version() {
     // The unknown field is not reported: a newer version may define it.
     let text = valid("future").replace(
-        r#""schema_version": "3","#,
-        r#""schema_version": "4", "new_field": true,"#,
+        r#""schema_version": "4","#,
+        r#""schema_version": "5", "new_field": true,"#,
     );
     let files = write_files("unsupported_version", &[("future.json", &text)]);
     let output = validate(&files);
     assert_errors(
         &output,
         &files[0],
-        &[r#"schema_version: unsupported version "4" (supported: "3")"#],
+        &[r#"schema_version: unsupported version "5" (supported: "4")"#],
     );
 }
 
@@ -297,7 +297,7 @@ fn every_shipped_scenario_validates_and_is_formatted() {
 /// A valid scenario with a feed, whose `id` is `{id}`: `meme` is
 /// the always-eligible card, `rant` is dealt only above 3 energy.
 const VALID_FEED: &str = r#"{
-  "schema_version": "3",
+  "schema_version": "4",
   "id": "{id}",
   "name": "Feed fixture",
   "locale": "en",
@@ -362,7 +362,7 @@ fn validate_reports_no_always_eligible_card() {
 
 /// A valid scenario with an item, a deck, and a deck event.
 const VALID_WITH_DECK: &str = r#"{
-  "schema_version": "3",
+  "schema_version": "4",
   "id": "with_deck",
   "name": "Fixture",
   "locale": "en",

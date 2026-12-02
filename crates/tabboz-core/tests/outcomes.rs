@@ -27,7 +27,7 @@ fn threshold(p: f64) -> Threshold {
 /// effects of actions tagged `work`.
 fn fixture() -> Value {
     json!({
-        "schema_version": "3",
+        "schema_version": "4",
         "id": "outcomes",
         "name": "Outcomes",
         "locale": "en",

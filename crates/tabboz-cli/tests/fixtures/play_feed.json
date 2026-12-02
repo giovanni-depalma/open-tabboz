@@ -1,5 +1,5 @@
 {
-  "schema_version": "3",
+  "schema_version": "4",
   "id": "play_feed",
   "name": "Play feed",
   "description": "Test fixture: a two-slot feed, a card dealt only at low mood, a reaction blocked by a stat requirement, timed, permanent, and hidden statuses, and static actions.",

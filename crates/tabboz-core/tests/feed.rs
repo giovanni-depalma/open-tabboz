@@ -13,7 +13,7 @@ use tabboz_core::{
 /// Two stats, a feed of two slots, five cards, and their reactions.
 fn fixture() -> Value {
     json!({
-        "schema_version": "3", "id": "feed", "name": "Feed", "locale": "en",
+        "schema_version": "4", "id": "feed", "name": "Feed", "locale": "en",
         "max_steps": 30,
         "stats": [
             { "id": "mood", "label": "Mood", "min": 0, "max": 10, "initial": 5 },

@@ -1667,7 +1667,7 @@ mod tests {
     /// `side` with two outcomes, and the deck `d` (probability 1) whose
     /// member `m` needs `x >= 1`; `flip` sets `x` to 1.
     const COUNTER_FIXTURE: &str = r#"{
-        "schema_version": "3", "id": "counter", "name": "Counter", "locale": "en",
+        "schema_version": "4", "id": "counter", "name": "Counter", "locale": "en",
         "max_steps": 5,
         "stats": [{ "id": "x", "label": "X", "min": 0, "max": 1, "initial": 0 }],
         "actions": [

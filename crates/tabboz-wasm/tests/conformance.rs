@@ -190,7 +190,7 @@ const LIMIT: i64 = 9_007_199_254_740_991;
 
 fn extreme_fixture() -> String {
     json!({
-        "schema_version": "3", "id": "extreme", "name": "Extreme", "locale": "en",
+        "schema_version": "4", "id": "extreme", "name": "Extreme", "locale": "en",
         "max_steps": 5,
         "stats": [ { "id": "s", "label": "S", "min": -LIMIT, "max": LIMIT, "initial": 0 } ],
         "actions": [

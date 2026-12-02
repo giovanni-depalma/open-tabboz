@@ -218,7 +218,7 @@ fn shipped_list_covers_the_scenarios_directory() {
 
 fn fixture() -> String {
     json!({
-        "schema_version": "3", "id": "view_fixture", "name": "View fixture",
+        "schema_version": "4", "id": "view_fixture", "name": "View fixture",
         "description": "A small world.", "locale": "en", "max_steps": 7,
         "tags": ["social"],
         "stats": [

@@ -232,8 +232,8 @@ def test_outcome_limits_are_accepted(tmp_path: Path) -> None:
 
 
 def test_decks_example_is_valid(tmp_path: Path) -> None:
-    """``schemas/examples/full_decks.json`` validates and uses ``schema_version`` ``"3"``."""
+    """``schemas/examples/full_decks.json`` validates and uses ``schema_version`` ``"4"``."""
     path = EXAMPLES / "full_decks.json"
     scenario: Scenario = json.loads(path.read_text(encoding="utf-8"))
-    assert scenario["schema_version"] == "3"
+    assert scenario["schema_version"] == "4"
     assert is_valid(scenario, tmp_path)

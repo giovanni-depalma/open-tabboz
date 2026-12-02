@@ -29,7 +29,7 @@ const GAMBLE: usize = 3;
 ///   which then bring both of its weights to `0`.
 fn fixture() -> Value {
     json!({
-        "schema_version": "3",
+        "schema_version": "4",
         "id": "action_outcomes",
         "name": "Action outcomes",
         "locale": "en",

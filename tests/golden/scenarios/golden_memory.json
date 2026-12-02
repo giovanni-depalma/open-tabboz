@@ -1,5 +1,5 @@
 {
-  "schema_version": "3",
+  "schema_version": "4",
   "id": "golden_memory",
   "name": "Golden fixture: item effects and event memory",
   "description": "Test fixture for the golden trajectories: actions and events change owned counts, and events fire once or wait for a cooldown.",

@@ -131,7 +131,7 @@ Checked by `crates/tabboz-core/tests/golden.rs`, which does the following:
   weight modifiers), a step where no deck event fired although decks are
   declared, and a deck event that chose an outcome (`golden_set_covers_items_memory_outcomes_and_decks`).
 
-Every fixture declares `"schema_version": "3"`.
+Every fixture declares `"schema_version": "4"`.
 
 `memory_item_effects.json` replays the fixture
 `golden_memory.json`. Its states have a `cooldowns` field (one value per

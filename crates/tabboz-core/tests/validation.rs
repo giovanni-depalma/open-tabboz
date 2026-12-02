@@ -13,7 +13,7 @@ const UNIT: &str = "is outside [-9007199254740991, 9007199254740991]";
 
 fn base() -> Value {
     json!({
-        "schema_version": "3",
+        "schema_version": "4",
         "id": "fixture",
         "name": "Fixture",
         "description": "A neutral fixture.",
@@ -721,19 +721,24 @@ fn collection_sizes_and_conditions() {
 fn schema_version_is_checked_first() {
     check(&[
         (
-            "version 4",
-            set("/schema_version", json!("4")),
-            r#"schema_version: unsupported version "4" (supported: "3")"#,
+            "version 5",
+            set("/schema_version", json!("5")),
+            r#"schema_version: unsupported version "5" (supported: "4")"#,
         ),
         (
             "retired version 1",
             set("/schema_version", json!("1")),
-            r#"schema_version: version "1" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)"#,
+            r#"schema_version: version "1" is no longer supported; change it to "4" (every version 1, 2, or 3 document is a valid version 4 document and plays identically)"#,
         ),
         (
             "retired version 2",
             set("/schema_version", json!("2")),
-            r#"schema_version: version "2" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)"#,
+            r#"schema_version: version "2" is no longer supported; change it to "4" (every version 1, 2, or 3 document is a valid version 4 document and plays identically)"#,
+        ),
+        (
+            "retired version 3",
+            set("/schema_version", json!("3")),
+            r#"schema_version: version "3" is no longer supported; change it to "4" (every version 1, 2, or 3 document is a valid version 4 document and plays identically)"#,
         ),
         (
             "retired version before its fields",
@@ -743,7 +748,7 @@ fn schema_version_is_checked_first() {
                 doc["new_field"] = json!(true);
                 doc.to_string()
             },
-            r#"schema_version: version "1" is no longer supported; change it to "3" (every version 1 or 2 document is a valid version 3 document and plays identically)"#,
+            r#"schema_version: version "1" is no longer supported; change it to "4" (every version 1, 2, or 3 document is a valid version 4 document and plays identically)"#,
         ),
         (
             "version as integer",
@@ -753,17 +758,17 @@ fn schema_version_is_checked_first() {
         (
             "version 1.0",
             set("/schema_version", json!("1.0")),
-            r#"schema_version: unsupported version "1.0" (supported: "3")"#,
+            r#"schema_version: unsupported version "1.0" (supported: "4")"#,
         ),
         (
             "unknown field in a newer version",
             {
                 let mut doc = base();
-                doc["schema_version"] = json!("4");
+                doc["schema_version"] = json!("5");
                 doc["new_field"] = json!(true);
                 doc.to_string()
             },
-            r#"schema_version: unsupported version "4" (supported: "3")"#,
+            r#"schema_version: unsupported version "5" (supported: "4")"#,
         ),
     ]);
 }
@@ -880,9 +885,9 @@ fn schema_parity_invalid_variants() {
             "events[0]: no content (expected a non-empty effects, item_effects, apply_statuses, or clear_statuses, or outcomes)",
         ),
         (
-            "schema_version \"4\"",
-            set("/schema_version", json!("4")),
-            r#"schema_version: unsupported version "4" (supported: "3")"#,
+            "schema_version \"5\"",
+            set("/schema_version", json!("5")),
+            r#"schema_version: unsupported version "5" (supported: "4")"#,
         ),
         (
             "1e999",
@@ -905,11 +910,11 @@ fn error_kind_is_exposed() {
             version: "2".to_owned()
         }
     );
-    let error = load_error(&set("/schema_version", json!("4"))).expect("rejected");
+    let error = load_error(&set("/schema_version", json!("5"))).expect("rejected");
     assert_eq!(
         error.kind,
         ScenarioErrorKind::UnsupportedVersion {
-            version: "4".to_owned()
+            version: "5".to_owned()
         }
     );
 }
@@ -1109,8 +1114,8 @@ fn spec_example_messages() {
     check(&[
         (
             "version",
-            set("/schema_version", json!("4")),
-            r#"schema_version: unsupported version "4" (supported: "3")"#,
+            set("/schema_version", json!("5")),
+            r#"schema_version: unsupported version "5" (supported: "4")"#,
         ),
         (
             "bounds",

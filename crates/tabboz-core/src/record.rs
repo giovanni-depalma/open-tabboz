@@ -271,7 +271,7 @@ mod tests {
 
     fn scenario() -> Scenario {
         let document = json!({
-            "schema_version": "3", "id": "fixture", "name": "Fixture", "locale": "en",
+            "schema_version": "4", "id": "fixture", "name": "Fixture", "locale": "en",
             "max_steps": 5,
             "stats": [ { "id": "alpha", "label": "Alpha", "min": 0, "max": 10, "initial": 5 } ],
             "actions": [
