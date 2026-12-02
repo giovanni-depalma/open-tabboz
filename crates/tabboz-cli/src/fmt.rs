@@ -365,6 +365,7 @@ mod tests {
     const OBJECT_SHAPES: &[(Shape, &str)] = &[
         (Shape::Root, "/properties"),
         (Shape::Stat, "/$defs/stat/properties"),
+        (Shape::ValueLabel, "/$defs/value_label/properties"),
         (Shape::Action, "/$defs/action/properties"),
         (Shape::Item, "/$defs/item/properties"),
         (Shape::Event, "/$defs/event/properties"),
