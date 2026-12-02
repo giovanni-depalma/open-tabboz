@@ -2125,6 +2125,7 @@
     {
       "id": "boiler_rage",
       "label": "Caldaie: commentare «LA CALDAIA È MIA E LA VERNICIO IO!!!»",
+      "description": "Tutto maiuscolo, tre punti esclamativi. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -2154,6 +2155,7 @@
     {
       "id": "boiler_share",
       "label": "Caldaie: condividere senza leggere",
+      "description": "Il titolo basta, il resto lo immagini. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2226,7 +2228,7 @@
     {
       "id": "boiler_verify",
       "label": "Caldaie: cercare la direttiva vera",
-      "description": "Quaranta minuti dopo scopri che riguarda le etichette energetiche. Lo scrivi nel gruppo: tre like, due insulti.",
+      "description": "Quaranta minuti dopo scopri che riguarda le etichette energetiche. Lo scrivi nel gruppo: tre like, due insulti. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2252,6 +2254,7 @@
     {
       "id": "boiler_scroll",
       "label": "Caldaie: scorrere oltre",
+      "description": "Le caldaie possono aspettare. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -2260,6 +2263,7 @@
     {
       "id": "caps_rage",
       "label": "Tappi: commentare «IO LO STRAPPO COI DENTI»",
+      "description": "Lo scrivi mostrando i denti allo schermo. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -2289,6 +2293,7 @@
     {
       "id": "caps_share",
       "label": "Tappi: condividere con la foto della tua camicia",
+      "description": "La camicia con la macchia di tappo fa la sua figura. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -2358,6 +2363,7 @@
     {
       "id": "caps_scroll",
       "label": "Tappi: scorrere oltre",
+      "description": "I tappi restano attaccati, tu passi oltre. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -2366,6 +2372,7 @@
     {
       "id": "ragu_rage",
       "label": "Ragù: commentare «IL MIO SOBBOLLE DAL 1987»",
+      "description": "Lo scrivi col mestolo ancora in mano. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -2395,6 +2402,7 @@
     {
       "id": "ragu_share",
       "label": "Ragù: far girare prima che lo cancellino",
+      "description": "Prima che lo cancellino, o che qualcuno lo legga. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2467,7 +2475,7 @@
     {
       "id": "ragu_verify",
       "label": "Ragù: chiedere «scusate, ma la fonte?»",
-      "description": "La fonte era un sito di satira. Te lo dicono in sei, e nessuno con gentilezza.",
+      "description": "La fonte era un sito di satira. Te lo dicono in sei, e nessuno con gentilezza. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2493,6 +2501,7 @@
     {
       "id": "ragu_scroll",
       "label": "Ragù: scorrere oltre",
+      "description": "Il ragù sobbolle anche senza di te. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -2501,6 +2510,7 @@
     {
       "id": "cricket_rage",
       "label": "Grilli: commentare «IO MANGIO SOLO COSE CON QUATTRO ZAMPE»",
+      "description": "Lo scrivi guardando con sospetto i cracker in dispensa. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -2530,6 +2540,7 @@
     {
       "id": "cricket_share",
       "label": "Grilli: condividere con sei punti esclamativi",
+      "description": "Sei punti esclamativi, perché cinque sembravano pochi. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2602,6 +2613,7 @@
     {
       "id": "cricket_verify",
       "label": "Grilli: ingrandire l'etichetta",
+      "description": "L'etichetta dice «farina di grano tenero». Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2627,6 +2639,7 @@
     {
       "id": "cricket_scroll",
       "label": "Grilli: scorrere oltre",
+      "description": "Dei grilli parlerai un'altra volta. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -2635,6 +2648,7 @@
     {
       "id": "clam_rage",
       "label": "Vongole: commentare «GIÙ LE MANI DALLO SPAGHETTO»",
+      "description": "Lo scrivi con la forchetta in pugno. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -2664,6 +2678,7 @@
     {
       "id": "clam_share",
       "label": "Vongole: condividere con la foto di un righello",
+      "description": "Il righello parla da solo. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -2733,6 +2748,7 @@
     {
       "id": "clam_scroll",
       "label": "Vongole: scorrere oltre",
+      "description": "Le vongole se la cavano da sole. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -2741,6 +2757,7 @@
     {
       "id": "bidet_rage",
       "label": "Bidet: commentare «PRIMA DOVRANNO PASSARE SUL MIO»",
+      "description": "Lo scrivi in piedi, come un giuramento. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -2770,6 +2787,7 @@
     {
       "id": "bidet_share",
       "label": "Bidet: condividere, non si sa mai",
+      "description": "Non si sa mai. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2842,7 +2860,7 @@
     {
       "id": "bidet_verify",
       "label": "Bidet: cercare chi vorrebbe toglierlo",
-      "description": "Nessuno. Non c'è nessuno. Resti un po' deluso.",
+      "description": "Nessuno. Non c'è nessuno. Resti un po' deluso. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -2868,6 +2886,7 @@
     {
       "id": "bidet_scroll",
       "label": "Bidet: scorrere oltre",
+      "description": "Il bidet resta dov'è, e tu pure. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -2876,6 +2895,7 @@
     {
       "id": "pump_vote",
       "label": "Pompa di calore: votare «ASSOLUTAMENTE NO» sei volte",
+      "description": "Sei volte, da sei telefoni diversi. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -2905,6 +2925,7 @@
     {
       "id": "pump_share",
       "label": "Pompa di calore: girare il sondaggio alla chat della bocciofila",
+      "description": "La bocciofila vota compatta. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -2974,6 +2995,7 @@
     {
       "id": "pump_scroll",
       "label": "Pompa di calore: scorrere oltre",
+      "description": "Il sondaggio vota senza di te. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -2982,6 +3004,7 @@
     {
       "id": "hob_rage",
       "label": "Fornello: commentare fermandosi al titolo",
+      "description": "Il titolo basta e avanza. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3011,6 +3034,7 @@
     {
       "id": "hob_share",
       "label": "Fornello: condividere il titolo",
+      "description": "Del fornello resta solo il titolo. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -3109,6 +3133,7 @@
     {
       "id": "hob_scroll",
       "label": "Fornello: scorrere oltre",
+      "description": "Il fornello resta acceso, il titolo resta lì. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -3117,6 +3142,7 @@
     {
       "id": "scooter_rage",
       "label": "Monopattino: commentare «AI MIEI TEMPI SI ANDAVA A PIEDI, IN MACCHINA»",
+      "description": "Lo scrivi dal divano, con la macchina sotto casa. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3146,6 +3172,7 @@
     {
       "id": "scooter_share",
       "label": "Monopattino: condividere taggando il sindaco",
+      "description": "Il sindaco non risponde, i tuoi sì. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -3215,6 +3242,7 @@
     {
       "id": "scooter_scroll",
       "label": "Monopattino: scorrere oltre",
+      "description": "Il monopattino sfreccia fuori dallo schermo. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -3223,6 +3251,7 @@
     {
       "id": "lane_rage",
       "label": "Ciclabile: commentare «UNDICI POSTI. LI HO CONTATI.»",
+      "description": "Le hai contate due volte. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3252,6 +3281,7 @@
     {
       "id": "lane_share",
       "label": "Ciclabile: condividere cerchiando in rosso le rastrelliere",
+      "description": "Le rastrelliere cerchiate di rosso si vedono da lontano. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -3321,6 +3351,7 @@
     {
       "id": "lane_scroll",
       "label": "Ciclabile: scorrere oltre",
+      "description": "La ciclabile la conterai un'altra volta. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -3329,6 +3360,7 @@
     {
       "id": "zone30_rage",
       "label": "Zona 30: commentare «A TRENTA ALL'ORA SI INVECCHIA»",
+      "description": "Lo scrivi pigiando forte sui tasti. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3358,6 +3390,7 @@
     {
       "id": "zone30_share",
       "label": "Zona 30: condividere con il tuo record personale sulla tangenziale",
+      "description": "Il tuo record sulla tangenziale lo vedono anche i vigili. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E la figuraccia è in agguato.",
       "requires": [
         {
           "stat": "pending",
@@ -3428,6 +3461,7 @@
     {
       "id": "zone30_scroll",
       "label": "Zona 30: scorrere oltre",
+      "description": "A trenta all'ora, il post se ne va da solo. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -3436,6 +3470,7 @@
     {
       "id": "ecar_rage",
       "label": "Auto elettrica: commentare «E LA CORRENTE CHI LA PAGA?»",
+      "description": "La domanda resta senza risposta, come piace a te. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3465,6 +3500,7 @@
     {
       "id": "ecar_share",
       "label": "Auto elettrica: condividere i primi quattro secondi",
+      "description": "Gli altri cinque secondi li tieni per te. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -3537,6 +3573,7 @@
     {
       "id": "ecar_verify",
       "label": "Auto elettrica: guardare tutti e nove i secondi",
+      "description": "Al nono secondo l'auto riparte, silenziosa e intera. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -3562,6 +3599,7 @@
     {
       "id": "ecar_scroll",
       "label": "Auto elettrica: scorrere oltre",
+      "description": "L'auto elettrica sparisce in silenzio, come al solito. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -3570,6 +3608,7 @@
     {
       "id": "cargo_rage",
       "label": "Cargo bike: commentare «LA TARGA! DOV'È LA TARGA?»",
+      "description": "Lo scrivi tre volte, nel caso non l'avessero letto. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3599,6 +3638,7 @@
     {
       "id": "cargo_share",
       "label": "Cargo bike: condividere chiedendo il bollo per le biciclette",
+      "description": "Il bollo per le biciclette lo chiedi in maiuscolo. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -3668,6 +3708,7 @@
     {
       "id": "cargo_scroll",
       "label": "Cargo bike: scorrere oltre",
+      "description": "La cargo bike passa, e tu non la insegui. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -3676,6 +3717,7 @@
     {
       "id": "ltz_rage",
       "label": "ZTL: commentare «LA PIAZZA L'ABBIAMO ASFALTATA NOI»",
+      "description": "Lo scrivi a nome di tutto il quartiere. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3705,6 +3747,7 @@
     {
       "id": "ltz_share",
       "label": "ZTL: condividere la mappa dei vicoli senza telecamere",
+      "description": "La mappa dei vicoli è un po' approssimativa. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -3775,6 +3818,7 @@
     {
       "id": "ltz_scroll",
       "label": "ZTL: scorrere oltre",
+      "description": "Il varco resta aperto, almeno nel feed. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -3783,6 +3827,7 @@
     {
       "id": "begonia_rage",
       "label": "Begonie: commentare «IO NEL DISEGNO NON CI SONO»",
+      "description": "Lo scrivi dopo aver cercato te stesso nel disegno con la lente. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3812,6 +3857,7 @@
     {
       "id": "begonia_share",
       "label": "Begonie: condividere aggiungendo le auto col pennarello",
+      "description": "Le auto disegnate col pennarello migliorano il progetto. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -3881,6 +3927,7 @@
     {
       "id": "begonia_scroll",
       "label": "Begonie: scorrere oltre",
+      "description": "Le begonie fioriscono senza il tuo commento. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -3889,6 +3936,7 @@
     {
       "id": "trio_rage",
       "label": "In tre sul monopattino: commentare «E SE ERA MIO NIPOTE?»",
+      "description": "I tuoi nipoti hanno quarant'anni, ma non importa. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -3918,6 +3966,7 @@
     {
       "id": "trio_share",
       "label": "In tre sul monopattino: condividere con «NO COMMENT» e poi commentare",
+      "description": "«NO COMMENT», e sotto tre paragrafi. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -3987,6 +4036,7 @@
     {
       "id": "trio_scroll",
       "label": "In tre sul monopattino: scorrere oltre",
+      "description": "I tre ragazzi spariscono in fondo al video. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -4024,6 +4074,7 @@
     {
       "id": "anti5g_review",
       "label": "Scudo Anti-5G: scrivere «A ME HA TOLTO LA CERVICALE»",
+      "description": "La cervicale c'è ancora, ma la recensione gira. Il sangue scalda, qualcuno ti nota e sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -4051,6 +4102,7 @@
     {
       "id": "anti5g_scroll",
       "label": "Scudo Anti-5G: scorrere oltre",
+      "description": "Lo scudo resta in catalogo. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -4087,6 +4139,7 @@
     {
       "id": "vigorosan_scroll",
       "label": "Vigorosan: scorrere oltre",
+      "description": "Le pastiglie restano in vetrina. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -4127,6 +4180,7 @@
     {
       "id": "chemtrail_scroll",
       "label": "Nuvole Libere: scorrere oltre",
+      "description": "Le nuvole restano libere anche senza di te. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -4167,6 +4221,7 @@
     {
       "id": "premium_scroll",
       "label": "Urlami Premium: scorrere oltre",
+      "description": "Il bollino aspetta qualcun altro. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -4207,6 +4262,7 @@
     {
       "id": "academy_scroll",
       "label": "Academy: scorrere oltre",
+      "description": "Il videocorso aspetta un altro iscritto. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -4237,6 +4293,7 @@
     {
       "id": "tie_scroll",
       "label": "Cravatta tricolore: scorrere oltre",
+      "description": "La cravatta resta in magazzino. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -4273,6 +4330,7 @@
     {
       "id": "coin_scroll",
       "label": "Moneta commemorativa: scorrere oltre",
+      "description": "La moneta resta nel suo astuccio. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -4281,6 +4339,7 @@
     {
       "id": "good_morning_heart",
       "label": "Buongiornissimo: rispondere con un cuore",
+      "description": "Un cuore e basta. Il cuore si distende e il feed si allarga un poco.",
       "effects": {
         "coronary_resilience": 1,
         "outrage_profile": -1
@@ -4290,6 +4349,7 @@
     {
       "id": "good_morning_share",
       "label": "Buongiornissimo: rilanciarlo ai tuoi follower",
+      "description": "Un buongiorno col caffè glitterato. Qualche follower in più, il cuore si distende e il feed si allarga un poco.",
       "requires": [
         {
           "stat": "pending",
@@ -4357,6 +4417,7 @@
     {
       "id": "kittens_look",
       "label": "Gattini: guardarli per un minuto buono",
+      "description": "Un minuto buono di gattini. Il cuore si distende e il feed si allarga un poco.",
       "effects": {
         "coronary_resilience": 1,
         "outrage_profile": -1
@@ -4366,6 +4427,7 @@
     {
       "id": "kittens_polemic",
       "label": "Gattini: commentare «E I PENSIONATI CHI LI ADOTTA?»",
+      "description": "I gattini non c'entrano, ma ormai è scritto. Il sangue scalda e in famiglia qualcuno sospira.",
       "requires": [
         {
           "stat": "pending",
@@ -4393,6 +4455,7 @@
     {
       "id": "recipe_save",
       "label": "Pasta al forno: salvare la ricetta",
+      "description": "Domenica la provi, besciamella compresa. Il cuore si distende e il feed si allarga un poco.",
       "effects": {
         "coronary_resilience": 1,
         "outrage_profile": -1
@@ -4402,6 +4465,7 @@
     {
       "id": "recipe_polemic",
       "label": "Pasta al forno: commentare «CON LA BESCIAMELLA?! VERGOGNA»",
+      "description": "Il sangue scalda e la pressione sale, per una teglia.",
       "requires": [
         {
           "stat": "pending",
@@ -4429,6 +4493,7 @@
     {
       "id": "weather_check",
       "label": "Meteo: controllare se piove domenica",
+      "description": "Sole, forse. Una domanda semplice, e il il feed si allarga un poco.",
       "effects": {
         "outrage_profile": -1
       },
@@ -4437,6 +4502,7 @@
     {
       "id": "weather_polemic",
       "label": "Meteo: commentare «IL TEMPO LO DECIDONO LORO»",
+      "description": "Il sangue scalda, e sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -4465,6 +4531,7 @@
     {
       "id": "bocce_thumb",
       "label": "Bocciofila: mettere un pollice",
+      "description": "Un pollice per la bocciofila. Il il feed si allarga un poco.",
       "effects": {
         "outrage_profile": -1
       },
@@ -4502,6 +4569,7 @@
     {
       "id": "fair_note",
       "label": "Sagra: segnarsi la data",
+      "description": "Polenta, salsiccia e nessuna direttiva. Il il feed si allarga un poco.",
       "effects": {
         "outrage_profile": -1
       },
@@ -4510,6 +4578,7 @@
     {
       "id": "fair_politics",
       "label": "Sagra: annunciare che ci vai «a dire due cose»",
+      "description": "Alla sagra si va per la polenta, ma tu no. Il sangue scalda, qualcuno ti nota e in famiglia qualcuno sbuffa.",
       "requires": [
         {
           "stat": "pending",
@@ -4535,6 +4604,7 @@
     {
       "id": "dog_look",
       "label": "Birillo: guardare dal balcone se passa",
+      "description": "Birillo non passa, ma guardi la strada con occhi nuovi. Il il feed si allarga un poco.",
       "effects": {
         "outrage_profile": -1
       },
@@ -4611,6 +4681,7 @@
     {
       "id": "tullio_thumb",
       "label": "Bar Sport: mettere un pollice",
+      "description": "Un pollice per Tullio e il suo bancone. Il il feed si allarga un poco.",
       "effects": {
         "outrage_profile": -1
       },
@@ -4619,6 +4690,7 @@
     {
       "id": "tullio_go",
       "label": "Bar Sport: rispondere «TENETEMI IL POSTO»",
+      "description": "Un caffè, due chiacchiere e un piccolo conto. Il cuore si distende e il feed si allarga un poco.",
       "requires": [
         {
           "stat": "pending",
@@ -4647,6 +4719,7 @@
     {
       "id": "recital_watch",
       "label": "Saggio di Matilde: guardarlo e basta",
+      "description": "Matilde stona il ritornello, ed è perfetta. Il cuore si distende, la famiglia si avvicina e il feed si allarga un poco.",
       "effects": {
         "coronary_resilience": 1,
         "family_ties": 1,
@@ -4657,6 +4730,7 @@
     {
       "id": "recital_polemic",
       "label": "Saggio di Matilde: commentare che ai tuoi tempi si cantava l'inno",
+      "description": "Matilde legge i commenti. Il sangue scalda, la famiglia si raffredda.",
       "requires": [
         {
           "stat": "pending",
@@ -4683,6 +4757,7 @@
     {
       "id": "graduation_bravo",
       "label": "Laurea di Giada: scrivere «Brava» e nient'altro",
+      "description": "Una parola sola, e Giada la legge due volte. Il sangue si calma e la famiglia si avvicina.",
       "effects": {
         "patriotic_fervor": -1,
         "family_ties": 1
@@ -4692,6 +4767,7 @@
     {
       "id": "graduation_polemic",
       "label": "Laurea di Giada: chiedere quanto è costata allo Stato",
+      "description": "Giada lo legge durante il rinfresco. Il sangue scalda, e in famiglia ti tolgono il saluto.",
       "requires": [
         {
           "stat": "pending",
@@ -4718,6 +4794,7 @@
     {
       "id": "remo_like",
       "label": "Auto di Remo: mettere un like a denti stretti",
+      "description": "Il like ti costa più del bollo. Il sangue si calma e la famiglia si avvicina.",
       "effects": {
         "patriotic_fervor": -1,
         "family_ties": 1
@@ -4727,6 +4804,7 @@
     {
       "id": "remo_rage",
       "label": "Auto di Remo: commentare «FINO AL PRIMO BLACKOUT»",
+      "description": "Lo scrivi sotto il post di tuo cognato. Il sangue ribolle e qualcuno ti nota, ma a Natale Remo se lo ricorderà.",
       "requires": [
         {
           "stat": "pending",
@@ -4756,6 +4834,7 @@
     {
       "id": "wife_ignore",
       "label": "Post di Marisa: fare finta di non averlo visto",
+      "description": "Marisa sa benissimo che l'hai visto. Il cuore ne risente un poco.",
       "effects": {
         "coronary_resilience": -1
       },
@@ -4764,6 +4843,7 @@
     {
       "id": "wife_reply",
       "label": "Post di Marisa: rispondere pubblicamente, punto per punto",
+      "description": "Punto primo, punto secondo, punto ventitré. Il sangue scalda, la famiglia si raffredda e tutti assistono alla figuraccia.",
       "requires": [
         {
           "stat": "pending",
@@ -4815,6 +4895,7 @@
     {
       "id": "checker_rage",
       "label": "Rubrica di verifica: commentare «SIETE PAGATI DA BRUXELLES»",
+      "description": "Lo scrivi sotto la rubrica che ti ha appena smentito. Il sangue ribolle e qualcuno ti nota, ma la pressione sale. E chi verifica ti tiene d'occhio: sale il rischio di farti sbufalare, e la figuraccia è servita.",
       "requires": [
         {
           "stat": "pending",
@@ -4845,6 +4926,7 @@
     {
       "id": "checker_fix",
       "label": "Rubrica di verifica: correggere i post in silenzio",
+      "description": "Cancelli, correggi, nessuno se ne accorge. Il sangue si calma e scende parecchio il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -4870,6 +4952,7 @@
     {
       "id": "checker_scroll",
       "label": "Rubrica di verifica: scorrere oltre",
+      "description": "La rubrica la leggono gli altri, ma ti resta sullo stomaco: il cuore ne risente un poco.",
       "effects": {
         "coronary_resilience": -1
       },
@@ -4878,6 +4961,7 @@
     {
       "id": "radio_share",
       "label": "Clip della radio: condividere la sigla con orgoglio",
+      "description": "La sigla la canticchi anche nel vocale. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -4946,6 +5030,7 @@
     {
       "id": "radio_rage",
       "label": "Clip della radio: pretendere la versione integrale di quaranta minuti",
+      "description": "Lo chiedi in cinque commenti diversi. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -4974,6 +5059,7 @@
     {
       "id": "radio_scroll",
       "label": "Clip della radio: scorrere oltre",
+      "description": "La sigla sfuma da sola. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -4982,6 +5068,7 @@
     {
       "id": "committee_sign",
       "label": "Comitato: firmare per la decima volta",
+      "description": "Decima firma, sempre la stessa calligrafia. Il sangue ribolle e sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -5008,6 +5095,7 @@
     {
       "id": "committee_share",
       "label": "Comitato: rilanciare la raccolta firme",
+      "description": "La raccolta firme rimbalza in tutte le chat. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -5077,6 +5165,7 @@
     {
       "id": "committee_scroll",
       "label": "Comitato: scorrere oltre",
+      "description": "Il comitato raccoglie firme senza la tua. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -5085,6 +5174,7 @@
     {
       "id": "councillor_rage",
       "label": "Assessora: scrivere il commento numero centoquarantuno",
+      "description": "Il centoquarantunesimo si nota più degli altri. Il sangue ribolle e ti notano in parecchi, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -5142,6 +5232,7 @@
     {
       "id": "councillor_scroll",
       "label": "Assessora: scorrere oltre",
+      "description": "L'assessora resta senza il tuo commento. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -5150,6 +5241,7 @@
     {
       "id": "tvclip_share",
       "label": "Clip di TeleBalcone: condividerla a tutti i contatti",
+      "description": "Arriva anche ai contatti che non senti da anni, e gira più del solito. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
           "stat": "pending",
@@ -5218,6 +5310,7 @@
     {
       "id": "tvclip_fix",
       "label": "Clip di TeleBalcone: spiegare che eri «a tempo, erano gli altri in ritardo»",
+      "description": "Nessuno ci crede, ma la spiegazione gira. Il sangue scalda, qualcuno ti nota e la figuraccia raddoppia.",
       "requires": [
         {
           "stat": "pending",
@@ -5245,6 +5338,7 @@
     {
       "id": "tvclip_scroll",
       "label": "Clip di TeleBalcone: scorrere oltre",
+      "description": "La clip la guardano gli altri. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -5253,6 +5347,7 @@
     {
       "id": "meme_lawsuit",
       "label": "Signor Tappo: minacciare querele a tutti, uno per uno",
+      "description": "Un messaggio privato a testa, tutti con la parola «avvocato». Il sangue ribolle, la pressione schizza e le figuracce si moltiplicano.",
       "requires": [
         {
           "stat": "pending",
@@ -5312,6 +5407,7 @@
     {
       "id": "meme_ignore",
       "label": "Signor Tappo: fingere di non averlo visto",
+      "description": "Il Signor Tappo gira lo stesso. Fingere ti costa un poco di cuore.",
       "effects": {
         "coronary_resilience": -1
       },
@@ -5320,6 +5416,7 @@
     {
       "id": "rival_rage",
       "label": "Begonie Civiche: commentare «A MISURA DI PEDONE CHI? IO HO IL MENISCO»",
+      "description": "Il menisco, almeno, è tutto tuo. Il sangue ribolle e ti notano in parecchi, ma la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -5349,6 +5446,7 @@
     {
       "id": "rival_share",
       "label": "Begonie Civiche: condividere il manifesto coi baffi disegnati",
+      "description": "I baffi disegnati fanno ridere, e non tutti ridono di loro. Il post gira: il sangue scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E la figuraccia è in agguato.",
       "requires": [
         {
           "stat": "pending",
@@ -5419,6 +5517,7 @@
     {
       "id": "rival_scroll",
       "label": "Begonie Civiche: scorrere oltre",
+      "description": "La lista rivale va avanti senza di te. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -5453,6 +5552,7 @@
     {
       "id": "journalist_no_comment",
       "label": "Corriere: rispondere «NO COMMENT», in maiuscolo, quattro volte",
+      "description": "Così non ci sono dubbi. Il sangue ribolle e il feed si stringe intorno a te.",
       "requires": [
         {
           "stat": "pending",
@@ -5478,6 +5578,7 @@
     {
       "id": "journalist_scroll",
       "label": "Corriere: lasciare il messaggio non letto",
+      "description": "Il messaggio resta lì, non letto. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -5486,6 +5587,7 @@
     {
       "id": "flyer_print",
       "label": "Santino: ordinarne cinquemila lo stesso",
+      "description": "Cinquemila santini con l'errore. Il portafoglio piange, ti notano in tanti, e la figuraccia gira con loro.",
       "requires": [
         {
           "stat": "pending",
@@ -5516,6 +5618,7 @@
     {
       "id": "flyer_fix",
       "label": "Santino: pretendere la correzione al telefono",
+      "description": "Mezz'ora al telefono con la tipografia. Il sangue ribolle, la pressione sale, e la storia ti porta qualche follower.",
       "requires": [
         {
           "stat": "pending",
@@ -5542,6 +5645,7 @@
     {
       "id": "flyer_scroll",
       "label": "Santino: scorrere oltre",
+      "description": "Il santino resta stampato com'è. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -5550,6 +5654,7 @@
     {
       "id": "memory_caps_reread",
       "label": "Tuo post sui tappi: rileggerti con approvazione",
+      "description": "Ventitré like, e uno era tuo. Il sangue si scalda appena.",
       "effects": {
         "patriotic_fervor": 1
       },
@@ -5558,6 +5663,7 @@
     {
       "id": "memory_caps_reshare",
       "label": "Tuo post sui tappi: ricondividere te stesso",
+      "description": "Il post sui tappi merita un secondo giro. Il sangue scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
       "requires": [
         {
           "stat": "pending",
@@ -5584,6 +5690,7 @@
     {
       "id": "memory_scooters_reread",
       "label": "Tuo post sui monopattini: rileggerti con approvazione",
+      "description": "Lo rileggi ad alta voce, con le pause giuste. Il sangue si scalda appena.",
       "effects": {
         "patriotic_fervor": 1
       },
@@ -5592,6 +5699,7 @@
     {
       "id": "memory_scooters_reshare",
       "label": "Tuo post sui monopattini: ricondividere te stesso",
+      "description": "Il post sui monopattini è ancora attuale, e lo sarà sempre. Il sangue scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
       "requires": [
         {
           "stat": "pending",
@@ -5618,6 +5726,7 @@
     {
       "id": "memory_parking_reread",
       "label": "Tuo post sul parcheggio: rileggerti con approvazione",
+      "description": "Avevi ragione allora e hai ragione adesso. Il sangue si scalda appena.",
       "effects": {
         "patriotic_fervor": 1
       },
@@ -5626,6 +5735,7 @@
     {
       "id": "memory_parking_reshare",
       "label": "Tuo post sul parcheggio: ricondividere te stesso",
+      "description": "Il post sul parcheggio torna in cima, come la tua auto sulle strisce. Il sangue scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
       "requires": [
         {
           "stat": "pending",
