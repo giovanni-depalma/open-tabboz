@@ -11,7 +11,15 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${String(port)}`,
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // The golden replay also runs on a phone (issue #169).
+    {
+      name: "mobile",
+      testMatch: "golden.spec.ts",
+      use: { ...devices["Pixel 7"] },
+    },
+  ],
   // Tests the production bundle; building first keeps it from being stale.
   webServer: {
     command: `npm run build && npm run preview -- --port ${String(port)} --strictPort`,
