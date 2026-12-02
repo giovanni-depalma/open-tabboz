@@ -159,11 +159,33 @@ Key order inside JSON objects is never meaningful.
 | `max` | *int* | yes | — | |
 | `initial` | *int* | yes | — | `min <= initial <= max`. |
 | `observable` | boolean | no | `true` | `false` keeps the stat out of the observation vector. |
+| `value_labels` | array of value labels | no | `[]` | At least one entry when present; see [Value labels](#value-labels). |
 
 A stat's value is always within `[min, max]`; see clamping in the
 [step order](#step-order-normative). A hidden stat (`observable: false`) is
 still part of the game state and **may** be used in any condition, effect,
 or reward weight.
+
+### Value labels
+
+`value_labels` gives a player-facing name to some or all of a stat's values,
+such as the days of a week counter or the grades of a rank:
+
+```json
+{ "id": "weekday", "label": "Giorno", "min": 0, "max": 6, "initial": 0,
+  "value_labels": [ { "value": 0, "label": "lunedì" }, { "value": 1, "label": "martedì" } ] }
+```
+
+| Field | Type | Required | Constraint |
+|-------|------|----------|------------|
+| `value` | *int* | yes | Within the stat's `[min, max]`; distinct within the list. |
+| `label` | *text* | yes | In the scenario `locale`, like every other label. |
+
+Entries may come in any order, and values without an entry have no name.
+Value labels are **presentation only**: no condition, effect, observation,
+action mask, reward, PRNG draw, saved state, or step result reads them, so
+a scenario steps identically with or without them. Adapters show the label
+of the current value next to (or instead of) the number.
 
 ## Conditions and operators
 
@@ -1172,6 +1194,8 @@ path of the offending field, for example:
 ```text
 schema_version: unsupported version "5" (supported: "4")
 stats[1].initial: 120 is outside [0, 100]
+stats[0].value_labels[1].value: 9 is outside [0, 6]
+stats[0].value_labels[2].value: duplicate value 1 (first labeled at stats[0].value_labels[0])
 actions[2].effects.cash: unknown stat "cash"
 actions[3].acquires: unknown item "boat"
 events[0].conditions[1]: exactly one of "stat", "item", and "status" is required
@@ -1276,6 +1300,9 @@ the core does not use the schema):
    modifiers of deck events and outcomes too
    (`actions[0].outcomes[1].effects.cash: unknown stat "cash"`).
 4. **Bounds:** for every stat `min < max` and `min <= initial <= max`.
+   Every `value_labels` entry has a `value` within `[min, max]`, and no
+   value is labeled twice in the same list; both are checked after the
+   stat's own bounds.
 5. **Integers** are written without a fraction or exponent and are within
    `±(2^53-1)`.
 6. **No instant ending:** no `failure` or `victory` condition holds in the
