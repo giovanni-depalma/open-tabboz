@@ -20,7 +20,7 @@ schema) unless the issue explicitly asks for an engine or schema change.
   If they disagree with the summary below, they win. Update this skill in the
   same PR that changes the format.
 
-## Scenario format summary (schema_version "3")
+## Scenario format summary (schema_version "4")
 
 Read `docs/scenario-format.md` before editing a scenario; this is only a
 reminder. `schemas/examples/full.json` shows stats, items, actions, events,
@@ -28,8 +28,8 @@ termination, and reward, `schemas/examples/full_feed.json` tags, statuses,
 the feed, and cards, and `schemas/examples/full_decks.json` outcomes, event
 memory, decks, and item effects.
 
-- Top level: `schema_version` (always `"3"`; a retired `"1"` or `"2"` file
-  only needs relabeling to `"3"`, which keeps it valid and plays
+- Top level: `schema_version` (always `"4"`; a retired `"1"`, `"2"`, or
+  `"3"` file only needs relabeling to `"4"`, which keeps it valid and plays
   identically), `id` (equals the file stem), `name`, `locale`,
   `max_steps` (`>= 1`), `stats`, and `actions` are required; `description`,
   `per_step_effects`, `tags`, `statuses`, `feed` and `cards`, `items`,

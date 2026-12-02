@@ -84,3 +84,4 @@ Each option that was considered and rejected, and why.
 | [0002](0002-frontend-stack.md) | Frontend stack: Preact and Vite on top of tabboz-wasm | Accepted |
 | [0003](0003-format-v2-feed-statuses-tags.md) | Scenario format v2: action feed, statuses, and tags | Accepted |
 | [0004](0004-format-v3-outcomes-decks-item-effects.md) | Scenario format v3: weighted outcomes, event memory, decks, and item effects | Accepted |
+| [0005](0005-format-v4-presentation-fields.md) | Scenario format v4: presentation-only fields, and version 3 retired | Accepted |
