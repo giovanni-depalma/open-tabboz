@@ -484,7 +484,7 @@ fn unknown_fields_are_rejected() {
         (
             "stat",
             set("/stats/0/colour", json!("red")),
-            "stats[0].colour: unknown field (expected one of: id, label, min, max, initial, observable)",
+            "stats[0].colour: unknown field (expected one of: id, label, min, max, initial, observable, value_labels)",
         ),
         (
             "action",
@@ -847,7 +847,7 @@ fn schema_parity_invalid_variants() {
         (
             "unknown key",
             set("/stats/0/colour", json!("red")),
-            "stats[0].colour: unknown field (expected one of: id, label, min, max, initial, observable)",
+            "stats[0].colour: unknown field (expected one of: id, label, min, max, initial, observable, value_labels)",
         ),
         (
             "bad op",
@@ -988,6 +988,60 @@ fn stat_bounds() {
             "initial below min",
             set("/stats/1/initial", json!(-6)),
             "stats[1].initial: -6 is outside [-5, 5]",
+        ),
+    ]);
+}
+
+#[test]
+fn stat_value_labels() {
+    let labels = |entries: Value| set("/stats/0/value_labels", entries);
+    check(&[
+        (
+            "value above max",
+            labels(json!([
+                { "value": 0, "label": "zero" },
+                { "value": 11, "label": "eleven" }
+            ])),
+            "stats[0].value_labels[1].value: 11 is outside [0, 10]",
+        ),
+        (
+            "value below min",
+            labels(json!([{ "value": -1, "label": "minus one" }])),
+            "stats[0].value_labels[0].value: -1 is outside [0, 10]",
+        ),
+        (
+            "duplicate value",
+            labels(json!([
+                { "value": 1, "label": "one" },
+                { "value": 2, "label": "two" },
+                { "value": 1, "label": "uno" }
+            ])),
+            "stats[0].value_labels[2].value: duplicate value 1 (first labeled at stats[0].value_labels[0])",
+        ),
+        (
+            "empty label",
+            labels(json!([{ "value": 1, "label": "" }])),
+            "stats[0].value_labels[0].label: must not be empty",
+        ),
+        (
+            "empty array",
+            labels(json!([])),
+            "stats[0].value_labels: must contain at least one element",
+        ),
+        (
+            "unknown field",
+            labels(json!([{ "value": 1, "label": "one", "text": "One" }])),
+            "stats[0].value_labels[0].text: unknown field (expected one of: value, label)",
+        ),
+        (
+            "missing label",
+            labels(json!([{ "value": 1 }])),
+            "stats[0].value_labels[0].label: missing required field",
+        ),
+        (
+            "not an array",
+            labels(json!({ "1": "one" })),
+            "stats[0].value_labels: expected an array, found object",
         ),
     ]);
 }
