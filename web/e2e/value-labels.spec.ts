@@ -40,6 +40,12 @@ test("shows the names the scenario gives to stat values", async ({ page }) => {
   await expect(
     game.locator(".latest .cause-per_step .changes li"),
   ).toContainText(["Fascia oraria mattina → pomeriggio"]);
+  // The bar still pulses, but no badge shows a number between two names.
+  const slot = game
+    .locator(".stats .stat")
+    .filter({ has: page.getByText("Fascia oraria", { exact: true }) });
+  await expect(slot.locator(".bar")).toHaveClass(/\bchanged\b/);
+  await expect(slot.locator(".pop")).toHaveCount(0);
 });
 
 test.describe("on a phone", () => {

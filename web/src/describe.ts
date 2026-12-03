@@ -114,7 +114,7 @@ export function valueText(stat: StatView, value: number): string {
  * Whether the scenario names both values of a change.
  *
  * Between two named values the delta is a number of the scenario's
- * encoding (a weekday going from 7 back to 0), not something the player
+ * encoding (a weekday wrapping around to 0), not something the player
  * reads in the names, so it is left out of the text.
  */
 function bothNamed(stat: StatView, before: number, after: number): boolean {

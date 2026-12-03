@@ -405,8 +405,8 @@ fn value_text(stat: &Stat, value: i64) -> String {
 /// One line of the `Changes:` list: `  Cash: 50 -> 40 (-10)`.
 ///
 /// Between two values the scenario names (`  Day: Mon -> Tue`) the delta is
-/// left out: it is a number of the scenario's encoding (a weekday going
-/// from 6 back to 0), not something the player reads in the names. The web
+/// left out: it is a number of the scenario's encoding (a weekday wrapping
+/// around to 0), not something the player reads in the names. The web
 /// game's log follows the same rule.
 fn change_line(stat: &Stat, old: i64, new: i64) -> String {
     let values = format!(
