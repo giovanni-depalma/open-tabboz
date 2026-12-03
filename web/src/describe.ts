@@ -183,6 +183,10 @@ export function signed(delta: string): string {
  * keeps hidden, nor shows a threshold on it: it says that a hidden
  * condition holds the action back instead.
  *
+ * A threshold on a stat is shown by its value label when the scenario
+ * gives one, whatever the operator: the scenario names values of ordered
+ * scales (days, grades), so `Rank ≥ Local voice` reads as it should.
+ *
  * @param blocker - A blocker reported by `blockers()`.
  * @param view - The scenario view, for the labels.
  * @param t - The interface text.

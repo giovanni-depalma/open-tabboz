@@ -32,9 +32,9 @@
 //! Every integer here crosses as a JavaScript `number`, because the scenario
 //! format bounds it to `±(2^53 - 1)`: stat `min`, `max`, and `initial` and
 //! the `value` of a value label are format *int*s; `max_steps`, `max_owned`,
-//! and `duration` are positive *int*s; the feed `size` is at most 65536; `card` and `acquires` are
-//! indices into lists of the scenario. A format change that lifts one of
-//! these bounds must revisit this list.
+//! and `duration` are positive *int*s; the feed `size` is at most 65536;
+//! `card` and `acquires` are indices into lists of the scenario. A format
+//! change that lifts one of these bounds must revisit this list.
 
 use serde::{Deserialize, Deserializer, Serialize};
 use tsify::Tsify;

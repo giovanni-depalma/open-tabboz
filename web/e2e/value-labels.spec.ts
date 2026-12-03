@@ -41,3 +41,21 @@ test("shows the names the scenario gives to stat values", async ({ page }) => {
     game.locator(".latest .cause-per_step .changes li"),
   ).toContainText(["Fascia oraria mattina → pomeriggio (+1)"]);
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+
+  test("names the values in the bar of changed stats", async ({ page }) => {
+    const game = page.getByRole("region", {
+      name: "La bolla dell'indignazione",
+    });
+    await game.locator(".post").getByRole("button").first().click();
+    await expect(game).toContainText("turno 1 di");
+    const changed = game.getByRole("list", {
+      name: "Cambiate nell'ultimo turno",
+    });
+    await expect(
+      changed.getByRole("listitem").filter({ hasText: "Fascia oraria" }),
+    ).toHaveText("Fascia oraria pomeriggio +1");
+  });
+});
