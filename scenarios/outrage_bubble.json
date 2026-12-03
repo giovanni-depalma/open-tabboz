@@ -158,13 +158,6 @@
       ]
     },
     {
-      "id": "day_of_month",
-      "label": "Giorno del mese",
-      "min": 1,
-      "max": 31,
-      "initial": 1
-    },
-    {
       "id": "tax_notice",
       "label": "Cartella del bollo auto",
       "min": 0,
@@ -237,7 +230,7 @@
     }
   ],
   "per_step_effects": {
-    "patriotic_fervor": -2,
+    "patriotic_fervor": -1,
     "slot": 1,
     "turns": 1,
     "niece_timer": -1
@@ -395,23 +388,23 @@
     },
     {
       "id": "rank_newcomer",
-      "label": "Grado 0 · Indignato qualunque — prossimo: 10 mila follower, fervore 40",
-      "description": "Per farti nominare amministratore del gruppo del quartiere ti servono diecimila follower e un fervore patriottico da almeno quaranta."
+      "label": "Grado 0 · Indignato qualunque — prossimo: 8 mila follower, fervore 40",
+      "description": "Per farti nominare amministratore del gruppo del quartiere ti servono ottomila follower e un fervore patriottico da almeno quaranta."
     },
     {
       "id": "rank_group_admin",
-      "label": "Grado 1 · Amministratore del gruppo — prossimo: 40 mila follower, fervore 55",
-      "description": "Per diventare la voce del territorio ti servono quarantamila follower e un fervore patriottico da almeno cinquantacinque."
+      "label": "Grado 1 · Amministratore del gruppo — prossimo: 30 mila follower, fervore 55",
+      "description": "Per diventare la voce del territorio ti servono trentamila follower e un fervore patriottico da almeno cinquantacinque."
     },
     {
       "id": "rank_local_voice",
-      "label": "Grado 2 · Voce del territorio — prossimo: 90 mila follower, fervore 70",
-      "description": "Per farti invitare in TV ti servono novantamila follower e un fervore patriottico da almeno settanta. Ogni mattina qualche follower ti dimentica."
+      "label": "Grado 2 · Voce del territorio — prossimo: 80 mila follower, fervore 70",
+      "description": "Per farti invitare in TV ti servono ottantamila follower e un fervore patriottico da almeno settanta. Ogni mattina qualche follower ti dimentica."
     },
     {
       "id": "rank_talk_guest",
-      "label": "Grado 3 · Ospite dei talk — prossimo: 150 mila follower, fervore 80",
-      "description": "Per entrare in lista ti servono centocinquantamila follower e un fervore patriottico da almeno ottanta. Ogni mattina i follower ti dimenticano più in fretta."
+      "label": "Grado 3 · Ospite dei talk — prossimo: 140 mila follower, fervore 80",
+      "description": "Per entrare in lista ti servono centoquarantamila follower e un fervore patriottico da almeno ottanta. Ogni mattina i follower ti dimenticano più in fretta."
     },
     {
       "id": "rank_candidate",
@@ -7591,7 +7584,7 @@
     },
     {
       "id": "street_surprises",
-      "probability": 0.32,
+      "probability": 0.24,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -7636,7 +7629,7 @@
     {
       "id": "welcome_to_urlami",
       "label": "Benvenuto su Urlami",
-      "text": "Ogni post ti offre le stesse reazioni. Commentare con rabbia fa ribollire il sangue e ti fa notare, ma alza la pressione; condividere porta follower e segnalazioni, e se è una bufala la famiglia se ne accorge; verificare calma il sangue e il rischio di farti sbufalare; scorrere oltre lo raffredda un poco. Primo traguardo: diecimila follower e un fervore patriottico da almeno quaranta, e il gruppo del quartiere ti fa amministratore. In cima alla bolla ti aspettano la candidatura e duecentomila follower.",
+      "text": "Ogni post ti offre le stesse reazioni. Commentare con rabbia fa ribollire il sangue e ti fa notare, ma alza la pressione; condividere porta follower e segnalazioni, e se è una bufala la famiglia se ne accorge; verificare calma il sangue e il rischio di farti sbufalare; scorrere oltre lo raffredda un poco. Primo traguardo: ottomila follower e un fervore patriottico da almeno quaranta, e il gruppo del quartiere ti fa amministratore. In cima alla bolla ti aspettano la candidatura e duecentomila follower.",
       "probability": 1,
       "once": true,
       "apply_statuses": [
@@ -7671,10 +7664,8 @@
         }
       ],
       "effects": {
-        "followers": -1,
         "slot": -3,
         "weekday": 1,
-        "day_of_month": 1,
         "outrage_profile": -3
       }
     },
@@ -7691,7 +7682,7 @@
         },
         {
           "stat": "rank",
-          "op": ">=",
+          "op": "==",
           "value": 2
         }
       ],
@@ -7712,12 +7703,12 @@
         },
         {
           "stat": "rank",
-          "op": ">=",
+          "op": "==",
           "value": 3
         }
       ],
       "effects": {
-        "followers": -1
+        "followers": -2
       }
     },
     {
@@ -7733,12 +7724,12 @@
         },
         {
           "stat": "rank",
-          "op": ">=",
+          "op": "==",
           "value": 4
         }
       ],
       "effects": {
-        "followers": -1
+        "followers": -3
       }
     },
     {
@@ -7864,13 +7855,17 @@
     {
       "id": "pension_day",
       "label": "Arriva la pensione",
-      "text": "La pensione atterra sull'ArgentoCard. Qualche follower, intanto, ti ha silenziato per sempre.",
       "probability": 1,
       "conditions": [
         {
-          "stat": "day_of_month",
-          "op": ">=",
-          "value": 31
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "weekday",
+          "op": "==",
+          "value": 0
         },
         {
           "stat": "turns",
@@ -7879,10 +7874,23 @@
         }
       ],
       "effects": {
-        "money": 900,
-        "followers": -2,
-        "day_of_month": -30
-      }
+        "money": 160,
+        "followers": -1
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "La pensione atterra sull'ArgentoCard, a rate: da quest'anno l'ente la versa ogni lunedì, «per aiutarti a gestire il budget». Qualche follower, intanto, ti ha silenziato per sempre."
+        },
+        {
+          "weight": 1,
+          "text": "Lunedì, accredito settimanale della pensione. L'ente lo chiama «sperimentazione di credito responsabile»; tu lo chiami furto a rate. Nel frattempo un follower ti ha silenziato senza dirtelo."
+        },
+        {
+          "weight": 1,
+          "text": "La pensione della settimana arriva puntuale, con un SMS dell'ente: «Ricorda: il bollo auto non si paga da solo». Intanto qualcuno ha smesso di seguirti, in silenzio."
+        }
+      ]
     },
     {
       "id": "quantum_parker_unlocked",
@@ -9360,7 +9368,7 @@
     {
       "id": "promotion_group_admin",
       "label": "Amministratore del gruppo",
-      "text": "Ti nominano amministratore di «Orgoglio di Quartiere - Quelli Veri». Ora puoi bannare anche tu. Per diventare la voce del territorio ti servono quarantamila follower e un fervore patriottico da almeno cinquantacinque.",
+      "text": "Ti nominano amministratore di «Orgoglio di Quartiere - Quelli Veri». Ora puoi bannare anche tu. Per diventare la voce del territorio ti servono trentamila follower e un fervore patriottico da almeno cinquantacinque.",
       "probability": 0.2,
       "conditions": [
         {
@@ -9376,7 +9384,7 @@
         {
           "stat": "followers",
           "op": ">=",
-          "value": 10
+          "value": 8
         },
         {
           "stat": "patriotic_fervor",
@@ -9397,7 +9405,7 @@
     {
       "id": "promotion_local_voice",
       "label": "Voce del territorio",
-      "text": "Radio Ringhiera ti invita a telefonare in diretta ogni lunedì mattina. Inizia il secondo atto. Per farti invitare in TV ti servono novantamila follower e un fervore patriottico da almeno settanta. Attento: più sei noto, più in fretta si stufano, e ogni mattina qualche follower se ne va.",
+      "text": "Radio Ringhiera ti invita a telefonare in diretta ogni lunedì mattina. Inizia il secondo atto. Per farti invitare in TV ti servono ottantamila follower e un fervore patriottico da almeno settanta. Attento: più sei noto, più in fretta si stufano, e ogni mattina qualche follower se ne va.",
       "probability": 0.2,
       "conditions": [
         {
@@ -9413,7 +9421,7 @@
         {
           "stat": "followers",
           "op": ">=",
-          "value": 40
+          "value": 30
         },
         {
           "stat": "patriotic_fervor",
@@ -9434,7 +9442,7 @@
     {
       "id": "promotion_talk_guest",
       "label": "Ospite dei talk",
-      "text": "TeleBalcone ti vuole in studio, terza fila a sinistra, a urlare al momento giusto. Inizia il terzo atto. Per entrare in lista ti servono centocinquantamila follower e un fervore patriottico da almeno ottanta.",
+      "text": "TeleBalcone ti vuole in studio, terza fila a sinistra, a urlare al momento giusto. Inizia il terzo atto. Per entrare in lista ti servono centoquarantamila follower e un fervore patriottico da almeno ottanta.",
       "probability": 0.2,
       "conditions": [
         {
@@ -9450,7 +9458,7 @@
         {
           "stat": "followers",
           "op": ">=",
-          "value": 90
+          "value": 80
         },
         {
           "stat": "patriotic_fervor",
@@ -9487,7 +9495,7 @@
         {
           "stat": "followers",
           "op": ">=",
-          "value": 150
+          "value": 140
         },
         {
           "stat": "patriotic_fervor",
