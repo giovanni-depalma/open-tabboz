@@ -268,12 +268,17 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
               <li key={stat.id}>
                 <span class="name">{stat.label}</span>{" "}
                 <span class="value">{valueText(stat, value)}</span>
-                {badges.map((delta, position) => (
-                  // A delta between two named values has no text.
-                  <span key={position} class={delta.direction}>
-                    {delta.text !== undefined && ` ${delta.text}`}
-                  </span>
-                ))}
+                {badges.map(
+                  (delta, position) =>
+                    // A delta between two named values has no text: the
+                    // stat is listed without a badge.
+                    delta.text !== undefined && (
+                      <span key={position} class={delta.direction}>
+                        {" "}
+                        {delta.text}
+                      </span>
+                    ),
+                )}
               </li>
             ))}
           </ul>
