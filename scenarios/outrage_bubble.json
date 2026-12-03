@@ -7666,7 +7666,7 @@
       "effects": {
         "slot": -3,
         "weekday": 1,
-        "outrage_profile": -3
+        "outrage_profile": -2
       }
     },
     {
@@ -7952,7 +7952,7 @@
         {
           "stat": "outrage_profile",
           "op": ">=",
-          "value": 24
+          "value": 20
         },
         {
           "status": "tight_bubble",
@@ -7973,7 +7973,7 @@
         {
           "stat": "outrage_profile",
           "op": "<=",
-          "value": 23
+          "value": 19
         },
         {
           "status": "tight_bubble",
@@ -7994,7 +7994,7 @@
         {
           "stat": "outrage_profile",
           "op": ">=",
-          "value": 40
+          "value": 34
         }
       ],
       "effects": {
@@ -8009,7 +8009,7 @@
         {
           "stat": "outrage_profile",
           "op": "<=",
-          "value": 35
+          "value": 29
         },
         {
           "stat": "echo",
