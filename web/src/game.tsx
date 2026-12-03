@@ -12,6 +12,7 @@ import {
   type LogEntry,
   statLevel,
   valueLabel,
+  valueText,
 } from "./describe";
 import { downloadJson, recordFileName } from "./download";
 import {
@@ -266,7 +267,7 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
             {recent.map(({ stat, value, badges }) => (
               <li key={stat.id}>
                 <span class="name">{stat.label}</span>{" "}
-                <span class="value">{valueLabel(stat, value) ?? value}</span>
+                <span class="value">{valueText(stat, value)}</span>
                 {badges.map((delta, position) => (
                   <span key={position} class={delta.direction}>
                     {" "}
