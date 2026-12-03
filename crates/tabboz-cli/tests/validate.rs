@@ -294,6 +294,48 @@ fn every_shipped_scenario_validates_and_is_formatted() {
     );
 }
 
+/// Every committed witness, `scenarios/witnesses/<scenario id>/*.json`,
+/// replays on its scenario to its recorded final state, so a scenario change
+/// that breaks one fails here instead of in a later `tabboz balance` run.
+#[test]
+fn every_committed_witness_replays_to_its_final_state() {
+    let scenarios = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios");
+    let mut witnesses: Vec<(PathBuf, PathBuf)> = Vec::new();
+    for entry in fs::read_dir(scenarios.join("witnesses")).expect("scenarios/witnesses exists") {
+        let dir = entry.expect("directory entry").path();
+        let stem = dir.file_name().expect("a directory name").to_owned();
+        let scenario = scenarios.join(stem).with_extension("json");
+        for record in fs::read_dir(&dir).expect("a witness directory") {
+            let record = record.expect("directory entry").path();
+            if record.extension().is_some_and(|ext| ext == "json") {
+                witnesses.push((scenario.clone(), record));
+            }
+        }
+    }
+    witnesses.sort();
+    assert!(!witnesses.is_empty(), "scenarios/witnesses holds no record");
+
+    for (scenario, record) in &witnesses {
+        let output = Command::new(env!("CARGO_BIN_EXE_tabboz"))
+            .arg("replay")
+            .args([scenario, record])
+            .output()
+            .expect("the tabboz binary built by cargo must be runnable");
+        assert!(
+            output.status.success(),
+            "{} does not replay on {}:\n{}",
+            record.display(),
+            scenario.display(),
+            stderr(&output)
+        );
+        assert!(
+            stdout(&output).ends_with("Final state matches the recording.\n"),
+            "{} has no final state to check",
+            record.display()
+        );
+    }
+}
+
 /// A valid scenario with a feed, whose `id` is `{id}`: `meme` is
 /// the always-eligible card, `rant` is dealt only above 3 energy.
 const VALID_FEED: &str = r#"{
