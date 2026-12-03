@@ -501,10 +501,8 @@ fn play_shows_stat_value_labels() {
         "{first}"
     );
     let step = after(&out, "You chose: Aspetta");
-    assert!(
-        step.contains("  Giorno: martedì -> mercoledì (+1)\n"),
-        "{step}"
-    );
+    // Between two named values the delta is left out.
+    assert!(step.contains("  Giorno: martedì -> mercoledì\n"), "{step}");
     assert!(step.contains("  Forza: 1 -> 0 (-1)\n"), "{step}");
     let end = after(&out, "=== Game over");
     assert!(

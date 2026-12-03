@@ -402,6 +402,27 @@ fn value_text(stat: &Stat, value: i64) -> String {
         .map_or_else(|| value.to_string(), str::to_owned)
 }
 
+/// One line of the `Changes:` list: `  Cash: 50 -> 40 (-10)`.
+///
+/// Between two values the scenario names (`  Day: Mon -> Tue`) the delta is
+/// left out: it is a number of the scenario's encoding (a weekday going
+/// from 6 back to 0), not something the player reads in the names. The web
+/// game's log follows the same rule.
+fn change_line(stat: &Stat, old: i64, new: i64) -> String {
+    let values = format!(
+        "  {}: {} -> {}",
+        stat.label(),
+        value_text(stat, old),
+        value_text(stat, new)
+    );
+    if stat.value_label(old).is_some() && stat.value_label(new).is_some() {
+        values
+    } else {
+        let delta = i128::from(new) - i128::from(old);
+        format!("{values} ({delta:+})")
+    }
+}
+
 /// A bar of [`BAR_WIDTH`] characters, `#` for the share of `[min, max]`
 /// reached by `value`, rounded down.
 fn bar(value: i64, min: i64, max: i64) -> String {
@@ -581,15 +602,7 @@ fn write_result(
         .iter()
         .zip(before.stats().iter().zip(&after))
         .filter(|(stat, (old, new))| stat.observable() && old != new)
-        .map(|(stat, (old, new))| {
-            let delta = i128::from(*new) - i128::from(*old);
-            format!(
-                "  {}: {} -> {} ({delta:+})",
-                stat.label(),
-                value_text(stat, *old),
-                value_text(stat, *new)
-            )
-        })
+        .map(|(stat, (old, new))| change_line(stat, *old, *new))
         .collect();
     if !changed.is_empty() {
         writeln!(out, "Changes:")?;
@@ -714,7 +727,34 @@ fn op_symbol(op: Op) -> &'static str {
 mod tests {
     use tabboz_core::Scenario;
 
-    use super::{Game, Style, bar};
+    use super::{Game, Style, bar, change_line};
+
+    #[test]
+    fn change_line_leaves_out_the_delta_between_two_named_values() {
+        let scenario = Scenario::from_json_str(
+            r#"{
+                "schema_version": "4", "id": "named", "name": "Named",
+                "locale": "en", "max_steps": 5,
+                "stats": [
+                    { "id": "day", "label": "Day", "min": 0, "max": 6, "initial": 0,
+                      "value_labels": [
+                          { "value": 0, "label": "Mon" }, { "value": 1, "label": "Tue" }
+                      ] },
+                    { "id": "plain", "label": "Plain", "min": 0, "max": 9, "initial": 0 }
+                ],
+                "actions": [ { "id": "wait", "label": "Wait" } ]
+            }"#,
+        )
+        .expect("fixture loads");
+        let [day, plain] = scenario.stats() else {
+            panic!("two stats");
+        };
+        assert_eq!(change_line(day, 0, 1), "  Day: Mon -> Tue");
+        assert_eq!(change_line(day, 1, 0), "  Day: Tue -> Mon");
+        assert_eq!(change_line(day, 1, 3), "  Day: Tue -> 3 (+2)");
+        assert_eq!(change_line(day, 4, 0), "  Day: 4 -> Mon (-4)");
+        assert_eq!(change_line(plain, 7, 2), "  Plain: 7 -> 2 (-5)");
+    }
 
     /// A visible and a hidden stat, a hidden item, one action blocked by
     /// each hidden rule once `grab` has been taken, and one action blocked
