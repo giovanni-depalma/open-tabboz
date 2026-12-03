@@ -11,6 +11,7 @@ import {
   endingQuip,
   type LogEntry,
   statLevel,
+  valueLabel,
 } from "./describe";
 import { downloadJson, recordFileName } from "./download";
 import {
@@ -265,7 +266,7 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
             {recent.map(({ stat, value, badges }) => (
               <li key={stat.id}>
                 <span class="name">{stat.label}</span>{" "}
-                <span class="value">{value}</span>
+                <span class="value">{valueLabel(stat, value) ?? value}</span>
                 {badges.map((delta, position) => (
                   <span key={position} class={delta.direction}>
                     {" "}
@@ -297,6 +298,7 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
             const value = state.stats[index] ?? stat.min;
             const changed = deltas[index] ?? [];
             const pulse = changed.length > 0 ? state.step : -1;
+            const named = valueLabel(stat, value);
             return (
               <div key={stat.id} class="stat">
                 <dt id={`stat-${stat.id}`}>{stat.label}</dt>
@@ -313,7 +315,7 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
                         ))}
                       </span>
                     )}
-                    <span class="value">{value}</span>
+                    <span class="value">{named ?? value}</span>
                   </span>
                   <span class={changed.length > 0 ? "bar changed" : "bar"}>
                     {/* The bounds are the meter's tooltip and description. */}
@@ -324,6 +326,8 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
                       min={stat.min}
                       max={stat.max}
                       value={value}
+                      // A named value is read out by name, like it is shown.
+                      aria-valuetext={named}
                     />
                     {/* The meter stays mounted; a new key on every step
                       restarts the pulse of this decorative ring. */}

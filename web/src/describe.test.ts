@@ -10,6 +10,8 @@ import {
   direction,
   signed,
   statLevel,
+  valueLabel,
+  valueText,
 } from "./describe";
 import type { ScenarioView, StepResult } from "./engine";
 import { messages } from "./i18n";
@@ -80,6 +82,43 @@ const view: ScenarioView = {
   ],
 };
 
+// The same view, with names for some values of Alpha.
+const labelled: ScenarioView = {
+  ...view,
+  stats: view.stats.map((stat) =>
+    stat.id === "a"
+      ? {
+          ...stat,
+          value_labels: [
+            { value: 50, label: "half" },
+            { value: 100, label: "full" },
+          ],
+        }
+      : stat,
+  ),
+};
+
+describe("valueText and valueLabel", () => {
+  const [alpha, hidden] = labelled.stats;
+
+  it("shows the name of a value the scenario names", () => {
+    expect(alpha && valueText(alpha, 50)).toBe("half");
+    expect(alpha && valueText(alpha, 100)).toBe("full");
+  });
+
+  it("shows the number of a value without a name", () => {
+    expect(alpha && valueText(alpha, 7)).toBe("7");
+    expect(hidden && valueText(hidden, 0)).toBe("0");
+    expect(view.stats[0] && valueText(view.stats[0], 50)).toBe("50");
+  });
+
+  it("looks up a name without inventing one", () => {
+    expect(alpha && valueLabel(alpha, 100)).toBe("full");
+    expect(alpha && valueLabel(alpha, 99)).toBeUndefined();
+    expect(view.stats[0] && valueLabel(view.stats[0], 50)).toBeUndefined();
+  });
+});
+
 describe("signed", () => {
   it.each([
     ["5", "+5"],
@@ -142,6 +181,32 @@ describe("describeBlocker", () => {
   });
 });
 
+describe("describeBlocker with value labels", () => {
+  it("names a threshold the scenario names, and keeps the number otherwise", () => {
+    expect(
+      describeBlocker(
+        { kind: "requirement", subject: { stat: 0 }, op: "==", value: 100 },
+        labelled,
+        en,
+      ),
+    ).toBe("Needs Alpha = full");
+    expect(
+      describeBlocker(
+        { kind: "requirement", subject: { stat: 0 }, op: ">=", value: 10 },
+        labelled,
+        en,
+      ),
+    ).toBe("Needs Alpha ≥ 10");
+    expect(
+      describeBlocker(
+        { kind: "requirement", subject: { status: 0 }, op: "<", value: 50 },
+        labelled,
+        en,
+      ),
+    ).toBe("Needs Tired < 50");
+  });
+});
+
 describe("describeBlocker in Italian", () => {
   it.each([
     [
@@ -197,6 +262,33 @@ describe("describeChange", () => {
         view,
       ),
     ).toEqual({ text: "Alpha 58 → 53 (−5)", direction: "down" });
+  });
+
+  it("shows the names of the values the scenario names", () => {
+    expect(
+      describeChange(
+        {
+          source: { kind: "action" },
+          stat: 0,
+          delta: "50",
+          before: 50,
+          after: 100,
+        },
+        labelled,
+      ),
+    ).toEqual({ text: "Alpha half → full (+50)", direction: "up" });
+    expect(
+      describeChange(
+        {
+          source: { kind: "action" },
+          stat: 0,
+          delta: "-1",
+          before: 50,
+          after: 49,
+        },
+        labelled,
+      ),
+    ).toEqual({ text: "Alpha half → 49 (−1)", direction: "down" });
   });
 
   it("hides changes to stats that are not observable", () => {
