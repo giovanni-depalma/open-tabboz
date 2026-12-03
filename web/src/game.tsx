@@ -269,9 +269,9 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
                 <span class="name">{stat.label}</span>{" "}
                 <span class="value">{valueText(stat, value)}</span>
                 {badges.map((delta, position) => (
+                  // A delta between two named values has no text.
                   <span key={position} class={delta.direction}>
-                    {" "}
-                    {delta.text}
+                    {delta.text !== undefined && ` ${delta.text}`}
                   </span>
                 ))}
               </li>
@@ -299,17 +299,22 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
             const value = state.stats[index] ?? stat.min;
             const changed = deltas[index] ?? [];
             const pulse = changed.length > 0 ? state.step : -1;
+            // A delta between two named values has no text, and no badge:
+            // the bar still pulses for it.
+            const shownDeltas = changed.filter(
+              (delta) => delta.text !== undefined,
+            );
             const named = valueLabel(stat, value);
             return (
               <div key={stat.id} class="stat">
                 <dt id={`stat-${stat.id}`}>{stat.label}</dt>
                 <dd>
                   <span class="reading">
-                    {changed.length > 0 && (
+                    {shownDeltas.length > 0 && (
                       // The log reads the same deltas out; this is decoration.
                       // A new key on every step restarts its animation.
                       <span key={pulse} class="pop" aria-hidden="true">
-                        {changed.map((delta, position) => (
+                        {shownDeltas.map((delta, position) => (
                           <span key={position} class={delta.direction}>
                             {delta.text}
                           </span>
