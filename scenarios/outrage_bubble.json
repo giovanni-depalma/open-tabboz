@@ -46,7 +46,29 @@
       "label": "Grado nella bolla",
       "min": 0,
       "max": 4,
-      "initial": 0
+      "initial": 0,
+      "value_labels": [
+        {
+          "value": 0,
+          "label": "Pensionato qualunque"
+        },
+        {
+          "value": 1,
+          "label": "Amministratore del gruppo"
+        },
+        {
+          "value": 2,
+          "label": "Voce del territorio"
+        },
+        {
+          "value": 3,
+          "label": "Ospite dei talk"
+        },
+        {
+          "value": 4,
+          "label": "Candidato di bandiera"
+        }
+      ]
     },
     {
       "id": "debunk_risk",
@@ -71,17 +93,69 @@
     },
     {
       "id": "slot",
-      "label": "Fascia oraria (0 mattina, 1 pomeriggio, 2 sera)",
+      "label": "Fascia oraria",
       "min": 0,
       "max": 3,
-      "initial": 0
+      "initial": 0,
+      "value_labels": [
+        {
+          "value": 0,
+          "label": "mattina"
+        },
+        {
+          "value": 1,
+          "label": "pomeriggio"
+        },
+        {
+          "value": 2,
+          "label": "sera"
+        },
+        {
+          "value": 3,
+          "label": "notte"
+        }
+      ]
     },
     {
       "id": "weekday",
-      "label": "Giorno della settimana (0 lunedì, 6 domenica)",
+      "label": "Giorno",
       "min": 0,
       "max": 7,
-      "initial": 1
+      "initial": 1,
+      "value_labels": [
+        {
+          "value": 0,
+          "label": "lunedì"
+        },
+        {
+          "value": 1,
+          "label": "martedì"
+        },
+        {
+          "value": 2,
+          "label": "mercoledì"
+        },
+        {
+          "value": 3,
+          "label": "giovedì"
+        },
+        {
+          "value": 4,
+          "label": "venerdì"
+        },
+        {
+          "value": 5,
+          "label": "sabato"
+        },
+        {
+          "value": 6,
+          "label": "domenica"
+        },
+        {
+          "value": 7,
+          "label": "nuova settimana"
+        }
+      ]
     },
     {
       "id": "day_of_month",
