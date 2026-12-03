@@ -20,7 +20,7 @@ fi
 status=0
 for name in WasmEngine StepResult Outcome StatChange ChangeSource FiredEvent \
   Blockers Blocker Subject Op GameState RngState Status ActionMask \
-  EngineError ErrorKind ScenarioView StatView ActionView OutcomeView ItemView \
+  EngineError ErrorKind ScenarioView StatView ValueLabelView ActionView OutcomeView ItemView \
   StatusView FeedView CardView EventView; do
   if ! grep -Eq "^export (interface|type|class) ${name}\b" "$dts"; then
     echo "error: $dts does not declare ${name}" >&2

@@ -30,9 +30,9 @@
 //! # 64-bit integers
 //!
 //! Every integer here crosses as a JavaScript `number`, because the scenario
-//! format bounds it to `±(2^53 - 1)`: stat `min`, `max`, and `initial` are
-//! format *int*s; `max_steps`, `max_owned`, and `duration` are positive
-//! *int*s; the feed `size` is at most 65536; `card` and `acquires` are
+//! format bounds it to `±(2^53 - 1)`: stat `min`, `max`, and `initial` and
+//! the `value` of a value label are format *int*s; `max_steps`, `max_owned`,
+//! and `duration` are positive *int*s; the feed `size` is at most 65536; `card` and `acquires` are
 //! indices into lists of the scenario. A format change that lifts one of
 //! these bounds must revisit this list.
 
@@ -103,6 +103,21 @@ pub struct StatView {
     /// Whether the stat is part of the observation; a hidden stat is not
     /// meant to be shown to the player.
     pub observable: bool,
+    /// The player-facing names of some of the stat's values, in declaration
+    /// order; absent when the scenario names none. Presentation only: the
+    /// UI shows the name of the current value in place of the number.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[tsify(optional)]
+    pub value_labels: Vec<ValueLabelView>,
+}
+
+/// The player-facing name of one value of a stat.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Tsify)]
+pub struct ValueLabelView {
+    /// The named value, within the stat's `[min, max]`.
+    pub value: i64,
+    /// The name, in the scenario locale.
+    pub label: String,
 }
 
 /// The presentation data of an action.

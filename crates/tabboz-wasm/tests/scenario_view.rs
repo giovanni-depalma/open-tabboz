@@ -81,7 +81,12 @@ fn check_menu(view: &ScenarioView, core: &Scenario, diffs: &mut Vec<String>) {
             && v.min == c.min()
             && v.max == c.max()
             && v.initial == c.initial()
-            && v.observable == c.observable();
+            && v.observable == c.observable()
+            && v.value_labels.len() == c.value_labels().len()
+            && v.value_labels
+                .iter()
+                .zip(c.value_labels())
+                .all(|(v, c)| v.value == c.value() && v.label == c.label());
         note(diffs, format!("stats[{i}]"), ok);
     }
 
@@ -222,7 +227,9 @@ fn fixture() -> String {
         "description": "A small world.", "locale": "en", "max_steps": 7,
         "tags": ["social"],
         "stats": [
-            { "id": "mood", "label": "Mood", "min": -5, "max": 5, "initial": 1 },
+            { "id": "mood", "label": "Mood", "min": -5, "max": 5, "initial": 1,
+              "value_labels": [ { "value": 5, "label": "Elated" },
+                                { "value": -5, "label": "Gloomy" } ] },
             { "id": "secret", "label": "Secret", "min": 0, "max": 9, "initial": 0,
               "observable": false }
         ],
@@ -256,6 +263,13 @@ fn view_spot_checks_inline_fixture() {
     assert_eq!(view.max_steps, 7);
     assert_eq!((view.stats[0].min, view.stats[0].max), (-5, 5));
     assert!(view.stats[0].observable && !view.stats[1].observable);
+    let labels: Vec<(i64, &str)> = view.stats[0]
+        .value_labels
+        .iter()
+        .map(|entry| (entry.value, entry.label.as_str()))
+        .collect();
+    assert_eq!(labels, [(5, "Elated"), (-5, "Gloomy")]);
+    assert!(view.stats[1].value_labels.is_empty());
     assert_eq!(view.actions[0].description.as_deref(), Some("Sit down."));
     assert_eq!(view.actions[0].card, None);
     assert!(view.actions[0].tags.is_empty() && view.actions[0].outcomes.is_empty());
@@ -317,6 +331,11 @@ fn view_converts_to_javascript() {
     assert!(get(&rest, "acquires").is_undefined());
     let seen: Value = serde_wasm_bindgen::from_value(js).expect("reads back as JSON");
     assert_eq!(seen["stats"][0]["max"], json!(5));
+    assert_eq!(
+        seen["stats"][0]["value_labels"][0],
+        json!({ "value": 5, "label": "Elated" })
+    );
+    assert!(seen["stats"][1].get("value_labels").is_none());
     assert_eq!(seen["actions"][1]["tags"], json!(["social"]));
     assert_eq!(seen["actions"][1]["card"], json!(0));
     for key in ["tags", "card", "outcomes"] {
