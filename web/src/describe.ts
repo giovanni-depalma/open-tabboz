@@ -33,7 +33,10 @@ export type Direction = "up" | "down" | "none";
 
 /** One change to an observable stat, as the log shows it. */
 export interface ChangeLine {
-  /** For example `Cash 50 → 40 (−10)`. */
+  /**
+   * For example `Cash 50 → 40 (−10)`, or `Day Monday → Tuesday` between two
+   * values the scenario names.
+   */
   readonly text: string;
   /** The sign of the delta the engine reported. */
   readonly direction: Direction;
@@ -105,6 +108,20 @@ export function valueLabel(stat: StatView, value: number): string | undefined {
  */
 export function valueText(stat: StatView, value: number): string {
   return valueLabel(stat, value) ?? value.toString();
+}
+
+/**
+ * Whether the scenario names both values of a change.
+ *
+ * Between two named values the delta is a number of the scenario's
+ * encoding (a weekday going from 7 back to 0), not something the player
+ * reads in the names, so it is left out of the text.
+ */
+function bothNamed(stat: StatView, before: number, after: number): boolean {
+  return (
+    valueLabel(stat, before) !== undefined &&
+    valueLabel(stat, after) !== undefined
+  );
 }
 
 /** The subject of a requirement, or `null` when the scenario hides it. */
@@ -232,11 +249,15 @@ export function describeBlocker(
 /**
  * Describes one stat change, without its cause (the group gives it).
  *
+ * The delta is left out between two values the scenario names (`Day Monday
+ * → Tuesday`), but the direction still follows the delta the engine
+ * reported.
+ *
  * @param change - A change reported by `step()`.
  * @param view - The scenario view, for the labels and observability.
- * @returns A line such as `Cash 50 → 40 (−10)`, or `Day Monday → Tuesday
- *   (+1)` for values the scenario names, with its direction; `null` for a
- *   stat the scenario keeps hidden.
+ * @returns A line such as `Cash 50 → 40 (−10)`, or `Day Monday → Tuesday`
+ *   between two values the scenario names, with its direction; `null` for
+ *   a stat the scenario keeps hidden.
  */
 export function describeChange(
   change: StatChange,
@@ -246,8 +267,12 @@ export function describeChange(
   if (stat?.observable !== true) {
     return null;
   }
+  const values = `${valueText(stat, change.before)} → ${valueText(stat, change.after)}`;
+  const delta = bothNamed(stat, change.before, change.after)
+    ? ""
+    : ` (${signed(change.delta)})`;
   return {
-    text: `${stat.label} ${valueText(stat, change.before)} → ${valueText(stat, change.after)} (${signed(change.delta)})`,
+    text: `${stat.label} ${values}${delta}`,
     direction: direction(change.delta),
   };
 }
@@ -509,8 +534,13 @@ export function statLevel(value: number, min: number, max: number): StatLevel {
 
 /** One delta of a stat, as the feedback on its bar shows it. */
 export interface DeltaBadge {
-  /** The delta with its sign, for example `−4`. */
-  readonly text: string;
+  /**
+   * The delta with its sign, for example `−4`; `undefined` for a change
+   * between two values the scenario names, whose delta is a number of the
+   * scenario's encoding rather than something the player reads (the log
+   * leaves it out too). The badge is still there, with its direction.
+   */
+  readonly text: string | undefined;
   /** The sign of the delta the engine reported. */
   readonly direction: Direction;
 }
@@ -519,7 +549,8 @@ export interface DeltaBadge {
  * Lists the deltas of one step for each observable stat.
  *
  * Every nonzero delta the engine reported is kept on its own, signed, in the
- * engine's order: the deltas are never summed.
+ * engine's order: the deltas are never summed. A delta between two values
+ * the scenario names has no text, like in the log.
  *
  * @param result - What `step()` reported.
  * @param view - The scenario view, for observability.
@@ -531,9 +562,13 @@ export function deltasByStat(
   view: ScenarioView,
 ): DeltaBadge[][] {
   const deltas = view.stats.map((): DeltaBadge[] => []);
-  for (const { stat, delta } of result.changes) {
-    if (view.stats[stat]?.observable === true && delta !== "0") {
-      deltas[stat]?.push({ text: signed(delta), direction: direction(delta) });
+  for (const { stat, delta, before, after } of result.changes) {
+    const declared = view.stats[stat];
+    if (declared?.observable === true && delta !== "0") {
+      deltas[stat]?.push({
+        text: bothNamed(declared, before, after) ? undefined : signed(delta),
+        direction: direction(delta),
+      });
     }
   }
   return deltas;

@@ -264,7 +264,7 @@ describe("describeChange", () => {
     ).toEqual({ text: "Alpha 58 → 53 (−5)", direction: "down" });
   });
 
-  it("shows the names of the values the scenario names", () => {
+  it("leaves out the delta between two named values", () => {
     expect(
       describeChange(
         {
@@ -276,7 +276,23 @@ describe("describeChange", () => {
         },
         labelled,
       ),
-    ).toEqual({ text: "Alpha half → full (+50)", direction: "up" });
+    ).toEqual({ text: "Alpha half → full", direction: "up" });
+    // The direction still comes from the engine's delta, not the names.
+    expect(
+      describeChange(
+        {
+          source: { kind: "action" },
+          stat: 0,
+          delta: "-50",
+          before: 100,
+          after: 50,
+        },
+        labelled,
+      ),
+    ).toEqual({ text: "Alpha full → half", direction: "down" });
+  });
+
+  it("keeps the delta when a value is shown as a number", () => {
     expect(
       describeChange(
         {
@@ -591,6 +607,43 @@ describe("deltasByStat", () => {
       [
         { text: "+8", direction: "up" },
         { text: "−1", direction: "down" },
+      ],
+      [],
+    ]);
+  });
+
+  it("gives no text to a delta between two named values", () => {
+    const named: StepResult = {
+      ...result,
+      changes: [
+        {
+          source: { kind: "action" },
+          stat: 0,
+          delta: "-50",
+          before: 100,
+          after: 50,
+        },
+        {
+          source: { kind: "action" },
+          stat: 0,
+          delta: "-1",
+          before: 50,
+          after: 49,
+        },
+        {
+          source: { kind: "per_step" },
+          stat: 0,
+          delta: "8",
+          before: 49,
+          after: 57,
+        },
+      ],
+    };
+    expect(deltasByStat(named, labelled)).toEqual([
+      [
+        { text: undefined, direction: "down" },
+        { text: "−1", direction: "down" },
+        { text: "+8", direction: "up" },
       ],
       [],
     ]);

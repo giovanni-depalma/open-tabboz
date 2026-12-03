@@ -39,7 +39,7 @@ test("shows the names the scenario gives to stat values", async ({ page }) => {
   await expect(shown(game, "Fascia oraria")).toHaveText("pomeriggio");
   await expect(
     game.locator(".latest .cause-per_step .changes li"),
-  ).toContainText(["Fascia oraria mattina → pomeriggio (+1)"]);
+  ).toContainText(["Fascia oraria mattina → pomeriggio"]);
 });
 
 test.describe("on a phone", () => {
@@ -56,6 +56,6 @@ test.describe("on a phone", () => {
     });
     await expect(
       changed.getByRole("listitem").filter({ hasText: "Fascia oraria" }),
-    ).toHaveText("Fascia oraria pomeriggio +1");
+    ).toHaveText("Fascia oraria pomeriggio");
   });
 });
