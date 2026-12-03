@@ -78,6 +78,35 @@ function labelOf(
   return list?.[index]?.label ?? `#${index.toString()}`;
 }
 
+/** A stat of the scenario view. */
+type StatView = ScenarioView["stats"][number];
+
+/**
+ * Looks up the scenario's name for a stat value.
+ *
+ * @param stat - The stat, from the scenario view.
+ * @param value - A value of the stat, as the engine reported it.
+ * @returns The label of the value in the stat's value labels, or
+ *   `undefined` when the scenario does not name it.
+ */
+export function valueLabel(stat: StatView, value: number): string | undefined {
+  return stat.value_labels?.find((entry) => entry.value === value)?.label;
+}
+
+/**
+ * Shows a stat value the way the scenario names it.
+ *
+ * A lookup only: the name comes from the stat's value labels in the view,
+ * and a value without one is shown as its number.
+ *
+ * @param stat - The stat, from the scenario view.
+ * @param value - A value of the stat, as the engine reported it.
+ * @returns The scenario's name for the value, or the number.
+ */
+export function valueText(stat: StatView, value: number): string {
+  return valueLabel(stat, value) ?? value.toString();
+}
+
 /** The subject of a requirement, or `null` when the scenario hides it. */
 function subject(
   value: Subject,
@@ -167,9 +196,18 @@ export function describeBlocker(
   switch (blocker.kind) {
     case "requirement": {
       const name = subject(blocker.subject, view, t);
-      return name === null
-        ? t.hiddenCondition
-        : t.needs(name, OPS[blocker.op], blocker.value.toString());
+      if (name === null) {
+        return t.hiddenCondition;
+      }
+      const stat =
+        "stat" in blocker.subject
+          ? view.stats[blocker.subject.stat]
+          : undefined;
+      const value =
+        stat === undefined
+          ? blocker.value.toString()
+          : valueText(stat, blocker.value);
+      return t.needs(name, OPS[blocker.op], value);
     }
     case "max_owned":
       return t.maxOwned(labelOf(view.items, blocker.item));
@@ -192,8 +230,9 @@ export function describeBlocker(
  *
  * @param change - A change reported by `step()`.
  * @param view - The scenario view, for the labels and observability.
- * @returns A line such as `Cash 50 → 40 (−10)` with its direction, or
- *   `null` for a stat the scenario keeps hidden.
+ * @returns A line such as `Cash 50 → 40 (−10)`, or `Day Monday → Tuesday
+ *   (+1)` for values the scenario names, with its direction; `null` for a
+ *   stat the scenario keeps hidden.
  */
 export function describeChange(
   change: StatChange,
@@ -204,7 +243,7 @@ export function describeChange(
     return null;
   }
   return {
-    text: `${stat.label} ${change.before.toString()} → ${change.after.toString()} (${signed(change.delta)})`,
+    text: `${stat.label} ${valueText(stat, change.before)} → ${valueText(stat, change.after)} (${signed(change.delta)})`,
     direction: direction(change.delta),
   };
 }
