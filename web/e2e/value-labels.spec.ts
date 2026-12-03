@@ -29,9 +29,9 @@ test("shows the names the scenario gives to stat values", async ({ page }) => {
   await expect(weekday).toHaveAttribute("aria-valuetext", "martedì");
 
   // A stat without value labels shows its number, as before.
-  await expect(shown(game, "Giorno del mese")).toHaveText("1");
-  const month = game.getByRole("meter", { name: "Giorno del mese" });
-  await expect(month).not.toHaveAttribute("aria-valuetext");
+  await expect(shown(game, "Legami familiari")).toHaveText("10");
+  const ties = game.getByRole("meter", { name: "Legami familiari" });
+  await expect(ties).not.toHaveAttribute("aria-valuetext");
 
   // The next turn names the values in the dashboard and in the log.
   await game.locator(".post").getByRole("button").first().click();
