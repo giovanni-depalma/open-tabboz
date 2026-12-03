@@ -303,6 +303,10 @@ fn every_committed_witness_replays_to_its_final_state() {
     let mut witnesses: Vec<(PathBuf, PathBuf)> = Vec::new();
     for entry in fs::read_dir(scenarios.join("witnesses")).expect("scenarios/witnesses exists") {
         let dir = entry.expect("directory entry").path();
+        if !dir.is_dir() {
+            // A README or a `.gitkeep` next to the per-scenario directories.
+            continue;
+        }
         let stem = dir.file_name().expect("a directory name").to_owned();
         let scenario = scenarios.join(stem).with_extension("json");
         for record in fs::read_dir(&dir).expect("a witness directory") {
