@@ -183,6 +183,18 @@ as in `tabboz replay`) so a scenario change that alters the game is caught. The 
 lists them in a *Witnesses* table (`witnesses` in JSON); one that ends in
 victory passes *Game is winnable*, the others are listed and don't count.
 
+For long, multi-stage scenarios where no policy gets far, add
+`--policy rollout:<samples>x<depth>` (repeatable; e.g. `rollout:4x10`) to see
+how far a guided player gets. Before each step, the rollout policy tries
+every legal action on a copy of the engine, plays `samples` random
+continuations of up to `depth` steps, and takes the action with the most
+summed scenario reward. It plays its own `--rollout-episodes` episodes
+(default 20), because it costs seconds per episode on long scenarios. Its
+rows are **informational**: no threshold below judges them. The copy shares
+the engine's future random draws for that seed, so a win it finds is a real
+game but its rates are optimistic. Paste its rows only as context, never as
+winnability evidence (that is what witnesses are for).
+
 Report, per policy: mean/median episode length, win rate, loss rate,
 truncation rate, mean final value of each stat, and per-event trigger rate.
 For a scenario with statuses or a feed, also report, per policy: each card's deal rate (share of
@@ -209,7 +221,7 @@ check (`"result": "pass" | "fail" | "not_applicable"` in JSON; the top-level
 Episode `e` uses seed `seed + e`; policy choices use a separate PRNG stream,
 so they never shift the engine's event rolls. The event and pinned-stat
 checks are measured under the random policy only (not the greedy policies,
-and not the witnesses); an event whose conditions never held under it, or a
+the rollout policies, or the witnesses); an event whose conditions never held under it, or a
 deck that never had a candidate under it, fails its check, unless the check
 is N/A.
 
@@ -218,7 +230,7 @@ Acceptance thresholds (defaults; a scenario may justify deviations in its PR):
 | Check | Threshold |
 |-------|-----------|
 | Random policy does not trivially win | win rate < 50 % |
-| Game is winnable | at least one policy has win rate > 0 %, or a committed witness ends in victory |
+| Game is winnable | at least one random or greedy policy has win rate > 0 %, or a committed witness ends in victory |
 | No single dominant action | no greedy policy has win rate > 90 % |
 | Episodes aren't instant | random-policy median length ≥ 10 % of `max_steps` |
 | Events matter but don't dominate | each independent event triggers in 1 %–40 % of steps where its conditions hold; N/A for `probability` `0` or `1` |
