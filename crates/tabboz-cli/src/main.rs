@@ -124,7 +124,7 @@ enum Command {
         #[arg(long = "policy", value_name = "POLICY")]
         policies: Vec<balance::Rollout>,
         /// Episodes per rollout policy.
-        #[arg(long, default_value = "20")]
+        #[arg(long, default_value = "20", requires = "policies")]
         rollout_episodes: NonZeroU64,
     },
 }
@@ -144,8 +144,15 @@ fn main() -> ExitCode {
             policies,
             rollout_episodes,
         } => {
+            // A repeated spec would add a second row with the same name.
+            let mut unique = Vec::new();
+            for policy in policies {
+                if !unique.contains(&policy) {
+                    unique.push(policy);
+                }
+            }
             let rollouts = balance::Rollouts {
-                policies,
+                policies: unique,
                 episodes: rollout_episodes,
             };
             run_balance(&file, episodes, seed, json, &witnesses, &rollouts)

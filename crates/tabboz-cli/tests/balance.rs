@@ -823,7 +823,14 @@ fn rollout_episodes_default_to_twenty_and_policies_repeat() {
         "rollout:1x0",
         "--policy",
         "rollout:2x3",
+        "--policy",
+        "rollout:01x0",
     ]);
+    assert_eq!(
+        policy_names(&report)[3..],
+        ["rollout:1x0", "rollout:2x3"],
+        "a repeated spec is listed once"
+    );
     assert_eq!(report["rollout_episodes"], 20);
     assert_eq!(policy(&report, "rollout:1x0")["episodes"], 20);
     assert_eq!(policy(&report, "rollout:2x3")["episodes"], 20);
@@ -953,4 +960,13 @@ fn rejects_zero_rollout_episodes() {
     let path = path.to_str().expect("UTF-8 path");
     let output = balance(&[path, "--policy", "rollout:1x1", "--rollout-episodes", "0"]);
     assert_eq!(output.status.code(), Some(2), "clap usage error");
+}
+
+#[test]
+fn rollout_episodes_need_a_rollout_policy() {
+    let path = fixture();
+    let path = path.to_str().expect("UTF-8 path");
+    let output = balance(&[path, "--rollout-episodes", "7"]);
+    assert_eq!(output.status.code(), Some(2), "clap usage error");
+    assert!(stderr(&output).contains("--policy"), "{}", stderr(&output));
 }
