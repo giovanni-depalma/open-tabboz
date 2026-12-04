@@ -777,3 +777,180 @@ fn a_witness_that_does_not_load_is_rejected() {
     let _ = std::fs::remove_file(&missing);
     assert_rejected(&missing, "cannot read file: ");
 }
+
+fn policy_names(report: &Value) -> Vec<&str> {
+    report["policies"]
+        .as_array()
+        .expect("an array")
+        .iter()
+        .map(|p| p["name"].as_str().expect("a name"))
+        .collect()
+}
+
+#[test]
+fn a_rollout_policy_is_an_extra_row_with_its_own_episode_budget() {
+    let report = report(&[
+        "--episodes",
+        "30",
+        "--policy",
+        "rollout:2x5",
+        "--rollout-episodes",
+        "6",
+    ]);
+    assert_eq!(
+        policy_names(&report),
+        ["random", "greedy:rest", "greedy:work", "rollout:2x5"]
+    );
+    assert_eq!(report["episodes"], 30);
+    assert_eq!(report["rollout_episodes"], 6);
+    let rollout = policy(&report, "rollout:2x5");
+    assert_eq!(rollout["episodes"], 6);
+    assert_eq!(rollout["greedy_action"], Value::Null);
+    assert_eq!(rollout["rollout"]["samples"], 2);
+    assert_eq!(rollout["rollout"]["depth"], 5);
+    let total = rollout["wins"].as_u64().expect("count")
+        + rollout["losses"].as_u64().expect("count")
+        + rollout["truncations"].as_u64().expect("count");
+    assert_eq!(total, 6);
+}
+
+#[test]
+fn rollout_episodes_default_to_twenty_and_policies_repeat() {
+    let report = report(&[
+        "--episodes",
+        "5",
+        "--policy",
+        "rollout:1x0",
+        "--policy",
+        "rollout:2x3",
+    ]);
+    assert_eq!(report["rollout_episodes"], 20);
+    assert_eq!(policy(&report, "rollout:1x0")["episodes"], 20);
+    assert_eq!(policy(&report, "rollout:2x3")["episodes"], 20);
+}
+
+#[test]
+fn rollout_policies_leave_the_default_report_and_the_checks_unchanged() {
+    let plain = report(&["--episodes", "40", "--seed", "3"]);
+    assert!(plain.get("rollout_episodes").is_none(), "{plain}");
+    for p in plain["policies"].as_array().expect("an array") {
+        assert!(p.get("rollout").is_none() && p.get("episodes").is_none());
+    }
+    let mut with = report(&[
+        "--episodes",
+        "40",
+        "--seed",
+        "3",
+        "--policy",
+        "rollout:2x5",
+        "--rollout-episodes",
+        "5",
+    ]);
+    let object = with.as_object_mut().expect("an object");
+    object.remove("rollout_episodes");
+    object["policies"]
+        .as_array_mut()
+        .expect("an array")
+        .retain(|p| p["name"] != "rollout:2x5");
+    assert_eq!(with, plain);
+}
+
+#[test]
+fn rollout_reports_are_deterministic() {
+    let path = fixture();
+    let path = path.to_str().expect("UTF-8 path");
+    for format in [&[][..], &["--json"][..]] {
+        let mut args = vec![
+            path,
+            "--episodes",
+            "5",
+            "--policy",
+            "rollout:3x8",
+            "--rollout-episodes",
+            "8",
+        ];
+        args.extend_from_slice(format);
+        let first = balance(&args);
+        let second = balance(&args);
+        assert!(first.status.success(), "stderr: {}", stderr(&first));
+        assert_eq!(first.stdout, second.stdout, "format {format:?}");
+    }
+}
+
+#[test]
+fn a_rollout_policy_beats_random_when_the_reward_shows_the_way() {
+    // Gold is the only weighted stat, and working at low health ends the
+    // game with the failure penalty: a lookahead learns to rest first.
+    let report = report(&[
+        "--episodes",
+        "50",
+        "--policy",
+        "rollout:4x10",
+        "--rollout-episodes",
+        "50",
+    ]);
+    let random = policy(&report, "random")["win_rate"]
+        .as_f64()
+        .expect("rate");
+    let rollout = policy(&report, "rollout:4x10")["win_rate"]
+        .as_f64()
+        .expect("rate");
+    assert!(rollout > random, "rollout {rollout} vs random {random}");
+}
+
+#[test]
+fn markdown_report_marks_rollout_policies_as_informational() {
+    let path = fixture();
+    let path = path.to_str().expect("UTF-8 path");
+    let plain = balance(&[path, "--episodes", "5"]);
+    assert!(!stdout(&plain).contains("Rollout"), "{}", stdout(&plain));
+    let output = balance(&[
+        path,
+        "--episodes",
+        "5",
+        "--policy",
+        "rollout:1x2",
+        "--rollout-episodes",
+        "3",
+    ]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let text = stdout(&output);
+    assert!(
+        text.contains(
+            "- Rollout policies: 3 episodes each (seeds 0..2), informational: no check judges them"
+        ),
+        "{text}"
+    );
+    assert!(text.contains("| rollout:1x2 |"), "{text}");
+}
+
+#[test]
+fn rejects_a_malformed_policy() {
+    let path = fixture();
+    let path = path.to_str().expect("UTF-8 path");
+    for spec in [
+        "foo",
+        "rollout:",
+        "rollout:4",
+        "rollout:0x5",
+        "rollout:4x",
+        "rollout:ax2",
+    ] {
+        let output = balance(&[path, "--policy", spec]);
+        assert_eq!(output.status.code(), Some(2), "{spec}: clap usage error");
+        assert!(stdout(&output).is_empty());
+        assert!(
+            stderr(&output).contains(spec),
+            "{spec}: {}",
+            stderr(&output)
+        );
+    }
+}
+
+#[test]
+fn rejects_zero_rollout_episodes() {
+    let path = fixture();
+    let path = path.to_str().expect("UTF-8 path");
+    let output = balance(&[path, "--policy", "rollout:1x1", "--rollout-episodes", "0"]);
+    assert_eq!(output.status.code(), Some(2), "clap usage error");
+}

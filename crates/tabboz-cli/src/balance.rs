@@ -31,9 +31,22 @@
 //! [`crate::play::verify`]. One that ends in victory proves the game can be
 //! won, so it passes `winnable` even when no policy wins; the others are
 //! listed and don't count. Witnesses judge nothing else.
+//!
+//! Rollout policies (`--policy rollout:<samples>x<depth>`) are opt-in and
+//! informational: they play their own number of episodes (seeds `seed`,
+//! `seed + 1`, ...) and no check judges them. Before each step, a rollout
+//! policy tries every legal action on a copy of the engine: it steps the
+//! action, then up to `depth` uniformly random legal actions, `samples`
+//! times, and sums the rewards the engine reports. It takes the action with
+//! the largest sum, breaking ties uniformly. Every choice, in the
+//! continuations too, draws from the policy PRNG. The copy carries the
+//! engine's PRNG, so the lookahead sees the engine's future draws for that
+//! seed: a win it finds is a real game, but its rates are optimistic.
 
+use std::cmp::Ordering;
 use std::fmt::Write as _;
 use std::num::{NonZeroU32, NonZeroU64};
+use std::str::FromStr;
 
 use serde_json::{Value, json};
 use tabboz_core::{Rng, Scenario, SimulationEngine, Status, StepResult, Threshold};
@@ -61,6 +74,75 @@ enum Policy {
     Random,
     /// The given action when legal, otherwise uniform over the legal ones.
     Greedy(usize),
+    /// The legal action whose random continuations sum the most reward.
+    Rollout(Rollout),
+}
+
+impl Policy {
+    /// Whether the checks judge the policy: rollout policies are
+    /// informational.
+    fn is_judged(self) -> bool {
+        !matches!(self, Self::Rollout(_))
+    }
+}
+
+/// A rollout policy: per legal action, `samples` random continuations of up
+/// to `depth` steps after the action.
+///
+/// Parsed from `rollout:<samples>x<depth>`, with `samples >= 1` and
+/// `depth >= 0`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Rollout {
+    /// Continuations played per legal action.
+    pub samples: NonZeroU32,
+    /// Random steps played after the action, at most.
+    pub depth: u32,
+}
+
+impl Rollout {
+    /// The policy name in the reports.
+    fn name(self) -> String {
+        format!("rollout:{}x{}", self.samples, self.depth)
+    }
+}
+
+impl FromStr for Rollout {
+    type Err = String;
+
+    fn from_str(spec: &str) -> Result<Self, String> {
+        let invalid = || {
+            format!(
+                "invalid policy \"{spec}\": expected rollout:<samples>x<depth>, \
+                 with samples >= 1 and depth >= 0"
+            )
+        };
+        let (samples, depth) = spec
+            .strip_prefix("rollout:")
+            .and_then(|sizes| sizes.split_once('x'))
+            .ok_or_else(invalid)?;
+        let parse = |n: &str| {
+            // `u32::from_str` accepts a leading `+`; the spec doesn't.
+            n.bytes()
+                .all(|b| b.is_ascii_digit())
+                .then(|| n.parse::<u32>().ok())
+                .flatten()
+        };
+        Ok(Self {
+            samples: parse(samples)
+                .and_then(NonZeroU32::new)
+                .ok_or_else(invalid)?,
+            depth: parse(depth).ok_or_else(invalid)?,
+        })
+    }
+}
+
+/// The opt-in rollout policies and the episodes each of them plays.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Rollouts {
+    /// In command-line order; empty when none was given.
+    pub policies: Vec<Rollout>,
+    /// Episodes per rollout policy.
+    pub episodes: NonZeroU64,
 }
 
 /// Counts for one stat over all the episodes of a policy.
@@ -262,7 +344,10 @@ pub struct Report {
     /// or `1`, so `deck_rate` doesn't apply.
     deck_certain: Vec<Option<u8>>,
     episodes: u64,
+    /// Episodes per rollout policy, when one was given.
+    rollout_episodes: Option<u64>,
     seed: u64,
+    /// `random`, the greedy policies, then the rollout policies.
     policies: Vec<PolicyReport>,
     /// In command-line order; empty when none was given.
     witnesses: Vec<Witness>,
@@ -335,7 +420,8 @@ fn percent(rate: f64) -> String {
 }
 
 /// Runs every policy on `scenario` and evaluates the checks, counting the
-/// already verified `witnesses` for `winnable`.
+/// already verified `witnesses` for `winnable`. The `rollouts` policies
+/// play `rollouts.episodes` episodes each and are reported only.
 ///
 /// # Errors
 ///
@@ -347,17 +433,26 @@ pub fn run(
     episodes: NonZeroU64,
     seed: u64,
     witnesses: Vec<Witness>,
+    rollouts: &Rollouts,
 ) -> Result<Report, String> {
     let episodes = episodes.get();
-    let policies: Vec<(String, Policy)> = std::iter::once(("random".to_owned(), Policy::Random))
-        .chain(
-            scenario
-                .actions()
-                .iter()
-                .enumerate()
-                .map(|(k, a)| (format!("greedy:{}", a.id().as_str()), Policy::Greedy(k))),
-        )
-        .collect();
+    let rollout_episodes = rollouts.episodes.get();
+    let policies: Vec<(String, Policy, u64)> =
+        std::iter::once(("random".to_owned(), Policy::Random, episodes))
+            .chain(scenario.actions().iter().enumerate().map(|(k, a)| {
+                (
+                    format!("greedy:{}", a.id().as_str()),
+                    Policy::Greedy(k),
+                    episodes,
+                )
+            }))
+            .chain(
+                rollouts
+                    .policies
+                    .iter()
+                    .map(|&r| (r.name(), Policy::Rollout(r), rollout_episodes)),
+            )
+            .collect();
     let stat_ids = scenario
         .stats()
         .iter()
@@ -410,7 +505,7 @@ pub fn run(
     let mut engine = SimulationEngine::new(scenario);
     let policies = policies
         .into_iter()
-        .map(|(name, policy)| play(&mut engine, name, policy, episodes, seed))
+        .map(|(name, policy, n)| play(&mut engine, name, policy, n, seed))
         .collect::<Result<Vec<_>, _>>()?;
     let mut report = Report {
         scenario: id,
@@ -426,6 +521,7 @@ pub fn run(
         deck_ids,
         deck_certain,
         episodes,
+        rollout_episodes: (!rollouts.policies.is_empty()).then_some(rollout_episodes),
         seed,
         policies,
         witnesses,
@@ -595,6 +691,8 @@ fn play(
     seed: u64,
 ) -> Result<PolicyReport, String> {
     let scenario = engine.scenario().clone();
+    // Where a rollout policy plays its continuations.
+    let mut scratch = SimulationEngine::new(scenario.clone());
     let mut outcome_counter = OutcomeDeckCounter::new(&scenario);
     let mut report = PolicyReport {
         name,
@@ -618,7 +716,7 @@ fn play(
         while !engine.state().is_ended() {
             let legal = engine.legal_actions();
             sample(&mut report, engine, &legal);
-            let action = choose(engine, policy, &legal, &mut rng)?;
+            let action = choose(engine, policy, &legal, &mut rng, &mut scratch)?;
             let result = engine.step(action).map_err(|e| e.to_string())?;
             for &event in result.eligible_events() {
                 report.events[event].eligible += 1;
@@ -682,29 +780,83 @@ fn sample(report: &mut PolicyReport, engine: &SimulationEngine, legal: &[usize])
 }
 
 /// Picks the next action of `policy`; `legal` are the legal actions.
+/// `scratch` is an engine on the same scenario, overwritten by a rollout
+/// policy.
 fn choose(
     engine: &SimulationEngine,
     policy: Policy,
     legal: &[usize],
     rng: &mut Rng,
+    scratch: &mut SimulationEngine,
 ) -> Result<usize, String> {
-    if let Policy::Greedy(k) = policy
-        && engine.check_action(k).is_ok()
-    {
-        return Ok(k);
+    match policy {
+        Policy::Greedy(k) if engine.check_action(k).is_ok() => Ok(k),
+        Policy::Rollout(rollout) => best_rollout(engine, rollout, legal, rng, scratch),
+        Policy::Random | Policy::Greedy(_) => uniform(legal, rng),
     }
-    let count = u32::try_from(legal.len())
+}
+
+/// One of `choices`, uniformly, from the policy PRNG.
+fn uniform(choices: &[usize], rng: &mut Rng) -> Result<usize, String> {
+    let count = u32::try_from(choices.len())
         .ok()
         .and_then(NonZeroU32::new)
         .ok_or("a running state has no legal action")?;
     let pick = usize::try_from(rng.next_below(count)).map_err(|e| e.to_string())?;
-    Ok(legal[pick])
+    Ok(choices[pick])
+}
+
+/// The legal action whose `rollout.samples` continuations, played on
+/// `scratch` from the current state, sum the most reward; ties are broken
+/// uniformly. The actions are tried in `legal` order, each sample in turn,
+/// so the policy PRNG is drawn in a fixed order.
+fn best_rollout(
+    engine: &SimulationEngine,
+    rollout: Rollout,
+    legal: &[usize],
+    rng: &mut Rng,
+    scratch: &mut SimulationEngine,
+) -> Result<usize, String> {
+    let mut best = Vec::new();
+    let mut best_score = f64::NEG_INFINITY;
+    for &action in legal {
+        let mut score = 0.0;
+        for _ in 0..rollout.samples.get() {
+            // The state comes from the engine itself, so it always loads.
+            scratch
+                .load_state(engine.state().clone())
+                .map_err(|e| e.to_string())?;
+            score += scratch.step(action).map_err(|e| e.to_string())?.reward();
+            for _ in 0..rollout.depth {
+                if scratch.state().is_ended() {
+                    break;
+                }
+                let next = uniform(&scratch.legal_actions(), rng)?;
+                score += scratch.step(next).map_err(|e| e.to_string())?.reward();
+            }
+        }
+        match score.total_cmp(&best_score) {
+            Ordering::Greater => {
+                best_score = score;
+                best.clear();
+                best.push(action);
+            }
+            Ordering::Equal => best.push(action),
+            Ordering::Less => {}
+        }
+    }
+    uniform(&best, rng)
 }
 
 /// Evaluates the thresholds of the skill.
+///
+/// Rollout policies are informational: no check reads them.
 fn checks(report: &Report) -> Vec<Check> {
     let random = &report.policies[0];
-    let greedy = &report.policies[1..];
+    let greedy: Vec<&PolicyReport> = report.policies[1..]
+        .iter()
+        .filter(|p| p.policy.is_judged())
+        .collect();
     let win_rate = |p: &PolicyReport| ratio(p.wins, p.episodes());
     let mut checks = Vec::new();
     let mut push = |id: String, name: &str, threshold: String, passed, detail| {
@@ -729,6 +881,7 @@ fn checks(report: &Report) -> Vec<Check> {
     let best = report
         .policies
         .iter()
+        .filter(|p| p.policy.is_judged())
         .max_by(|a, b| win_rate(a).total_cmp(&win_rate(b)))
         .unwrap_or(random);
     let mut threshold = "some policy has win rate > 0 %".to_owned();
@@ -972,7 +1125,7 @@ impl Report {
                     })
                     .collect();
                 let action = match p.policy {
-                    Policy::Random => None,
+                    Policy::Random | Policy::Rollout(_) => None,
                     Policy::Greedy(k) => Some(k),
                 };
                 let mut policy = json!({
@@ -1017,6 +1170,9 @@ impl Report {
             "checks": checks,
             "passed": self.checks.iter().all(|c| c.outcome != Outcome::Fail),
         });
+        if let Some(n) = self.rollout_episodes {
+            report["rollout_episodes"] = n.into();
+        }
         if !self.witnesses.is_empty() {
             let witnesses: Vec<Value> = self
                 .witnesses
@@ -1035,14 +1191,22 @@ impl Report {
         report
     }
 
-    /// Adds the feed and status metrics of `p` to its JSON entry: `cards`
-    /// and the `constrained_*` keys only when the scenario declares a feed,
-    /// `statuses` only when it declares statuses.
+    /// Adds the optional entries of `p` to its JSON entry: `episodes` and
+    /// `rollout` only for a rollout policy; the feed and status metrics,
+    /// `cards` and the `constrained_*` keys only when the scenario declares
+    /// a feed, `statuses` only when it declares statuses.
     fn extend_json(&self, policy: &mut Value, p: &PolicyReport) {
         // `to_json` always builds `policy` with `json!({...})`, an object.
         let Some(entry) = policy.as_object_mut() else {
             return;
         };
+        if let Policy::Rollout(r) = p.policy {
+            entry.insert("episodes".to_owned(), p.episodes().into());
+            entry.insert(
+                "rollout".to_owned(),
+                json!({ "samples": r.samples.get(), "depth": r.depth }),
+            );
+        }
         let steps = p.steps();
         if !self.card_ids.is_empty() {
             let cards: Vec<Value> = self
@@ -1129,7 +1293,8 @@ impl Report {
         out
     }
 
-    fn write_markdown(&self, out: &mut String) -> std::fmt::Result {
+    /// Writes the title and the run summary list.
+    fn write_header(&self, out: &mut String) -> std::fmt::Result {
         // `episodes` is at least 1 (see `run`).
         let last = self.seed.wrapping_add(self.episodes - 1);
         writeln!(out, "### Balance report — `{}`", self.scenario)?;
@@ -1147,6 +1312,27 @@ impl Report {
             out,
             "- Policy randomness: PRNG stream {POLICY_STREAM}, separate from the engine's"
         )?;
+        if let Some(n) = self.rollout_episodes {
+            // `n` is at least 1 (see `Rollouts`).
+            let last = self.seed.wrapping_add(n - 1);
+            let wrap = if last < self.seed {
+                ", wrapping at 2^64"
+            } else {
+                ""
+            };
+            writeln!(
+                out,
+                "- Rollout policies: {n} episodes each (seeds {}..{last}{wrap}), informational: \
+                 no check judges them, and their lookahead sees the engine's future draws, \
+                 so their rates are optimistic",
+                self.seed
+            )?;
+        }
+        Ok(())
+    }
+
+    fn write_markdown(&self, out: &mut String) -> std::fmt::Result {
+        self.write_header(out)?;
         writeln!(out)?;
         writeln!(
             out,
@@ -1371,7 +1557,7 @@ impl Report {
 mod tests {
     use super::{
         Check, DeckTotals, EventTotals, Outcome, OutcomeDeckCounter, OutcomeSource, OutcomeTotals,
-        Policy, PolicyReport, Report, SourceKind, StatTotals, checks, record_outcome,
+        Policy, PolicyReport, Report, Rollout, SourceKind, StatTotals, checks, record_outcome,
     };
 
     /// A policy with the given outcomes; every episode lasts `length` steps.
@@ -1413,6 +1599,7 @@ mod tests {
             deck_ids: Vec::new(),
             deck_certain: Vec::new(),
             episodes: random.episodes(),
+            rollout_episodes: None,
             seed: 0,
             policies: vec![random, greedy],
             witnesses: Vec::new(),
@@ -1435,6 +1622,69 @@ mod tests {
             Outcome::Pass => true,
             Outcome::Fail => false,
             Outcome::NotApplicable => panic!("{id} is not applicable"),
+        }
+    }
+
+    /// `p` as the rollout policy `rollout:1x1`.
+    fn as_rollout(mut p: PolicyReport) -> PolicyReport {
+        let rollout: Rollout = "rollout:1x1".parse().expect("a valid spec");
+        p.name = rollout.name();
+        p.policy = Policy::Rollout(rollout);
+        p
+    }
+
+    #[test]
+    fn no_check_judges_a_rollout_policy() {
+        let mut r = report(policy("random", 0, 10, 5), policy("greedy:a", 0, 10, 5));
+        r.policies.push(as_rollout(policy("rollout", 10, 0, 5)));
+        assert!(!passed(&r, "winnable"), "a rollout win is no evidence");
+        assert!(passed(&r, "no_dominant_action"), "nor a dominant action");
+        r.policies[1].wins = 1;
+        r.policies[1].losses = 9;
+        r.checks = checks(&r);
+        let json = r.to_json();
+        assert_eq!(check_detail(&json, "winnable"), "best: greedy:a 10.0 %");
+    }
+
+    fn check_detail<'a>(json: &'a serde_json::Value, id: &str) -> &'a str {
+        json["checks"]
+            .as_array()
+            .expect("an array")
+            .iter()
+            .find(|c| c["id"] == id)
+            .and_then(|c| c["detail"].as_str())
+            .unwrap_or_else(|| panic!("no check {id}"))
+    }
+
+    #[test]
+    fn rollout_specs_parse_strictly() {
+        let rollout: Rollout = "rollout:12x0".parse().expect("a valid spec");
+        assert_eq!(rollout.samples.get(), 12);
+        assert_eq!(rollout.depth, 0);
+        assert_eq!(rollout.name(), "rollout:12x0");
+        assert_eq!(
+            "rollout:04x007".parse::<Rollout>().map(Rollout::name),
+            Ok("rollout:4x7".to_owned())
+        );
+        for spec in [
+            "",
+            "random",
+            "greedy:a",
+            "rollout",
+            "rollout:",
+            "rollout:4",
+            "rollout:x4",
+            "rollout:4x",
+            "rollout:0x4",
+            "rollout:+4x4",
+            "rollout:4x-1",
+            "rollout:4x4x4",
+            "rollout:4X4",
+            "rollout: 4x4",
+            "rollout:4294967296x1",
+        ] {
+            let error = spec.parse::<Rollout>().expect_err(spec);
+            assert!(error.contains(&format!("\"{spec}\"")), "{error}");
         }
     }
 

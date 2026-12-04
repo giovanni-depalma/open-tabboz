@@ -94,6 +94,15 @@ enum Command {
     /// winnable even when no policy wins. Exits with 1 if a witness can't be
     /// read, doesn't fit the scenario, or doesn't reach its recorded final
     /// state.
+    ///
+    /// Each `--policy rollout:<samples>x<depth>` adds an informational
+    /// policy that plays `--rollout-episodes` episodes. Before each step it
+    /// tries every legal action on a copy of the engine, plays `samples`
+    /// random continuations of up to `depth` steps after it, and takes the
+    /// action with the most summed scenario reward (ties broken at random).
+    /// No check judges it. The copy shares the engine's future random draws
+    /// for that seed, so a win it finds is a real game, but its rates are
+    /// optimistic.
     Balance {
         /// Scenario file.
         file: PathBuf,
@@ -110,6 +119,13 @@ enum Command {
         /// won (repeatable).
         #[arg(long = "witness", value_name = "PATH")]
         witnesses: Vec<PathBuf>,
+        /// Extra informational policy, `rollout:<samples>x<depth>`, e.g.
+        /// `rollout:4x10` (repeatable).
+        #[arg(long = "policy", value_name = "POLICY")]
+        policies: Vec<balance::Rollout>,
+        /// Episodes per rollout policy.
+        #[arg(long, default_value = "20")]
+        rollout_episodes: NonZeroU64,
     },
 }
 
@@ -125,7 +141,15 @@ fn main() -> ExitCode {
             seed,
             json,
             witnesses,
-        } => run_balance(&file, episodes, seed, json, &witnesses),
+            policies,
+            rollout_episodes,
+        } => {
+            let rollouts = balance::Rollouts {
+                policies,
+                episodes: rollout_episodes,
+            };
+            run_balance(&file, episodes, seed, json, &witnesses, &rollouts)
+        }
     }
 }
 
@@ -230,6 +254,7 @@ fn run_balance(
     seed: u64,
     json: bool,
     witness_paths: &[PathBuf],
+    rollouts: &balance::Rollouts,
 ) -> ExitCode {
     let validator = match validate::schema_validator() {
         Ok(validator) => validator,
@@ -267,7 +292,7 @@ fn run_balance(
     if failed {
         return ExitCode::FAILURE;
     }
-    match balance::run(scenario, episodes, seed, witnesses) {
+    match balance::run(scenario, episodes, seed, witnesses, rollouts) {
         Ok(report) if json => println!("{:#}", report.to_json()),
         Ok(report) => print!("{}", report.to_markdown()),
         Err(message) => {
