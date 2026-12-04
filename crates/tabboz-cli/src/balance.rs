@@ -1089,6 +1089,9 @@ impl Report {
     /// (skipped by construction). The top-level `passed` is `true` when no
     /// check has `"fail"`. `witnesses` (path, seed as a decimal string,
     /// steps, status) is present only when witnesses were given.
+    /// `rollout_episodes` is present only when a rollout policy was given,
+    /// and each rollout policy's entry adds `episodes` and `rollout`
+    /// (`samples`, `depth`).
     #[must_use]
     pub fn to_json(&self) -> Value {
         let policies: Vec<Value> = self
