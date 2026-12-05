@@ -652,7 +652,7 @@
     {
       "id": "heat_pump_poll",
       "label": "Sondaggio di TeleBalcone: «Pompa di calore: sì o no?»",
-      "text": "Le due risposte possibili sono «NO» e «ASSOLUTAMENTE NO». Finora ha votato il 104% degli spettatori.",
+      "text": "Le due risposte possibili sono «NO» e «ASSOLUTAMENTE NO». Finora ha votato il 104% degli spettatori. Al circolo il Gino giura che con certe pompe ci si scalda lo stesso, e ride da solo per dieci minuti.",
       "weight": 5,
       "weight_modifiers": [
         {
@@ -2991,7 +2991,7 @@
     },
     {
       "id": "pump_vote",
-      "label": "Pompa di calore: votare «ASSOLUTAMENTE NO» sei volte",
+      "label": "Pompa di calore: votare «ASSOLUTAMENTE NO» sei volte, per principio e per esperienza",
       "description": "Sei volte, da sei telefoni diversi. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
@@ -3092,7 +3092,7 @@
     {
       "id": "pump_scroll",
       "label": "Pompa di calore: scorrere oltre",
-      "description": "Il sondaggio vota senza di te. Il sangue si raffredda un poco.",
+      "description": "Il sondaggio vota senza di te: alla tua età l'unica pompa che ti interessa è quella che controlla il cardiologo. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
