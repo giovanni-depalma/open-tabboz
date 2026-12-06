@@ -1787,6 +1787,9 @@ fn status_headline_defaults_to_false_and_needs_an_observable_status() {
     Scenario::from_json_str(&set_s("/statuses/0/headline", json!(false)))
         .unwrap_or_else(|error| panic!("rejected: {error}"));
 
+    let error = load_error(&set_s("/statuses/0/headline", json!(true))).expect("rejected");
+    assert_eq!(error.kind, ScenarioErrorKind::HiddenHeadline);
+
     check(&[
         (
             "headline not a boolean",

@@ -180,3 +180,24 @@ def test_feed_example_is_valid(tmp_path: Path) -> None:
     scenario: Scenario = json.loads(path.read_text(encoding="utf-8"))
     assert scenario["schema_version"] == "4"
     assert is_valid(scenario, tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("fields", "valid"),
+    [
+        ({"headline": True}, True),
+        ({"headline": True, "observable": True}, True),
+        ({"headline": False, "observable": False}, True),
+        ({"observable": False}, True),
+        ({"headline": True, "observable": False}, False),
+        ({"headline": 1}, False),
+    ],
+)
+def test_headline_status_must_be_observable(
+    fields: dict[str, Any], valid: bool, tmp_path: Path
+) -> None:
+    """``headline`` is a boolean, and a headline status is observable (loader rule 26)."""
+    scenario = minimal()
+    add_statuses(scenario)
+    scenario["statuses"][0].update(fields)
+    assert is_valid(scenario, tmp_path) is valid

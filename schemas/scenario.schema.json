@@ -364,6 +364,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label"],
+      "not": {
+        "description": "Loader rule 26: a headline status must be observable.",
+        "required": ["headline", "observable"],
+        "properties": { "headline": { "const": true }, "observable": { "const": false } }
+      },
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "label": { "$ref": "#/$defs/text" },
