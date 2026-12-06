@@ -70,6 +70,7 @@ const view: ScenarioView = {
       description: undefined,
       duration: 2,
       observable: true,
+      headline: false,
     },
   ],
   cards: [{ id: "news", label: "Big news", text: undefined }],
@@ -663,6 +664,7 @@ describe("activeStatuses", () => {
         description: "Next: reach 40.",
         duration: undefined,
         observable: true,
+        headline: true,
       },
       {
         id: "secret",
@@ -670,6 +672,7 @@ describe("activeStatuses", () => {
         description: "Hidden from the player.",
         duration: undefined,
         observable: false,
+        headline: false,
       },
     ],
   };

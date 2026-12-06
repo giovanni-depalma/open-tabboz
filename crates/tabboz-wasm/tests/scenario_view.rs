@@ -134,7 +134,8 @@ fn check_world(view: &ScenarioView, core: &Scenario, diffs: &mut Vec<String>) {
             && v.label == c.label()
             && v.description.as_deref() == c.description()
             && v.duration == c.duration()
-            && v.observable == c.observable();
+            && v.observable == c.observable()
+            && v.headline == c.headline();
         note(diffs, format!("statuses[{i}]"), ok);
     }
 
@@ -233,7 +234,8 @@ fn fixture() -> String {
             { "id": "secret", "label": "Secret", "min": 0, "max": 9, "initial": 0,
               "observable": false }
         ],
-        "statuses": [ { "id": "tired", "label": "Tired", "duration": 2 } ],
+        "statuses": [ { "id": "tired", "label": "Tired", "duration": 2 },
+                      { "id": "rank", "label": "Rank", "headline": true } ],
         "feed": { "size": 1 },
         "cards": [ { "id": "rumor", "label": "Rumor", "text": "Did you hear?", "weight": 1 } ],
         "actions": [
@@ -282,6 +284,8 @@ fn view_spot_checks_inline_fixture() {
     assert_eq!(view.items[0].label, "Hat");
     assert_eq!(view.items[0].max_owned, 3);
     assert_eq!(view.statuses[0].duration, Some(2));
+    assert!(!view.statuses[0].headline && view.statuses[1].headline);
+    assert_eq!(view.statuses[1].duration, None);
     assert_eq!(view.feed.as_ref().map(|feed| feed.size), Some(1));
     assert_eq!(view.cards[0].text.as_deref(), Some("Did you hear?"));
     assert_eq!(view.events[0].text.as_deref(), Some("It rains."));
