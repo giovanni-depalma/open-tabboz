@@ -385,6 +385,9 @@ pub enum ScenarioErrorKind {
         /// The event id.
         id: String,
     },
+    /// A status has `headline: true` and `observable: false` (spec rule
+    /// 26). The path names the `headline` field.
+    HiddenHeadline,
 }
 
 impl fmt::Display for ScenarioErrorKind {
@@ -510,6 +513,7 @@ impl fmt::Display for ScenarioErrorKind {
                 write!(f, "{count} events name deck {id:?} (at most 65536)")
             }
             Self::ScaledDeckEvent { id } => write!(f, "event {id:?} is in a deck"),
+            Self::HiddenHeadline => f.write_str("a headline status must be observable"),
         }
     }
 }

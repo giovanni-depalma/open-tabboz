@@ -551,6 +551,7 @@ pub struct ScenarioStatus {
     pub(crate) description: Option<String>,
     pub(crate) duration: Option<u64>,
     pub(crate) observable: bool,
+    pub(crate) headline: bool,
     pub(crate) per_step_effects: Effects,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) action_scaling: Vec<ActionScaling>,
@@ -596,6 +597,15 @@ impl ScenarioStatus {
     #[must_use]
     pub fn observable(&self) -> bool {
         self.observable
+    }
+
+    /// Returns whether the status is a headline status, one a front end may
+    /// display prominently, such as a level of progress. Presentation only:
+    /// no rule, random draw, or trajectory depends on it. A headline status
+    /// is always [observable](Self::observable).
+    #[must_use]
+    pub fn headline(&self) -> bool {
+        self.headline
     }
 
     /// Returns the effects applied once per step while the status is in the

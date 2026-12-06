@@ -373,6 +373,11 @@
           "$ref": "#/$defs/positive_int"
         },
         "observable": { "type": "boolean", "default": true },
+        "headline": {
+          "description": "Presentation only: a status a front end may show prominently. Requires observable: true (loader rule 26).",
+          "type": "boolean",
+          "default": false
+        },
         "per_step_effects": { "$ref": "#/$defs/effects", "default": {} },
         "action_scaling": {
           "type": "array",

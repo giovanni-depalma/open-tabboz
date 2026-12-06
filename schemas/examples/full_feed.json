@@ -19,6 +19,7 @@
       "description": "The whole quay is talking about you.",
       "duration": 3,
       "observable": true,
+      "headline": true,
       "per_step_effects": { "reputation": -1 },
       "action_scaling": [
         { "tags": ["gossip"], "stats": ["reputation"], "percent": 200, "applies_to": "negative" }

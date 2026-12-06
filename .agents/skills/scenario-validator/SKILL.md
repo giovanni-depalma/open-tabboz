@@ -79,7 +79,8 @@ memory, decks, and item effects.
 - Tags: top-level ids that actions may carry, used by status
   `action_scaling`.
 - Statuses: `id`, `label`, optional `description`, `duration` (absent:
-  permanent), `observable`, `per_step_effects`, `action_scaling`
+  permanent), `observable`, `headline` (presentation only, default
+  `false`, needs `observable`), `per_step_effects`, `action_scaling`
   (`tags`, `stats`, `percent` in `0..=10000`, `applies_to`), and
   `event_scaling` (`events`, `percent`). Changes take effect from the
   next step.
