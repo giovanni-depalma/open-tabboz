@@ -28,7 +28,7 @@ async function expectAccessible(page: Page) {
  * balance of the bundled scenarios: `victory` plays tabboz_1997 on seed 0
  * with the cycle hang_out, study, work_bar; `failure` studies on seed 0
  * until Zarria runs out; `truncated` is a random outrage_bubble game (seed
- * 1346) that reached its last step. After a scenario change, check them
+ * 13) that reached its last step. After a scenario change, check them
  * from the repository root with
  * `cargo run -p tabboz-cli -- replay scenarios/<scenario>.json
  * web/e2e/endings/<status>.json`, and record a new one with
