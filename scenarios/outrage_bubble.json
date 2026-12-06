@@ -399,27 +399,32 @@
     {
       "id": "rank_newcomer",
       "label": "Grado 0 · Indignato qualunque — prossimo: 8 mila follower, fervore 40",
-      "description": "Per farti nominare amministratore del gruppo del quartiere ti servono ottomila follower e un fervore patriottico da almeno quaranta."
+      "description": "Per farti nominare amministratore del gruppo del quartiere ti servono ottomila follower e un fervore patriottico da almeno quaranta.",
+      "headline": true
     },
     {
       "id": "rank_group_admin",
       "label": "Grado 1 · Amministratore del gruppo — prossimo: 30 mila follower, fervore 55",
-      "description": "Per diventare la voce del territorio ti servono trentamila follower e un fervore patriottico da almeno cinquantacinque."
+      "description": "Per diventare la voce del territorio ti servono trentamila follower e un fervore patriottico da almeno cinquantacinque.",
+      "headline": true
     },
     {
       "id": "rank_local_voice",
       "label": "Grado 2 · Voce del territorio — prossimo: 80 mila follower, fervore 70",
-      "description": "Per farti invitare in TV ti servono ottantamila follower e un fervore patriottico da almeno settanta. Ogni mattina qualche follower ti dimentica."
+      "description": "Per farti invitare in TV ti servono ottantamila follower e un fervore patriottico da almeno settanta. Ogni mattina qualche follower ti dimentica.",
+      "headline": true
     },
     {
       "id": "rank_talk_guest",
       "label": "Grado 3 · Ospite dei talk — prossimo: 140 mila follower, fervore 80",
-      "description": "Per entrare in lista ti servono centoquarantamila follower e un fervore patriottico da almeno ottanta. Ogni mattina i follower ti dimenticano più in fretta."
+      "description": "Per entrare in lista ti servono centoquarantamila follower e un fervore patriottico da almeno ottanta. Ogni mattina i follower ti dimenticano più in fretta.",
+      "headline": true
     },
     {
       "id": "rank_candidate",
       "label": "Grado 4 · Candidato di bandiera — vittoria: 200 mila follower",
-      "description": "Alla vittoria mancano solo i follower: duecentomila, prima che il cuore o il pubblico ti abbandonino."
+      "description": "Alla vittoria mancano solo i follower: duecentomila, prima che il cuore o il pubblico ti abbandonino.",
+      "headline": true
     },
     {
       "id": "open_door",
