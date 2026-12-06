@@ -9442,7 +9442,7 @@
       "id": "promotion_group_admin",
       "label": "Amministratore del gruppo",
       "text": "Ti nominano amministratore di «Orgoglio di Quartiere - Quelli Veri». Ora puoi bannare anche tu. Per diventare la voce del territorio ti servono trentamila follower e un fervore patriottico da almeno cinquantacinque.",
-      "probability": 0.2,
+      "probability": 1,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -9479,7 +9479,7 @@
       "id": "promotion_local_voice",
       "label": "Voce del territorio",
       "text": "Radio Ringhiera ti invita a telefonare in diretta ogni lunedì mattina. Inizia il secondo atto. Per farti invitare in TV ti servono ottantamila follower e un fervore patriottico da almeno settanta. Attento: più sei noto, più in fretta si stufano, e ogni mattina qualche follower se ne va.",
-      "probability": 0.2,
+      "probability": 1,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -9516,7 +9516,7 @@
       "id": "promotion_talk_guest",
       "label": "Ospite dei talk",
       "text": "TeleBalcone ti vuole in studio, terza fila a sinistra, a urlare al momento giusto. Inizia il terzo atto. Per entrare in lista ti servono centoquarantamila follower e un fervore patriottico da almeno ottanta.",
-      "probability": 0.2,
+      "probability": 1,
       "conditions": [
         {
           "stat": "coronary_resilience",
@@ -9553,7 +9553,7 @@
       "id": "promotion_candidate",
       "label": "Candidato di bandiera",
       "text": "La Lista Civica Orgoglio di Quartiere ti mette in lista per il consiglio di circoscrizione. Simbolicamente, s'intende. Alla vittoria mancano solo i follower: duecentomila, prima che il cuore o il pubblico ti abbandonino.",
-      "probability": 0.2,
+      "probability": 1,
       "conditions": [
         {
           "stat": "coronary_resilience",
