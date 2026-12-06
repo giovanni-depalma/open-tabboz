@@ -284,10 +284,20 @@
     {
       "id": "tight_bubble",
       "label": "Bolla stretta",
-      "description": "Urlami ti mostra quasi solo ciò che ti fa arrabbiare. La bolla ti tiene caldo (un punto di fervore al turno), e ti tiene dentro.",
+      "description": "Urlami ti mostra quasi solo ciò che ti fa arrabbiare. La bolla ti tiene caldo (un punto di fervore al turno), e ti tiene dentro: se continui a stringerla, nel feed resti solo tu e comincia l'eco. Verificare le notizie e lasciar passare i giorni la allenta; rabbia, condivisioni e ricondivisioni la stringono.",
       "per_step_effects": {
         "patriotic_fervor": 1
       }
+    },
+    {
+      "id": "echo_1",
+      "label": "Eco 1/3 — esci: verifica, non condividere, lascia passare i giorni",
+      "description": "Il feed ha cominciato a mostrarti solo i tuoi post. Finché la bolla resta così piena di rabbia, l'eco cresce di un livello a ogni turno, e non si spegne da sola: a 3/3 resti chiuso nella camera dell'eco e la partita finisce. Per uscirne devi raffreddare il feed davvero: verifica le notizie, smetti di commentare con rabbia, di condividere e di ricondividere te stesso, e lascia passare qualche giorno. Scorrere oltre non basta."
+    },
+    {
+      "id": "echo_2",
+      "label": "Eco 2/3 — ultimo avviso: un altro turno così e la partita finisce",
+      "description": "Al prossimo turno con il feed ancora così pieno di rabbia, l'eco arriva a 3/3: resti chiuso nella camera dell'eco e la partita finisce. Niente rabbia, niente condivisioni, niente ricondivisioni: adesso. Per uscirne devi raffreddare il feed davvero: verifica le notizie, smetti di commentare con rabbia, di condividere e di ricondividere te stesso, e lascia passare qualche giorno. Scorrere oltre non basta."
     },
     {
       "id": "trend_brussels",
@@ -7629,7 +7639,7 @@
     {
       "id": "welcome_to_urlami",
       "label": "Benvenuto su Urlami",
-      "text": "Ogni post ti offre le stesse reazioni. Commentare con rabbia fa ribollire il sangue e ti fa notare, ma alza la pressione; condividere porta follower e segnalazioni, e se è una bufala la famiglia se ne accorge; verificare calma il sangue e il rischio di farti sbufalare; scorrere oltre lo raffredda un poco. Primo traguardo: ottomila follower e un fervore patriottico da almeno quaranta, e il gruppo del quartiere ti fa amministratore. In cima alla bolla ti aspettano la candidatura e duecentomila follower.",
+      "text": "Ogni post ti offre le stesse reazioni. Commentare con rabbia fa ribollire il sangue e ti fa notare, ma alza la pressione; condividere porta follower e segnalazioni, e se è una bufala la famiglia se ne accorge; verificare calma il sangue e il rischio di farti sbufalare; scorrere oltre raffredda un poco il sangue. Rabbia e condivisioni portano follower, ma Urlami impara in fretta: esagera, e il feed si chiude intorno a te finché non senti più nessuno tranne te stesso. Primo traguardo: ottomila follower e un fervore patriottico da almeno quaranta, e il gruppo del quartiere ti fa amministratore. In cima alla bolla ti aspettano la candidatura e duecentomila follower.",
       "probability": 1,
       "once": true,
       "apply_statuses": [
@@ -7986,24 +7996,83 @@
       ]
     },
     {
-      "id": "echo_grows",
-      "label": "L'eco",
-      "text": "Nel feed ci sei solo tu: i tuoi post di ieri, dell'anno scorso, di tre anni fa. Ti dai ragione.",
+      "id": "echo_closes",
+      "label": "Eco 3/3",
       "probability": 1,
       "conditions": [
         {
           "stat": "outrage_profile",
           "op": ">=",
           "value": 34
+        },
+        {
+          "stat": "echo",
+          "op": "==",
+          "value": 2
         }
       ],
       "effects": {
         "echo": 1
-      }
+      },
+      "clear_statuses": [
+        "echo_2"
+      ]
+    },
+    {
+      "id": "echo_final_warning",
+      "label": "L'eco: ultimo avviso",
+      "text": "Nel feed ci sei solo tu, e ti rispondi da solo. Urlami ti scrive: «Ti mostriamo solo ciò che ami di più: te». Ultimo avviso: ancora un turno così di rabbia e condivisioni e il feed si chiude, con te dentro, per sempre. Verifica qualcosa, adesso.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "outrage_profile",
+          "op": ">=",
+          "value": 34
+        },
+        {
+          "stat": "echo",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "echo": 1
+      },
+      "apply_statuses": [
+        "echo_2"
+      ],
+      "clear_statuses": [
+        "echo_1"
+      ]
+    },
+    {
+      "id": "echo_starts",
+      "label": "L'eco",
+      "text": "Nel feed ci sei solo tu: i tuoi post di ieri, dell'anno scorso, di tre anni fa. Ti dai ragione. È il primo avviso: se la bolla resta così piena di rabbia, l'eco cresce a ogni turno e al terzo livello non esci più. Verificare e lasciar passare i giorni la spegne; condividere e ricondividerti la alimentano.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "outrage_profile",
+          "op": ">=",
+          "value": 34
+        },
+        {
+          "stat": "echo",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "echo": 1
+      },
+      "apply_statuses": [
+        "echo_1"
+      ]
     },
     {
       "id": "echo_fades",
       "label": "L'eco si spegne",
+      "text": "Nel feed ricompare qualcuno che non sei tu. L'eco si spegne, per ora.",
       "probability": 1,
       "conditions": [
         {
@@ -8019,7 +8088,11 @@
       ],
       "effects": {
         "echo": -3
-      }
+      },
+      "clear_statuses": [
+        "echo_1",
+        "echo_2"
+      ]
     },
     {
       "id": "lycra_cyclist",
@@ -9626,7 +9699,7 @@
     {
       "id": "echo_chamber",
       "label": "La camera dell'eco",
-      "text": "Da stamattina il feed mostra solo i tuoi vecchi post, ricondivisi da te e commentati da te. Hai centoventi notifiche: sono tutte tue. Non hai mai avuto così ragione, né così poca compagnia.",
+      "text": "Hai parlato solo con te stesso, e adesso il feed parla solo a te. Da stamattina mostra solo i tuoi vecchi post, ricondivisi da te e commentati da te: rabbia e condivisioni hanno insegnato a Urlami che non volevi sentire nessun altro, e Urlami ti ha accontentato. Hai centoventi notifiche: sono tutte tue. Non hai mai avuto così ragione, né così poca compagnia.",
       "probability": 1,
       "conditions": [
         {
