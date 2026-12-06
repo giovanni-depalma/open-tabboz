@@ -127,6 +127,7 @@ const STATUS_FIELDS: &[&str] = &[
     "description",
     "duration",
     "observable",
+    "headline",
     "per_step_effects",
     "action_scaling",
     "event_scaling",
@@ -599,11 +600,17 @@ fn decode_status(
     let obj = Obj::new(value, path.clone())?;
     obj.deny_unknown(STATUS_FIELDS)?;
     let id = obj.required_with("id", id_value)?;
+    let observable = obj.optional_with("observable", boolean)?.unwrap_or(true);
+    let headline = obj.optional_with("headline", boolean)?.unwrap_or(false);
+    if headline && !observable {
+        return Err(fail(&path.key("headline"), Kind::HiddenHeadline));
+    }
     let status = ScenarioStatus {
         label: obj.required_with("label", text_value)?,
         description: obj.optional_with("description", text_value)?,
         duration: obj.optional_with("duration", positive_int)?,
-        observable: obj.optional_with("observable", boolean)?.unwrap_or(true),
+        observable,
+        headline,
         per_step_effects: obj
             .optional_with("per_step_effects", |v, p| stat_map(v, p, lookup, int))?
             .unwrap_or_default(),

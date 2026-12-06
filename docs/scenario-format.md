@@ -536,6 +536,7 @@ a daily trend, or a permanent perk.
 | `description` | *text* | no | none | |
 | `duration` | *positive int* | no | none | Number of steps the status affects once applied. Absent: **permanent**, active until cleared. |
 | `observable` | boolean | no | `true` | `false` keeps the status out of the observation vector. |
+| `headline` | boolean | no | `false` | `true` marks a status a front end may show prominently, such as the player's rank. Requires `observable: true` (rule 26). **Presentation only**: no rule, PRNG draw, observation, or trajectory depends on it. |
 | `per_step_effects` | *effects* | no | `{}` | Applied once per step while the status is in the active set (step 6a). Never scaled. |
 | `action_scaling` | array of action scaling entries | no | `[]` | Applied in list order; see [Action scaling](#action-scaling). |
 | `event_scaling` | array of event scaling entries | no | `[]` | Applied in list order; see [Event scaling](#event-scaling). |
@@ -1228,6 +1229,7 @@ events[5].weight: 70000 is outside [1, 65535]
 decks[1]: no event names deck "wardens"
 decks[0]: 65537 events name deck "street" (at most 65536)
 statuses[0].event_scaling[0].events[1]: event "tow_truck" is in a deck
+statuses[2].headline: a headline status must be observable
 ```
 
 Paths use `.field` for object members and `[i]` (0-based) for array
@@ -1372,6 +1374,11 @@ the core does not use the schema):
 25. **No scaling of deck events**: no event scaling `events` list names
     a deck event (`statuses[0].event_scaling[0].events[1]: event
     "tow_truck" is in a deck`).
+26. **Visible headline**: no status has both `headline: true` and
+    `observable: false` (`statuses[2].headline: a headline status must be
+    observable`): a front end must not single out a value the player is not
+    meant to see. The flag changes nothing else, so this rule is the only
+    one that reads it.
 
 Item effects, outcomes, event memory, and decks change nothing in rules 6,
 7, 8, 16, and 17: legality ignores `item_effects` and `outcomes`, so a reaction that has them is still

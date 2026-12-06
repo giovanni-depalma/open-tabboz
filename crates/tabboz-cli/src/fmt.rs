@@ -159,6 +159,7 @@ const STATUS_KEYS: &[&str] = &[
     "description",
     "duration",
     "observable",
+    "headline",
     "per_step_effects",
     "action_scaling",
     "event_scaling",

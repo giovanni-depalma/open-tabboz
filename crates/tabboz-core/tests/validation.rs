@@ -1770,6 +1770,37 @@ fn a_document_with_statuses_loads() {
     );
 }
 
+/// The presentation-only `headline` flag of a status: `false` by default,
+/// a boolean, and only on an observable status.
+#[test]
+fn status_headline_defaults_to_false_and_needs_an_observable_status() {
+    let scenario = Scenario::from_json_str(&base_statuses().to_string())
+        .unwrap_or_else(|error| panic!("rejected: {error}"));
+    assert!(scenario.statuses().iter().all(|s| !s.headline()));
+
+    let scenario = Scenario::from_json_str(&set_s("/statuses/1/headline", json!(true)))
+        .unwrap_or_else(|error| panic!("rejected: {error}"));
+    assert!(!scenario.statuses()[0].headline());
+    assert!(scenario.statuses()[1].headline());
+
+    // `headline: false` is allowed on a hidden status.
+    Scenario::from_json_str(&set_s("/statuses/0/headline", json!(false)))
+        .unwrap_or_else(|error| panic!("rejected: {error}"));
+
+    check(&[
+        (
+            "headline not a boolean",
+            set_s("/statuses/1/headline", json!(1)),
+            "statuses[1].headline: expected a boolean, found integer",
+        ),
+        (
+            "headline on a hidden status",
+            set_s("/statuses/0/headline", json!(true)),
+            "statuses[0].headline: a headline status must be observable",
+        ),
+    ]);
+}
+
 /// Rules 2 and 3 for statuses, and the shape of their fields.
 #[test]
 fn statuses_are_declared_and_referenced() {
@@ -1969,6 +2000,17 @@ fn spec_example_messages_statuses() {
                 doc.to_string()
             },
             "events[1]: no content (expected a non-empty effects, item_effects, apply_statuses, or clear_statuses, or outcomes)",
+        ),
+        (
+            "hidden headline",
+            {
+                let mut doc = base_statuses();
+                let statuses = doc["statuses"].as_array_mut().expect("statuses");
+                statuses.push(json!({ "id": "rank", "label": "Rank", "headline": true,
+                                      "observable": false }));
+                doc.to_string()
+            },
+            "statuses[2].headline: a headline status must be observable",
         ),
     ]);
 }
