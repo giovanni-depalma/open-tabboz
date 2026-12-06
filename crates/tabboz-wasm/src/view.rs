@@ -189,6 +189,9 @@ pub struct StatusView {
     pub duration: Option<u64>,
     /// Whether the status value is part of the observation.
     pub observable: bool,
+    /// Whether the front end may show the status prominently, such as the
+    /// player's rank. Presentation only; a headline status is observable.
+    pub headline: bool,
 }
 
 /// The presentation data of the feed.
