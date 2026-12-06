@@ -71,6 +71,8 @@ export interface Messages {
   readonly owned: string;
   /** The prefix of the list of active statuses. */
   readonly activeStatuses: string;
+  /** The remaining turns of an active timed status. */
+  readonly statusRemaining: (steps: number) => string;
   /** The heading of the feed. */
   readonly feed: string;
   /** The heading of the actions. */
@@ -176,6 +178,8 @@ const en: Messages = {
   allStats: "All",
   owned: "In your pockets: ",
   activeStatuses: "Right now: ",
+  statusRemaining: (steps) =>
+    `${steps.toString()} more ${steps === 1 ? "step" : "steps"}`,
   feed: "Meanwhile, on the feed",
   actions: "What now?",
   showDescriptions: "Show descriptions",
@@ -249,6 +253,8 @@ const it: Messages = {
   allStats: "Tutte",
   owned: "Nelle tasche: ",
   activeStatuses: "Al momento: ",
+  statusRemaining: (steps) =>
+    `ancora ${steps.toString()} ${steps === 1 ? "turno" : "turni"}`,
   feed: "Intanto, sul feed",
   actions: "E adesso che si fa?",
   showDescriptions: "Mostra le descrizioni",

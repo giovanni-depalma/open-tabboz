@@ -2,6 +2,8 @@ import type { RefObject } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 
 import {
+  type ActiveStatus,
+  activeStatuses,
   type ChangeGroup,
   deltasByStat,
   describeBlocker,
@@ -53,6 +55,15 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
   const [problem, setProblem] = useState<string | null>(null);
   // The game info is open until the first step, then the player decides.
   const [infoOpen, setInfoOpen] = useState(initial.step === 0);
+  // Compact actions and statuses unless the player asked for the
+  // descriptions; one switch for both, remembered across games.
+  const [showDescriptions, setShowDescriptions] = useState(() =>
+    readShowDescriptions(browserStorage()),
+  );
+  const changeShowDescriptions = (show: boolean) => {
+    setShowDescriptions(show);
+    writeShowDescriptions(browserStorage(), show);
+  };
   const sectionRef = useRef<HTMLElement>(null);
   const latestRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -166,6 +177,7 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
           view={view}
           state={state}
           deltas={deltas}
+          showDescriptions={showDescriptions}
           t={t}
           lang={lang}
         />
@@ -191,6 +203,8 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
               legal={legal}
               take={take}
               actionsRef={actionsRef}
+              showDescriptions={showDescriptions}
+              onShowDescriptions={changeShowDescriptions}
               t={t}
               lang={lang}
             />
@@ -207,12 +221,21 @@ interface StatPanelProps {
   readonly state: GameState;
   /** The deltas of the latest step, per stat, as `deltasByStat` lists them. */
   readonly deltas: readonly (readonly DeltaBadge[])[];
+  /** Whether the status descriptions start open. */
+  readonly showDescriptions: boolean;
   readonly t: Messages;
   /** The interface language, for the chrome inside scenario text. */
   readonly lang: string;
 }
 
-function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
+function StatPanel({
+  view,
+  state,
+  deltas,
+  showDescriptions,
+  t,
+  lang,
+}: StatPanelProps) {
   // On a phone the panel is a bar; the player opens the whole panel.
   const [expanded, setExpanded] = useState(false);
   // A step closes it: the outcome of the step must not be hidden under it.
@@ -228,9 +251,7 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
   const owned = view.items.filter(
     (item, index) => item.observable && (state.items[index] ?? 0) > 0,
   );
-  const active = (view.statuses ?? []).filter(
-    (status, index) => status.observable && (state.statuses?.[index] ?? 0) > 0,
-  );
+  const active = activeStatuses(view, state.statuses);
   return (
     <section
       class={expanded ? "dashboard expanded" : "dashboard"}
@@ -358,13 +379,67 @@ function StatPanel({ view, state, deltas, t, lang }: StatPanelProps) {
           </p>
         )}
         {active.length > 0 && (
-          <p>
-            <span lang={lang}>{t.activeStatuses}</span>
-            {active.map((status) => status.label).join(", ")}
-          </p>
+          <div class="statuses">
+            <p id="statuses-title" lang={lang}>
+              {t.activeStatuses}
+            </p>
+            <ul aria-labelledby="statuses-title" lang={view.locale}>
+              {active.map((status) => (
+                <StatusEntry
+                  // The switch re-keys the entries, which then open or close
+                  // to follow it; in between, the player opens each one.
+                  key={`${status.id}-${String(showDescriptions)}`}
+                  status={status}
+                  open={showDescriptions}
+                  t={t}
+                  lang={lang}
+                />
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </section>
+  );
+}
+
+interface StatusEntryProps {
+  readonly status: ActiveStatus;
+  /** Whether the description starts open. */
+  readonly open: boolean;
+  readonly t: Messages;
+  /** The interface language, for the remaining turns. */
+  readonly lang: string;
+}
+
+/**
+ * An active status: its label and remaining turns, with the description, if
+ * any, one click or keypress away in a disclosure.
+ */
+function StatusEntry({ status, open, t, lang }: StatusEntryProps) {
+  // One inline element, so that the label and the turns wrap as one text.
+  const name = (
+    <span>
+      {status.label}
+      {status.remaining !== undefined && (
+        <span class="remaining" lang={lang}>
+          {" "}
+          ({t.statusRemaining(status.remaining)})
+        </span>
+      )}
+    </span>
+  );
+  return (
+    <li>
+      {status.description === undefined ? (
+        name
+      ) : (
+        <details open={open}>
+          <summary>{name}</summary>
+          <p class="description">{status.description}</p>
+        </details>
+      )}
+    </li>
   );
 }
 
@@ -374,6 +449,10 @@ interface ActionsProps {
   readonly legal: Legality;
   readonly take: (action: number) => void;
   readonly actionsRef: RefObject<HTMLDivElement>;
+  /** Whether the action descriptions are shown under the labels. */
+  readonly showDescriptions: boolean;
+  /** Called when the player flips the description switch. */
+  readonly onShowDescriptions: (show: boolean) => void;
   readonly t: Messages;
   /** The interface language, for the chrome inside scenario text. */
   readonly lang: string;
@@ -389,6 +468,8 @@ function Actions({
   legal,
   take,
   actionsRef,
+  showDescriptions,
+  onShowDescriptions,
   t,
   lang,
 }: ActionsProps) {
@@ -396,10 +477,6 @@ function Actions({
     view,
     state.feed,
     legal,
-  );
-  // Compact buttons unless the player asked for the descriptions.
-  const [showDescriptions, setShowDescriptions] = useState(() =>
-    readShowDescriptions(browserStorage()),
   );
   const actionCard = (index: number) => {
     const action = view.actions[index];
@@ -425,9 +502,7 @@ function Actions({
             type="checkbox"
             checked={showDescriptions}
             onChange={(event) => {
-              const show = event.currentTarget.checked;
-              setShowDescriptions(show);
-              writeShowDescriptions(browserStorage(), show);
+              onShowDescriptions(event.currentTarget.checked);
             }}
           />
           {t.showDescriptions}
