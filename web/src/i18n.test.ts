@@ -16,6 +16,13 @@ describe("messages", () => {
     expect(messages("en").ended(1)).toContain("1 step.");
     expect(messages("en").ended(0)).toContain("0 steps.");
   });
+
+  it("counts the remaining turns of a status", () => {
+    expect(messages("it").statusRemaining(1)).toBe("ancora 1 turno");
+    expect(messages("it").statusRemaining(3)).toBe("ancora 3 turni");
+    expect(messages("en").statusRemaining(1)).toBe("1 more step");
+    expect(messages("en").statusRemaining(3)).toBe("3 more steps");
+  });
 });
 
 describe("chooseLanguage", () => {

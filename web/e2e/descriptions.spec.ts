@@ -88,3 +88,40 @@ test("reactions in posts are compact cards with their tags", async ({
   await expect(reaction.locator(".description")).toBeVisible();
   await expectNoViolations(page);
 });
+
+test("active statuses expose their descriptions", async ({ page }) => {
+  await startGame(page, "outrage_bubble", "1997");
+  const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
+  // The welcome event of the first step gives the player the first rank.
+  await game.locator(".choices .card button").first().click();
+  await expect(game).toContainText("turno 1 di");
+
+  const statuses = game.getByRole("list", { name: "Al momento:" });
+  const rank = statuses.locator("details").filter({ hasText: "Grado 0" });
+  const summary = rank.locator("summary");
+  const description = rank.locator(".description");
+  const toggle = game.getByRole("checkbox", { name: "Mostra le descrizioni" });
+
+  // Closed by default, one keypress away.
+  await expect(summary).toBeVisible();
+  await expect(description).toBeHidden();
+  await expectNoViolations(page);
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(description).toBeVisible();
+  await expect(description).toContainText("ottomila follower");
+  await page.keyboard.press("Enter");
+  await expect(description).toBeHidden();
+
+  // The same switch as the actions shows every status description.
+  await toggle.check();
+  await expect(description).toBeVisible();
+  await expect(statuses.locator("details:not([open])")).toHaveCount(0);
+  await expectNoViolations(page);
+  await game.locator(".choices .card button").first().click();
+  await expect(game).toContainText("turno 2 di");
+  await expect(description).toBeVisible();
+
+  await toggle.uncheck();
+  await expect(description).toBeHidden();
+});

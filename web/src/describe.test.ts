@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  activeStatuses,
   describeBlocker,
   describeChange,
   describeEnding,
@@ -647,5 +648,61 @@ describe("deltasByStat", () => {
       ],
       [],
     ]);
+  });
+});
+
+describe("activeStatuses", () => {
+  // Tired is timed and undescribed; the others are permanent.
+  const statuses: ScenarioView = {
+    ...view,
+    statuses: [
+      ...(view.statuses ?? []),
+      {
+        id: "rank",
+        label: "Rank 1",
+        description: "Next: reach 40.",
+        duration: undefined,
+        observable: true,
+      },
+      {
+        id: "secret",
+        label: "Secret",
+        description: "Hidden from the player.",
+        duration: undefined,
+        observable: false,
+      },
+    ],
+  };
+
+  it("reports the remaining steps of a timed status", () => {
+    expect(activeStatuses(statuses, [2, 0, 0])).toEqual([
+      { id: "tired", label: "Tired", description: undefined, remaining: 2 },
+    ]);
+  });
+
+  it("gives a permanent status its description and no remaining steps", () => {
+    expect(activeStatuses(statuses, [0, 1, 0])).toEqual([
+      {
+        id: "rank",
+        label: "Rank 1",
+        description: "Next: reach 40.",
+        remaining: undefined,
+      },
+    ]);
+  });
+
+  it("skips inactive and unobservable statuses", () => {
+    expect(activeStatuses(statuses, [0, 0, 1])).toEqual([]);
+    expect(activeStatuses(statuses, undefined)).toEqual([]);
+    expect(activeStatuses(statuses, [1, 1, 1]).map(({ id }) => id)).toEqual([
+      "tired",
+      "rank",
+    ]);
+  });
+
+  it("lists nothing for a scenario without statuses", () => {
+    const bare: ScenarioView = { ...view };
+    delete bare.statuses;
+    expect(activeStatuses(bare, undefined)).toEqual([]);
   });
 });

@@ -74,6 +74,48 @@ export interface LogEntry {
   readonly statuses: readonly string[];
 }
 
+/** An active, observable status, as the stat panel lists it. */
+export interface ActiveStatus {
+  /** The status id. */
+  readonly id: string;
+  /** The player-facing label. */
+  readonly label: string;
+  /** The player-facing description, if the scenario gives one. */
+  readonly description: string | undefined;
+  /** The remaining steps of a timed status; `undefined` when permanent. */
+  readonly remaining: number | undefined;
+}
+
+/**
+ * Lists the statuses the player can see as active.
+ *
+ * A lookup only: a status is active when the engine reports a value above
+ * zero, and the value of a timed status is its remaining steps (see
+ * *Status values* in `docs/scenario-format.md`).
+ *
+ * @param view - The scenario view.
+ * @param values - The status values of the game state, if any.
+ * @returns The active, observable statuses, in declaration order.
+ */
+export function activeStatuses(
+  view: ScenarioView,
+  values: readonly number[] | undefined,
+): readonly ActiveStatus[] {
+  return (view.statuses ?? []).flatMap((status, index) => {
+    const value = values?.[index] ?? 0;
+    return status.observable && value > 0
+      ? [
+          {
+            id: status.id,
+            label: status.label,
+            description: status.description,
+            remaining: status.duration === undefined ? undefined : value,
+          },
+        ]
+      : [];
+  });
+}
+
 function labelOf(
   list: readonly { readonly label: string }[] | undefined,
   index: number,
