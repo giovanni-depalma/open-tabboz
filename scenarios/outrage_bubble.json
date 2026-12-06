@@ -291,13 +291,13 @@
     },
     {
       "id": "echo_1",
-      "label": "Eco 1/3 — esci: verifica, non condividere, lascia passare i giorni",
-      "description": "Il feed ha cominciato a mostrarti solo i tuoi post. Finché la bolla resta così piena di rabbia, l'eco cresce di un livello a ogni turno, e non si spegne da sola: a 3/3 resti chiuso nella camera dell'eco e la partita finisce. Per uscirne devi raffreddare il feed davvero: verifica le notizie, smetti di commentare con rabbia, di condividere e di ricondividere te stesso, e lascia passare qualche giorno. Scorrere oltre non basta."
+      "label": "Eco 1/3 — esci: niente rabbia né condivisioni, stacca dal telefono, lascia passare i giorni",
+      "description": "Il feed ha cominciato a mostrarti solo i tuoi post. Finché la bolla resta così piena di rabbia, l'eco cresce di un livello a ogni turno, e non si spegne da sola: a 3/3 resti chiuso nella camera dell'eco e la partita finisce. Rabbia, condivisioni e ricondivisioni la alimentano, e rileggere i tuoi vecchi post senza rilanciarli non basta. Per raffreddare il feed davvero stacca dal telefono: due passi ai giardini, una telefonata a Paola, il pranzo della domenica; anche verificare una notizia aiuta, se il feed te ne mostra ancora una. E lascia passare i giorni: ogni mattina il feed si calma un po'."
     },
     {
       "id": "echo_2",
-      "label": "Eco 2/3 — ultimo avviso: un altro turno così e la partita finisce",
-      "description": "Al prossimo turno con il feed ancora così pieno di rabbia, l'eco arriva a 3/3: resti chiuso nella camera dell'eco e la partita finisce. Niente rabbia, niente condivisioni, niente ricondivisioni: adesso. Per uscirne devi raffreddare il feed davvero: verifica le notizie, smetti di commentare con rabbia, di condividere e di ricondividere te stesso, e lascia passare qualche giorno. Scorrere oltre non basta."
+      "label": "Eco 2/3 — ultimo avviso: stacca dal telefono adesso, o la partita finisce",
+      "description": "Al prossimo turno con il feed ancora così pieno di rabbia, l'eco arriva a 3/3: resti chiuso nella camera dell'eco e la partita finisce. Trattenerti non basta: serve qualcosa che raffreddi davvero, e subito. Rabbia, condivisioni e ricondivisioni la alimentano, e rileggere i tuoi vecchi post senza rilanciarli non basta. Per raffreddare il feed davvero stacca dal telefono: due passi ai giardini, una telefonata a Paola, il pranzo della domenica; anche verificare una notizia aiuta, se il feed te ne mostra ancora una. E lascia passare i giorni: ogni mattina il feed si calma un po'."
     },
     {
       "id": "trend_brussels",
@@ -7998,6 +7998,7 @@
     {
       "id": "echo_closes",
       "label": "Eco 3/3",
+      "text": "Il feed si chiude.",
       "probability": 1,
       "conditions": [
         {
@@ -8021,7 +8022,7 @@
     {
       "id": "echo_final_warning",
       "label": "L'eco: ultimo avviso",
-      "text": "Nel feed ci sei solo tu, e ti rispondi da solo. Urlami ti scrive: «Ti mostriamo solo ciò che ami di più: te». Ultimo avviso: ancora un turno così di rabbia e condivisioni e il feed si chiude, con te dentro, per sempre. Verifica qualcosa, adesso.",
+      "text": "Nel feed ci sei solo tu, e ti rispondi da solo. Urlami ti scrive: «Ti mostriamo solo ciò che ami di più: te». Ultimo avviso: ancora un turno così e il feed si chiude, con te dentro, per sempre. Trattenerti non basta: stacca dal telefono, adesso.",
       "probability": 1,
       "conditions": [
         {
@@ -8048,7 +8049,7 @@
     {
       "id": "echo_starts",
       "label": "L'eco",
-      "text": "Nel feed ci sei solo tu: i tuoi post di ieri, dell'anno scorso, di tre anni fa. Ti dai ragione. È il primo avviso: se la bolla resta così piena di rabbia, l'eco cresce a ogni turno e al terzo livello non esci più. Verificare e lasciar passare i giorni la spegne; condividere e ricondividerti la alimentano.",
+      "text": "Nel feed ci sei solo tu: i tuoi post di ieri, dell'anno scorso, di tre anni fa. Ti dai ragione. È il primo avviso: se la bolla resta così piena di rabbia, l'eco cresce a ogni turno e al terzo livello non esci più. Staccare dal telefono e lasciar passare i giorni la spengono; rabbia, condivisioni e ricondivisioni la alimentano.",
       "probability": 1,
       "conditions": [
         {
