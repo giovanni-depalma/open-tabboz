@@ -476,6 +476,17 @@ describe("describeStep", () => {
       expect(entry.statuses).toEqual(["Now: Tired", "No longer: Rank 1"]);
     });
 
+    it("is not a milestone when a headline status is only refreshed", () => {
+      const result = step([], { applied: ["rank"] });
+      const entry = describeStep(4, 0, result, ranked, en, [0, 1]);
+      expect(entry.milestones).toEqual([]);
+      expect(entry.statuses).toEqual(["Now: Rank 1"]);
+      // Inactive before the step: a milestone.
+      expect(describeStep(4, 0, result, ranked, en, [0, 0]).milestones).toEqual(
+        ["Rank 1"],
+      );
+    });
+
     it("is never a milestone in a scenario without headline statuses", () => {
       const result = step([], { applied: ["tired"] });
       const entry = describeStep(4, 0, result, view, en);

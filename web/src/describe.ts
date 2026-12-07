@@ -402,15 +402,31 @@ function statusLines(
   ids: readonly string[] | undefined,
   line: (status: string) => string,
   view: ScenarioView,
-  headline?: boolean,
 ): string[] {
   return (ids ?? []).flatMap((id) => {
     const status = view.statuses?.find((candidate) => candidate.id === id);
-    return status?.observable === true &&
-      (headline === undefined || status.headline === headline)
-      ? [line(status.label)]
-      : [];
+    return status?.observable === true ? [line(status.label)] : [];
   });
+}
+
+/**
+ * Splits the statuses a step applied into milestones (headline statuses
+ * that were not active before the step) and the others.
+ */
+function milestoneSplit(
+  applied: readonly string[] | undefined,
+  view: ScenarioView,
+  before: readonly number[] | undefined,
+): { milestones: string[]; others: string[] } {
+  const milestones: string[] = [];
+  const others: string[] = [];
+  for (const id of applied ?? []) {
+    const index = view.statuses?.findIndex((status) => status.id === id) ?? -1;
+    const headline = view.statuses?.[index]?.headline === true;
+    const wasActive = (before?.[index] ?? 0) > 0;
+    (headline && !wasActive ? milestones : others).push(id);
+  }
+  return { milestones, others };
 }
 
 /**
@@ -430,8 +446,17 @@ function statusLines(
  * @param step - The number of the step.
  * @param action - The index of the action taken.
  * @param result - What `step()` reported.
+ * A headline status the step applies is a milestone only when it was not
+ * active before: the engine also lists refreshes in `applied`, and those
+ * get a status line like any other status.
+ *
+ * @param step - The number of the step.
+ * @param action - The index of the action taken.
+ * @param result - What `step()` reported.
  * @param view - The scenario view.
  * @param t - The interface text.
+ * @param before - The status values of the state before the step; without
+ *   them, every headline status applied is a milestone.
  * @returns The groups, statuses, and milestones to show.
  */
 export function describeStep(
@@ -440,6 +465,7 @@ export function describeStep(
   result: StepResult,
   view: ScenarioView,
   t: Messages,
+  before?: readonly number[],
 ): LogEntry {
   interface Draft {
     readonly cause: Cause;
@@ -523,6 +549,7 @@ export function describeStep(
     placeEvent(last.index);
   }
 
+  const reached = milestoneSplit(result.applied, view, before);
   return {
     step,
     action: labelOf(view.actions, action),
@@ -539,11 +566,11 @@ export function describeStep(
         : [],
     ),
     statuses: [
-      ...statusLines(result.applied, t.statusApplied, view, false),
+      ...statusLines(reached.others, t.statusApplied, view),
       ...statusLines(result.cleared, t.statusCleared, view),
       ...statusLines(result.expired, t.statusExpired, view),
     ],
-    milestones: statusLines(result.applied, (label) => label, view, true),
+    milestones: statusLines(reached.milestones, (label) => label, view),
   };
 }
 
