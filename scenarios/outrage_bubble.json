@@ -291,13 +291,13 @@
     },
     {
       "id": "echo_1",
-      "label": "Eco 1/3 — esci: niente rabbia né condivisioni, stacca dal telefono, lascia passare i giorni",
-      "description": "Il feed ha cominciato a mostrarti solo i tuoi post. Finché la bolla resta così piena di rabbia, l'eco cresce di un livello a ogni turno, e non si spegne da sola: a 3/3 resti chiuso nella camera dell'eco e la partita finisce. Rabbia, condivisioni e ricondivisioni la alimentano, e rileggere i tuoi vecchi post senza rilanciarli non basta. Per raffreddare il feed davvero stacca dal telefono: due passi ai giardini, una telefonata a Paola, il pranzo della domenica; anche verificare una notizia aiuta, se il feed te ne mostra ancora una. E lascia passare i giorni: ogni mattina il feed si calma un po'."
+      "label": "Eco 1/3 — esci: niente rabbia né condivisioni, nascondi i vecchi post, stacca dal telefono",
+      "description": "Il feed ha cominciato a mostrarti solo i tuoi post. Finché la bolla resta così piena di rabbia, l'eco cresce di un livello a ogni turno, e non si spegne da sola: a 3/3 resti chiuso nella camera dell'eco e la partita finisce. Rabbia, condivisioni e ricondivisioni la alimentano, e rileggere i tuoi vecchi post senza rilanciarli non basta. Per raffreddare il feed davvero nascondi dal profilo i tuoi vecchi post: si può sempre, anche in mezzo a un imprevisto o sotto shadowban. Oppure stacca dal telefono: due passi ai giardini, una telefonata a Paola, il pranzo della domenica; anche verificare una notizia aiuta, se il feed te ne mostra ancora una. E lascia passare i giorni: ogni mattina il feed si calma un po'."
     },
     {
       "id": "echo_2",
-      "label": "Eco 2/3 — ultimo avviso: stacca dal telefono adesso, o la partita finisce",
-      "description": "Al prossimo turno con il feed ancora così pieno di rabbia, l'eco arriva a 3/3: resti chiuso nella camera dell'eco e la partita finisce. Trattenerti non basta: serve qualcosa che raffreddi davvero, e subito. Rabbia, condivisioni e ricondivisioni la alimentano, e rileggere i tuoi vecchi post senza rilanciarli non basta. Per raffreddare il feed davvero stacca dal telefono: due passi ai giardini, una telefonata a Paola, il pranzo della domenica; anche verificare una notizia aiuta, se il feed te ne mostra ancora una. E lascia passare i giorni: ogni mattina il feed si calma un po'."
+      "label": "Eco 2/3 — ultimo avviso: nascondi i vecchi post o stacca dal telefono, adesso",
+      "description": "Al prossimo turno con il feed ancora così pieno di rabbia, l'eco arriva a 3/3: resti chiuso nella camera dell'eco e la partita finisce. Trattenerti non basta: serve qualcosa che raffreddi davvero, e subito. Rabbia, condivisioni e ricondivisioni la alimentano, e rileggere i tuoi vecchi post senza rilanciarli non basta. Per raffreddare il feed davvero nascondi dal profilo i tuoi vecchi post: si può sempre, anche in mezzo a un imprevisto o sotto shadowban. Oppure stacca dal telefono: due passi ai giardini, una telefonata a Paola, il pranzo della domenica; anche verificare una notizia aiuta, se il feed te ne mostra ancora una. E lascia passare i giorni: ogni mattina il feed si calma un po'."
     },
     {
       "id": "trend_brussels",
@@ -5800,6 +5800,16 @@
       "card": "memory_caps"
     },
     {
+      "id": "memory_caps_archive",
+      "label": "Tuo post sui tappi: nasconderlo dal profilo",
+      "description": "Lo nascondi senza rileggerlo. Ventitré like, e rinunci anche al tuo: costa un po' d'orgoglio, ma il feed si raffredda.",
+      "effects": {
+        "patriotic_fervor": -1,
+        "outrage_profile": -4
+      },
+      "card": "memory_caps"
+    },
+    {
       "id": "memory_scooters_reread",
       "label": "Tuo post sui monopattini: rileggerti con approvazione",
       "description": "Lo rileggi ad alta voce, con le pause giuste. Il sangue si scalda appena.",
@@ -5836,6 +5846,16 @@
       "card": "memory_scooters"
     },
     {
+      "id": "memory_scooters_archive",
+      "label": "Tuo post sui monopattini: nasconderlo dal profilo",
+      "description": "Il dito esita sul tasto, poi lo archivia. Costa un po' d'orgoglio, ma il feed si raffredda e torna a mostrarti qualcun altro.",
+      "effects": {
+        "patriotic_fervor": -1,
+        "outrage_profile": -4
+      },
+      "card": "memory_scooters"
+    },
+    {
       "id": "memory_parking_reread",
       "label": "Tuo post sul parcheggio: rileggerti con approvazione",
       "description": "Avevi ragione allora e hai ragione adesso. Il sangue si scalda appena.",
@@ -5869,6 +5889,16 @@
       "tags": [
         "online"
       ],
+      "card": "memory_parking"
+    },
+    {
+      "id": "memory_parking_archive",
+      "label": "Tuo post sul parcheggio: nasconderlo dal profilo",
+      "description": "Undici posti: adesso non li conta più nessuno, nemmeno tu. Costa un po' d'orgoglio, ma il feed si raffredda.",
+      "effects": {
+        "patriotic_fervor": -1,
+        "outrage_profile": -4
+      },
       "card": "memory_parking"
     },
     {
@@ -8027,7 +8057,7 @@
     {
       "id": "echo_final_warning",
       "label": "L'eco: ultimo avviso",
-      "text": "Nel feed ci sei solo tu, e ti rispondi da solo. Urlami ti scrive: «Ti mostriamo solo ciò che ami di più: te». Ultimo avviso: ancora un turno così e il feed si chiude, con te dentro, per sempre. Trattenerti non basta: stacca dal telefono, adesso.",
+      "text": "Nel feed ci sei solo tu, e ti rispondi da solo. Urlami ti scrive: «Ti mostriamo solo ciò che ami di più: te». Ultimo avviso: ancora un turno così e il feed si chiude, con te dentro, per sempre. Trattenerti non basta: nascondi i tuoi vecchi post o stacca dal telefono, adesso.",
       "probability": 1,
       "conditions": [
         {
@@ -8054,7 +8084,7 @@
     {
       "id": "echo_starts",
       "label": "L'eco",
-      "text": "Nel feed ci sei solo tu: i tuoi post di ieri, dell'anno scorso, di tre anni fa. Ti dai ragione. È il primo avviso: se la bolla resta così piena di rabbia, l'eco cresce a ogni turno e al terzo livello non esci più. Staccare dal telefono e lasciar passare i giorni la spengono; rabbia, condivisioni e ricondivisioni la alimentano.",
+      "text": "Nel feed ci sei solo tu: i tuoi post di ieri, dell'anno scorso, di tre anni fa. Ti dai ragione. È il primo avviso: se la bolla resta così piena di rabbia, l'eco cresce a ogni turno e al terzo livello non esci più. Nascondere i tuoi vecchi post, staccare dal telefono e lasciar passare i giorni la spengono; rabbia, condivisioni e ricondivisioni la alimentano.",
       "probability": 1,
       "conditions": [
         {
