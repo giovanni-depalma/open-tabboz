@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
-
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+
+import { resumeRecord } from "./records";
 
 const BUBBLE = "La bolla dell'indignazione";
 
@@ -10,33 +10,6 @@ async function startGame(page: Page, scenario: string, seed: string) {
   await page.getByLabel("Scenario").selectOption(scenario);
   await page.getByLabel("Seed").fill(seed);
   await page.getByRole("button", { name: "Nuova partita" }).click();
-}
-
-/**
- * Resumes a recorded outrage_bubble game, through the saved-game flow.
- * `rank_candidate.json` is a seed 1 game that reaches the last rank at step
- * 132; after a balance change, check it from the repository root with
- * `cargo run -p tabboz-cli -- replay scenarios/outrage_bubble.json
- * web/e2e/records/rank_candidate.json`.
- */
-async function resumeRecord(page: Page, name: string) {
-  const record = readFileSync(
-    new URL(`./records/${name}.json`, import.meta.url),
-    "utf8",
-  );
-  await page.goto("/");
-  await page.evaluate(
-    ([key, value]) => {
-      localStorage.clear();
-      localStorage.setItem(key, value);
-    },
-    ["open-tabboz:game:outrage_bubble", record] as const,
-  );
-  await page.reload();
-  await page.getByLabel("Scenario").selectOption("outrage_bubble");
-  await page
-    .getByRole("button", { name: "Riprendi la partita salvata" })
-    .click();
 }
 
 async function expectNoViolations(page: Page) {
@@ -76,7 +49,7 @@ test("the active rank appears in the headline section with its description", asy
 });
 
 test("the headline section follows the latest rank", async ({ page }) => {
-  await resumeRecord(page, "rank_candidate");
+  await resumeRecord(page, "outrage_bubble", "rank_candidate");
   const game = page.getByRole("region", { name: BUBBLE });
   await expect(game).toContainText("turno 132 di");
   const headline = game.getByRole("region", { name: "A che punto sei" });
@@ -109,6 +82,34 @@ test("on a phone the rank stays under the bar, its description in the panel", as
   await expectNoViolations(page);
 });
 
+test("on a phone the outcome of a step stays below the tallest bar", async ({
+  page,
+}) => {
+  // The last rank has the longest label: the bar is at its tallest.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await resumeRecord(page, "outrage_bubble", "rank_candidate");
+  const game = page.getByRole("region", { name: BUBBLE });
+  await expect(game).toContainText("turno 132 di");
+  const actions = game.locator(".actions .card");
+  await actions.last().scrollIntoViewIfNeeded();
+  await actions.last().getByRole("button").click();
+  await expect(game).toContainText("turno 133 di");
+
+  const dashboard = game.getByRole("region", { name: "Come ti va la vita" });
+  await expect(
+    dashboard.getByRole("region", { name: "A che punto sei" }),
+  ).toBeVisible();
+  const latest = await game.locator(".latest").boundingBox();
+  const bar = await dashboard.boundingBox();
+  expect(latest).not.toBeNull();
+  expect(bar).not.toBeNull();
+  if (latest !== null && bar !== null) {
+    expect(latest.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  }
+});
+
+// A scenario with statuses but no headline one keeps every status in "Al
+// momento:": covered by the headlineStatuses unit tests.
 test("a scenario without headline statuses has no headline section", async ({
   page,
 }) => {

@@ -394,9 +394,13 @@ h3 {
 }
 
 /* Dark enough on the yellow sticker. */
-.dashboard .headline .description,
-.headline .remaining {
+.dashboard .headline .description {
   margin: 0.25rem 0 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.headline .remaining {
   color: var(--ink);
   font-size: 0.875rem;
 }
