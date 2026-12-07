@@ -1055,13 +1055,15 @@ summary {
     margin-top: 0.5rem;
   }
 
-  /* The outcome of a step and the ending scroll into view below the bar. */
+  /* The outcome of a step and the ending scroll into view below the bar,
+     whose closed height the game screen measures: the headline statuses
+     make it taller. */
   .latest {
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: max(5.5rem, calc(var(--bar-height, 0px) + 1rem));
   }
 
   .ending {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: max(5rem, calc(var(--bar-height, 0px) + 0.5rem));
   }
 }
 
