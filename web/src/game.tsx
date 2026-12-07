@@ -243,6 +243,33 @@ function StatPanel({
   useEffect(() => {
     setExpanded(false);
   }, [state.step]);
+  // The height of the closed bar, which grows with the headline statuses:
+  // the outcome of a step scrolls into view below it (see the style sheet).
+  const dashboardRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const dashboard = dashboardRef.current;
+    const game = dashboard?.closest<HTMLElement>(".game");
+    if (
+      dashboard === null ||
+      game === null ||
+      game === undefined ||
+      typeof ResizeObserver === "undefined"
+    ) {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      if (!dashboard.classList.contains("expanded")) {
+        game.style.setProperty(
+          "--bar-height",
+          `${String(dashboard.offsetHeight)}px`,
+        );
+      }
+    });
+    observer.observe(dashboard);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
   const recent = view.stats.flatMap((stat, index) => {
     const badges = deltas[index] ?? [];
     return stat.observable && badges.length > 0
@@ -256,6 +283,7 @@ function StatPanel({
   const headline = headlineStatuses(view, state.statuses);
   return (
     <section
+      ref={dashboardRef}
       class={expanded ? "dashboard expanded" : "dashboard"}
       aria-labelledby="stats-title"
       lang={view.locale}
