@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
-
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+
+import { resumeRecord } from "./records";
 
 async function startGame(page: Page, scenario: string, seed: string) {
   await page.goto("/");
@@ -94,26 +94,8 @@ test("reactions in posts are compact cards with their tags", async ({
 test("active statuses expose their descriptions", async ({ page }) => {
   // A recorded game with two described perks active: the rank, the first
   // described status of a new game, now has its own section (see
-  // headline.spec.ts). Check the record after a balance change with
-  // `cargo run -p tabboz-cli -- replay scenarios/outrage_bubble.json
-  // web/e2e/records/rank_candidate.json`.
-  const record = readFileSync(
-    new URL("./records/rank_candidate.json", import.meta.url),
-    "utf8",
-  );
-  await page.goto("/");
-  await page.evaluate(
-    ([key, value]) => {
-      localStorage.clear();
-      localStorage.setItem(key, value);
-    },
-    ["open-tabboz:game:outrage_bubble", record] as const,
-  );
-  await page.reload();
-  await page.getByLabel("Scenario").selectOption("outrage_bubble");
-  await page
-    .getByRole("button", { name: "Riprendi la partita salvata" })
-    .click();
+  // headline.spec.ts).
+  await resumeRecord(page, "outrage_bubble", "rank_candidate");
   const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
   await expect(game).toContainText("turno 132 di");
 
