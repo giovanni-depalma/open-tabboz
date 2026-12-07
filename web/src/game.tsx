@@ -132,6 +132,7 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
       result.value.result,
       view,
       t,
+      state.statuses,
     );
     setLog((previous) => [entry, ...previous]);
     setDeltas(deltasByStat(result.value.result, view));
@@ -742,12 +743,14 @@ function Entry({ view, entry, t }: EntryProps) {
         <div class="milestone">
           {/* The mark is drawn by the style sheet. */}
           <span class="emblem" aria-hidden="true" />
-          <p class="milestone-title">{t.milestone}</p>
-          {entry.milestones.map((label, index) => (
-            <p key={index} class="milestone-label" lang={view.locale}>
-              {label}
-            </p>
-          ))}
+          <div>
+            <p class="milestone-title">{t.milestone}</p>
+            {entry.milestones.map((label, index) => (
+              <p key={index} class="milestone-label" lang={view.locale}>
+                {label}
+              </p>
+            ))}
+          </div>
         </div>
       )}
       {entry.groups.map((group, index) => (
