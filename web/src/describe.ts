@@ -87,7 +87,8 @@ export interface ActiveStatus {
 }
 
 /**
- * Lists the statuses the player can see as active.
+ * Lists the statuses the player can see as active, apart from the headline
+ * ones (see `headlineStatuses`).
  *
  * A lookup only: a status is active when the engine reports a value above
  * zero, and the value of a timed status is its remaining steps (see
@@ -95,15 +96,39 @@ export interface ActiveStatus {
  *
  * @param view - The scenario view.
  * @param values - The status values of the game state, if any.
- * @returns The active, observable statuses, in declaration order.
+ * @returns The active, observable, non-headline statuses, in declaration
+ *   order.
  */
 export function activeStatuses(
   view: ScenarioView,
   values: readonly number[] | undefined,
 ): readonly ActiveStatus[] {
+  return shownStatuses(view, values, false);
+}
+
+/**
+ * Lists the active headline statuses, which the scenario asks to show apart
+ * from the others, such as the player's rank.
+ *
+ * @param view - The scenario view.
+ * @param values - The status values of the game state, if any.
+ * @returns The active headline statuses, in declaration order.
+ */
+export function headlineStatuses(
+  view: ScenarioView,
+  values: readonly number[] | undefined,
+): readonly ActiveStatus[] {
+  return shownStatuses(view, values, true);
+}
+
+function shownStatuses(
+  view: ScenarioView,
+  values: readonly number[] | undefined,
+  headline: boolean,
+): readonly ActiveStatus[] {
   return (view.statuses ?? []).flatMap((status, index) => {
     const value = values?.[index] ?? 0;
-    return status.observable && value > 0
+    return status.observable && status.headline === headline && value > 0
       ? [
           {
             id: status.id,

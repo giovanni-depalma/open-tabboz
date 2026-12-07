@@ -358,6 +358,49 @@ h3 {
   font-size: 0.9375rem;
 }
 
+/* The headline statuses, such as the rank: a sticker above the stats. */
+.headline {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.375rem 0.75rem 0.5rem;
+  background: #ffd23f;
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.headline h4 {
+  margin: 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.headline ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.headline li + li {
+  margin-top: 0.5rem;
+}
+
+.dashboard .headline-label {
+  margin: 0.125rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+/* Dark enough on the yellow sticker. */
+.dashboard .headline .description,
+.headline .remaining {
+  margin: 0.25rem 0 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
 /* The active statuses: one per line, the description one tap away. */
 .statuses ul {
   margin: 0.25rem 0 0;
@@ -986,6 +1029,25 @@ summary {
   }
 
   .dashboard:not(.expanded) .stats-panel {
+    display: none;
+  }
+
+  /* Under the bar: the label only, the description with the whole panel. */
+  .headline {
+    margin: 0.375rem 0 0.125rem;
+    padding: 0.25rem 0.625rem 0.375rem;
+    box-shadow: none;
+  }
+
+  .headline h4 {
+    font-size: 0.75rem;
+  }
+
+  .dashboard .headline-label {
+    font-size: 0.9375rem;
+  }
+
+  .dashboard:not(.expanded) .headline .description {
     display: none;
   }
 

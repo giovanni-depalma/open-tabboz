@@ -11,6 +11,7 @@ import {
   describeStep,
   type DeltaBadge,
   endingQuip,
+  headlineStatuses,
   type LogEntry,
   statLevel,
   valueLabel,
@@ -252,6 +253,7 @@ function StatPanel({
     (item, index) => item.observable && (state.items[index] ?? 0) > 0,
   );
   const active = activeStatuses(view, state.statuses);
+  const headline = headlineStatuses(view, state.statuses);
   return (
     <section
       class={expanded ? "dashboard expanded" : "dashboard"}
@@ -316,6 +318,34 @@ function StatPanel({
           {t.allStats}
         </button>
       </div>
+      {headline.length > 0 && (
+        // Outside the panel: on a phone it stays under the bar, closed or
+        // open. Not a live region: the log announces the step that changed
+        // it.
+        <section class="headline" aria-labelledby="headline-title">
+          <h4 id="headline-title" lang={lang}>
+            {t.headline}
+          </h4>
+          <ul>
+            {headline.map((status) => (
+              <li key={status.id}>
+                <p class="headline-label">
+                  {status.label}
+                  {status.remaining !== undefined && (
+                    <span class="remaining" lang={lang}>
+                      {" "}
+                      ({t.statusRemaining(status.remaining)})
+                    </span>
+                  )}
+                </p>
+                {status.description !== undefined && (
+                  <p class="description">{status.description}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div id="stats-panel" class="stats-panel">
         <dl class="stats">
           {view.stats.map((stat, index) => {
