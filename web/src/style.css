@@ -739,6 +739,48 @@ summary {
   margin: 0.25rem 0;
 }
 
+/* A milestone, such as a new rank: a sticker like the headline section,
+   at the top of the step. */
+.milestone {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  align-items: center;
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  background: #ffd23f;
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.milestone .emblem {
+  grid-row: span 9;
+  font-size: 2rem;
+}
+
+/* Decorative mark, with empty alternative text: the title says it. */
+.milestone .emblem::before {
+  content: "★" / "";
+}
+
+.milestone p {
+  margin: 0;
+}
+
+.milestone-title {
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.milestone-label {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
 /* Each change is a compact chip. */
 .changes {
   display: flex;
@@ -917,6 +959,10 @@ summary {
     animation: land 300ms ease-out;
   }
 
+  .latest .milestone {
+    animation: milestone-in 450ms ease-out;
+  }
+
   .ending-victory .emblem {
     animation: spin-in 700ms ease-out;
   }
@@ -966,6 +1012,15 @@ summary {
 @keyframes land {
   from {
     transform: translateY(-4px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes milestone-in {
+  from {
+    transform: scale(1.15) rotate(-2deg);
   }
   to {
     transform: none;

@@ -95,7 +95,18 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
     }
     // The outcome of a step is above the actions: bring it back into view
     // if the player scrolled down to pick an action.
-    latestRef.current?.scrollIntoView({ block: "nearest" });
+    const latest = latestRef.current;
+    latest?.scrollIntoView({ block: "nearest" });
+    // A panel taller than the screen is aligned by its end: show its start
+    // instead, where the step heading and any milestone are, below the
+    // sticky phone bar that the scroll margin keeps clear.
+    if (
+      latest !== null &&
+      latest.getBoundingClientRect().top <
+        parseFloat(getComputedStyle(latest).scrollMarginTop)
+    ) {
+      latest.scrollIntoView({ block: "start" });
+    }
     if (
       document.activeElement === null ||
       document.activeElement === document.body
@@ -717,9 +728,28 @@ function Group({ view, group }: { view: ScenarioView; group: ChangeGroup }) {
   );
 }
 
-function Entry({ view, entry }: { view: ScenarioView; entry: LogEntry }) {
+interface EntryProps {
+  readonly view: ScenarioView;
+  readonly entry: LogEntry;
+  readonly t: Messages;
+}
+
+function Entry({ view, entry, t }: EntryProps) {
   return (
     <>
+      {entry.milestones.length > 0 && (
+        // First in the entry, so that the live region reads it first.
+        <div class="milestone">
+          {/* The mark is drawn by the style sheet. */}
+          <span class="emblem" aria-hidden="true" />
+          <p class="milestone-title">{t.milestone}</p>
+          {entry.milestones.map((label, index) => (
+            <p key={index} class="milestone-label" lang={view.locale}>
+              {label}
+            </p>
+          ))}
+        </div>
+      )}
       {entry.groups.map((group, index) => (
         <Group key={index} view={view} group={group} />
       ))}
@@ -748,7 +778,7 @@ function Latest({ view, log, t, latestRef }: LatestProps) {
       {latest && (
         <>
           <h3>{t.stepHeading(latest.step)}</h3>
-          <Entry view={view} entry={latest} />
+          <Entry view={view} entry={latest} t={t} />
         </>
       )}
     </div>
@@ -767,7 +797,7 @@ function History({ view, log, t }: LogProps) {
       <ol class="log">
         {earlier.map((entry) => (
           <li key={entry.step} value={entry.step}>
-            <Entry view={view} entry={entry} />
+            <Entry view={view} entry={entry} t={t} />
           </li>
         ))}
       </ol>

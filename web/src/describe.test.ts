@@ -440,6 +440,47 @@ describe("describeStep", () => {
         },
       ],
       statuses: ["Now: Tired"],
+      milestones: [],
+    });
+  });
+
+  describe("milestones", () => {
+    // Rank is a headline status, such as a rank; Tired is not.
+    const ranked: ScenarioView = {
+      ...view,
+      statuses: [
+        ...(view.statuses ?? []),
+        {
+          id: "rank",
+          label: "Rank 1",
+          description: "Next: reach 40.",
+          duration: undefined,
+          observable: true,
+          headline: true,
+        },
+      ],
+    };
+
+    it("marks a step that applies a headline status", () => {
+      const result = step([], { applied: ["tired", "rank"] });
+      const entry = describeStep(4, 0, result, ranked, en);
+      expect(entry.milestones).toEqual(["Rank 1"]);
+      // The milestone names the status: no second line for it.
+      expect(entry.statuses).toEqual(["Now: Tired"]);
+    });
+
+    it("is not a milestone when no headline status is applied", () => {
+      const result = step([], { applied: ["tired"], cleared: ["rank"] });
+      const entry = describeStep(4, 0, result, ranked, en);
+      expect(entry.milestones).toEqual([]);
+      expect(entry.statuses).toEqual(["Now: Tired", "No longer: Rank 1"]);
+    });
+
+    it("is never a milestone in a scenario without headline statuses", () => {
+      const result = step([], { applied: ["tired"] });
+      const entry = describeStep(4, 0, result, view, en);
+      expect(entry.milestones).toEqual([]);
+      expect(entry.statuses).toEqual(["Now: Tired"]);
     });
   });
 
