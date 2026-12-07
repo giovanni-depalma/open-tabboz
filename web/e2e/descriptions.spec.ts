@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
@@ -90,16 +92,37 @@ test("reactions in posts are compact cards with their tags", async ({
 });
 
 test("active statuses expose their descriptions", async ({ page }) => {
-  await startGame(page, "outrage_bubble", "1997");
+  // A recorded game with two described perks active: the rank, the first
+  // described status of a new game, now has its own section (see
+  // headline.spec.ts). Check the record after a balance change with
+  // `cargo run -p tabboz-cli -- replay scenarios/outrage_bubble.json
+  // web/e2e/records/rank_candidate.json`.
+  const record = readFileSync(
+    new URL("./records/rank_candidate.json", import.meta.url),
+    "utf8",
+  );
+  await page.goto("/");
+  await page.evaluate(
+    ([key, value]) => {
+      localStorage.clear();
+      localStorage.setItem(key, value);
+    },
+    ["open-tabboz:game:outrage_bubble", record] as const,
+  );
+  await page.reload();
+  await page.getByLabel("Scenario").selectOption("outrage_bubble");
+  await page
+    .getByRole("button", { name: "Riprendi la partita salvata" })
+    .click();
   const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
-  // The welcome event of the first step gives the player the first rank.
-  await game.locator(".choices .card button").first().click();
-  await expect(game).toContainText("turno 1 di");
+  await expect(game).toContainText("turno 132 di");
 
   const statuses = game.getByRole("list", { name: "Al momento:" });
-  const rank = statuses.locator("details").filter({ hasText: "Grado 0" });
-  const summary = rank.locator("summary");
-  const description = rank.locator(".description");
+  const perk = statuses
+    .locator("details")
+    .filter({ hasText: "laurea all'Università della Vita" });
+  const summary = perk.locator("summary");
+  const description = perk.locator(".description");
   const toggle = game.getByRole("checkbox", { name: "Mostra le descrizioni" });
 
   // Closed by default, one keypress away.
@@ -109,7 +132,7 @@ test("active statuses expose their descriptions", async ({ page }) => {
   await summary.focus();
   await page.keyboard.press("Enter");
   await expect(description).toBeVisible();
-  await expect(description).toContainText("ottomila follower");
+  await expect(description).toContainText("Venti commenti in maiuscolo");
   await page.keyboard.press("Enter");
   await expect(description).toBeHidden();
 
@@ -119,7 +142,7 @@ test("active statuses expose their descriptions", async ({ page }) => {
   await expect(statuses.locator("details:not([open])")).toHaveCount(0);
   await expectNoViolations(page);
   await game.locator(".choices .card button").first().click();
-  await expect(game).toContainText("turno 2 di");
+  await expect(game).toContainText("turno 133 di");
   await expect(description).toBeVisible();
 
   await toggle.uncheck();

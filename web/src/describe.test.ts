@@ -9,6 +9,7 @@ import {
   deltasByStat,
   endingQuip,
   direction,
+  headlineStatuses,
   signed,
   statLevel,
   valueLabel,
@@ -652,8 +653,9 @@ describe("deltasByStat", () => {
   });
 });
 
-describe("activeStatuses", () => {
-  // Tired is timed and undescribed; the others are permanent.
+describe("activeStatuses and headlineStatuses", () => {
+  // Tired is timed and undescribed; the others are permanent. Rank is a
+  // headline status; Secret is hidden.
   const statuses: ScenarioView = {
     ...view,
     statuses: [
@@ -674,17 +676,46 @@ describe("activeStatuses", () => {
         observable: false,
         headline: false,
       },
+      {
+        id: "perk",
+        label: "Perk",
+        description: "Quarrels cost less.",
+        duration: undefined,
+        observable: true,
+        headline: false,
+      },
     ],
   };
 
   it("reports the remaining steps of a timed status", () => {
-    expect(activeStatuses(statuses, [2, 0, 0])).toEqual([
+    expect(activeStatuses(statuses, [2, 0, 0, 0])).toEqual([
       { id: "tired", label: "Tired", description: undefined, remaining: 2 },
     ]);
   });
 
   it("gives a permanent status its description and no remaining steps", () => {
-    expect(activeStatuses(statuses, [0, 1, 0])).toEqual([
+    expect(activeStatuses(statuses, [0, 0, 0, 1])).toEqual([
+      {
+        id: "perk",
+        label: "Perk",
+        description: "Quarrels cost less.",
+        remaining: undefined,
+      },
+    ]);
+  });
+
+  it("skips inactive and unobservable statuses", () => {
+    expect(activeStatuses(statuses, [0, 0, 1, 0])).toEqual([]);
+    expect(activeStatuses(statuses, undefined)).toEqual([]);
+    expect(activeStatuses(statuses, [1, 1, 1, 1]).map(({ id }) => id)).toEqual([
+      "tired",
+      "perk",
+    ]);
+  });
+
+  it("leaves the headline statuses to headlineStatuses", () => {
+    expect(activeStatuses(statuses, [0, 1, 0, 0])).toEqual([]);
+    expect(headlineStatuses(statuses, [1, 1, 1, 1])).toEqual([
       {
         id: "rank",
         label: "Rank 1",
@@ -694,18 +725,16 @@ describe("activeStatuses", () => {
     ]);
   });
 
-  it("skips inactive and unobservable statuses", () => {
-    expect(activeStatuses(statuses, [0, 0, 1])).toEqual([]);
-    expect(activeStatuses(statuses, undefined)).toEqual([]);
-    expect(activeStatuses(statuses, [1, 1, 1]).map(({ id }) => id)).toEqual([
-      "tired",
-      "rank",
-    ]);
+  it("lists no headline status while none is active", () => {
+    expect(headlineStatuses(statuses, [1, 0, 1, 1])).toEqual([]);
+    expect(headlineStatuses(statuses, undefined)).toEqual([]);
+    expect(headlineStatuses(view, [1])).toEqual([]);
   });
 
   it("lists nothing for a scenario without statuses", () => {
     const bare: ScenarioView = { ...view };
     delete bare.statuses;
     expect(activeStatuses(bare, undefined)).toEqual([]);
+    expect(headlineStatuses(bare, undefined)).toEqual([]);
   });
 });
