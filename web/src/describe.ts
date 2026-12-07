@@ -70,8 +70,16 @@ export interface LogEntry {
   readonly action: string;
   /** The changes grouped by cause, in the engine's order. */
   readonly groups: readonly ChangeGroup[];
-  /** The statuses applied, cleared, or expired on the step. */
+  /**
+   * The statuses applied, cleared, or expired on the step, except the
+   * headline statuses applied, which are its milestones.
+   */
   readonly statuses: readonly string[];
+  /**
+   * The labels of the headline statuses applied on the step, such as a new
+   * rank: the step is a milestone when there is one.
+   */
+  readonly milestones: readonly string[];
 }
 
 /** An active, observable status, as the stat panel lists it. */
@@ -394,10 +402,14 @@ function statusLines(
   ids: readonly string[] | undefined,
   line: (status: string) => string,
   view: ScenarioView,
+  headline?: boolean,
 ): string[] {
   return (ids ?? []).flatMap((id) => {
     const status = view.statuses?.find((candidate) => candidate.id === id);
-    return status?.observable === true ? [line(status.label)] : [];
+    return status?.observable === true &&
+      (headline === undefined || status.headline === headline)
+      ? [line(status.label)]
+      : [];
   });
 }
 
@@ -420,7 +432,7 @@ function statusLines(
  * @param result - What `step()` reported.
  * @param view - The scenario view.
  * @param t - The interface text.
- * @returns The groups and statuses to show.
+ * @returns The groups, statuses, and milestones to show.
  */
 export function describeStep(
   step: number,
@@ -527,10 +539,11 @@ export function describeStep(
         : [],
     ),
     statuses: [
-      ...statusLines(result.applied, t.statusApplied, view),
+      ...statusLines(result.applied, t.statusApplied, view, false),
       ...statusLines(result.cleared, t.statusCleared, view),
       ...statusLines(result.expired, t.statusExpired, view),
     ],
+    milestones: statusLines(result.applied, (label) => label, view, true),
   };
 }
 

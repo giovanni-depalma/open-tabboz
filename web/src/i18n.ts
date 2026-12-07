@@ -139,6 +139,8 @@ export interface Messages {
   readonly causeEvent: string;
   /** A status was applied. */
   readonly statusApplied: (status: string) => string;
+  /** The heading of a milestone: a headline status applied on the step. */
+  readonly milestone: string;
   /** A status was cleared. */
   readonly statusCleared: (status: string) => string;
   /** A status expired. */
@@ -217,6 +219,7 @@ const en: Messages = {
   causeStatus: "Because of your status",
   causeEvent: "Event",
   statusApplied: (status) => `Now: ${status}`,
+  milestone: "Milestone reached",
   statusCleared: (status) => `No longer: ${status}`,
   statusExpired: (status) => `Over: ${status}`,
 };
@@ -295,6 +298,7 @@ const it: Messages = {
   causeStatus: "Per il tuo stato",
   causeEvent: "Evento",
   statusApplied: (status) => `Ora: ${status}`,
+  milestone: "Traguardo raggiunto",
   statusCleared: (status) => `Non più: ${status}`,
   statusExpired: (status) => `Fine: ${status}`,
 };
