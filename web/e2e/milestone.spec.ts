@@ -71,6 +71,20 @@ for (const viewport of [
   });
 }
 
+test("the first rank, given at step 1, is a milestone too", async ({
+  page,
+}) => {
+  // It states the first goal of the game.
+  await page.goto("/");
+  await page.getByLabel("Scenario").selectOption("outrage_bubble");
+  await page.getByLabel("Seed").fill("1997");
+  await page.getByRole("button", { name: "Nuova partita" }).click();
+  const game = page.getByRole("region", { name: BUBBLE });
+  await game.locator(".choices .card button").first().click();
+  await expect(game).toContainText("turno 1 di");
+  await expect(game.locator("[aria-live] .milestone")).toContainText("Grado 0");
+});
+
 test("a scenario without headline statuses logs no milestone", async ({
   page,
 }) => {

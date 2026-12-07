@@ -755,7 +755,6 @@ summary {
 }
 
 .milestone .emblem {
-  grid-row: span 9;
   font-size: 2rem;
 }
 
