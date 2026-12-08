@@ -159,7 +159,7 @@ Key order inside JSON objects is never meaningful.
 | `max` | *int* | yes | — | |
 | `initial` | *int* | yes | — | `min <= initial <= max`. |
 | `observable` | boolean | no | `true` | `false` keeps the stat out of the observation vector. |
-| `listed` | boolean | no | `true` | `false` asks a front end to leave the stat out of the stat list; see below. Requires `observable: true` (rule 27). **Presentation only**: no rule, PRNG draw, observation, or trajectory depends on it. |
+| `listed` | boolean | no | `true` | `false` asks a front end to leave the stat out of the stat list; see below. `false` requires `observable: true` (rule 27). **Presentation only**: no rule, PRNG draw, observation, or trajectory depends on it. |
 | `value_labels` | array of value labels | no | `[]` | At least one entry when present; see [Value labels](#value-labels). |
 
 A stat's value is always within `[min, max]`; see clamping in the

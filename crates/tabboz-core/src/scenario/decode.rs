@@ -377,15 +377,16 @@ fn decode_stat(
         id: StatId::new(id.clone()),
         value_labels: Vec::new(),
     };
-    if !stat.listed && !stat.observable {
-        return Err(fail(&path.key("listed"), Kind::HiddenUnlisted));
-    }
     check_bounds(&stat, path)?;
     // Decoded after `check_bounds`, so each value is checked against a
     // well-formed `[min, max]`.
     stat.value_labels = obj
         .optional_with("value_labels", |v, p| value_labels(v, p, &stat))?
         .unwrap_or_default();
+    // Rule 27, checked once the stat is built, like rule 26 for statuses.
+    if !stat.listed && !stat.observable {
+        return Err(fail(&path.key("listed"), Kind::HiddenUnlisted));
+    }
     register(lookup, id, stat_index(index), path, "stats", StatIndex::get)?;
     Ok(stat)
 }
