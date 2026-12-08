@@ -1132,3 +1132,36 @@ fn rejects_a_malformed_target_policy() {
         );
     }
 }
+
+#[test]
+fn rollout_episodes_need_a_rollout_policy_among_the_policies() {
+    let path = target_fixture();
+    let path = path.to_str().expect("UTF-8 path");
+    let output = balance(&[path, "--policy", "max:progress", "--rollout-episodes", "9"]);
+    assert_eq!(output.status.code(), Some(2), "usage error");
+    assert!(stdout(&output).is_empty());
+    assert!(
+        stderr(&output).contains("--rollout-episodes needs a rollout:<samples>x<depth> policy"),
+        "{}",
+        stderr(&output)
+    );
+}
+
+#[test]
+fn an_unknown_target_stat_is_reported_before_the_witnesses() {
+    let missing = Path::new(env!("CARGO_TARGET_TMPDIR")).join("witness_never_written.json");
+    let _ = std::fs::remove_file(&missing);
+    let output = balance(&[
+        target_fixture().to_str().expect("UTF-8 path"),
+        "--policy",
+        "max:money",
+        "--witness",
+        missing.to_str().expect("UTF-8 path"),
+    ]);
+    assert_eq!(output.status.code(), Some(2), "{}", stderr(&output));
+    assert!(
+        stderr(&output).contains("unknown stat \"money\""),
+        "{}",
+        stderr(&output)
+    );
+}

@@ -132,11 +132,15 @@ enum Command {
         /// `max:<stat id>` / `min:<stat id>`, e.g. `max:gold`.
         #[arg(long = "policy", value_name = "POLICY")]
         policies: Vec<balance::PolicySpec>,
-        /// Episodes per rollout policy.
-        #[arg(long, default_value = "20", requires = "policies")]
-        rollout_episodes: NonZeroU64,
+        /// Episodes per rollout policy [default: 20]; needs a
+        /// `rollout:<samples>x<depth>` policy.
+        #[arg(long, requires = "policies")]
+        rollout_episodes: Option<NonZeroU64>,
     },
 }
+
+/// Episodes per rollout policy when `--rollout-episodes` is not given.
+const DEFAULT_ROLLOUT_EPISODES: NonZeroU64 = NonZeroU64::new(20).unwrap();
 
 fn main() -> ExitCode {
     match Cli::parse().command {
@@ -160,9 +164,16 @@ fn main() -> ExitCode {
                     unique.push(policy);
                 }
             }
+            let has_rollout = unique
+                .iter()
+                .any(|p| matches!(p, balance::PolicySpec::Rollout(_)));
+            if rollout_episodes.is_some() && !has_rollout {
+                eprintln!("tabboz: --rollout-episodes needs a rollout:<samples>x<depth> policy");
+                return ExitCode::from(2);
+            }
             let extra = balance::ExtraPolicies {
                 policies: unique,
-                rollout_episodes,
+                rollout_episodes: rollout_episodes.unwrap_or(DEFAULT_ROLLOUT_EPISODES),
             };
             run_balance(&file, episodes, seed, json, &witnesses, &extra)
         }
@@ -288,6 +299,11 @@ fn run_balance(
             return ExitCode::FAILURE;
         }
     };
+    // A usage error comes before the witnesses are replayed.
+    if let Err(error) = extra.check(&scenario) {
+        eprintln!("{}: {error}", file.display());
+        return ExitCode::from(2);
+    }
     let mut witnesses = Vec::new();
     let mut failed = false;
     for path in witness_paths {
