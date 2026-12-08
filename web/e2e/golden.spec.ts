@@ -29,6 +29,7 @@ interface Scenario {
   readonly stats: readonly {
     readonly label: string;
     readonly observable?: boolean;
+    readonly listed?: boolean;
   }[];
   readonly actions: readonly { readonly id: string; readonly label: string }[];
 }
@@ -67,7 +68,7 @@ async function tabTo(page: Page, target: Locator): Promise<void> {
 }
 
 /**
- * The observable stats on screen, as the meters report them. On a phone the
+ * The listed stats on screen, as the meters report them. On a phone the
  * stats are a bar that each step closes: open the whole panel first, from
  * the keyboard.
  */
@@ -84,7 +85,7 @@ async function expectStats(
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
   }
   for (const [index, stat] of scenario.stats.entries()) {
-    if (stat.observable === false) {
+    if (stat.observable === false || stat.listed === false) {
       continue;
     }
     await expect(
