@@ -388,6 +388,9 @@ pub enum ScenarioErrorKind {
     /// A status has `headline: true` and `observable: false` (spec rule
     /// 26). The path names the `headline` field.
     HiddenHeadline,
+    /// A stat has `listed: false` and `observable: false` (spec rule 27).
+    /// The path names the `listed` field.
+    HiddenUnlisted,
 }
 
 impl fmt::Display for ScenarioErrorKind {
@@ -514,6 +517,7 @@ impl fmt::Display for ScenarioErrorKind {
             }
             Self::ScaledDeckEvent { id } => write!(f, "event {id:?} is in a deck"),
             Self::HiddenHeadline => f.write_str("a headline status must be observable"),
+            Self::HiddenUnlisted => f.write_str("only an observable stat can be unlisted"),
         }
     }
 }
