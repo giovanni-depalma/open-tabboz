@@ -988,9 +988,15 @@ mod tests {
             !out.contains("Watched") && !end.contains("Watched"),
             "{out}{end}"
         );
+        // No headline status: neither headline line is printed.
+        assert!(
+            !out.contains("Milestone") && !end.contains("Where you stand"),
+            "{out}{end}"
+        );
     }
 
     /// Two headline statuses (one permanent, one timed) and an ordinary one.
+    /// A hidden headline status cannot be declared (format rule 26).
     fn headlines() -> Game {
         let scenario = Scenario::from_json_str(
             r#"{
