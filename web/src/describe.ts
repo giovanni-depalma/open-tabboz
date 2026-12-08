@@ -31,7 +31,7 @@ const OPS: Readonly<Record<Op, string>> = {
 /** Whether a change raised or lowered its stat. */
 export type Direction = "up" | "down" | "none";
 
-/** One change to an observable stat, as the log shows it. */
+/** One change to a listed stat (see `isListed`), as the log shows it. */
 export interface ChangeLine {
   /**
    * For example `Cash 50 → 40 (−10)`, or `Day Monday → Tuesday` between two
@@ -58,7 +58,7 @@ export interface ChangeGroup {
   readonly note: string | undefined;
   /** Scenario texts (outcome, event), in the order they happened. */
   readonly texts: readonly string[];
-  /** The changes to observable stats, in the engine's order. */
+  /** The changes to listed stats, in the engine's order. */
   readonly changes: readonly ChangeLine[];
 }
 
@@ -158,6 +158,20 @@ function labelOf(
 
 /** A stat of the scenario view. */
 type StatView = ScenarioView["stats"][number];
+
+/**
+ * Tells whether the stat list and the changes of each step show a stat.
+ *
+ * An unlisted stat (`listed: false`) is observable, but a front end leaves
+ * it out of the stat list and of the per-step changes: blockers still name
+ * it (`docs/scenario-format.md`, *Stats*). A hidden stat is never listed.
+ *
+ * @param stat - The stat, from the scenario view.
+ * @returns Whether the stat is observable and listed.
+ */
+export function isListed(stat: StatView): boolean {
+  return stat.observable && stat.listed;
+}
 
 /**
  * Looks up the scenario's name for a stat value.
@@ -329,17 +343,18 @@ export function describeBlocker(
  * reported.
  *
  * @param change - A change reported by `step()`.
- * @param view - The scenario view, for the labels and observability.
+ * @param view - The scenario view, for the labels and whether the stat is
+ *   listed.
  * @returns A line such as `Cash 50 → 40 (−10)`, or `Day Monday → Tuesday`
  *   between two values the scenario names, with its direction; `null` for
- *   a stat the scenario keeps hidden.
+ *   a stat the scenario keeps hidden or unlisted.
  */
 export function describeChange(
   change: StatChange,
   view: ScenarioView,
 ): ChangeLine | null {
   const stat = view.stats[change.stat];
-  if (stat?.observable !== true) {
+  if (stat === undefined || !isListed(stat)) {
     return null;
   }
   const values = `${valueText(stat, change.before)} → ${valueText(stat, change.after)}`;
@@ -435,8 +450,8 @@ function milestoneSplit(
  * The changes are grouped by cause in the engine's order: a new group
  * starts whenever the cause changes. The action group is always shown, with
  * the outcome text; every fired event has a group with its texts, even when
- * it changes no observable stat. Other groups are shown only when they hold
- * an observable change. Deltas are never summed.
+ * it changes no listed stat. Other groups are shown only when they hold a
+ * change to a listed stat (see `isListed`). Deltas are never summed.
  *
  * The placement follows the normative step order of
  * `docs/scenario-format.md` (*Step order*): a price (step 3) is the only
@@ -653,16 +668,16 @@ export interface DeltaBadge {
 }
 
 /**
- * Lists the deltas of one step for each observable stat.
+ * Lists the deltas of one step for each listed stat (see `isListed`).
  *
  * Every nonzero delta the engine reported is kept on its own, signed, in the
  * engine's order: the deltas are never summed. A delta between two values
  * the scenario names has no text, like in the log.
  *
  * @param result - What `step()` reported.
- * @param view - The scenario view, for observability.
+ * @param view - The scenario view, for whether each stat is listed.
  * @returns One list per stat of the view, in declaration order; empty for a
- *   hidden stat or one the step did not change.
+ *   hidden or unlisted stat, or one the step did not change.
  */
 export function deltasByStat(
   result: StepResult,
@@ -671,7 +686,7 @@ export function deltasByStat(
   const deltas = view.stats.map((): DeltaBadge[] => []);
   for (const { stat, delta, before, after } of result.changes) {
     const declared = view.stats[stat];
-    if (declared?.observable === true && delta !== "0") {
+    if (declared !== undefined && isListed(declared) && delta !== "0") {
       deltas[stat]?.push({
         text: bothNamed(declared, before, after) ? undefined : signed(delta),
         direction: direction(delta),

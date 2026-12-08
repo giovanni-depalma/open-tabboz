@@ -6,6 +6,7 @@ import {
   activeStatuses,
   type ChangeGroup,
   deltasByStat,
+  isListed,
   describeBlocker,
   describeEnding,
   describeStep,
@@ -284,7 +285,7 @@ function StatPanel({
   }, []);
   const recent = view.stats.flatMap((stat, index) => {
     const badges = deltas[index] ?? [];
-    return stat.observable && badges.length > 0
+    return isListed(stat) && badges.length > 0
       ? [{ stat, value: state.stats[index] ?? stat.min, badges }]
       : [];
   });
@@ -389,7 +390,7 @@ function StatPanel({
       <div id="stats-panel" class="stats-panel">
         <dl class="stats">
           {view.stats.map((stat, index) => {
-            if (!stat.observable) {
+            if (!isListed(stat)) {
               return null;
             }
             const value = state.stats[index] ?? stat.min;

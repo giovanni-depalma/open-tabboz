@@ -10,6 +10,7 @@ import {
   endingQuip,
   direction,
   headlineStatuses,
+  isListed,
   signed,
   statLevel,
   valueLabel,
@@ -102,6 +103,52 @@ const labelled: ScenarioView = {
       : stat,
   ),
 };
+
+// The same view, with a third stat that is observable but unlisted.
+const unlisted: ScenarioView = {
+  ...view,
+  stats: [
+    ...view.stats,
+    {
+      id: "r",
+      label: "Rank",
+      min: 0,
+      max: 3,
+      initial: 0,
+      observable: true,
+      listed: false,
+      value_labels: [
+        { value: 0, label: "Rookie" },
+        { value: 2, label: "Captain" },
+      ],
+    },
+  ],
+};
+
+describe("isListed", () => {
+  it("lists an observable stat unless the scenario unlists it", () => {
+    expect(unlisted.stats.map(isListed)).toEqual([true, false, false]);
+  });
+});
+
+describe("describeBlocker with an unlisted stat", () => {
+  it("still names the stat, with its value labels", () => {
+    expect(
+      describeBlocker(
+        { kind: "requirement", subject: { stat: 2 }, op: ">=", value: 2 },
+        unlisted,
+        en,
+      ),
+    ).toBe("Needs Rank ≥ Captain");
+    expect(
+      describeBlocker(
+        { kind: "price", item: 0, stat: 2, price: 3 },
+        unlisted,
+        en,
+      ),
+    ).toBe("Car costs 3 Rank: not enough");
+  });
+});
 
 describe("valueText and valueLabel", () => {
   const [alpha, hidden] = labelled.stats;
@@ -323,6 +370,21 @@ describe("describeChange", () => {
           after: 1,
         },
         view,
+      ),
+    ).toBeNull();
+  });
+
+  it("leaves out changes to unlisted stats", () => {
+    expect(
+      describeChange(
+        {
+          source: { kind: "action" },
+          stat: 2,
+          delta: "1",
+          before: 1,
+          after: 2,
+        },
+        unlisted,
       ),
     ).toBeNull();
   });
@@ -563,6 +625,27 @@ describe("describeStep", () => {
       describeStep(1, 0, result, view, en).groups.map((group) => group.kind),
     ).toEqual(["action"]);
   });
+
+  it("leaves out the changes to unlisted stats", () => {
+    const result = step(
+      [
+        change({ kind: "action" }, "1", 0, 1, 2),
+        change({ kind: "action" }, "-2", 50, 48),
+        change({ kind: "per_step" }, "1", 1, 2, 2),
+      ],
+      { action_outcome: 0 },
+    );
+    const groups = describeStep(1, 0, result, unlisted, en).groups;
+    expect(
+      groups.map(({ kind, texts, changes }) => ({ kind, texts, changes })),
+    ).toEqual([
+      {
+        kind: "action",
+        texts: ["It went well."],
+        changes: [{ text: "Alpha 50 → 48 (−2)", direction: "down" }],
+      },
+    ]);
+  });
 });
 
 describe("describeEnding", () => {
@@ -702,6 +785,30 @@ describe("deltasByStat", () => {
         { text: "−1", direction: "down" },
         { text: "+8", direction: "up" },
       ],
+      [],
+    ]);
+  });
+
+  it("gives no delta to an unlisted stat", () => {
+    const ranked: StepResult = {
+      ...result,
+      changes: [
+        ...result.changes,
+        {
+          source: { kind: "action" },
+          stat: 2,
+          delta: "2",
+          before: 0,
+          after: 2,
+        },
+      ],
+    };
+    expect(deltasByStat(ranked, unlisted)).toEqual([
+      [
+        { text: "+8", direction: "up" },
+        { text: "−1", direction: "down" },
+      ],
+      [],
       [],
     ]);
   });
