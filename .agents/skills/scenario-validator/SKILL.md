@@ -196,6 +196,18 @@ the engine's future random draws for that seed, so a win it finds is a real
 game but its rates are optimistic. Paste its rows only as context, never as
 winnability evidence (that is what witnesses are for).
 
+To measure an ending or a mechanic that needs deliberate play (a fail-state
+behind a hidden stat, a status that needs a stat kept high), add
+`--policy max:<stat id>` or `--policy min:<stat id>` (repeatable). Before
+each step it takes the legal action that declares the largest (or smallest)
+change of that stat: its `effects`, minus the `price` of the item it buys.
+Ties are broken at random on the policy stream. It plays `--episodes`
+episodes, like `random`. Outcomes and status `action_scaling` depend on the
+state and are not counted, so it is a blunt "push this stat every turn"
+player, not an optimal one. Its rows are **informational**, like the
+rollout rows: no threshold judges them. Read its event table for the
+endings and statuses you care about. An unknown stat id exits with 2.
+
 Report, per policy: mean/median episode length, win rate, loss rate,
 truncation rate, mean final value of each stat, and per-event trigger rate.
 For a scenario with statuses or a feed, also report, per policy: each card's deal rate (share of
@@ -222,7 +234,7 @@ check (`"result": "pass" | "fail" | "not_applicable"` in JSON; the top-level
 Episode `e` uses seed `seed + e`; policy choices use a separate PRNG stream,
 so they never shift the engine's event rolls. The event and pinned-stat
 checks are measured under the random policy only (not the greedy policies,
-the rollout policies, or the witnesses); an event whose conditions never held under it, or a
+the rollout or stat-targeting policies, or the witnesses); an event whose conditions never held under it, or a
 deck that never had a candidate under it, fails its check, unless the check
 is N/A.
 
