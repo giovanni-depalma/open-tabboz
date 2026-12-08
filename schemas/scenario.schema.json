@@ -162,6 +162,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label", "min", "max", "initial"],
+      "not": {
+        "description": "Loader rule 27: an unlisted stat must be observable.",
+        "required": ["listed", "observable"],
+        "properties": { "listed": { "const": false }, "observable": { "const": false } }
+      },
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "label": { "$ref": "#/$defs/text" },
@@ -169,6 +174,11 @@
         "max": { "$ref": "#/$defs/int" },
         "initial": { "$ref": "#/$defs/int" },
         "observable": { "type": "boolean", "default": true },
+        "listed": {
+          "description": "Presentation only: false asks front ends to leave the stat out of the stat list. Requires observable: true (loader rule 27).",
+          "type": "boolean",
+          "default": true
+        },
         "value_labels": {
           "description": "Player-facing names of some of the stat's values. Presentation only. Values within [min, max] and distinct (checked by the loader).",
           "type": "array",

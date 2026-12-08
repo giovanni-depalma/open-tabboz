@@ -750,6 +750,7 @@ pub struct Stat {
     pub(crate) max: i64,
     pub(crate) initial: i64,
     pub(crate) observable: bool,
+    pub(crate) listed: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) value_labels: Vec<ValueLabel>,
 }
@@ -789,6 +790,16 @@ impl Stat {
     #[must_use]
     pub fn observable(&self) -> bool {
         self.observable
+    }
+
+    /// Returns whether a front end lists the stat with the others. An
+    /// unlisted stat is still observable and may still be named where it
+    /// explains something, such as a blocker. Presentation only: no rule,
+    /// random draw, observation, or trajectory depends on it. An unlisted
+    /// stat is always [observable](Self::observable).
+    #[must_use]
+    pub fn listed(&self) -> bool {
+        self.listed
     }
 
     /// Returns the player-facing names of some of the stat's values, in

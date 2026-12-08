@@ -78,6 +78,7 @@ const STAT_FIELDS: &[&str] = &[
     "max",
     "initial",
     "observable",
+    "listed",
     "value_labels",
 ];
 const VALUE_LABEL_FIELDS: &[&str] = &["value", "label"];
@@ -372,9 +373,13 @@ fn decode_stat(
         max: obj.required_with("max", int)?,
         initial: obj.required_with("initial", int)?,
         observable: obj.optional_with("observable", boolean)?.unwrap_or(true),
+        listed: obj.optional_with("listed", boolean)?.unwrap_or(true),
         id: StatId::new(id.clone()),
         value_labels: Vec::new(),
     };
+    if !stat.listed && !stat.observable {
+        return Err(fail(&path.key("listed"), Kind::HiddenUnlisted));
+    }
     check_bounds(&stat, path)?;
     // Decoded after `check_bounds`, so each value is checked against a
     // well-formed `[min, max]`.

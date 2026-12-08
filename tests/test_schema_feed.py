@@ -1,4 +1,4 @@
-"""Tests for the tag, status, and feed rules of ``schemas/scenario.schema.json``.
+"""Tests for the tag, status, feed, and stat ``listed`` rules of ``schemas/scenario.schema.json``.
 
 Each test builds a scenario from ``schemas/examples/minimal.json``, changes it, and
 validates it with ``check-jsonschema`` (see ``schema_helpers``). It also checks that
@@ -200,4 +200,24 @@ def test_headline_status_must_be_observable(
     scenario = minimal()
     add_statuses(scenario)
     scenario["statuses"][0].update(fields)
+    assert is_valid(scenario, tmp_path) is valid
+
+
+@pytest.mark.parametrize(
+    ("fields", "valid"),
+    [
+        ({"listed": False}, True),
+        ({"listed": False, "observable": True}, True),
+        ({"listed": True, "observable": False}, True),
+        ({"observable": False}, True),
+        ({"listed": False, "observable": False}, False),
+        ({"listed": 0}, False),
+    ],
+)
+def test_unlisted_stat_must_be_observable(
+    fields: dict[str, Any], valid: bool, tmp_path: Path
+) -> None:
+    """``listed`` is a boolean, and an unlisted stat is observable (loader rule 27)."""
+    scenario = minimal()
+    scenario["stats"][0].update(fields)
     assert is_valid(scenario, tmp_path) is valid

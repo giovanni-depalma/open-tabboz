@@ -6,7 +6,7 @@
   "locale": "en",
   "max_steps": 120,
   "stats": [
-    { "id": "lamp_oil", "label": "Lamp oil", "min": 0, "max": 50, "initial": 30 },
+    { "id": "lamp_oil", "label": "Lamp oil", "min": 0, "max": 50, "initial": 30, "listed": false },
     {
       "id": "morale",
       "label": "Morale",

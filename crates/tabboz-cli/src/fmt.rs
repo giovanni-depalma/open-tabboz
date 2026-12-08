@@ -100,6 +100,7 @@ const STAT_KEYS: &[&str] = &[
     "max",
     "initial",
     "observable",
+    "listed",
     "value_labels",
 ];
 const VALUE_LABEL_KEYS: &[&str] = &["value", "label"];

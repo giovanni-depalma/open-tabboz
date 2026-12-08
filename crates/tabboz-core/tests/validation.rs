@@ -484,7 +484,7 @@ fn unknown_fields_are_rejected() {
         (
             "stat",
             set("/stats/0/colour", json!("red")),
-            "stats[0].colour: unknown field (expected one of: id, label, min, max, initial, observable, value_labels)",
+            "stats[0].colour: unknown field (expected one of: id, label, min, max, initial, observable, listed, value_labels)",
         ),
         (
             "action",
@@ -847,7 +847,7 @@ fn schema_parity_invalid_variants() {
         (
             "unknown key",
             set("/stats/0/colour", json!("red")),
-            "stats[0].colour: unknown field (expected one of: id, label, min, max, initial, observable, value_labels)",
+            "stats[0].colour: unknown field (expected one of: id, label, min, max, initial, observable, listed, value_labels)",
         ),
         (
             "bad op",
@@ -988,6 +988,41 @@ fn stat_bounds() {
             "initial below min",
             set("/stats/1/initial", json!(-6)),
             "stats[1].initial: -6 is outside [-5, 5]",
+        ),
+    ]);
+}
+
+/// The presentation-only `listed` flag of a stat: `true` by default, a
+/// boolean, and `false` only on an observable stat (rule 27).
+#[test]
+fn stat_listed_defaults_to_true_and_needs_an_observable_stat() {
+    let scenario = Scenario::from_json_str(&base().to_string())
+        .unwrap_or_else(|error| panic!("rejected: {error}"));
+    assert!(scenario.stats().iter().all(tabboz_core::Stat::listed));
+
+    let scenario = Scenario::from_json_str(&set("/stats/0/listed", json!(false)))
+        .unwrap_or_else(|error| panic!("rejected: {error}"));
+    assert!(!scenario.stats()[0].listed());
+    assert!(scenario.stats()[1].listed());
+    assert!(scenario.stats()[0].observable());
+
+    // `listed: true` is allowed on a hidden stat.
+    Scenario::from_json_str(&set("/stats/1/listed", json!(true)))
+        .unwrap_or_else(|error| panic!("rejected: {error}"));
+
+    let error = load_error(&set("/stats/1/listed", json!(false))).expect("rejected");
+    assert_eq!(error.kind, ScenarioErrorKind::HiddenUnlisted);
+
+    check(&[
+        (
+            "listed not a boolean",
+            set("/stats/0/listed", json!(0)),
+            "stats[0].listed: expected a boolean, found integer",
+        ),
+        (
+            "unlisted hidden stat",
+            set("/stats/1/listed", json!(false)),
+            "stats[1].listed: only an observable stat can be unlisted",
         ),
     ]);
 }
@@ -1184,6 +1219,11 @@ fn spec_example_messages() {
                 ("/stats/1/initial", json!(120)),
             ]),
             "stats[1].initial: 120 is outside [0, 100]",
+        ),
+        (
+            "unlisted hidden stat",
+            set("/stats/1/listed", json!(false)),
+            "stats[1].listed: only an observable stat can be unlisted",
         ),
         (
             "unknown stat",

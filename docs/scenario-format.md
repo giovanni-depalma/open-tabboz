@@ -159,12 +159,20 @@ Key order inside JSON objects is never meaningful.
 | `max` | *int* | yes | — | |
 | `initial` | *int* | yes | — | `min <= initial <= max`. |
 | `observable` | boolean | no | `true` | `false` keeps the stat out of the observation vector. |
+| `listed` | boolean | no | `true` | `false` asks a front end to leave the stat out of the stat list; see below. Requires `observable: true` (rule 27). **Presentation only**: no rule, PRNG draw, observation, or trajectory depends on it. |
 | `value_labels` | array of value labels | no | `[]` | At least one entry when present; see [Value labels](#value-labels). |
 
 A stat's value is always within `[min, max]`; see clamping in the
 [step order](#step-order-normative). A hidden stat (`observable: false`) is
 still part of the game state and **may** be used in any condition, effect,
 or reward weight.
+
+An unlisted stat (`listed: false`) is observable, but a front end leaves it
+out of the stat list and of the stat changes it shows for each step, for
+example because a headline status already shows the same value. It is
+still named, with its value labels, wherever it explains something, such as
+a requirement that blocks an action. Use it to avoid showing one value
+twice; use `observable: false` to keep a value from the player.
 
 ### Value labels
 
@@ -1230,6 +1238,7 @@ decks[1]: no event names deck "wardens"
 decks[0]: 65537 events name deck "street" (at most 65536)
 statuses[0].event_scaling[0].events[1]: event "tow_truck" is in a deck
 statuses[2].headline: a headline status must be observable
+stats[1].listed: only an observable stat can be unlisted
 ```
 
 Paths use `.field` for object members and `[i]` (0-based) for array
@@ -1379,6 +1388,10 @@ the core does not use the schema):
     observable`): a front end must not single out a value the player is not
     meant to see. The flag changes nothing else, so this rule is the only
     one that reads it.
+27. **Observable unlisted stat**: no stat has both `listed: false` and
+    `observable: false` (`stats[1].listed: only an observable stat can be
+    unlisted`): a hidden stat is never shown, so the pair says nothing. The
+    flag changes nothing else, so this rule is the only one that reads it.
 
 Item effects, outcomes, event memory, and decks change nothing in rules 6,
 7, 8, 16, and 17: legality ignores `item_effects` and `outcomes`, so a reaction that has them is still

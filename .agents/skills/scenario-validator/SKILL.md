@@ -37,8 +37,10 @@ memory, decks, and item effects.
   `victory_bonus`, `failure_penalty`) are optional. Unknown fields are
   errors everywhere.
 - Stats: `id`, `label`, `min`, `max`, `initial`, optional `observable`
-  (default `true`; hidden stats stay usable in conditions), and optional
-  `value_labels`: a non-empty list of `{ "value": int, "label": text }`
+  (default `true`; hidden stats stay usable in conditions), optional
+  `listed` (presentation only, default `true`; `false` leaves an
+  observable stat out of the front ends' stat list, needs `observable`),
+  and optional `value_labels`: a non-empty list of `{ "value": int, "label": text }`
   naming some or all values (each within `[min, max]`, no value twice; any
   order). Presentation only: they never change a trajectory. Use them for
   counters whose numbers mean something (days, time slots, ranks).
