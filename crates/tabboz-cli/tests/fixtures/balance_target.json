@@ -1,0 +1,47 @@
+{
+  "schema_version": "4",
+  "id": "balance_target",
+  "name": "Balance target",
+  "description": "Test fixture for the stat-targeting policies: 35 steps, victory at 60 progress. Pushing (+2 progress) every step wins in 30 steps; a bribe declares +5 but costs 4, outcomes of a gamble move progress by 3 either way, and an echo ties with pushing.",
+  "locale": "en",
+  "max_steps": 35,
+  "stats": [
+    { "id": "progress", "label": "Progress", "min": 0, "max": 60, "initial": 0 },
+    { "id": "tally", "label": "Tally", "min": 0, "max": 1000, "initial": 0 }
+  ],
+  "items": [
+    {
+      "id": "token",
+      "label": "Token",
+      "price": { "progress": 4 },
+      "max_owned": 1000
+    }
+  ],
+  "actions": [
+    { "id": "push", "label": "Push", "effects": { "progress": 2 } },
+    {
+      "id": "echo",
+      "label": "Echo",
+      "effects": { "progress": 2 },
+      "outcomes": [
+        { "weight": 1, "effects": { "tally": 1 } },
+        { "weight": 1, "effects": { "tally": 1 } }
+      ]
+    },
+    { "id": "drift", "label": "Drift", "effects": { "progress": -1 } },
+    { "id": "wait", "label": "Wait" },
+    { "id": "bribe", "label": "Bribe", "acquires": "token", "effects": { "progress": 5 } },
+    {
+      "id": "gamble",
+      "label": "Gamble",
+      "outcomes": [
+        { "weight": 1, "effects": { "progress": 3 } },
+        { "weight": 1, "effects": { "progress": -3 } }
+      ]
+    }
+  ],
+  "termination": {
+    "victory": [ { "stat": "progress", "op": ">=", "value": 60 } ]
+  },
+  "reward": { "stat_weights": { "progress": 0.1 } }
+}

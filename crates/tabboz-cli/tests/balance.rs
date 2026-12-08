@@ -970,3 +970,165 @@ fn rollout_episodes_need_a_rollout_policy() {
     assert_eq!(output.status.code(), Some(2), "clap usage error");
     assert!(stderr(&output).contains("--policy"), "{}", stderr(&output));
 }
+
+/// 35 steps, victory at 60 progress: `push` and `echo` (+2) win in 30
+/// steps; `bribe` declares +5 but its token costs 4; `gamble` has only
+/// outcomes (+3 or -3); `echo`'s outcomes only count its uses.
+fn target_fixture() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/balance_target.json")
+}
+
+fn target_report(extra: &[&str]) -> Value {
+    report_of(&target_fixture(), extra)
+}
+
+#[test]
+fn max_policy_reaches_a_threshold_random_never_reaches() {
+    let report = target_report(&["--episodes", "200", "--policy", "max:progress"]);
+    assert_eq!(policy(&report, "random")["wins"], 0);
+    let max = policy(&report, "max:progress");
+    assert_eq!(max["wins"], 200);
+    assert_eq!(max["episodes"], 200);
+    assert_eq!(max["greedy_action"], Value::Null);
+    assert_eq!(
+        max["target"],
+        serde_json::json!({ "stat": "progress", "direction": "max" })
+    );
+    // +2 every step: the bribe nets +1 once its price is counted.
+    assert_eq!(max["median_length"], 30.0);
+    assert_eq!(max["mean_length"], 30.0);
+    // `gamble` declares no effect of its own: its outcomes are ignored.
+    assert_eq!(outcome_entry(max, "action", "gamble")["occurrences"], 0);
+}
+
+#[test]
+fn min_policy_takes_the_most_negative_delta() {
+    let report = target_report(&["--episodes", "20", "--policy", "min:progress"]);
+    let min = policy(&report, "min:progress");
+    assert_eq!(min["truncations"], 20);
+    assert_eq!(
+        min["target"],
+        serde_json::json!({ "stat": "progress", "direction": "min" })
+    );
+    let progress = &min["stats"].as_array().expect("an array")[0];
+    assert_eq!(progress["id"], "progress");
+    assert_eq!(progress["mean_final"], 0.0);
+    assert_eq!(progress["pinned_min_steps"], 20 * 35);
+}
+
+#[test]
+fn target_policy_breaks_ties_on_the_policy_stream() {
+    // `push` and `echo` tie at +2; every use of `echo` picks an outcome.
+    let report = target_report(&["--episodes", "100", "--policy", "max:progress"]);
+    let max = policy(&report, "max:progress");
+    let echo = outcome_entry(max, "action", "echo")["occurrences"]
+        .as_u64()
+        .expect("a count");
+    let steps = max["steps"].as_u64().expect("a count");
+    assert_eq!(steps, 100 * 30);
+    assert!(
+        (steps * 2 / 5..=steps * 3 / 5).contains(&echo),
+        "echo taken {echo} of {steps} steps"
+    );
+    let again = target_report(&["--episodes", "100", "--policy", "max:progress"]);
+    assert_eq!(again, report);
+    let other = target_report(&[
+        "--episodes",
+        "100",
+        "--seed",
+        "1",
+        "--policy",
+        "max:progress",
+    ]);
+    let other_echo =
+        outcome_entry(policy(&other, "max:progress"), "action", "echo")["occurrences"].clone();
+    assert_ne!(other_echo, echo, "another seed draws other ties");
+}
+
+#[test]
+fn target_policies_keep_command_line_order_and_change_no_check() {
+    let plain = target_report(&["--episodes", "30"]);
+    let mut with = target_report(&[
+        "--episodes",
+        "30",
+        "--policy",
+        "min:tally",
+        "--policy",
+        "rollout:1x2",
+        "--policy",
+        "max:progress",
+        "--policy",
+        "min:tally",
+        "--rollout-episodes",
+        "3",
+    ]);
+    assert_eq!(
+        policy_names(&with)[7..],
+        ["min:tally", "rollout:1x2", "max:progress"],
+        "a repeated spec is listed once"
+    );
+    assert_eq!(policy(&with, "rollout:1x2")["episodes"], 3);
+    assert_eq!(policy(&with, "min:tally")["episodes"], 30);
+    let object = with.as_object_mut().expect("an object");
+    object.remove("rollout_episodes");
+    object["policies"]
+        .as_array_mut()
+        .expect("an array")
+        .truncate(7);
+    assert_eq!(with, plain);
+}
+
+#[test]
+fn a_target_policy_without_rollouts_has_no_rollout_budget() {
+    let report = target_report(&["--episodes", "5", "--policy", "max:progress"]);
+    assert!(report.get("rollout_episodes").is_none(), "{report}");
+    let output = balance(&[
+        target_fixture().to_str().expect("UTF-8 path"),
+        "--episodes",
+        "5",
+        "--policy",
+        "max:progress",
+    ]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let markdown = stdout(&output);
+    assert!(!markdown.contains("Rollout policies"), "{markdown}");
+    assert!(
+        markdown.contains("- Stat-targeting policies: max:progress, informational"),
+        "{markdown}"
+    );
+    assert!(markdown.contains("| max:progress |"), "{markdown}");
+}
+
+#[test]
+fn rejects_a_target_policy_on_an_unknown_stat() {
+    let path = target_fixture();
+    let path = path.to_str().expect("UTF-8 path");
+    for spec in ["max:money", "min:Progress"] {
+        let output = balance(&[path, "--episodes", "5", "--policy", spec]);
+        assert_eq!(output.status.code(), Some(2), "{spec}: usage error");
+        assert!(stdout(&output).is_empty());
+        let stat = &spec[4..];
+        assert!(
+            stderr(&output).contains(&format!(
+                "invalid policy \"{spec}\": unknown stat \"{stat}\""
+            )),
+            "{spec}: {}",
+            stderr(&output)
+        );
+    }
+}
+
+#[test]
+fn rejects_a_malformed_target_policy() {
+    let path = target_fixture();
+    let path = path.to_str().expect("UTF-8 path");
+    for spec in ["max:", "min:", "max", "maximum:progress", "MAX:progress"] {
+        let output = balance(&[path, "--policy", spec]);
+        assert_eq!(output.status.code(), Some(2), "{spec}: clap usage error");
+        assert!(
+            stderr(&output).contains(&format!("\"{spec}\"")),
+            "{spec}: {}",
+            stderr(&output)
+        );
+    }
+}
