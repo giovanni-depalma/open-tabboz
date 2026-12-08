@@ -23,6 +23,14 @@
 //! there is nothing to show, so a scenario without statuses or a feed
 //! shows none of them.
 //!
+//! Headline statuses (`ScenarioStatus::headline`, presentation only), such as
+//! a rank, are shown apart: the active ones on a `Where you stand:` line
+//! above `Statuses:` (a permanent one without `(permanent)`), and a step that
+//! applies one that was not active before prints it as `Milestone reached:`
+//! instead of under `Statuses applied`. A refresh of an active headline
+//! status is listed under `Statuses applied` like any other. A scenario
+//! without headline statuses prints neither line.
+//!
 //! Each step also prints the text of the chosen action outcome
 //! (`StepResult::action_outcome`) and, under each fired event, the text of
 //! its outcome (`StepResult::event_outcomes`), both read by index from the
@@ -39,8 +47,8 @@ use std::io::{self, BufRead, Write};
 
 use serde_json::Value;
 use tabboz_core::{
-    Blocker, GameRecord, GameState, InvalidActionError, Op, Scenario, SimulationEngine, Stat,
-    Status, StatusId, StepResult, Subject, WeightedOutcome,
+    Blocker, GameRecord, GameState, InvalidActionError, Op, Scenario, ScenarioStatus,
+    SimulationEngine, Stat, Status, StatusId, StepResult, Subject, WeightedOutcome,
 };
 
 /// Number of characters in a stat bar.
@@ -454,24 +462,31 @@ fn write_items(out: &mut impl Write, scenario: &Scenario, state: &GameState) -> 
 }
 
 /// Prints the active observable statuses, if any, with their remaining
-/// steps, or `permanent` for a status without a duration.
+/// steps: first the headline statuses on a `Where you stand:` line, then the
+/// others on a `Statuses:` line. Each line is left out when it lists nothing.
+/// A permanent status reads `(permanent)`, except a headline one, which is
+/// shown by its label alone.
 fn write_statuses(out: &mut impl Write, scenario: &Scenario, state: &GameState) -> io::Result<()> {
-    let active: Vec<String> = scenario
-        .statuses()
-        .iter()
-        .zip(state.statuses())
-        .filter(|(status, value)| status.observable() && **value > 0)
-        .map(|(status, value)| match (status.duration(), value) {
-            (None, _) => format!("{} (permanent)", status.label()),
-            (Some(_), 1) => format!("{} (1 step left)", status.label()),
-            (Some(_), steps) => format!("{} ({steps} steps left)", status.label()),
-        })
-        .collect();
-    if active.is_empty() {
-        Ok(())
-    } else {
-        writeln!(out, "Statuses: {}", active.join(", "))
+    for (heading, headline) in [("Where you stand", true), ("Statuses", false)] {
+        let active: Vec<String> = scenario
+            .statuses()
+            .iter()
+            .zip(state.statuses())
+            .filter(|(status, value)| {
+                status.observable() && status.headline() == headline && **value > 0
+            })
+            .map(|(status, value)| match (status.duration(), value) {
+                (None, _) if headline => status.label().to_owned(),
+                (None, _) => format!("{} (permanent)", status.label()),
+                (Some(_), 1) => format!("{} (1 step left)", status.label()),
+                (Some(_), steps) => format!("{} ({steps} steps left)", status.label()),
+            })
+            .collect();
+        if !active.is_empty() {
+            writeln!(out, "{heading}: {}", active.join(", "))?;
+        }
     }
+    Ok(())
 }
 
 /// Prints the cards dealt to the feed, in feed order, each with its text on
@@ -498,21 +513,22 @@ fn write_feed(out: &mut impl Write, scenario: &Scenario, state: &GameState) -> i
     Ok(())
 }
 
-/// Prints `<heading>: <labels>` for the observable statuses among `ids`, or
-/// nothing when there is none.
+/// Prints `<heading>: <labels>` for the observable statuses among `ids`
+/// that `keep` accepts, or nothing when there is none.
 fn write_status_changes(
     out: &mut impl Write,
     scenario: &Scenario,
     heading: &str,
     ids: Option<&[StatusId]>,
+    keep: impl Fn(usize, &ScenarioStatus) -> bool,
 ) -> io::Result<()> {
     let labels: Vec<&str> = ids
         .unwrap_or_default()
         .iter()
         .filter_map(|id| scenario.status_index(id.as_str()))
-        .map(|index| &scenario.statuses()[index.get()])
-        .filter(|status| status.observable())
-        .map(tabboz_core::ScenarioStatus::label)
+        .map(|index| (index.get(), &scenario.statuses()[index.get()]))
+        .filter(|(index, status)| status.observable() && keep(*index, status))
+        .map(|(_, status)| status.label())
         .collect();
     if labels.is_empty() {
         Ok(())
@@ -571,7 +587,8 @@ fn write_item_changes(
 
 /// Prints the acquired item, the text of the chosen action outcome, the net
 /// change of every visible stat and owned item, the fired events with the
-/// text of their outcomes, and the observable statuses applied (refreshes
+/// text of their outcomes, the observable headline statuses newly applied
+/// (milestones), and the other observable statuses applied (refreshes
 /// included), cleared, and expired in the step.
 fn write_result(
     out: &mut impl Write,
@@ -623,9 +640,38 @@ fn write_result(
             writeln!(out, "  {text}")?;
         }
     }
-    write_status_changes(out, scenario, "Statuses applied", result.applied())?;
-    write_status_changes(out, scenario, "Statuses cleared", result.cleared())?;
-    write_status_changes(out, scenario, "Statuses expired", result.expired())
+    // A headline status that was not active before the step is a milestone;
+    // a refresh of an active one is listed with the other statuses applied.
+    let milestone =
+        |index: usize, status: &ScenarioStatus| status.headline() && before.statuses()[index] == 0;
+    write_status_changes(
+        out,
+        scenario,
+        "Milestone reached",
+        result.applied(),
+        milestone,
+    )?;
+    write_status_changes(
+        out,
+        scenario,
+        "Statuses applied",
+        result.applied(),
+        |index, status| !milestone(index, status),
+    )?;
+    write_status_changes(
+        out,
+        scenario,
+        "Statuses cleared",
+        result.cleared(),
+        |_, _| true,
+    )?;
+    write_status_changes(
+        out,
+        scenario,
+        "Statuses expired",
+        result.expired(),
+        |_, _| true,
+    )
 }
 
 /// Prints the outcome, the step count, every stat, the owned items, and the
@@ -942,6 +988,75 @@ mod tests {
             !out.contains("Watched") && !end.contains("Watched"),
             "{out}{end}"
         );
+    }
+
+    /// Two headline statuses (one permanent, one timed) and an ordinary one.
+    fn headlines() -> Game {
+        let scenario = Scenario::from_json_str(
+            r#"{
+                "schema_version": "4", "id": "headlines", "name": "Headlines",
+                "locale": "en", "max_steps": 9,
+                "stats": [ { "id": "mood", "label": "Mood", "min": 0, "max": 9, "initial": 5 } ],
+                "statuses": [
+                    { "id": "glow", "label": "Glow", "duration": 3 },
+                    { "id": "rank", "label": "Rank 1", "headline": true },
+                    { "id": "spotlight", "label": "Spotlight", "duration": 4,
+                      "headline": true }
+                ],
+                "actions": [
+                    { "id": "wait", "label": "Wait" },
+                    { "id": "rise", "label": "Rise", "apply_statuses": [ "glow", "rank" ] },
+                    { "id": "shine", "label": "Shine", "apply_statuses": [ "spotlight" ] }
+                ]
+            }"#,
+        )
+        .expect("fixture loads");
+        Game::new(scenario, 0)
+    }
+
+    fn take(game: &mut Game, index: usize) -> String {
+        let mut out = Vec::new();
+        game.take(index, &mut out).expect("the action is legal");
+        String::from_utf8(out).expect("UTF-8")
+    }
+
+    #[test]
+    fn headline_statuses_are_shown_apart() {
+        let mut game = headlines();
+        assert!(!turn(&game, false).contains("Where you stand"));
+        take(&mut game, 1);
+        take(&mut game, 2);
+        let text = turn(&game, false);
+        assert!(
+            text.contains(
+                "Where you stand: Rank 1, Spotlight (4 steps left)\n\
+                 Statuses: Glow (2 steps left)\n"
+            ),
+            "{text}"
+        );
+        let mut end = Vec::new();
+        super::write_end(&mut end, &game.engine).expect("writing to a Vec cannot fail");
+        let end = String::from_utf8(end).expect("UTF-8");
+        assert!(
+            end.ends_with(
+                "Where you stand: Rank 1, Spotlight (4 steps left)\nStatuses: Glow (2 steps left)\n"
+            ),
+            "{end}"
+        );
+    }
+
+    #[test]
+    fn a_new_headline_status_is_a_milestone() {
+        let mut game = headlines();
+        let out = take(&mut game, 1);
+        assert!(
+            out.ends_with("Milestone reached: Rank 1\nStatuses applied: Glow\n"),
+            "{out}"
+        );
+        // A refresh of an active headline status is not a milestone.
+        let out = take(&mut game, 1);
+        assert!(out.ends_with("Statuses applied: Glow, Rank 1\n"), "{out}");
+        assert!(!out.contains("Milestone"), "{out}");
     }
 
     #[test]
