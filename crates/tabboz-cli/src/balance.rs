@@ -139,6 +139,17 @@ impl Target {
     fn name(&self) -> String {
         format!("{}:{}", self.direction.name(), self.stat)
     }
+
+    /// The index of the stat in `scenario`.
+    fn resolve(&self, scenario: &Scenario) -> Result<StatIndex, RunError> {
+        scenario.stat_index(&self.stat).ok_or_else(|| {
+            RunError::InvalidPolicy(format!(
+                "invalid policy \"{}\": unknown stat \"{}\"",
+                self.name(),
+                self.stat
+            ))
+        })
+    }
 }
 
 /// A policy given with `--policy`.
@@ -240,6 +251,21 @@ pub struct ExtraPolicies {
     /// Episodes per rollout policy; stat-targeting policies play the
     /// `episodes` of [`run`].
     pub rollout_episodes: NonZeroU64,
+}
+
+impl ExtraPolicies {
+    /// Checks that every stat-targeting policy names a stat of `scenario`,
+    /// as [`run`] does before playing.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`RunError::InvalidPolicy`] naming the first unknown stat.
+    pub fn check(&self, scenario: &Scenario) -> Result<(), RunError> {
+        self.policies.iter().try_for_each(|spec| match spec {
+            PolicySpec::Rollout(_) => Ok(()),
+            PolicySpec::Target(t) => t.resolve(scenario).map(|_| ()),
+        })
+    }
 }
 
 /// Why [`run`] failed.
@@ -665,16 +691,11 @@ fn extra_policies(
             PolicySpec::Rollout(r) => {
                 Ok((r.name(), Policy::Rollout(*r), extra.rollout_episodes.get()))
             }
-            PolicySpec::Target(t) => {
-                let stat = scenario.stat_index(&t.stat).ok_or_else(|| {
-                    RunError::InvalidPolicy(format!(
-                        "invalid policy \"{}\": unknown stat \"{}\"",
-                        t.name(),
-                        t.stat
-                    ))
-                })?;
-                Ok((t.name(), Policy::Target(stat, t.direction), episodes))
-            }
+            PolicySpec::Target(t) => Ok((
+                t.name(),
+                Policy::Target(t.resolve(scenario)?, t.direction),
+                episodes,
+            )),
         })
         .collect()
 }
@@ -1881,7 +1902,10 @@ mod tests {
             "../tests/fixtures/balance_target.json"
         ))
         .expect("the fixture loads");
+        // `progress` is the fixture's first stat, so its index is `0`, the
+        // index of the report's only stat `s`.
         let stat = scenario.stat_index("progress").expect("a declared stat");
+        assert_eq!(stat.get(), 0);
         let mut r = report(policy("random", 0, 10, 5), policy("greedy:a", 0, 10, 5));
         let mut target = policy("max:s", 10, 0, 5);
         target.policy = Policy::Target(stat, Direction::Max);
