@@ -42,6 +42,16 @@
 //! continuations too, draws from the policy PRNG. The copy carries the
 //! engine's PRNG, so the lookahead sees the engine's future draws for that
 //! seed: a win it finds is a real game, but its rates are optimistic.
+//!
+//! Stat-targeting policies (`--policy max:<stat id>` or `min:<stat id>`)
+//! are opt-in and informational too: they play `episodes` episodes like
+//! `random`, and no check judges them. Before each step, such a policy
+//! scores every legal action by what it declares for the stat: its
+//! `effects`, minus the `price` of the item it acquires. It takes the
+//! action with the largest score (`max`) or the smallest (`min`), breaking
+//! ties uniformly from the policy PRNG. It only reads declared numbers, so
+//! it ignores what depends on the state: outcomes, which are drawn, and the
+//! `action_scaling` of the active statuses.
 
 use std::cmp::Ordering;
 use std::fmt::Write as _;
@@ -49,7 +59,7 @@ use std::num::{NonZeroU32, NonZeroU64};
 use std::str::FromStr;
 
 use serde_json::{Value, json};
-use tabboz_core::{Rng, Scenario, SimulationEngine, Status, StepResult, Threshold};
+use tabboz_core::{Rng, Scenario, SimulationEngine, StatIndex, Status, StepResult, Threshold};
 
 /// Stream selector of the policy PRNG; the engine uses
 /// [`tabboz_core::DEFAULT_STREAM`].
@@ -76,13 +86,99 @@ enum Policy {
     Greedy(usize),
     /// The legal action whose random continuations sum the most reward.
     Rollout(Rollout),
+    /// The legal action that declares the largest (or smallest) change of
+    /// the stat.
+    Target(StatIndex, Direction),
 }
 
 impl Policy {
-    /// Whether the checks judge the policy: rollout policies are
-    /// informational.
+    /// Whether the checks judge the policy: rollout and stat-targeting
+    /// policies are informational.
     fn is_judged(self) -> bool {
-        !matches!(self, Self::Rollout(_))
+        matches!(self, Self::Random | Self::Greedy(_))
+    }
+
+    /// Whether the policy was given with `--policy`.
+    fn is_extra(self) -> bool {
+        !self.is_judged()
+    }
+}
+
+/// Which way a stat-targeting policy pushes its stat.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Direction {
+    /// The largest declared change.
+    Max,
+    /// The smallest (most negative) declared change.
+    Min,
+}
+
+impl Direction {
+    /// The prefix of the policy spec, and the `direction` of the JSON
+    /// report.
+    fn name(self) -> &'static str {
+        match self {
+            Self::Max => "max",
+            Self::Min => "min",
+        }
+    }
+}
+
+/// A stat-targeting policy as given on the command line: `max:<stat id>` or
+/// `min:<stat id>`. The stat is resolved against the scenario by [`run`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Target {
+    /// Which way to push the stat.
+    pub direction: Direction,
+    /// The stat id, not empty.
+    pub stat: String,
+}
+
+impl Target {
+    /// The policy name in the reports.
+    fn name(&self) -> String {
+        format!("{}:{}", self.direction.name(), self.stat)
+    }
+}
+
+/// A policy given with `--policy`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PolicySpec {
+    /// `rollout:<samples>x<depth>`.
+    Rollout(Rollout),
+    /// `max:<stat id>` or `min:<stat id>`.
+    Target(Target),
+}
+
+impl FromStr for PolicySpec {
+    type Err = String;
+
+    fn from_str(spec: &str) -> Result<Self, String> {
+        let target = |direction, stat: &str| {
+            if stat.is_empty() {
+                Err(format!(
+                    "invalid policy \"{spec}\": expected {}:<stat id>",
+                    Direction::name(direction)
+                ))
+            } else {
+                Ok(Self::Target(Target {
+                    direction,
+                    stat: stat.to_owned(),
+                }))
+            }
+        };
+        if let Some(stat) = spec.strip_prefix("max:") {
+            target(Direction::Max, stat)
+        } else if let Some(stat) = spec.strip_prefix("min:") {
+            target(Direction::Min, stat)
+        } else if spec.starts_with("rollout:") {
+            spec.parse().map(Self::Rollout)
+        } else {
+            Err(format!(
+                "invalid policy \"{spec}\": expected rollout:<samples>x<depth>, \
+                 max:<stat id>, or min:<stat id>"
+            ))
+        }
     }
 }
 
@@ -136,14 +232,35 @@ impl FromStr for Rollout {
     }
 }
 
-/// The opt-in rollout policies and the episodes each of them plays.
+/// The opt-in policies given with `--policy`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Rollouts {
-    /// In command-line order; empty when none was given.
-    pub policies: Vec<Rollout>,
-    /// Episodes per rollout policy.
-    pub episodes: NonZeroU64,
+pub struct ExtraPolicies {
+    /// In command-line order, without repeats; empty when none was given.
+    pub policies: Vec<PolicySpec>,
+    /// Episodes per rollout policy; stat-targeting policies play the
+    /// `episodes` of [`run`].
+    pub rollout_episodes: NonZeroU64,
 }
+
+/// Why [`run`] failed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RunError {
+    /// A policy names a stat the scenario doesn't declare: a usage error.
+    InvalidPolicy(String),
+    /// The engine rejected a step; this doesn't happen with a scenario the
+    /// core loaded.
+    Engine(String),
+}
+
+impl std::fmt::Display for RunError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidPolicy(message) | Self::Engine(message) => f.write_str(message),
+        }
+    }
+}
+
+impl std::error::Error for RunError {}
 
 /// Counts for one stat over all the episodes of a policy.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -347,7 +464,8 @@ pub struct Report {
     /// Episodes per rollout policy, when one was given.
     rollout_episodes: Option<u64>,
     seed: u64,
-    /// `random`, the greedy policies, then the rollout policies.
+    /// `random`, the greedy policies, then the policies given with
+    /// `--policy`, in command-line order.
     policies: Vec<PolicyReport>,
     /// In command-line order; empty when none was given.
     witnesses: Vec<Witness>,
@@ -420,23 +538,30 @@ fn percent(rate: f64) -> String {
 }
 
 /// Runs every policy on `scenario` and evaluates the checks, counting the
-/// already verified `witnesses` for `winnable`. The `rollouts` policies
-/// play `rollouts.episodes` episodes each and are reported only.
+/// already verified `witnesses` for `winnable`. The `extra` policies are
+/// reported only: rollout policies play `extra.rollout_episodes` episodes
+/// each, stat-targeting policies `episodes`.
 ///
 /// # Errors
 ///
-/// Returns a message if the engine rejects an action the policy took from
-/// its legal actions, or if a running state has no legal action; neither
-/// happens with a scenario the core loaded.
+/// Returns [`RunError::InvalidPolicy`], before playing, if a
+/// stat-targeting policy names a stat the scenario doesn't declare.
+/// Returns [`RunError::Engine`] if the engine rejects an action the policy
+/// took from its legal actions, or if a running state has no legal action;
+/// neither happens with a scenario the core loaded.
 pub fn run(
     scenario: Scenario,
     episodes: NonZeroU64,
     seed: u64,
     witnesses: Vec<Witness>,
-    rollouts: &Rollouts,
-) -> Result<Report, String> {
+    extra: &ExtraPolicies,
+) -> Result<Report, RunError> {
     let episodes = episodes.get();
-    let rollout_episodes = rollouts.episodes.get();
+    let rollout_episodes = extra.rollout_episodes.get();
+    let extra_policies = extra_policies(&scenario, extra, episodes)?;
+    let has_rollout = extra_policies
+        .iter()
+        .any(|(_, p, _)| matches!(p, Policy::Rollout(_)));
     let policies: Vec<(String, Policy, u64)> =
         std::iter::once(("random".to_owned(), Policy::Random, episodes))
             .chain(scenario.actions().iter().enumerate().map(|(k, a)| {
@@ -446,12 +571,7 @@ pub fn run(
                     episodes,
                 )
             }))
-            .chain(
-                rollouts
-                    .policies
-                    .iter()
-                    .map(|&r| (r.name(), Policy::Rollout(r), rollout_episodes)),
-            )
+            .chain(extra_policies)
             .collect();
     let stat_ids = scenario
         .stats()
@@ -506,7 +626,8 @@ pub fn run(
     let policies = policies
         .into_iter()
         .map(|(name, policy, n)| play(&mut engine, name, policy, n, seed))
-        .collect::<Result<Vec<_>, _>>()?;
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(RunError::Engine)?;
     let mut report = Report {
         scenario: id,
         max_steps,
@@ -521,7 +642,7 @@ pub fn run(
         deck_ids,
         deck_certain,
         episodes,
-        rollout_episodes: (!rollouts.policies.is_empty()).then_some(rollout_episodes),
+        rollout_episodes: has_rollout.then_some(rollout_episodes),
         seed,
         policies,
         witnesses,
@@ -529,6 +650,33 @@ pub fn run(
     };
     report.checks = checks(&report);
     Ok(report)
+}
+
+/// The policies given with `--policy`, named, with their episodes.
+fn extra_policies(
+    scenario: &Scenario,
+    extra: &ExtraPolicies,
+    episodes: u64,
+) -> Result<Vec<(String, Policy, u64)>, RunError> {
+    extra
+        .policies
+        .iter()
+        .map(|spec| match spec {
+            PolicySpec::Rollout(r) => {
+                Ok((r.name(), Policy::Rollout(*r), extra.rollout_episodes.get()))
+            }
+            PolicySpec::Target(t) => {
+                let stat = scenario.stat_index(&t.stat).ok_or_else(|| {
+                    RunError::InvalidPolicy(format!(
+                        "invalid policy \"{}\": unknown stat \"{}\"",
+                        t.name(),
+                        t.stat
+                    ))
+                })?;
+                Ok((t.name(), Policy::Target(stat, t.direction), episodes))
+            }
+        })
+        .collect()
 }
 
 /// `Some(0)` or `Some(1)` for a threshold that never or always succeeds.
@@ -792,8 +940,55 @@ fn choose(
     match policy {
         Policy::Greedy(k) if engine.check_action(k).is_ok() => Ok(k),
         Policy::Rollout(rollout) => best_rollout(engine, rollout, legal, rng, scratch),
+        Policy::Target(stat, direction) => {
+            best_target(engine.scenario(), stat, direction, legal, rng)
+        }
         Policy::Random | Policy::Greedy(_) => uniform(legal, rng),
     }
+}
+
+/// The legal action that declares the largest (`Max`) or smallest (`Min`)
+/// change of `stat`, see [`declared_change`]; ties are broken uniformly.
+fn best_target(
+    scenario: &Scenario,
+    stat: StatIndex,
+    direction: Direction,
+    legal: &[usize],
+    rng: &mut Rng,
+) -> Result<usize, String> {
+    let score = |action: usize| {
+        let change = declared_change(scenario, action, stat);
+        match direction {
+            Direction::Max => change,
+            Direction::Min => -change,
+        }
+    };
+    let Some(best_score) = legal.iter().map(|&k| score(k)).max() else {
+        return Err("a running state has no legal action".to_owned());
+    };
+    let best: Vec<usize> = legal
+        .iter()
+        .copied()
+        .filter(|&k| score(k) == best_score)
+        .collect();
+    uniform(&best, rng)
+}
+
+/// The change of `stat` that action `action` declares: its `effects`, minus
+/// the `price` of the item it acquires; `0` when it declares neither.
+/// Outcomes and status `action_scaling` depend on the state and are not
+/// counted. Computed in `i128`, so it can't overflow.
+fn declared_change(scenario: &Scenario, action: usize, stat: StatIndex) -> i128 {
+    let Some(action) = scenario.actions().get(action) else {
+        return 0;
+    };
+    let effect = action.effects().get(stat).copied().unwrap_or(0);
+    let price = action
+        .acquires()
+        .and_then(|item| scenario.items().get(item.get()))
+        .and_then(|item| item.price().get(stat).copied())
+        .unwrap_or(0);
+    i128::from(effect) - i128::from(price)
 }
 
 /// One of `choices`, uniformly, from the policy PRNG.
@@ -1089,9 +1284,9 @@ impl Report {
     /// (skipped by construction). The top-level `passed` is `true` when no
     /// check has `"fail"`. `witnesses` (path, seed as a decimal string,
     /// steps, status) is present only when witnesses were given.
-    /// `rollout_episodes` is present only when a rollout policy was given,
-    /// and each rollout policy's entry adds `episodes` and `rollout`
-    /// (`samples`, `depth`).
+    /// `rollout_episodes` is present only when a rollout policy was given.
+    /// Each policy given with `--policy` adds `episodes` to its entry, and
+    /// `rollout` (`samples`, `depth`) or `target` (`stat`, `direction`).
     #[must_use]
     pub fn to_json(&self) -> Value {
         let policies: Vec<Value> = self
@@ -1128,7 +1323,7 @@ impl Report {
                     })
                     .collect();
                 let action = match p.policy {
-                    Policy::Random | Policy::Rollout(_) => None,
+                    Policy::Random | Policy::Rollout(_) | Policy::Target(..) => None,
                     Policy::Greedy(k) => Some(k),
                 };
                 let mut policy = json!({
@@ -1194,8 +1389,9 @@ impl Report {
         report
     }
 
-    /// Adds the optional entries of `p` to its JSON entry: `episodes` and
-    /// `rollout` only for a rollout policy; the feed and status metrics,
+    /// Adds the optional entries of `p` to its JSON entry: `episodes` for a
+    /// policy given with `--policy`, with `rollout` for a rollout policy or
+    /// `target` for a stat-targeting one; the feed and status metrics,
     /// `cards` and the `constrained_*` keys only when the scenario declares
     /// a feed, `statuses` only when it declares statuses.
     fn extend_json(&self, policy: &mut Value, p: &PolicyReport) {
@@ -1203,12 +1399,26 @@ impl Report {
         let Some(entry) = policy.as_object_mut() else {
             return;
         };
-        if let Policy::Rollout(r) = p.policy {
+        if p.policy.is_extra() {
             entry.insert("episodes".to_owned(), p.episodes().into());
-            entry.insert(
-                "rollout".to_owned(),
-                json!({ "samples": r.samples.get(), "depth": r.depth }),
-            );
+        }
+        match p.policy {
+            Policy::Rollout(r) => {
+                entry.insert(
+                    "rollout".to_owned(),
+                    json!({ "samples": r.samples.get(), "depth": r.depth }),
+                );
+            }
+            Policy::Target(stat, direction) => {
+                entry.insert(
+                    "target".to_owned(),
+                    json!({
+                        "stat": self.stat_ids.get(stat.get()),
+                        "direction": direction.name(),
+                    }),
+                );
+            }
+            Policy::Random | Policy::Greedy(_) => {}
         }
         let steps = p.steps();
         if !self.card_ids.is_empty() {
@@ -1329,6 +1539,21 @@ impl Report {
                  no check judges them, and their lookahead sees the engine's future draws, \
                  so their rates are optimistic",
                 self.seed
+            )?;
+        }
+        let targets: Vec<&str> = self
+            .policies
+            .iter()
+            .filter(|p| matches!(p.policy, Policy::Target(..)))
+            .map(|p| p.name.as_str())
+            .collect();
+        if !targets.is_empty() {
+            writeln!(
+                out,
+                "- Stat-targeting policies: {}, informational: no check judges them, and \
+                 they count only declared `effects` and item prices, not outcomes or \
+                 `action_scaling`",
+                targets.join(", ")
             )?;
         }
         Ok(())
@@ -1559,8 +1784,9 @@ impl Report {
 #[cfg(test)]
 mod tests {
     use super::{
-        Check, DeckTotals, EventTotals, Outcome, OutcomeDeckCounter, OutcomeSource, OutcomeTotals,
-        Policy, PolicyReport, Report, Rollout, SourceKind, StatTotals, checks, record_outcome,
+        Check, DeckTotals, Direction, EventTotals, Outcome, OutcomeDeckCounter, OutcomeSource,
+        OutcomeTotals, Policy, PolicyReport, PolicySpec, Report, Rollout, SourceKind, StatTotals,
+        Target, checks, record_outcome,
     };
 
     /// A policy with the given outcomes; every episode lasts `length` steps.
@@ -1647,6 +1873,60 @@ mod tests {
         r.checks = checks(&r);
         let json = r.to_json();
         assert_eq!(check_detail(&json, "winnable"), "best: greedy:a 10.0 %");
+    }
+
+    #[test]
+    fn no_check_judges_a_target_policy() {
+        let scenario = tabboz_core::Scenario::from_json_str(include_str!(
+            "../tests/fixtures/balance_target.json"
+        ))
+        .expect("the fixture loads");
+        let stat = scenario.stat_index("progress").expect("a declared stat");
+        let mut r = report(policy("random", 0, 10, 5), policy("greedy:a", 0, 10, 5));
+        let mut target = policy("max:s", 10, 0, 5);
+        target.policy = Policy::Target(stat, Direction::Max);
+        r.policies.push(target);
+        assert!(!passed(&r, "winnable"), "a target win is no evidence");
+        assert!(passed(&r, "no_dominant_action"), "nor a dominant action");
+        assert_eq!(
+            r.to_json()["policies"][2]["target"],
+            serde_json::json!({ "stat": "s", "direction": "max" })
+        );
+    }
+
+    #[test]
+    fn policy_specs_parse_rollouts_and_targets() {
+        assert_eq!(
+            "max:gold".parse::<PolicySpec>(),
+            Ok(PolicySpec::Target(Target {
+                direction: Direction::Max,
+                stat: "gold".to_owned(),
+            }))
+        );
+        assert_eq!(
+            "min:a:b".parse::<PolicySpec>(),
+            Ok(PolicySpec::Target(Target {
+                direction: Direction::Min,
+                stat: "a:b".to_owned(),
+            })),
+            "the stat is resolved, and rejected, against the scenario"
+        );
+        assert_eq!(
+            "rollout:2x3".parse::<PolicySpec>(),
+            "rollout:2x3".parse::<Rollout>().map(PolicySpec::Rollout)
+        );
+        for spec in [
+            "",
+            "max",
+            "max:",
+            "min:",
+            "Max:gold",
+            "rollout:0x1",
+            "greedy:a",
+        ] {
+            let error = spec.parse::<PolicySpec>().expect_err(spec);
+            assert!(error.contains(&format!("\"{spec}\"")), "{error}");
+        }
     }
 
     fn check_detail<'a>(json: &'a serde_json::Value, id: &str) -> &'a str {

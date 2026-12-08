@@ -103,6 +103,14 @@ enum Command {
     /// No check judges it. The copy shares the engine's future random draws
     /// for that seed, so a win it finds is a real game, but its rates are
     /// optimistic.
+    ///
+    /// Each `--policy max:<stat id>` (or `min:<stat id>`) adds an
+    /// informational policy that plays `--episodes` episodes. Before each
+    /// step it takes the legal action that declares the largest (smallest)
+    /// change of the stat: its `effects`, minus the price of the item it
+    /// buys (ties broken at random). Outcomes and status `action_scaling`
+    /// are not counted. No check judges it. Exits with 2 if the scenario
+    /// declares no such stat.
     Balance {
         /// Scenario file.
         file: PathBuf,
@@ -119,10 +127,11 @@ enum Command {
         /// won (repeatable).
         #[arg(long = "witness", value_name = "PATH")]
         witnesses: Vec<PathBuf>,
-        /// Extra informational policy, `rollout:<samples>x<depth>`, e.g.
-        /// `rollout:4x10` (repeatable).
+        /// Extra informational policy (repeatable):
+        /// `rollout:<samples>x<depth>`, e.g. `rollout:4x10`, or
+        /// `max:<stat id>` / `min:<stat id>`, e.g. `max:gold`.
         #[arg(long = "policy", value_name = "POLICY")]
-        policies: Vec<balance::Rollout>,
+        policies: Vec<balance::PolicySpec>,
         /// Episodes per rollout policy.
         #[arg(long, default_value = "20", requires = "policies")]
         rollout_episodes: NonZeroU64,
@@ -151,11 +160,11 @@ fn main() -> ExitCode {
                     unique.push(policy);
                 }
             }
-            let rollouts = balance::Rollouts {
+            let extra = balance::ExtraPolicies {
                 policies: unique,
-                episodes: rollout_episodes,
+                rollout_episodes,
             };
-            run_balance(&file, episodes, seed, json, &witnesses, &rollouts)
+            run_balance(&file, episodes, seed, json, &witnesses, &extra)
         }
     }
 }
@@ -261,7 +270,7 @@ fn run_balance(
     seed: u64,
     json: bool,
     witness_paths: &[PathBuf],
-    rollouts: &balance::Rollouts,
+    extra: &balance::ExtraPolicies,
 ) -> ExitCode {
     let validator = match validate::schema_validator() {
         Ok(validator) => validator,
@@ -299,10 +308,14 @@ fn run_balance(
     if failed {
         return ExitCode::FAILURE;
     }
-    match balance::run(scenario, episodes, seed, witnesses, rollouts) {
+    match balance::run(scenario, episodes, seed, witnesses, extra) {
         Ok(report) if json => println!("{:#}", report.to_json()),
         Ok(report) => print!("{}", report.to_markdown()),
-        Err(message) => {
+        Err(balance::RunError::InvalidPolicy(message)) => {
+            eprintln!("{}: {message}", file.display());
+            return ExitCode::from(2);
+        }
+        Err(balance::RunError::Engine(message)) => {
             eprintln!("{}: {message}", file.display());
             return ExitCode::FAILURE;
         }
