@@ -82,6 +82,7 @@ fn check_menu(view: &ScenarioView, core: &Scenario, diffs: &mut Vec<String>) {
             && v.max == c.max()
             && v.initial == c.initial()
             && v.observable == c.observable()
+            && v.listed == c.listed()
             && v.value_labels.len() == c.value_labels().len()
             && v.value_labels
                 .iter()
@@ -232,7 +233,9 @@ fn fixture() -> String {
               "value_labels": [ { "value": 5, "label": "Elated" },
                                 { "value": -5, "label": "Gloomy" } ] },
             { "id": "secret", "label": "Secret", "min": 0, "max": 9, "initial": 0,
-              "observable": false }
+              "observable": false },
+            { "id": "level", "label": "Level", "min": 0, "max": 3, "initial": 0,
+              "listed": false }
         ],
         "statuses": [ { "id": "tired", "label": "Tired", "duration": 2 },
                       { "id": "rank", "label": "Rank", "headline": true } ],
@@ -265,6 +268,7 @@ fn view_spot_checks_inline_fixture() {
     assert_eq!(view.max_steps, 7);
     assert_eq!((view.stats[0].min, view.stats[0].max), (-5, 5));
     assert!(view.stats[0].observable && !view.stats[1].observable);
+    assert!(view.stats[0].listed && view.stats[1].listed && !view.stats[2].listed);
     let labels: Vec<(i64, &str)> = view.stats[0]
         .value_labels
         .iter()

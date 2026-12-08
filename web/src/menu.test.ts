@@ -21,7 +21,15 @@ const view: ScenarioView = {
   locale: "en",
   max_steps: 10,
   stats: [
-    { id: "a", label: "A", min: 0, max: 9, initial: 0, observable: true },
+    {
+      id: "a",
+      label: "A",
+      min: 0,
+      max: 9,
+      initial: 0,
+      observable: true,
+      listed: true,
+    },
   ],
   actions: [
     action("rest"), // 0
