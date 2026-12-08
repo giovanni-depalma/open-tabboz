@@ -103,6 +103,10 @@ pub struct StatView {
     /// Whether the stat is part of the observation; a hidden stat is not
     /// meant to be shown to the player.
     pub observable: bool,
+    /// Whether the front end lists the stat with the others. An unlisted
+    /// stat is observable and is still named where it explains something,
+    /// such as a blocker. Presentation only.
+    pub listed: bool,
     /// The player-facing names of some of the stat's values, in declaration
     /// order; absent when the scenario names none. Presentation only: the
     /// UI shows the name of the current value in place of the number.

@@ -36,6 +36,7 @@ const view: ScenarioView = {
       max: 100,
       initial: 50,
       observable: true,
+      listed: true,
     },
     {
       id: "h",
@@ -44,6 +45,7 @@ const view: ScenarioView = {
       max: 9,
       initial: 0,
       observable: false,
+      listed: true,
     },
   ],
   actions: [
