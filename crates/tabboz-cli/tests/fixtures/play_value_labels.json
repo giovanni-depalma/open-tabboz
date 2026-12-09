@@ -16,6 +16,9 @@
     { "id": "energy", "label": "Forza", "min": 0, "max": 3, "initial": 2 }
   ],
   "per_step_effects": { "energy": -1 },
-  "actions": [ { "id": "wait", "label": "Aspetta", "effects": { "weekday": 1 } } ],
+  "actions": [
+    { "id": "wait", "label": "Aspetta", "effects": { "weekday": 1 } },
+    { "id": "rest", "label": "Riposa", "requires": [ { "stat": "weekday", "op": ">=", "value": 2 } ] }
+  ],
   "termination": { "failure": [ { "stat": "energy", "op": "==", "value": 0 } ] }
 }

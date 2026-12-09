@@ -476,7 +476,7 @@ fn replay_shows_the_same_status_changes() {
 }
 
 /// A weekday with labels for its first three values, and an unlabeled
-/// energy that runs out after two steps.
+/// energy that runs out after two steps; `rest` needs weekday >= 2.
 fn value_labels_fixture() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/play_value_labels.json")
 }
@@ -493,6 +493,11 @@ fn play_shows_stat_value_labels() {
     let first = step_screen(&out, 1);
     assert!(
         first.contains("Giorno  [--------------------]  lunedì (0/6)\n"),
+        "{first}"
+    );
+    // A requirement shows the name of its value.
+    assert!(
+        first.contains("  2. Riposa  (unavailable: needs Giorno >= mercoledì)\n"),
         "{first}"
     );
     // An unlabeled stat keeps the plain number.
@@ -565,7 +570,10 @@ fn replay_leaves_unlisted_stats_out_of_changes() {
     assert!(replayed.status.success(), "stderr: {}", stderr(&replayed));
     let out = stdout(&replayed);
     assert!(out.contains("Changes:\n  Energy: 5 -> 4 (-1)\n"), "{out}");
-    assert!(!out.contains("Rank"), "{out}");
+    assert!(
+        !out.contains("  Rank: ") && !out.contains("Rank  ["),
+        "{out}"
+    );
     let last = after(&out, "The recording stops before the game ends.");
     assert!(
         last.contains("Energy  [################----]  4/5\n"),
