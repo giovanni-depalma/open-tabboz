@@ -59,6 +59,55 @@ test("the headline section follows the latest rank", async ({ page }) => {
   await expectNoViolations(page);
 });
 
+for (const viewport of [
+  { name: "desktop", width: 1280, height: 900 },
+  { name: "phone", width: 390, height: 844 },
+]) {
+  test(`the rank is shown once, in the headline section, on ${viewport.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    // In the recorded game, step 5 raises the unlisted rank stat to 1.
+    await resumeRecord(page, "outrage_bubble", "rank_candidate", 4);
+    const game = page.getByRole("region", { name: BUBBLE });
+    await expect(game).toContainText("turno 4 di");
+    await game
+      .getByRole("button", {
+        name: "Tuo post sui tappi: ricondividere te stesso",
+      })
+      .click();
+    await expect(game).toContainText("turno 5 di");
+
+    const headline = game.getByRole("region", { name: "A che punto sei" });
+    await expect(headline).toContainText("Grado 1");
+    // The rank stat is in neither the stat list, its phone strip, nor the
+    // changes of the step.
+    const rank = { hasText: "Grado nella bolla" };
+    await expect(game.locator(".stats .stat").filter(rank)).toHaveCount(0);
+    await expect(
+      game.getByRole("meter", { name: "Grado nella bolla" }),
+    ).toHaveCount(0);
+    await expect(
+      game
+        .getByRole("list", { name: "Cambiate nell'ultimo turno" })
+        .getByRole("listitem")
+        .filter(rank),
+    ).toHaveCount(0);
+    await expect(game.locator(".latest .changes li").filter(rank)).toHaveCount(
+      0,
+    );
+    // A blocker still names it, with the label of the value it needs.
+    const unavailable = game.locator(".choices details");
+    await unavailable.locator("summary").click();
+    await expect(
+      unavailable
+        .locator(".blocked li")
+        .filter({ hasText: "Telefonare in diretta a Radio Ringhiera" }),
+    ).toContainText("Grado nella bolla ≥ Voce del territorio");
+    await expectNoViolations(page);
+  });
+}
+
 test("on a phone the rank stays under the bar, its description in the panel", async ({
   page,
 }) => {
