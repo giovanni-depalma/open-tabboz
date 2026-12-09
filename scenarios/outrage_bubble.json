@@ -47,6 +47,7 @@
       "min": 0,
       "max": 4,
       "initial": 0,
+      "listed": false,
       "value_labels": [
         {
           "value": 0,

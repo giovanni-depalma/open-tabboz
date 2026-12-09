@@ -580,3 +580,31 @@ fn replay_leaves_unlisted_stats_out_of_changes() {
         "{last}"
     );
 }
+
+/// Smoke test on the shipped `outrage_bubble`: its rank is shown on the
+/// `Where you stand:` line, not again as a stat bar, while blockers still
+/// name it. Only labels are checked, so rebalancing does not break it.
+#[test]
+fn outrage_bubble_shows_the_rank_once() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/outrage_bubble.json");
+    // Seed 1997, then scroll past a post: always legal on the first turn.
+    let output = run(
+        &["play", path.to_str().expect("UTF-8 path"), "--seed", "1997"],
+        "32\nq\n",
+    );
+    let out = stdout(&output);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let second = step_screen(&out, 2);
+    assert!(second.contains("\nWhere you stand: Grado "), "{second}");
+    assert!(
+        !second
+            .lines()
+            .any(|line| line.starts_with("Grado nella bolla ")),
+        "{second}"
+    );
+    assert!(
+        second.contains("needs Grado nella bolla >= Voce del territorio"),
+        "{second}"
+    );
+    assert!(!out.contains("  Grado nella bolla: "), "{out}");
+}

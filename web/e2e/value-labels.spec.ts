@@ -20,9 +20,6 @@ test("shows the names the scenario gives to stat values", async ({ page }) => {
 
   await expect(shown(game, "Giorno")).toHaveText("martedì");
   await expect(shown(game, "Fascia oraria")).toHaveText("mattina");
-  await expect(shown(game, "Grado nella bolla")).toHaveText(
-    "Indignato qualunque",
-  );
   // The meter keeps the number and reads the name out.
   const weekday = game.getByRole("meter", { name: "Giorno", exact: true });
   await expect(weekday).toHaveAttribute("value", "1");
