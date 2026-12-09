@@ -510,3 +510,65 @@ fn play_shows_stat_value_labels() {
         "{end}"
     );
 }
+
+/// A listed energy and an unlisted rank with value labels. `climb` (-1
+/// energy, +1 rank) and `speech` (needs rank >= 2); victory at rank 3.
+fn unlisted_fixture() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/play_unlisted.json")
+}
+
+#[test]
+fn play_leaves_unlisted_stats_out_of_bars_and_changes() {
+    let path = unlisted_fixture();
+    let output = run(
+        &["play", path.to_str().expect("UTF-8 path"), "--seed", "1"],
+        "climb\nclimb\nclimb\n",
+    );
+    let out = stdout(&output);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let first = step_screen(&out, 1);
+    assert!(
+        first.contains("Energy  [####################]  5/5\n"),
+        "{first}"
+    );
+    assert!(!first.contains("Rank  "), "{first}");
+    // A blocker still names the unlisted stat, with its value label, and
+    // the action stays in the menu.
+    assert!(
+        first.contains("  2. Speech  (unavailable: needs Rank >= Veteran)\n"),
+        "{first}"
+    );
+    let step = after(&out, "You chose: Climb");
+    assert!(step.contains("Changes:\n  Energy: 3 -> 2 (-1)\n"), "{step}");
+    assert!(!out.contains("  Rank: "), "{out}");
+    // The end screen lists every stat.
+    let end = after(&out, "=== Game over");
+    assert!(
+        end.contains("Rank    [####################]  Legend (3/3)\n"),
+        "{end}"
+    );
+}
+
+#[test]
+fn replay_leaves_unlisted_stats_out_of_changes() {
+    let dir = temp_dir("replay_unlisted");
+    let record = dir.join("game.json");
+    let record_arg = record.to_str().expect("UTF-8 path");
+    let path = unlisted_fixture();
+    let path = path.to_str().expect("UTF-8 path");
+    let played = run(
+        &["play", path, "--seed", "1", "--record", record_arg],
+        "climb\nq\n",
+    );
+    assert!(played.status.success(), "stderr: {}", stderr(&played));
+    let replayed = run(&["replay", path, record_arg], "");
+    assert!(replayed.status.success(), "stderr: {}", stderr(&replayed));
+    let out = stdout(&replayed);
+    assert!(out.contains("Changes:\n  Energy: 5 -> 4 (-1)\n"), "{out}");
+    assert!(!out.contains("Rank"), "{out}");
+    let last = after(&out, "The recording stops before the game ends.");
+    assert!(
+        last.contains("Energy  [################----]  4/5\n"),
+        "{last}"
+    );
+}

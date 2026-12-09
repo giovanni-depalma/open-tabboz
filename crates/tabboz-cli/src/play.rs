@@ -13,6 +13,13 @@
 //! menu may skip numbers. Hidden statuses are never shown, nor named when a
 //! step applies, clears, or expires them.
 //!
+//! Unlisted stats (`Stat::listed`, presentation only) are observable but
+//! left out of the stat bars of each turn and of the per-step `Changes:`
+//! block, in `play` and `replay`; the end screen lists them with the others.
+//! A blocker still names an unlisted stat, so an action it blocks stays in
+//! the menu. A requirement on a stat shows the scenario's name for its value
+//! (`needs Rank >= Veteran`) when there is one.
+//!
 //! Each turn of `play` also lists the active observable statuses with their
 //! remaining steps (`GameState::statuses`) and the cards dealt to the feed
 //! (`GameState::feed`) with their text; only the reactions to dealt cards
@@ -366,7 +373,8 @@ fn write_header(out: &mut impl Write, scenario: &Scenario, seed: u64) -> io::Res
     writeln!(out, "Seed: {seed}")
 }
 
-/// Prints one line per stat with a bar; hidden stats only with `reveal`.
+/// Prints one line per stat with a bar; hidden and unlisted stats only with
+/// `reveal`.
 fn write_stats(
     out: &mut impl Write,
     scenario: &Scenario,
@@ -386,7 +394,7 @@ fn write_stats(
         .max()
         .unwrap_or(0);
     for (stat, value) in declared.iter().zip(state.stats()) {
-        if !stat.observable() && !reveal {
+        if !is_listed(stat) && !reveal {
             continue;
         }
         let hidden = if stat.observable() { "" } else { "  (hidden)" };
@@ -402,6 +410,12 @@ fn write_stats(
         )?;
     }
     Ok(())
+}
+
+/// Whether the stat bars and the `Changes:` block of a running game show
+/// `stat`: observable and listed. Presentation only.
+fn is_listed(stat: &Stat) -> bool {
+    stat.observable() && stat.listed()
 }
 
 /// The scenario's name for `value` of `stat`, or the number when it has none.
@@ -618,7 +632,7 @@ fn write_result(
         .stats()
         .iter()
         .zip(before.stats().iter().zip(&after))
-        .filter(|(stat, (old, new))| stat.observable() && old != new)
+        .filter(|(stat, (old, new))| is_listed(stat) && old != new)
         .map(|(stat, (old, new))| change_line(stat, *old, *new))
         .collect();
     if !changed.is_empty() {
@@ -713,20 +727,22 @@ fn explain(scenario: &Scenario, blockers: &[Blocker]) -> String {
                 "a hidden requirement".to_owned()
             }
             Blocker::Requirement(condition) => {
-                let label = match condition.subject() {
-                    Subject::Stat(stat) => scenario.stats()[stat.get()].label().to_owned(),
-                    Subject::Item(item) => {
-                        format!("{} owned", scenario.items()[item.get()].label())
+                let value = condition.value();
+                let (label, value) = match condition.subject() {
+                    Subject::Stat(stat) => {
+                        let stat = &scenario.stats()[stat.get()];
+                        (stat.label().to_owned(), value_text(stat, value))
                     }
-                    Subject::Status(status) => {
-                        format!("{} status", scenario.statuses()[status.get()].label())
-                    }
+                    Subject::Item(item) => (
+                        format!("{} owned", scenario.items()[item.get()].label()),
+                        value.to_string(),
+                    ),
+                    Subject::Status(status) => (
+                        format!("{} status", scenario.statuses()[status.get()].label()),
+                        value.to_string(),
+                    ),
                 };
-                format!(
-                    "needs {label} {} {}",
-                    op_symbol(condition.op()),
-                    condition.value()
-                )
+                format!("needs {label} {} {value}", op_symbol(condition.op()))
             }
             Blocker::MaxOwned { item } => {
                 let item = &scenario.items()[item.get()];
