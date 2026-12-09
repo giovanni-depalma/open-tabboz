@@ -81,7 +81,8 @@ for (const viewport of [
     const headline = game.getByRole("region", { name: "A che punto sei" });
     await expect(headline).toContainText("Grado 1");
     // The rank stat is in neither the stat list, its phone strip, nor the
-    // changes of the step.
+    // changes of the step. The strip exists only on a phone, where this
+    // step's change to the rank would show in it.
     const rank = { hasText: "Grado nella bolla" };
     await expect(game.locator(".stats .stat").filter(rank)).toHaveCount(0);
     await expect(

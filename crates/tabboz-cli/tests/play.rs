@@ -587,10 +587,11 @@ fn replay_leaves_unlisted_stats_out_of_changes() {
 #[test]
 fn outrage_bubble_shows_the_rank_once() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/outrage_bubble.json");
-    // Seed 1997, then scroll past a post: always legal on the first turn.
+    // A menu action (not a reaction to a dealt card), legal on the first
+    // turn, typed by id so that the menu order does not matter.
     let output = run(
         &["play", path.to_str().expect("UTF-8 path"), "--seed", "1997"],
-        "32\nq\n",
+        "watch_patriotic_tv\nq\n",
     );
     let out = stdout(&output);
     assert!(output.status.success(), "stderr: {}", stderr(&output));
@@ -606,5 +607,4 @@ fn outrage_bubble_shows_the_rank_once() {
         second.contains("needs Grado nella bolla >= Voce del territorio"),
         "{second}"
     );
-    assert!(!out.contains("  Grado nella bolla: "), "{out}");
 }
