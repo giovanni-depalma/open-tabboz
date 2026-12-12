@@ -177,7 +177,7 @@
       "id": "pending",
       "label": "Incontro in corso",
       "min": 0,
-      "max": 13,
+      "max": 19,
       "initial": 0,
       "observable": false
     },
@@ -431,6 +431,15 @@
       "id": "open_door",
       "label": "Un posto a tavola",
       "description": "Giada ti ha lasciato la porta aperta. Con la famiglia unita, il sangue freddo e un feed che non ti trova più arrabbiato, dalla bolla si può uscire."
+    },
+    {
+      "id": "secret_ebike",
+      "label": "Bici elettrica clandestina",
+      "description": "Esci col buio, pedali fino alla cava e torni prima che aprano i bar. Ogni turno, per tre giorni, il cuore si rinforza un poco.",
+      "duration": 9,
+      "per_step_effects": {
+        "coronary_resilience": 1
+      }
     }
   ],
   "feed": {
@@ -2230,6 +2239,264 @@
             }
           ],
           "add": 1000
+        }
+      ]
+    },
+    {
+      "id": "canteen_menu",
+      "label": "Il Tamburo del Mattino: «Mense, il giovedì senza carne. Lo chiede l'Europa»",
+      "text": "Nella foto, un vassoio di pasta e ceci e un bambino che sembra felice. Il titolo è in rosso, il bambino no.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ai_bench_photo",
+      "label": "Ivano_Patriota58: «Il sindaco sega la panchina dei nonni»",
+      "text": "Il sindaco, motosega in mano, sorride davanti alla panchina storica dei giardini. Ha sei dita, e anche la panchina ne ha qualcuna.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "bocce_laser",
+      "label": "Bocciofila Aurora: «Da sabato le misure col metro laser»",
+      "text": "Il direttivo ha comprato un metro laser da sessanta euro. «Basta discussioni», c'è scritto. Ottimismo.",
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "horoscope",
+      "label": "Nonna Iole: l'oroscopo del giorno",
+      "text": "«Bilancia: giornata di grandi discussioni, evita i toni accesi. Numero fortunato: 7.» Sei Bilancia.",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 20
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "giant_tomatoes",
+      "label": "Gino dell'orto: «Pomodori da record, un chilo l'uno»",
+      "text": "Gino regge un pomodoro con due mani, come un trofeo. Sullo sfondo, il tuo orto, molto più piccolo.",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 20
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "yoga_granny",
+      "label": "NonnaFit Borgo: «Yoga a 81 anni, provate con me»",
+      "text": "Una signora del quartiere fa il saluto al sole sul balcone, in tuta fucsia. Ha più follower di te.",
+      "weight": 8,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 20
+            }
+          ],
+          "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
         }
       ]
     }
@@ -4156,6 +4423,407 @@
       "card": "scooter_trio_video"
     },
     {
+      "id": "canteen_rage",
+      "label": "Mensa: commentare «MIO NIPOTE CRESCE A COTOLETTE»",
+      "description": "Matilde, in realtà, va matta per la pasta e ceci. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "eu"
+      ],
+      "card": "canteen_menu"
+    },
+    {
+      "id": "canteen_share",
+      "label": "Mensa: condividere con la foto della tua bistecca",
+      "description": "Una fiorentina da un chilo, sul piatto buono. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma l'Europa non c'entra: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "eu",
+        "fake"
+      ],
+      "card": "canteen_menu",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
+            }
+          ],
+          "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
+          "effects": {
+            "followers": 4
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Due like: tua cognata e un profilo che vende occhiali da sole. Il secondo ti segue per sbaglio, e poi smette.",
+          "effects": {
+            "coronary_resilience": -1,
+            "followers": -1
+          }
+        },
+        {
+          "weight": 45
+        }
+      ]
+    },
+    {
+      "id": "canteen_verify",
+      "label": "Mensa: leggere il menù intero",
+      "description": "Il giovedì c'è pasta e fagioli, il piatto della tua infanzia. Ti senti tradito dal tuo stesso stomaco. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "canteen_menu"
+    },
+    {
+      "id": "canteen_scroll",
+      "label": "Mensa: scorrere oltre",
+      "description": "Il pranzo dei bambini può aspettare. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "canteen_menu"
+    },
+    {
+      "id": "bench_rage",
+      "label": "Panchina: commentare «GIÙ LE MANI DALLA NOSTRA STORIA!!!»",
+      "description": "La panchina ha dodici anni, ma il principio è antico. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "ai_bench_photo"
+    },
+    {
+      "id": "bench_share",
+      "label": "Panchina: condividere prima di contare le dita",
+      "description": "Cinque, sei, chi le conta. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma la foto è finta: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "street",
+        "fake"
+      ],
+      "card": "ai_bench_photo",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
+            }
+          ],
+          "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
+          "effects": {
+            "followers": 4
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Due like: tua cognata e un profilo che vende occhiali da sole. Il secondo ti segue per sbaglio, e poi smette.",
+          "effects": {
+            "coronary_resilience": -1,
+            "followers": -1
+          }
+        },
+        {
+          "weight": 45
+        }
+      ]
+    },
+    {
+      "id": "bench_verify",
+      "label": "Panchina: contare le dita del sindaco",
+      "description": "Sei. Poi guardi la motosega: ha due manici. Lo scrivi sotto al post, e Ivano ti blocca. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "ai_bench_photo"
+    },
+    {
+      "id": "bench_scroll",
+      "label": "Panchina: scorrere oltre",
+      "description": "La panchina è ancora lì, l'hai vista ieri. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ai_bench_photo"
+    },
+    {
+      "id": "laser_rage",
+      "label": "Metro laser: commentare «LA MISURA SI È SEMPRE FATTA COL PIEDE»",
+      "description": "Il tuo piede, possibilmente: quarantatré, scarpa ortopedica. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "bocce_laser"
+    },
+    {
+      "id": "laser_share",
+      "label": "Metro laser: girarlo alla chat della bocciofila con «E LA TRADIZIONE?»",
+      "description": "Rispondono in trenta, tutti col pollice. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "bocce_laser",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
+            }
+          ],
+          "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
+          "effects": {
+            "followers": 4
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Due like: tua cognata e un profilo che vende occhiali da sole. Il secondo ti segue per sbaglio, e poi smette.",
+          "effects": {
+            "coronary_resilience": -1,
+            "followers": -1
+          }
+        },
+        {
+          "weight": 45
+        }
+      ]
+    },
+    {
+      "id": "laser_try",
+      "label": "Metro laser: andare a provarlo",
+      "description": "Lo punti sul pallino: undici centimetri, e avevi ragione tu. Per la prima volta in vita tua ami la tecnologia. Il cuore si distende e il feed si allarga un poco.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 2,
+        "outrage_profile": -2
+      },
+      "card": "bocce_laser"
+    },
+    {
+      "id": "laser_scroll",
+      "label": "Metro laser: scorrere oltre",
+      "description": "Sabato si vedrà. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "bocce_laser"
+    },
+    {
       "id": "anti5g_buy",
       "label": "Scudo Anti-5G: ordinarlo subito",
       "description": "Arriva un magnete da frigo con un'aquila stampata. Non scherma niente, ma il venditore era così sicuro di sé.",
@@ -4828,6 +5496,135 @@
         "outrage_profile": -1
       },
       "card": "bar_tullio"
+    },
+    {
+      "id": "horoscope_read",
+      "label": "Oroscopo: leggerlo e prenderlo sul serio, per oggi",
+      "description": "Toni bassi, niente discussioni. Resisti fino alle undici. Il cuore si distende e il feed si allarga un poco.",
+      "effects": {
+        "coronary_resilience": 1,
+        "outrage_profile": -1
+      },
+      "card": "horoscope"
+    },
+    {
+      "id": "horoscope_polemic",
+      "label": "Oroscopo: commentare «ANCHE LE STELLE ORMAI SONO DI PARTE»",
+      "description": "Nonna Iole risponde con un cuore. È peggio di un insulto. Il sangue si scalda, e sale un poco il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "debunk_risk": 1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "fake"
+      ],
+      "card": "horoscope"
+    },
+    {
+      "id": "tomatoes_praise",
+      "label": "Pomodori: scrivere «Complimenti Gino, bel lavoro»",
+      "description": "Gino ti risponde con la foto di una zucchina. Nasce un'amicizia, o una rivalità: si vedrà. Il cuore si distende e il feed si allarga un poco.",
+      "effects": {
+        "coronary_resilience": 1,
+        "outrage_profile": -1
+      },
+      "card": "giant_tomatoes"
+    },
+    {
+      "id": "tomatoes_polemic",
+      "label": "Pomodori: commentare «I MIEI SONO PIÙ PICCOLI MA SENZA DIRETTIVE»",
+      "description": "Nessuno aveva parlato di direttive. Il sangue si scalda e in famiglia qualcuno sospira.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "family_ties": -1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "eu"
+      ],
+      "card": "giant_tomatoes"
+    },
+    {
+      "id": "yoga_try",
+      "label": "NonnaFit: provare il saluto al sole in salotto",
+      "description": "Al terzo piegamento senti uno scrocchio, al quinto stai meglio. Marisa ti guarda dalla porta senza dire niente. Il cuore si distende, il sangue si calma e il feed si allarga un poco.",
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 2,
+        "outrage_profile": -2
+      },
+      "card": "yoga_granny"
+    },
+    {
+      "id": "yoga_polemic",
+      "label": "NonnaFit: commentare «A 81 ANNI SI STA A CASA A FARE IL BRODO»",
+      "description": "Lei risponde con un video in cui fa il brodo in verticale sulla testa. Il sangue si scalda, qualcuno ride di te e in famiglia qualcuno sospira.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "family_ties": -1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "yoga_granny",
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Il suo video di risposta fa il giro di Borgo Ringhiera. Nei commenti ti chiamano «quello del brodo».",
+          "effects": {
+            "ridicule": 1
+          }
+        },
+        {
+          "weight": 3
+        }
+      ]
     },
     {
       "id": "recital_watch",
@@ -5919,6 +6716,33 @@
       },
       "tags": [
         "tv"
+      ],
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Tra un servizio e l'altro, venti minuti di materassi ortopedici. Ti addormenti al secondo materasso, e dormi benissimo.",
+          "effects": {
+            "coronary_resilience": 1
+          }
+        },
+        {
+          "weight": 2,
+          "text": "Servizio speciale sui monopattini: ti alzi dal divano due volte per indicare lo schermo a Marisa, che è uscita.",
+          "effects": {
+            "patriotic_fervor": 2,
+            "coronary_resilience": -1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "In sovrimpressione passa un commento firmato col tuo nome. Fotografi il televisore e lo posti, storto.",
+          "effects": {
+            "followers": 1
+          }
+        },
+        {
+          "weight": 4
+        }
       ]
     },
     {
@@ -5946,7 +6770,33 @@
         "patriotic_fervor": 4,
         "coronary_resilience": -1,
         "money": -1
-      }
+      },
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Il Tamburo del Mattino l'ha preso il geometra Caruso. Ti tocca il giornale sportivo: leggi i risultati della serie C con lo stesso tono.",
+          "effects": {
+            "patriotic_fervor": -2
+          }
+        },
+        {
+          "weight": 2,
+          "text": "Al tavolo vi date ragione a vicenda per un'ora intera. Tullio, per farvi smettere, offre il secondo caffè.",
+          "effects": {
+            "coronary_resilience": 1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Uno studente al bancone ti filma mentre leggi il titolo con la voce da telegiornale. Il video gira, con affetto.",
+          "effects": {
+            "followers": 1
+          }
+        },
+        {
+          "weight": 4
+        }
+      ]
     },
     {
       "id": "go_live",
@@ -5984,6 +6834,33 @@
       "tags": [
         "online",
         "outrage"
+      ],
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "In diretta si collega solo tua cognata, per chiederti se hai mangiato. Rispondi in diretta. Lei ti lascia un cuore.",
+          "effects": {
+            "followers": -1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Trecento persone collegate e un ragazzo che ti manda cuori a forma di salsiccia per tutto il tempo. Lo saluti per nome.",
+          "effects": {
+            "followers": 2
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Il telefono si scarica all'ottavo minuto, a metà di una frase su Bruxelles. La frase resta lì, sospesa, per sempre.",
+          "effects": {
+            "patriotic_fervor": 1,
+            "coronary_resilience": -1
+          }
+        },
+        {
+          "weight": 3
+        }
       ]
     },
     {
@@ -6190,7 +7067,34 @@
         "coronary_resilience": -1,
         "family_ties": 4,
         "outrage_profile": -4
-      }
+      },
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Remo arriva con l'auto elettrica e la parcheggia davanti alla tua. Ti offre un passaggio per il caffè. Fai finta di avere da fare.",
+          "effects": {
+            "patriotic_fervor": 2,
+            "coronary_resilience": -1
+          }
+        },
+        {
+          "weight": 2,
+          "text": "Giada porta una torta vegana e non lo dice a nessuno. Ne prendi tre fette. Lei sorride, tu non sai perché.",
+          "effects": {
+            "coronary_resilience": 2
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Due ore intere senza nominare la politica: record di famiglia. Al caffè Marisa ti stringe la mano sotto il tavolo.",
+          "effects": {
+            "family_ties": 1
+          }
+        },
+        {
+          "weight": 3
+        }
+      ]
     },
     {
       "id": "call_daughter",
@@ -6218,7 +7122,33 @@
         "coronary_resilience": 1,
         "family_ties": 1,
         "outrage_profile": -2
-      }
+      },
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Matilde prende il telefono e ti canta tutta la canzone del saggio, comprese le pause. Applaudi in cucina, da solo.",
+          "effects": {
+            "coronary_resilience": 1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Paola ti chiede, con dolcezza, di non mettere più le sue foto nei post contro le ciclabili. Prometti. Incroci le dita.",
+          "effects": {
+            "family_ties": -1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Parlate del tempo per venti minuti: pioggia, umido, la nebbia del '77. È la conversazione più bella della settimana.",
+          "effects": {
+            "family_ties": 1
+          }
+        },
+        {
+          "weight": 3
+        }
+      ]
     },
     {
       "id": "walk_in_park",
@@ -6235,7 +7165,35 @@
         "patriotic_fervor": -3,
         "coronary_resilience": 3,
         "outrage_profile": -3
-      }
+      },
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Un bambino ti chiede se il piccione è tuo. Gli dici di sì. Da quel momento, il piccione ti segue.",
+          "effects": {
+            "coronary_resilience": 1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Una ragazza in monopattino ti sfiora sul vialetto. Conti fino a dieci, arrivi a quattro.",
+          "effects": {
+            "patriotic_fervor": 3,
+            "coronary_resilience": -2
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Sulla panchina incontri Ugo, ex collega delle Poste. Parla solo dei nipoti e del suo orto. Per un'ora non pensi a niente.",
+          "effects": {
+            "coronary_resilience": 1,
+            "outrage_profile": -1
+          }
+        },
+        {
+          "weight": 3
+        }
+      ]
     },
     {
       "id": "cardiologist",
@@ -6262,7 +7220,27 @@
         "patriotic_fervor": -3,
         "coronary_resilience": 12,
         "money": -80
-      }
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "In sala d'attesa la tv è su TeleBalcone. Quando ti chiamano stai spiegando le direttive europee a una signora con il pacemaker.",
+          "effects": {
+            "patriotic_fervor": 2,
+            "coronary_resilience": -2
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Il cardiologo è giovane, gentile, e ti consiglia la bicicletta. Sorridi. Dentro, ti si chiude una valvola.",
+          "effects": {
+            "patriotic_fervor": 1
+          }
+        },
+        {
+          "weight": 3
+        }
+      ]
     },
     {
       "id": "pay_car_tax",
@@ -6457,6 +7435,219 @@
         "outrage",
         "street",
         "quarrel"
+      ]
+    },
+    {
+      "id": "letter_to_the_editor",
+      "label": "Scrivere una lettera al Tamburo del Mattino",
+      "description": "Carta intestata, penna stilografica, «Egregio direttore». Un francobollo e due giorni di attesa: niente moderatori, niente segnalazioni. Il sangue si scalda e la pressione sale un poco; se la pubblicano, qualcuno ti nota.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -1,
+        "money": -2
+      },
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "La pubblicano, tagliata. Delle tre pagine resta: «Egregio direttore, VERGOGNA. Distinti saluti.» La ritagli e la incornici.",
+          "effects": {
+            "followers": 3
+          }
+        },
+        {
+          "weight": 1,
+          "text": "La pubblicano intera, con la risposta dell'assessora sotto: gentile, puntuale, con i numeri. Tutto il bar l'ha letta.",
+          "effects": {
+            "followers": 2,
+            "ridicule": 1
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Non la pubblicano. Al suo posto, la lettera di un lettore che si lamenta delle lettere dei lettori."
+        }
+      ]
+    },
+    {
+      "id": "bocce_afternoon",
+      "label": "Pomeriggio alla bocciofila",
+      "description": "Due euro di tessera, un bianchino e tre partite. Il telefono resta nella giacca appesa all'attaccapanni. Il cuore si distende, il sangue si calma e il feed si allarga un poco. Salvo discussioni sulle misure.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -1,
+        "coronary_resilience": 2,
+        "money": -2,
+        "outrage_profile": -1
+      },
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Vinci la partita col punto all'ultimo tiro. Ti offrono il bianchino; lo bevi come un campione del mondo.",
+          "effects": {
+            "coronary_resilience": 1
+          }
+        },
+        {
+          "weight": 2,
+          "text": "Discussione furibonda sulla misura: quattro uomini, un metro da sarta e nessun accordo. Finisce pari, a voce alta.",
+          "effects": {
+            "patriotic_fervor": 3,
+            "coronary_resilience": -2
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Ernesto ti racconta per un'ora della start-up del nipote, che consegna insalate in bicicletta. Perdi tutte e tre le partite.",
+          "effects": {
+            "patriotic_fervor": 2
+          }
+        },
+        {
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "pick_up_matilde",
+      "label": "Prendere Matilde a scuola",
+      "description": "Davanti al cancello, in mezzo alle mamme, con il cappello buono. Matilde corre verso di te e ti racconta tutto, due volte. Il cuore si distende, il sangue si calma, la famiglia si avvicina e il feed si allarga.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "weekday",
+          "op": "<=",
+          "value": 4
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 4
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 1,
+        "family_ties": 1,
+        "outrage_profile": -2
+      },
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Matilde ti spiega la raccolta differenziata con un cartellone fatto in classe. Annuisci. Il tappo, dice, deve restare attaccato.",
+          "effects": {
+            "patriotic_fervor": 1
+          }
+        },
+        {
+          "weight": 2,
+          "text": "Vuole il gelato. Due gusti, con la panna. Al banco ti chiedono se paghi con la carta, e lo fai senza dire niente, per lei.",
+          "effects": {
+            "money": -3,
+            "family_ties": 1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Ti chiede perché urli sempre al telefono. Ci pensi per tutta la strada, e non trovi una risposta.",
+          "effects": {
+            "patriotic_fervor": -2
+          }
+        },
+        {
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "scratch_card",
+      "label": "Grattare un «Gratta e Urla» dal tabaccaio",
+      "description": "Cinque euro, la moneta da venti centesimi e la speranza di una vita. Il fisco, dici sempre, ruba. Il tabaccaio, invece, è un amico.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "slot",
+          "op": "<=",
+          "value": 1
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 5
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 1,
+        "money": -5
+      },
+      "outcomes": [
+        {
+          "weight": 14,
+          "text": "Niente. Per un numero. È sempre per un numero: è truccato, lo sanno tutti.",
+          "effects": {
+            "patriotic_fervor": 1
+          }
+        },
+        {
+          "weight": 3,
+          "text": "Dieci euro! Ne rigiochi subito cinque, e quelli non vincono.",
+          "effects": {
+            "money": 10
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Quaranta euro! Lo dici a tutto il bar, e paghi da bere a tutto il bar. Ne restano trenta.",
+          "effects": {
+            "coronary_resilience": 1,
+            "money": 30
+          }
+        }
       ]
     },
     {
@@ -7526,6 +8717,489 @@
         "coronary_resilience": 1,
         "pending": -13
       }
+    },
+    {
+      "id": "spid_call_paola",
+      "label": "Farsi guidare da Paola al telefono",
+      "description": "Quaranta minuti, due codici a sei cifre, una foto della carta d'identità venuta storta e infine il cedolino. Paola non perde la pazienza; tu sì, due volte. La famiglia si avvicina e il sangue si calma.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 14
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": -1,
+        "family_ties": 1,
+        "pending": -14
+      }
+    },
+    {
+      "id": "spid_queue",
+      "label": "Fare la fila allo sportello con la cartellina",
+      "description": "Numero 147, stanno servendo il 32. Ti porti la cartellina coi documenti dal 1974. Il sangue si scalda e la pressione sale.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 14
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -2,
+        "pending": -14
+      },
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Dopo tre ore lo sportellista ti fa tutto in sei minuti, e ti chiama «dottore». Esci quasi commosso.",
+          "effects": {
+            "coronary_resilience": 2
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Al tuo turno lo sportello chiude per la pausa. «Torni martedì, o lo faccia online.»",
+          "effects": {
+            "patriotic_fervor": 2,
+            "coronary_resilience": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "spid_rant",
+      "label": "Postare «LA PENSIONE È MIA, NON DEL COMPUTER!!!»",
+      "description": "Con la foto della password sotto la tastiera, per dimostrare che sei in regola. Il sangue ribolle, qualcuno ti nota, la pressione sale e sale il rischio di farti sbufalare: la password ora la sanno tutti.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 14
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 2,
+        "debunk_risk": 1,
+        "outrage_profile": 2,
+        "pending": -14,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ]
+    },
+    {
+      "id": "supervise_the_site",
+      "label": "Dirigere i lavori da dietro la transenna",
+      "description": "Mani dietro la schiena, un consiglio ogni dieci minuti, nessuno chiesto. È la mattina più serena del mese: il cuore si distende e il sangue si calma.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 15
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -1,
+        "coronary_resilience": 3,
+        "outrage_profile": -1,
+        "pending": -15
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Un ragazzo ti filma: «L'ispettore dei cantieri di Borgo Ringhiera». Il video gira, e ti vogliono bene, un po' ridendo.",
+          "effects": {
+            "followers": 2,
+            "ridicule": 1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Il capocantiere, alla fine, ti dà ragione sul tubo. Lo dice piano, ma tu l'hai sentito.",
+          "effects": {
+            "coronary_resilience": 1
+          }
+        },
+        {
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "film_the_break",
+      "label": "Filmare gli operai in pausa: «E NOI PAGHIAMO»",
+      "description": "Dieci secondi di operai seduti col panino, zoom tremolante. Il sangue ribolle, qualcuno ti nota, la pressione sale e il rischio di farti sbufalare pure.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 15
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 2,
+        "debunk_risk": 1,
+        "outrage_profile": 2,
+        "pending": -15,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "L'impresa risponde sotto al video: pausa pranzo da contratto, dalle dodici alle dodici e trenta. Erano le dodici e un quarto.",
+          "effects": {
+            "debunk_risk": 1,
+            "ridicule": 1
+          }
+        },
+        {
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "bring_the_coffees",
+      "label": "Portare i caffè agli operai",
+      "description": "Sei caffè dal bar di Tullio in un vassoio di cartone. Ti spiegano che la rotonda serve a rallentare le auto. Annuisci. Domani torni. Il cuore si distende e il sangue si calma.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 15
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 6
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 2,
+        "money": -6,
+        "pending": -15
+      }
+    },
+    {
+      "id": "bag_beside_the_bin",
+      "label": "Lasciare il sacco accanto al cassonetto, per protesta",
+      "description": "Lo appoggi con dignità, ben chiuso, il nodo verso Bruxelles. Il sangue si scalda. Le telecamere del Comune, però, ci sono davvero.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 16
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -1,
+        "pending": -16
+      },
+      "tags": [
+        "street"
+      ],
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Dopo una settimana arriva la multa: cinquanta euro, con la foto. Nella foto sei venuto bene.",
+          "effects": {
+            "coronary_resilience": -2,
+            "money": -50
+          }
+        },
+        {
+          "weight": 1,
+          "text": "La signora del secondo fotografa il sacco e lo posta nella chat del condominio: «DI CHI È???». Tutti sanno di chi è.",
+          "effects": {
+            "ridicule": 1
+          }
+        },
+        {
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "bin_in_the_next_town",
+      "label": "Portarlo in macchina nel cassonetto del paese vicino",
+      "description": "Dodici chilometri col sacco sul sedile del passeggero, cintura allacciata. Il paese vicino ha i cassonetti di una volta. Il sangue si scalda, la benzina costa.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 16
+        },
+        {
+          "item": "methane_hatchback",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 4
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "money": -4,
+        "pending": -16
+      },
+      "tags": [
+        "drive"
+      ]
+    },
+    {
+      "id": "fetch_the_card",
+      "label": "Risalire a prendere la tessera",
+      "description": "Quattro piani a piedi, perché l'ascensore ha il cartello che hai attaccato tu. Il cassonetto si apre con un bip gentile. Il sangue si calma, ma le scale si fanno sentire.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 16
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -1,
+        "coronary_resilience": -1,
+        "outrage_profile": -1,
+        "pending": -16
+      }
+    },
+    {
+      "id": "answer_for_an_hour",
+      "label": "Rispondere per un'ora, anche alle domande non fatte",
+      "description": "Mobilità, Europa, il prezzo del caffè, il '68. Alla fine ti chiedono l'età e ti mettono nella fascia «oltre 65 anni». Ti offendi. Il sangue ribolle, la pressione sale e Marisa, dall'altra stanza, sospira.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 17
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2,
+        "family_ties": -1,
+        "pending": -17
+      },
+      "tags": [
+        "quarrel"
+      ]
+    },
+    {
+      "id": "play_undecided",
+      "label": "Dichiararsi «indeciso», per farsi corteggiare",
+      "description": "Fai lunghe pause e dici «dipende». La ragazza segna qualcosa. La settimana dopo, nella cassetta delle lettere, trovi quattro santini e un calendario. Qualcuno ti nota.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 17
+        }
+      ],
+      "effects": {
+        "followers": 1,
+        "pending": -17
+      }
+    },
+    {
+      "id": "hang_up_on_the_poll",
+      "label": "Riattaccare: «IO NON VOTO PER TELEFONO»",
+      "description": "Lo urli e riattacchi in un unico gesto, come nei film. Il sangue si scalda, ma il cuore ringrazia: la telefonata è durata otto secondi.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 17
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 1,
+        "coronary_resilience": 1,
+        "pending": -17
+      }
+    },
+    {
+      "id": "buy_a_secret_ebike",
+      "label": "Comprare una bici elettrica e usarla solo col buio",
+      "description": "Centoventi euro, usata, di un colore che non esiste in natura. La tieni in cantina sotto un telo. Per tre giorni il cuore si rinforza, il sangue si calma. Se ti vedono, però, è finita.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 18
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 120
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "money": -120,
+        "outrage_profile": -1,
+        "pending": -18
+      },
+      "apply_statuses": [
+        "secret_ebike"
+      ],
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "All'alba, sulla salita della cava, ti supera il ciclista in lycra. Ti riconosce. Ti fa un pollice. È la cosa peggiore che potesse fare.",
+          "effects": {
+            "patriotic_fervor": 2,
+            "ridicule": 1
+          }
+        },
+        {
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "tear_the_prescription",
+      "label": "Strappare la ricetta: «LA BICI L'HO FATTA NEL '68»",
+      "description": "In quattro pezzi, davanti al medico, che ne stampa un'altra. Il sangue ribolle e la pressione sale, che è il motivo della ricetta.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 18
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2,
+        "pending": -18
+      },
+      "tags": [
+        "quarrel"
+      ]
+    },
+    {
+      "id": "negotiate_a_walk",
+      "label": "Trattare: «facciamo una camminata al mercato tutte le mattine»",
+      "description": "Il medico accetta, sfinito. Il mercato è a trecento metri; ci metti un'ora, perché ti fermi a ogni banco. Il cuore si distende, il sangue si calma e il feed si allarga.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 18
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -1,
+        "coronary_resilience": 3,
+        "outrage_profile": -2,
+        "pending": -18
+      }
+    },
+    {
+      "id": "leave_the_classmates",
+      "label": "Uscire dal gruppo, sbattendo la porta",
+      "description": "«Ha abbandonato il gruppo.» Il sangue ribolle. Ti rimettono dentro dopo cinque minuti, per sbaglio, e fai finta di niente.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 19
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -1,
+        "pending": -19
+      }
+    },
+    {
+      "id": "old_trip_photo",
+      "label": "Rispondere con la foto di Franco alla gita del '74",
+      "description": "Franco, diciott'anni, pantaloni a zampa e un cappello da cowboy, sul pullman per Assisi. Il sangue si scalda e la chat esplode.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 19
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -1,
+        "pending": -19
+      },
+      "tags": [
+        "quarrel"
+      ],
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Ridono tutti di Franco, per tre giorni. La tua figuraccia sbiadisce.",
+          "effects": {
+            "ridicule": -2
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Franco risponde con la tua, stessa gita: sei quello col cappello da cowboy accanto a lui. Era lo stesso cappello.",
+          "effects": {
+            "ridicule": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "propose_a_pizza",
+      "label": "Proporre una pizza per chiarire",
+      "description": "Venti euro, una margherita e Franco che alla fine ammette: «Però sui tappi avevi un po' ragione». Il cuore si distende, il sangue si calma, scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 19
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 20
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 2,
+        "money": -20,
+        "debunk_risk": -1,
+        "pending": -19
+      }
     }
   ],
   "items": [
@@ -8506,6 +10180,140 @@
       ]
     },
     {
+      "id": "spid_wall",
+      "label": "Il muro dell'identità digitale",
+      "deck": "encounters",
+      "weight": 15,
+      "cooldown": 24,
+      "effects": {
+        "pending": 14
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Per vedere il cedolino della pensione il sito dell'ente chiede l'identità digitale. Tu hai una password: «Patria1958», scritta a penna sotto la tastiera."
+        },
+        {
+          "weight": 1,
+          "text": "Allo sportello ti dicono che senza identità digitale non possono darti l'appuntamento. L'appuntamento per l'identità digitale si prende online."
+        }
+      ]
+    },
+    {
+      "id": "roundabout_site",
+      "label": "Il cantiere della rotonda",
+      "deck": "encounters",
+      "weight": 15,
+      "cooldown": 24,
+      "effects": {
+        "pending": 15
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "In fondo a via Garibaldi hanno aperto un cantiere: transenne, una ruspa gialla e un cartello «rotonda con aiuola». Ti fermi. Le mani si intrecciano dietro la schiena da sole."
+        },
+        {
+          "weight": 1,
+          "text": "Davanti alla scuola scavano una buca enorme per «la nuova rotonda». Tre operai lavorano, uno guarda il telefono. Tu guardi lui."
+        }
+      ]
+    },
+    {
+      "id": "smart_bin",
+      "label": "Il cassonetto con la tessera",
+      "deck": "encounters",
+      "weight": 15,
+      "cooldown": 24,
+      "effects": {
+        "pending": 16
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Il nuovo cassonetto dell'indifferenziata si apre solo con la tessera magnetica. La tessera è nel cassetto, quarto piano. Il sacco è in mano, e perde."
+        },
+        {
+          "weight": 1,
+          "text": "Il cassonetto ti chiede di «avvicinare la tessera al lettore». Gli avvicini il sacco, poi la mano, poi la faccia. Bip rosso."
+        }
+      ]
+    },
+    {
+      "id": "pollster_call",
+      "label": "Il sondaggio telefonico",
+      "deck": "encounters",
+      "weight": 12,
+      "cooldown": 24,
+      "effects": {
+        "pending": 17
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Squilla il fisso: «Buonasera, Istituto Opinio Borgo, ha cinque minuti per un breve sondaggio?» Hai tutto il pomeriggio."
+        },
+        {
+          "weight": 1,
+          "text": "Una ragazza molto educata ti chiede, a nome di un istituto di ricerca, «quanto è soddisfatto della mobilità del suo quartiere da uno a dieci». Prendi fiato."
+        }
+      ]
+    },
+    {
+      "id": "doctor_bike",
+      "label": "La ricetta del medico",
+      "deck": "encounters",
+      "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": "<=",
+          "value": 50
+        }
+      ],
+      "cooldown": 24,
+      "effects": {
+        "pending": 18
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Il dottor Ferretti ti misura la pressione due volte, poi scrive sulla ricetta: «Trenta minuti di bicicletta al giorno». Con la penna blu, come una condanna."
+        },
+        {
+          "weight": 1,
+          "text": "«Lei ha il cuore di un uomo molto arrabbiato», dice il medico. Poi ti consiglia la bicicletta. Elettrica, se proprio."
+        }
+      ]
+    },
+    {
+      "id": "classmates_chat",
+      "label": "La chat dei coscritti",
+      "deck": "encounters",
+      "weight": 15,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "cooldown": 24,
+      "effects": {
+        "pending": 19
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Nel gruppo «Coscritti del '58 💪» Franco posta la rubrica che smonta il tuo ultimo post. Scrive solo «😂». L'hanno letto in ventitré."
+        },
+        {
+          "weight": 1,
+          "text": "Nella chat della classe del '58 qualcuno ha messo il tuo video del balcone con la musica del circo. Diciannove faccine che ridono, una è di tuo cognato."
+        }
+      ]
+    },
+    {
       "id": "scooter_obstacle",
       "label": "Il monopattino di traverso",
       "deck": "street_surprises",
@@ -9178,6 +10986,176 @@
       ]
     },
     {
+      "id": "daylight_saving",
+      "label": "Il cambio dell'ora",
+      "deck": "street_surprises",
+      "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "once": true,
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -2
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Stanotte è cambiata l'ora: l'ha deciso Bruxelles, ne sei certo. Arrivi al bar con un'ora di anticipo e trovi la saracinesca giù."
+        },
+        {
+          "weight": 1,
+          "text": "Cambio dell'ora. Gli orologi di casa sono sei, ne sistemi quattro. Per una settimana vivi in due fusi orari."
+        }
+      ]
+    },
+    {
+      "id": "pothole_fixed",
+      "label": "La buca riparata",
+      "deck": "street_surprises",
+      "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "cooldown": 20,
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Il Comune ha riparato la buca di via Mazzini, quella che fotografi da quattro anni. Non sai più cosa postare il lunedì.",
+          "effects": {
+            "patriotic_fervor": -3
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Hanno asfaltato tutta la via, tranne il pezzo davanti a casa tua. Il geometra dice che è «un altro lotto».",
+          "effects": {
+            "patriotic_fervor": 3,
+            "coronary_resilience": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "fiber_cabinet",
+      "label": "L'armadio della fibra",
+      "deck": "street_surprises",
+      "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "cooldown": 20,
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -1,
+        "followers": 1
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Sul marciapiede è comparso un armadietto grigio con l'adesivo «fibra». Ci appoggi l'orecchio: ronza. Lo fotografi da vicino, con il flash."
+        },
+        {
+          "weight": 1,
+          "text": "Gli operai della fibra hanno scavato davanti al portone e richiuso con l'asfalto di un altro colore. Ora il marciapiede ha una cicatrice."
+        }
+      ]
+    },
+    {
+      "id": "cashless_stall",
+      "label": "Il banco del mercato col lettore di carte",
+      "deck": "street_surprises",
+      "weight": 15,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "cooldown": 20,
+      "effects": {
+        "patriotic_fervor": 2,
+        "coronary_resilience": -1
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Il fruttivendolo ha messo il lettore di carte. Paghi un chilo di mele con la banconota da cinquanta, per principio. Il resto arriva in monete da dieci centesimi."
+        },
+        {
+          "weight": 1,
+          "text": "«Contactless?» ti chiede la ragazza del formaggio. Non sai cosa sia, ma rispondi «no, grazie, sono sposato»."
+        }
+      ]
+    },
+    {
+      "id": "lost_glasses",
+      "label": "Gli occhiali",
+      "deck": "street_surprises",
+      "weight": 15,
+      "cooldown": 20,
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 2
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Cerchi gli occhiali per tutta la casa, per mezz'ora. Erano sulla testa. Nel frattempo non hai letto nessun titolo, e stai benissimo."
+        },
+        {
+          "weight": 1,
+          "text": "Gli occhiali da lettura sono spariti. Senza, il telefono è una macchia luminosa: per una mattina il mondo è sfocato e gentile."
+        }
+      ]
+    },
+    {
+      "id": "bus_strike",
+      "label": "Lo sciopero dei mezzi",
+      "deck": "street_surprises",
+      "weight": 15,
+      "conditions": [
+        {
+          "stat": "weekday",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "stat": "weekday",
+          "op": "<=",
+          "value": 4
+        }
+      ],
+      "cooldown": 20,
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -1
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Venerdì sciopero dei mezzi. Non prendi l'autobus da undici anni, ma ti indigni per tutti quelli che lo prendono."
+        },
+        {
+          "weight": 1,
+          "text": "Sciopero dei treni. Al telegiornale intervistano un pendolare furioso: sei d'accordo con ogni parola, anche se vai sempre in macchina."
+        }
+      ]
+    },
+    {
       "id": "car_seizure",
       "label": "Il pignoramento",
       "probability": 0.02,
@@ -9472,6 +11450,125 @@
         {
           "weight": 1,
           "text": "Il Mastodonte occupa due posti davanti alla scuola. Un genitore ti filma, il video gira, e c'è chi ti dà ragione."
+        }
+      ]
+    },
+    {
+      "id": "sticker_face",
+      "label": "Lo sticker con la tua faccia",
+      "deck": "fame",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "cooldown": 6,
+      "effects": {
+        "followers": 2
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Nelle chat di Borgo Ringhiera circola uno sticker: la tua faccia urlante e la scritta «VERGOGNA». Lo usa anche il parroco, per dire che la messa è spostata."
+        },
+        {
+          "weight": 1,
+          "text": "Qualcuno ha fatto della tua foto del balcone un adesivo animato: agiti il pugno all'infinito. Te lo manda anche Paola, con un cuore."
+        }
+      ]
+    },
+    {
+      "id": "market_fan",
+      "label": "La fan del mercato",
+      "deck": "fame",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "cooldown": 6,
+      "effects": {
+        "patriotic_fervor": 1,
+        "coronary_resilience": 1,
+        "followers": 1
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Al banco del formaggio una signora ti riconosce: «Lei è quello dei tappi!» Vuole un selfie, poi ti spiega per dieci minuti cosa sbagli."
+        },
+        {
+          "weight": 1,
+          "text": "Il macellaio ti tiene da parte la salsiccia «per il signore di Urlami». Non sai se è un onore, ma la prendi."
+        }
+      ]
+    },
+    {
+      "id": "fair_judge",
+      "label": "Il giudice della sagra",
+      "deck": "fame",
+      "weight": 8,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "cooldown": 6,
+      "effects": {
+        "coronary_resilience": -1,
+        "followers": 2,
+        "family_ties": 1
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "La Pro Loco ti chiama in giuria alla gara di polenta taragna. Assaggi tutte e undici le pentole e dai dieci a tutte. Ti applaudono."
+        },
+        {
+          "weight": 1,
+          "text": "Alla sagra ti fanno premiare la torta più bella. Vince tua cognata. Nessuno ti crede, ma lei ti abbraccia lo stesso."
+        }
+      ]
+    },
+    {
+      "id": "quoted_in_parliament",
+      "label": "Citato in Parlamento",
+      "deck": "fame",
+      "weight": 6,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "cooldown": 6,
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 4,
+        "ridicule": 1
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Un deputato legge in aula un tuo commento, per prenderti in giro. Tu capisci solo che ti hanno citato in Parlamento, e stampi il video."
+        },
+        {
+          "weight": 1,
+          "text": "Il tuo «IO LO STRAPPO COI DENTI» finisce nel discorso di un senatore, tra le risate. Lo fai diventare la suoneria."
         }
       ]
     },
