@@ -1110,6 +1110,11 @@ With at most 65536 cards of weight at most 65535, `total < 2^32`, so it is a
 valid bound. Sorting the slots doesn't change which cards are dealt, and it
 gives every set of cards one observation.
 
+The slot order is the engine's, not a display order: a front end may show
+the cards in another order without changing the state. The web game shows
+the posts the player has seen least recently first (a card counts as seen
+when it was in the feed at the start of a step), with ties in slot order.
+
 ### Proportional choice
 
 [Outcomes](#outcomes) and the members of a [deck](#decks) are chosen

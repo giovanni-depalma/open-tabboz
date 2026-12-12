@@ -186,3 +186,32 @@ export function restoreGame(
     return engine.state();
   });
 }
+
+/**
+ * Replays a game from its seed and reads the feed at the start of every
+ * step, for the order in which the feed is shown.
+ *
+ * It leaves the engine in the replayed game. The caller restores the game
+ * with `restoreGame` afterwards, which is what checks a saved record.
+ *
+ * @param engine - The engine of the game's scenario.
+ * @param seed - The seed as a decimal `u64` string.
+ * @param actions - The indices of the actions taken, in order.
+ * @returns The feed slots before each action (empty for a scenario without
+ *   a feed), or the error of the first call that failed.
+ */
+export function replayFeeds(
+  engine: WasmEngine,
+  seed: string,
+  actions: readonly number[],
+): Result<number[][]> {
+  return attempt(() => {
+    let state = engine.reset(seed);
+    return actions.map((action) => {
+      const feed = state.feed ?? [];
+      engine.step(action);
+      state = engine.state();
+      return feed;
+    });
+  });
+}
