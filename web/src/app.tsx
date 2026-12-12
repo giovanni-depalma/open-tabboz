@@ -57,7 +57,8 @@ interface Game {
 /**
  * Replays a saved game to rebuild the feeds it has shown, so that a resumed
  * game orders its feed as before the reload. Any problem gives an empty
- * history: `restoreGame` is what accepts or rejects the record.
+ * history. It moves the engine to the replayed game: call it only on a
+ * record that `restoreGame` accepted, and restore the record afterwards.
  */
 function pastFeeds(
   scenario: LoadedScenario,
@@ -210,8 +211,13 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
       return;
     }
     const seed = recordSeed(saved);
-    const history = seed === null ? [] : pastFeeds(scenario, seed, saved);
-    const result = restoreGame(scenario.engine, saved);
+    const restored = restoreGame(scenario.engine, saved);
+    // The engine accepted the record: replay it once more for the feeds it
+    // showed, then restore it again, so that a rejected record never leaves
+    // the engine in a partly replayed game.
+    const history =
+      restored.ok && seed !== null ? pastFeeds(scenario, seed, saved) : [];
+    const result = restored.ok ? restoreGame(scenario.engine, saved) : restored;
     if (result.ok) {
       setProblem(null);
       setGame({
