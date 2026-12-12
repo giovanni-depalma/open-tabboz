@@ -34,7 +34,7 @@ for (const viewport of [
 
     await game
       .getByRole("button", {
-        name: "Tuo post sui tappi: ricondividere te stesso",
+        name: "Monopattino: commentare «AI MIEI TEMPI SI ANDAVA A PIEDI, IN MACCHINA»",
       })
       .click();
     await expect(game).toContainText("turno 5 di");

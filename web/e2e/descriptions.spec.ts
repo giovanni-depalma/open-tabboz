@@ -97,7 +97,7 @@ test("active statuses expose their descriptions", async ({ page }) => {
   // headline.spec.ts).
   await resumeRecord(page, "outrage_bubble", "rank_candidate");
   const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
-  await expect(game).toContainText("turno 132 di");
+  await expect(game).toContainText("turno 84 di");
 
   const statuses = game.getByRole("list", { name: "Al momento:" });
   const perk = statuses
@@ -124,7 +124,7 @@ test("active statuses expose their descriptions", async ({ page }) => {
   await expect(statuses.locator("details:not([open])")).toHaveCount(0);
   await expectNoViolations(page);
   await game.locator(".choices .card button").first().click();
-  await expect(game).toContainText("turno 133 di");
+  await expect(game).toContainText("turno 85 di");
   await expect(description).toBeVisible();
 
   await toggle.uncheck();

@@ -51,7 +51,7 @@ test("the active rank appears in the headline section with its description", asy
 test("the headline section follows the latest rank", async ({ page }) => {
   await resumeRecord(page, "outrage_bubble", "rank_candidate");
   const game = page.getByRole("region", { name: BUBBLE });
-  await expect(game).toContainText("turno 132 di");
+  await expect(game).toContainText("turno 84 di");
   const headline = game.getByRole("region", { name: "A che punto sei" });
   await expect(headline.getByRole("listitem")).toHaveCount(1);
   await expect(headline).toContainText("Grado 4");
@@ -73,7 +73,7 @@ for (const viewport of [
     await expect(game).toContainText("turno 4 di");
     await game
       .getByRole("button", {
-        name: "Tuo post sui tappi: ricondividere te stesso",
+        name: "Monopattino: commentare «AI MIEI TEMPI SI ANDAVA A PIEDI, IN MACCHINA»",
       })
       .click();
     await expect(game).toContainText("turno 5 di");
@@ -139,11 +139,11 @@ test("on a phone the outcome of a step stays below the tallest bar", async ({
   await page.setViewportSize({ width: 360, height: 740 });
   await resumeRecord(page, "outrage_bubble", "rank_candidate");
   const game = page.getByRole("region", { name: BUBBLE });
-  await expect(game).toContainText("turno 132 di");
+  await expect(game).toContainText("turno 84 di");
   const actions = game.locator(".actions .card");
   await actions.last().scrollIntoViewIfNeeded();
   await actions.last().getByRole("button").click();
-  await expect(game).toContainText("turno 133 di");
+  await expect(game).toContainText("turno 85 di");
 
   const dashboard = game.getByRole("region", { name: "Come ti va la vita" });
   await expect(
