@@ -28,7 +28,7 @@ export interface BlockedAction {
 
 /** The actions of one step, sorted into the sections of the screen. */
 export interface ActionMenu {
-  /** The cards in the feed, in feed order, each once. */
+  /** The cards in the feed, in the order of the given slots, each once. */
   readonly posts: readonly Post[];
   /**
    * The other legal actions, in scenario order: the static menu, and any
@@ -49,8 +49,8 @@ export interface ActionMenu {
  * feed is left out of the list and counted in `hidden` instead.
  *
  * @param view - The scenario view, for the `card` of each action.
- * @param feed - The feed slots of the state (card index + 1, `0` for an
- *   empty slot), or `undefined` when the scenario has no feed.
+ * @param feed - The feed slots (card index + 1, `0` for an empty slot) in
+ *   the order to show them, or `undefined` when the scenario has no feed.
  * @param legal - What `blockers()` reported, one entry per action.
  * @returns The sections to show.
  */

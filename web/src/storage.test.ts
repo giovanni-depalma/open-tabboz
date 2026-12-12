@@ -5,6 +5,7 @@ import {
   forgetGame,
   type KeyValueStorage,
   readGame,
+  recordActions,
   recordSeed,
   saveGame,
   storageKey,
@@ -144,4 +145,25 @@ describe("recordSeed", () => {
       expect(recordSeed(record)).toBeNull();
     },
   );
+});
+
+describe("recordActions", () => {
+  it("reads the action ids of a record, in order", () => {
+    expect(
+      recordActions('{"format":1,"seed":"42","actions":["rest","work"]}'),
+    ).toEqual(["rest", "work"]);
+    expect(recordActions('{"actions":[]}')).toEqual([]);
+  });
+
+  it.each([
+    "",
+    "not json",
+    '["rest"]',
+    "null",
+    "{}",
+    '{"actions":"rest"}',
+    '{"actions":["rest",2]}',
+  ])("reads no actions from %j", (record) => {
+    expect(recordActions(record)).toBeNull();
+  });
 });

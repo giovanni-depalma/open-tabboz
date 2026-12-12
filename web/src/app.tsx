@@ -8,8 +8,10 @@ import {
   initEngine,
   loadScenario,
   newGame,
+  replayFeeds,
   restoreGame,
 } from "./engine";
+import type { FeedSlots } from "./feed";
 import { GameScreen } from "./game";
 import { chooseLanguage, type Messages, messages } from "./i18n";
 import { scenarioFiles } from "./scenarios";
@@ -18,6 +20,7 @@ import {
   browserStorage,
   forgetGame,
   readGame,
+  recordActions,
   recordSeed,
   saveGame,
 } from "./storage";
@@ -47,6 +50,29 @@ interface Game {
   readonly scenario: LoadedScenario;
   readonly seed: string;
   readonly state: GameState;
+  /** The feeds at the start of the steps already played, oldest first. */
+  readonly history: readonly FeedSlots[];
+}
+
+/**
+ * Replays a saved game to rebuild the feeds it has shown, so that a resumed
+ * game orders its feed as before the reload. Any problem gives an empty
+ * history: `restoreGame` is what accepts or rejects the record.
+ */
+function pastFeeds(
+  scenario: LoadedScenario,
+  seed: string,
+  record: string,
+): readonly FeedSlots[] {
+  const ids = recordActions(record) ?? [];
+  const actions = ids.map((id) =>
+    scenario.view.actions.findIndex((action) => action.id === id),
+  );
+  if (actions.includes(-1)) {
+    return [];
+  }
+  const feeds = replayFeeds(scenario.engine, seed, actions);
+  return feeds.ok ? feeds.value : [];
 }
 
 function loadAll(): Extract<Loading, { phase: "ready" }> {
@@ -166,7 +192,13 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
     if (result.ok) {
       forgetGame(storage, scenario.view.id);
       setProblem(null);
-      setGame({ id: (game?.id ?? 0) + 1, scenario, seed, state: result.value });
+      setGame({
+        id: (game?.id ?? 0) + 1,
+        scenario,
+        seed,
+        state: result.value,
+        history: [],
+      });
     } else {
       setProblem(describeError(result.error));
     }
@@ -177,6 +209,8 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
     if (scenario === undefined || saved === null) {
       return;
     }
+    const seed = recordSeed(saved);
+    const history = seed === null ? [] : pastFeeds(scenario, seed, saved);
     const result = restoreGame(scenario.engine, saved);
     if (result.ok) {
       setProblem(null);
@@ -184,8 +218,9 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
         id: (game?.id ?? 0) + 1,
         scenario,
         // The engine accepted the record, so its seed is valid.
-        seed: recordSeed(saved) ?? "?",
+        seed: seed ?? "?",
         state: result.value,
+        history,
       });
     } else {
       forgetGame(storage, scenario.view.id);
@@ -260,6 +295,7 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
           scenario={game.scenario}
           seed={game.seed}
           initial={game.state}
+          initialHistory={game.history}
           onStep={() => {
             save(game.scenario);
           }}

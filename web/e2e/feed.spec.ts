@@ -94,3 +94,54 @@ test("a scenario without a feed has no posts", async ({ page }) => {
   await expect(game.locator(".feed")).toHaveCount(0);
   await expect(game.locator(".choices > .note")).toHaveCount(0);
 });
+
+/** The labels of the posts on screen, top to bottom. */
+async function postLabels(page: Page): Promise<string[]> {
+  return page
+    .locator(".post")
+    .getByRole("heading", { level: 4 })
+    .allInnerTexts();
+}
+
+test("the least recently seen posts come first", async ({ page }) => {
+  await startGame(page, "outrage_bubble", "1997");
+  const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
+  const posts = game.locator(".post");
+
+  let previous: string[] = [];
+  let mixed = 0;
+  for (let step = 0; step < 8; step += 1) {
+    await expect(game).toContainText(`turno ${String(step)} di`);
+    await expect(posts.first()).toBeVisible();
+    const shown = await postLabels(page);
+    // A post that was not in the previous feed was seen less recently than
+    // one that was, so it is shown above it.
+    const repeated = shown.map((label) => previous.includes(label));
+    const firstRepeated = repeated.indexOf(true);
+    if (firstRepeated !== -1) {
+      expect(repeated.slice(firstRepeated), shown.join(" | ")).not.toContain(
+        false,
+      );
+      if (firstRepeated > 0) {
+        mixed += 1;
+      }
+    }
+    previous = shown;
+    const first = posts.first().getByRole("button").first();
+    await expect(first).toBeVisible();
+    await first.click();
+  }
+  // With seed 1997 some feeds mix new and repeated posts.
+  expect(mixed).toBeGreaterThan(0);
+
+  // A resumed game rebuilds the history, so it shows the same order.
+  await expect(game).toContainText("turno 8 di");
+  const before = await postLabels(page);
+  await page.reload();
+  await page.getByLabel("Scenario").selectOption("outrage_bubble");
+  await page
+    .getByRole("button", { name: "Riprendi la partita salvata" })
+    .click();
+  await expect(game).toContainText("turno 8 di");
+  expect(await postLabels(page)).toEqual(before);
+});

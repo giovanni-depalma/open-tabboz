@@ -28,6 +28,7 @@ import {
   takeAction,
 } from "./engine";
 import { chooseLanguage, type Messages, messages } from "./i18n";
+import { type FeedSlots, feedOrder } from "./feed";
 import { groupActions, type Legality } from "./menu";
 import { readShowDescriptions, writeShowDescriptions } from "./preferences";
 import { browserStorage } from "./storage";
@@ -40,17 +41,30 @@ export interface GameProps {
   readonly seed: string;
   /** The state right after the reset. */
   readonly initial: GameState;
+  /**
+   * The feeds at the start of the steps played before `initial`, oldest
+   * first: empty for a new game, replayed for a resumed one.
+   */
+  readonly initialHistory: readonly FeedSlots[];
   /** Called after every step the player takes, once the state has moved. */
   readonly onStep: () => void;
 }
 
 /** The game screen: stats, actions, log, and the ending. */
-export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
+export function GameScreen({
+  scenario,
+  seed,
+  initial,
+  initialHistory,
+  onStep,
+}: GameProps) {
   const { engine, view } = scenario;
   // The game screen speaks the language of its own scenario.
   const lang = chooseLanguage(view.locale);
   const t = messages(lang);
   const [state, setState] = useState(initial);
+  // What the feed showed at the start of every step, for its display order.
+  const [history, setHistory] = useState(initialHistory);
   const [log, setLog] = useState<readonly LogEntry[]>([]);
   // The deltas of the latest step, per stat, for the feedback on the bars.
   const [deltas, setDeltas] = useState<readonly (readonly DeltaBadge[])[]>([]);
@@ -137,6 +151,7 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
     );
     setLog((previous) => [entry, ...previous]);
     setDeltas(deltasByStat(result.value.result, view));
+    setHistory((previous) => [...previous, state.feed ?? []]);
     setState(result.value.state);
     setInfoOpen(false);
     onStep();
@@ -213,7 +228,11 @@ export function GameScreen({ scenario, seed, initial, onStep }: GameProps) {
           {legal !== null && (
             <Actions
               view={view}
-              state={state}
+              feed={
+                state.feed === undefined
+                  ? undefined
+                  : feedOrder(state.feed, history)
+              }
               legal={legal}
               take={take}
               actionsRef={actionsRef}
@@ -516,7 +535,8 @@ function StatusEntry({ status, open, t, lang }: StatusEntryProps) {
 
 interface ActionsProps {
   readonly view: ScenarioView;
-  readonly state: GameState;
+  /** The feed slots in display order, `undefined` without a feed. */
+  readonly feed: FeedSlots | undefined;
   readonly legal: Legality;
   readonly take: (action: number) => void;
   readonly actionsRef: RefObject<HTMLDivElement>;
@@ -530,12 +550,14 @@ interface ActionsProps {
 }
 
 /**
- * The available actions: the posts in the feed, each with its reactions,
- * then the static menu, then the unavailable actions.
+ * The available actions: the posts in the feed, least recently seen first,
+ * each with its reactions, then the static menu, then the unavailable
+ * actions. The DOM order is the display order, so the keyboard and screen
+ * readers follow it too.
  */
 function Actions({
   view,
-  state,
+  feed,
   legal,
   take,
   actionsRef,
@@ -544,11 +566,7 @@ function Actions({
   t,
   lang,
 }: ActionsProps) {
-  const { posts, menu, blocked, hidden } = groupActions(
-    view,
-    state.feed,
-    legal,
-  );
+  const { posts, menu, blocked, hidden } = groupActions(view, feed, legal);
   const actionCard = (index: number) => {
     const action = view.actions[index];
     return (
