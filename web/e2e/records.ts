@@ -7,7 +7,7 @@ import type { Page } from "@playwright/test";
  *
  * The records in `records/` hold no final state: the engine replays their
  * actions on resume. `rank_candidate.json` is an outrage_bubble game on
- * seed 1 that reaches grade 1 at step 5 and the last rank at step 132, with
+ * seed 1 that reaches grade 1 at step 5 and the last rank at step 84, with
  * two described perks active. After a balance change, check it from the
  * repository root with `cargo run -p tabboz-cli -- replay
  * scenarios/outrage_bubble.json web/e2e/records/rank_candidate.json`.
