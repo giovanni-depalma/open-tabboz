@@ -20,6 +20,16 @@ export interface Post {
   readonly blocked: readonly BlockedAction[];
 }
 
+/** An open encounter: an event with the answers the player can give now. */
+export interface Encounter {
+  /** The index of the event in the scenario's events. */
+  readonly event: number;
+  /** The indices of its legal answers, in scenario order. */
+  readonly answers: readonly number[];
+  /** Its unavailable answers, with their blockers, in scenario order. */
+  readonly blocked: readonly BlockedAction[];
+}
+
 /** An action that is not available, with what holds it back. */
 export interface BlockedAction {
   /** The index of the action. */
@@ -30,6 +40,11 @@ export interface BlockedAction {
 
 /** The actions of one step, sorted into the sections of the screen. */
 export interface ActionMenu {
+  /**
+   * The open encounters, in event declaration order: each event with at
+   * least one legal answer, once.
+   */
+  readonly encounters: readonly Encounter[];
   /** The cards in the feed, in the order of the given slots, each once. */
   readonly posts: readonly Post[];
   /**
@@ -39,7 +54,8 @@ export interface ActionMenu {
   readonly menu: readonly number[];
   /**
    * The other unavailable actions that are listed, in scenario order: the
-   * blocked reactions to a post in the feed are under their post instead.
+   * blocked reactions to a post in the feed are under their post, and the
+   * blocked answers of an open encounter under their encounter, instead.
    */
   readonly blocked: readonly BlockedAction[];
   /** How many reactions are left out only because their card is not in the feed. */
@@ -47,10 +63,15 @@ export interface ActionMenu {
 }
 
 /**
- * Sorts the actions into posts, the static menu, and the unavailable list.
+ * Sorts the actions into encounters, posts, the static menu, and the
+ * unavailable list.
  *
- * Every legal action ends up in exactly one post or in the menu. An
- * unavailable reaction to a card in the feed goes under its post. Any other
+ * Every legal action ends up in exactly one encounter, post, or in the
+ * menu. A legal answer (an action that `answers` an event) goes under its
+ * event, which is then an open encounter; an unavailable answer of an open
+ * encounter goes there too, and the answers of any other event are listed
+ * like other actions. An unavailable reaction to a card in the feed goes
+ * under its post. Any other
  * unavailable action whose only blockers say that its card is not in the
  * feed is left out of the list and counted in `hidden` instead.
  *
@@ -75,11 +96,32 @@ export function groupActions(
   const blockedReactions = new Map<number, BlockedAction[]>(
     cards.map((card) => [card, []]),
   );
+  // An event is an open encounter when one of its answers is legal.
+  const open = new Set<number>();
+  view.actions.forEach((action, index) => {
+    if (action.answers !== undefined && legal[index] === null) {
+      open.add(action.answers);
+    }
+  });
+  const answers = new Map<number, number[]>();
+  const blockedAnswers = new Map<number, BlockedAction[]>();
   const menu: number[] = [];
   const blocked: BlockedAction[] = [];
   let hidden = 0;
   view.actions.forEach((action, index) => {
     const blockers = legal[index];
+    const event = action.answers;
+    if (event !== undefined && open.has(event)) {
+      if (blockers === null) {
+        answers.set(event, [...(answers.get(event) ?? []), index]);
+      } else if (blockers !== undefined) {
+        blockedAnswers.set(event, [
+          ...(blockedAnswers.get(event) ?? []),
+          { action: index, blockers },
+        ]);
+      }
+      return;
+    }
     if (blockers === null) {
       const post =
         action.card === undefined ? undefined : reactions.get(action.card);
@@ -103,6 +145,13 @@ export function groupActions(
     }
   });
   return {
+    encounters: [...open]
+      .sort((left, right) => left - right)
+      .map((event) => ({
+        event,
+        answers: answers.get(event) ?? [],
+        blocked: blockedAnswers.get(event) ?? [],
+      })),
     posts: cards.map((card) => ({
       card,
       reactions: reactions.get(card) ?? [],

@@ -129,6 +129,26 @@ test.describe("with reduced motion", () => {
     await expectAccessible(page);
   });
 
+  test("a turn with an open encounter passes the WCAG AA checks", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByLabel("Scenario").selectOption("outrage_bubble");
+    await page.getByLabel("Seed").fill("1997");
+    await page.getByRole("button", { name: "Nuova partita" }).click();
+    const game = page.getByRole("region", {
+      name: "La bolla dell'indignazione",
+    });
+    // Seed 1997 opens an encounter on step 2.
+    for (let step = 0; step < 2; step += 1) {
+      await expect(game).toContainText(`turno ${String(step)} di`);
+      await game.locator(".post").getByRole("button").first().click();
+    }
+    await expect(game).toContainText("turno 2 di");
+    await expect(game.locator(".encounter")).toBeVisible();
+    await expectAccessible(page);
+  });
+
   for (const ending of ENDINGS) {
     test(`the ${ending.status} screen is its own and passes the WCAG AA checks`, async ({
       page,

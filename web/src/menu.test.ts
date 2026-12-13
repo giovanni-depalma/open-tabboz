@@ -196,4 +196,80 @@ describe("groupActions", () => {
     expect(menu.blocked).toEqual([{ action: 5, blockers: [requirement] }]);
     expect(menu.hidden).toBe(0);
   });
+
+  describe("encounters", () => {
+    function answer(
+      id: string,
+      event: number,
+    ): ScenarioView["actions"][number] {
+      return { ...action(id), answers: event };
+    }
+    // Two events, each with answers; `snub_b` is declared before the
+    // answers of event 0, so the order of events wins over action order.
+    const encounters: ScenarioView = {
+      ...view,
+      actions: [
+        action("rest"), // 0
+        answer("snub_b", 1), // 1
+        answer("hug_a", 0), // 2
+        answer("flee_a", 0), // 3
+        answer("help_b", 1), // 4
+        action("news_like", 0), // 5
+      ],
+      events: [
+        { id: "a", label: "A", text: undefined },
+        { id: "b", label: "B", text: undefined },
+      ],
+    };
+
+    it("groups the legal answers under their event, apart from the menu", () => {
+      const menu = groupActions(
+        encounters,
+        [1],
+        [[requirement], null, null, [requirement], null, null],
+      );
+      expect(menu.encounters).toEqual([
+        {
+          event: 0,
+          answers: [2],
+          blocked: [{ action: 3, blockers: [requirement] }],
+        },
+        { event: 1, answers: [1, 4], blocked: [] },
+      ]);
+      expect(menu.posts).toEqual([{ card: 0, reactions: [5], blocked: [] }]);
+      expect(menu.menu).toEqual([]);
+      // The blocked answer is under its encounter, not repeated here.
+      expect(menu.blocked).toEqual([{ action: 0, blockers: [requirement] }]);
+    });
+
+    it("leaves out an event without a legal answer, and its answers stay in the list", () => {
+      const menu = groupActions(
+        encounters,
+        [1],
+        [null, [requirement], [requirement], [requirement], null, null],
+      );
+      expect(menu.encounters).toEqual([
+        {
+          event: 1,
+          answers: [4],
+          blocked: [{ action: 1, blockers: [requirement] }],
+        },
+      ]);
+      expect(menu.menu).toEqual([0]);
+      expect(menu.blocked).toEqual([
+        { action: 2, blockers: [requirement] },
+        { action: 3, blockers: [requirement] },
+      ]);
+    });
+
+    it("shows no encounter when no answer is legal", () => {
+      const legal = encounters.actions.map((entry) =>
+        entry.answers === undefined ? null : [requirement],
+      );
+      const menu = groupActions(encounters, [1], legal);
+      expect(menu.encounters).toEqual([]);
+      expect(menu.menu).toEqual([0]);
+      expect(menu.blocked.map((entry) => entry.action)).toEqual([1, 2, 3, 4]);
+    });
+  });
 });

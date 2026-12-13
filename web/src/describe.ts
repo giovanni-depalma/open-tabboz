@@ -57,6 +57,8 @@ export interface ChangeGroup {
   readonly name: string | undefined;
   /** An interface line that explains the cause, if any. */
   readonly note: string | undefined;
+  /** The index of the event, for an event group; `undefined` otherwise. */
+  readonly event: number | undefined;
   /** Scenario texts (outcome, event), in the order they happened. */
   readonly texts: readonly string[];
   /** The changes to listed stats, in the engine's order. */
@@ -644,6 +646,7 @@ export function describeStep(
             {
               kind: which.kind,
               ...heading(which, action, view, t),
+              event: which.kind === "event" ? which.index : undefined,
               texts,
               changes,
             },
@@ -657,6 +660,30 @@ export function describeStep(
     ],
     milestones: statusLines(reached.milestones, (label) => label, view),
   };
+}
+
+/**
+ * Finds what the log showed the latest time an event fired.
+ *
+ * @param log - The log entries, newest first.
+ * @param event - The index of the event.
+ * @returns The scenario texts of the event's group on the latest step where
+ *   it fired (possibly none), or `undefined` when it did not fire in the
+ *   log, for example before a resumed game's first new step.
+ */
+export function latestFiring(
+  log: readonly LogEntry[],
+  event: number,
+): readonly string[] | undefined {
+  for (const entry of log) {
+    const group = entry.groups.find(
+      (candidate) => candidate.kind === "event" && candidate.event === event,
+    );
+    if (group !== undefined) {
+      return group.texts;
+    }
+  }
+  return undefined;
 }
 
 /**

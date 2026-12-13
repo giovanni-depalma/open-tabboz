@@ -75,6 +75,10 @@ export interface Messages {
   readonly headline: string;
   /** The remaining turns of an active timed status. */
   readonly statusRemaining: (steps: number) => string;
+  /** The line above an open encounter, which waits for an answer. */
+  readonly encounter: string;
+  /** How many answers to an encounter are not available, before the reasons. */
+  readonly blockedAnswers: (count: number) => string;
   /** The heading of the feed. */
   readonly feed: string;
   /** The heading of the actions. */
@@ -191,6 +195,11 @@ const en: Messages = {
   headline: "Where you stand",
   statusRemaining: (steps) =>
     `${steps.toString()} more ${steps === 1 ? "step" : "steps"}`,
+  encounter: "Your move",
+  blockedAnswers: (count) =>
+    count === 1
+      ? "1 answer not available"
+      : `${count.toString()} answers not available`,
   feed: "Meanwhile, on the feed",
   actions: "What now?",
   showDescriptions: "Show descriptions",
@@ -274,6 +283,11 @@ const it: Messages = {
   headline: "A che punto sei",
   statusRemaining: (steps) =>
     `ancora ${steps.toString()} ${steps === 1 ? "turno" : "turni"}`,
+  encounter: "Tocca a te",
+  blockedAnswers: (count) =>
+    count === 1
+      ? "1 risposta non disponibile"
+      : `${count.toString()} risposte non disponibili`,
   feed: "Intanto, sul feed",
   actions: "E adesso che si fa?",
   showDescriptions: "Mostra le descrizioni",
