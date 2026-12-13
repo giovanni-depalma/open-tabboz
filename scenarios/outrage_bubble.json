@@ -12566,7 +12566,7 @@
     {
       "id": "coronary_collapse",
       "label": "Il coccolone",
-      "text": "A metà di un commento in maiuscolo il braccio sinistro si fa pesante. Ti svegli in cardiologia, senza telefono. L'infermiera ha cambiato canale.",
+      "text": "A metà di un commento in maiuscolo il braccio sinistro si fa pesante. Ti svegli in cardiologia, senza telefono: la Tenuta coronarica è arrivata a zero, consumata da una sfuriata dopo l'altra, tra dirette dal balcone e polemiche con chiunque. L'infermiera ha cambiato canale. La prossima volta, quando il cuore ti batte in testa, riposati: due passi ai giardini, le bocce, una visita dal cardiologo.",
       "probability": 1,
       "conditions": [
         {
@@ -12587,7 +12587,7 @@
     {
       "id": "bankruptcy",
       "label": "La bancarotta",
-      "text": "L'ArgentoCard è vuota: gli ultimi risparmi se ne sono andati tra multe, televendite e collette patriottiche, e ora arriva il pignoramento per il bollo. La bolla ti manda un cuoricino, ma non paga.",
+      "text": "Il Saldo ArgentoCard è a zero con la Cartella del bollo auto ancora da pagare: scatta il pignoramento. Gli ultimi risparmi se ne sono andati un euro alla volta, tra multe, televendite e collette patriottiche. La bolla ti manda un cuoricino, ma non paga. La prossima volta paga il bollo arretrato appena arriva la cartella, finché hai i 120 euro, e lascia squillare le televendite.",
       "probability": 1,
       "conditions": [
         {
@@ -12618,7 +12618,7 @@
     {
       "id": "isolation",
       "label": "L'isolamento",
-      "text": "Bloccato da tutta la famiglia e sospeso da Urlami, tieni comizi da solo alla fermata del tram. Ti ascolta un piccione, e non sembra convinto.",
+      "text": "Bloccato da tutta la famiglia e sospeso da Urlami, tieni comizi da solo alla fermata del tram. Ti ascolta un piccione, e non sembra convinto. I Legami familiari sono arrivati a zero, una lite dopo l'altra, proprio mentre le condivisioni senza fonte facevano salire il Rischio sbufalamento fino alla sospensione: nessuno ti risponde, né a casa né online. La prossima volta ricuci prima che sia tardi, con una telefonata a Paola o il pranzo della domenica, e cerca la fonte prima di condividere.",
       "probability": 1,
       "conditions": [
         {
@@ -12649,7 +12649,7 @@
     {
       "id": "echo_chamber",
       "label": "La camera dell'eco",
-      "text": "Hai parlato solo con te stesso, e adesso il feed parla solo a te. Da stamattina mostra solo i tuoi vecchi post, ricondivisi da te e commentati da te: rabbia e condivisioni hanno insegnato a Urlami che non volevi sentire nessun altro, e Urlami ti ha accontentato. Hai centoventi notifiche: sono tutte tue. Non hai mai avuto così ragione, né così poca compagnia.",
+      "text": "Hai parlato solo con te stesso, e adesso il feed parla solo a te: l'Eco è arrivata a 3/3. Da stamattina Urlami mostra solo i tuoi vecchi post, ricondivisi da te e commentati da te: turno dopo turno, rabbia, condivisioni e ricondivisioni hanno stretto la bolla finché dentro sei rimasto solo tu. Non hai mai avuto così ragione, né così poca compagnia. La prossima volta, al primo avviso dell'eco, nascondi i tuoi vecchi post o stacca dal telefono: i giardini, una telefonata a Paola, il pranzo della domenica.",
       "probability": 1,
       "conditions": [
         {
@@ -12675,7 +12675,7 @@
     {
       "id": "national_meme",
       "label": "Il Signor Tappo",
-      "text": "Sei diventato un meme nazionale. Ti fermano per strada, ma per farsi un selfie con «quello del tappo». TeleBalcone ti sostituisce in terza fila con un pappagallo che dice «VERGOGNA» a tempo.",
+      "text": "Sei diventato un meme nazionale: le Figuracce pubbliche sono arrivate a dieci, uno sbufalamento, una querela e un volantino alla volta. Ti fermano per strada, ma per farsi un selfie con «quello del tappo». TeleBalcone ti sostituisce in terza fila con un pappagallo che dice «VERGOGNA» a tempo. La prossima volta, quando gira il primo meme, chiedi scusa nel gruppo e stai fermo un giro.",
       "probability": 1,
       "conditions": [
         {

@@ -209,6 +209,10 @@ test.describe("with reduced motion", () => {
     await expect(screen.locator(".ending-event").last()).toContainText(
       isolation,
     );
+    // The ending names the stat that triggered it, by its visible label.
+    await expect(screen.locator(".ending-event").last()).toContainText(
+      "I Legami familiari sono arrivati a zero",
+    );
     // The routine new day has no text: a bare heading, not a box.
     await expect(screen.locator(".ending-event.bare h4")).toHaveText([
       "Un nuovo giorno",
