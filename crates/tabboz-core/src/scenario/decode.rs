@@ -7,8 +7,9 @@
 //! cleared by one source (spec rule 14), the feed bounds (spec rule 15),
 //! the event source and memory (spec rules 19 and 20), non-zero item
 //! deltas (spec rule 22), outcome and deck event weights (spec rule 23),
-//! the number of deck members (spec rule 24), and unscaled deck events
-//! (spec rule 25), and resolves
+//! the number of deck members (spec rule 24), unscaled deck events
+//! (spec rule 25), and actions with `card` or `answers` but not both (spec
+//! rule 28), and resolves
 //! stat, item, tag, status, event, card, and deck references (spec rule 3),
 //! reporting the first violation with its JSON path. The known fields of
 //! an object are checked in a fixed order, so the reported error does not
@@ -26,7 +27,8 @@
 //! Statuses are decoded before actions and events, which refer to them, so
 //! the events of a status `event_scaling` are resolved after the events are
 //! decoded: an unknown or repeated event there is reported after every other
-//! problem of the statuses, items, actions, and events.
+//! problem of the statuses, items, actions, and events. The `answers` of
+//! the actions are resolved right after them, for the same reason.
 
 use std::collections::BTreeMap;
 
@@ -92,6 +94,7 @@ const ACTION_FIELDS: &[&str] = &[
     "item_effects",
     "tags",
     "card",
+    "answers",
     "apply_statuses",
     "clear_statuses",
     "outcomes",
@@ -223,9 +226,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         })?
         .unwrap_or_default();
     let (feed, cards) = decode_feed_and_cards(&obj, &mut lookup)?;
-    let actions = obj.required_with("actions", |v, p| {
-        non_empty_array(v, p, |i, v, p| decode_action(i, v, p, &mut lookup))
-    })?;
+    let (mut actions, unresolved_answers) = decode_actions(&obj, &mut lookup)?;
     let mut decks = obj
         .optional_with("decks", |v, p| {
             array(v, p, |i, v, p| decode_deck(i, v, p, &mut lookup))
@@ -243,6 +244,7 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
             .map(|entry| entry.resolve(&lookup, &events))
             .collect::<Result<_>>()?;
     }
+    resolve_answers(&mut actions, unresolved_answers, &lookup)?;
     let termination = obj
         .optional_with("termination", |v, p| decode_termination(v, p, &lookup))?
         .unwrap_or_default();
@@ -686,12 +688,58 @@ fn status_changes(obj: &Obj<'_>, lookup: &Lookup) -> Result<(Vec<StatusIndex>, V
     Ok((indices(apply), indices(clear)))
 }
 
+/// An `answers` id and its path, resolved once the events are decoded.
+type UnresolvedAnswers = Option<(String, JsonPath)>;
+
+/// Decodes the root `actions`, returning their `answers` unresolved, in
+/// declaration order.
+fn decode_actions(
+    obj: &Obj<'_>,
+    lookup: &mut Lookup,
+) -> Result<(Vec<Action>, Vec<UnresolvedAnswers>)> {
+    let mut unresolved = Vec::new();
+    let actions = obj.required_with("actions", |v, p| {
+        non_empty_array(v, p, |i, v, p| {
+            let (declared, answers) = decode_action(i, v, p, lookup)?;
+            unresolved.push(answers);
+            Ok(declared)
+        })
+    })?;
+    Ok((actions, unresolved))
+}
+
+/// Resolves the `answers` of every action, in declaration order, against
+/// the declared events (spec rule 3).
+fn resolve_answers(
+    actions: &mut [Action],
+    unresolved: Vec<UnresolvedAnswers>,
+    lookup: &Lookup,
+) -> Result<()> {
+    for (action, answers) in actions.iter_mut().zip(unresolved) {
+        action.answers = answers
+            .map(|(id, path)| {
+                lookup
+                    .events
+                    .get(&id)
+                    .copied()
+                    .ok_or_else(|| fail(&path, Kind::UnknownEvent { id }))
+            })
+            .transpose()?;
+    }
+    Ok(())
+}
+
+/// Decodes a declared action (spec rule 2). Its `answers` names an event,
+/// which is decoded after the actions, so it is returned unresolved, and
+/// the returned action has none until it is resolved. An action with both
+/// `card` and `answers` is rejected here, before the event is resolved
+/// (spec rule 28).
 fn decode_action(
     index: usize,
     value: &Json,
     path: &JsonPath,
     lookup: &mut Lookup,
-) -> Result<Action> {
+) -> Result<(Action, UnresolvedAnswers)> {
     let obj = Obj::new(value, path.clone())?;
     obj.deny_unknown(ACTION_FIELDS)?;
     let id = obj.required_with("id", id_value)?;
@@ -718,10 +766,14 @@ fn decode_action(
             .copied()
             .ok_or_else(|| fail(p, Kind::UnknownCard { id }))
     })?;
+    let answers = obj.optional_with("answers", |v, p| Ok((id_value(v, p)?, p.clone())))?;
     let (apply_statuses, clear_statuses) = status_changes(&obj, lookup)?;
     let outcomes = obj
         .optional_with("outcomes", |v, p| outcomes(v, p, lookup))?
         .unwrap_or_default();
+    if card.is_some() && answers.is_some() {
+        return Err(fail(path, Kind::AnswersAndCard));
+    }
     let action = Action {
         id: ActionId::new(id.clone()),
         label,
@@ -732,12 +784,13 @@ fn decode_action(
         item_effects,
         tags,
         card,
+        answers: None,
         apply_statuses,
         clear_statuses,
         outcomes,
     };
     register(&mut lookup.actions, id, index, path, "actions", |i| i)?;
-    Ok(action)
+    Ok((action, answers))
 }
 
 fn decode_event(

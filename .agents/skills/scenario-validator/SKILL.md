@@ -51,7 +51,9 @@ memory, decks, and item effects.
 - Actions: `id`, `label`, optional `description`, `requires`, `effects`,
   `acquires` (an item id: the only way to buy items; masked unless
   affordable and below `max_owned`), `item_effects`, `tags`, `card` (a
-  reaction, legal only while that card is in the feed), `apply_statuses`,
+  reaction, legal only while that card is in the feed), `answers` (an
+  event id; presentation only: a front end may show the action with that
+  event while it is legal; never together with `card`), `apply_statuses`,
   `clear_statuses`, and `outcomes`. No status in both lists of one source.
 - Items: `id`, `label`, optional `description`, `price` (positive ints),
   `passive_effects` (each delta applied once per step, multiplied by the owned count), `max_owned` (default 1),
@@ -140,7 +142,8 @@ Verify each item and record pass/fail in the report:
 - [ ] Every independent event `probability` lies in `[0, 1]`, and every
       event has a non-empty `effects`, `item_effects`, `apply_statuses`, or
       `clear_statuses`, or an `outcomes` list (all enforced by the schema).
-- [ ] Every tag, status, card, and scaled event referenced is declared;
+- [ ] Every tag, status, card, scaled event, and answered event
+      referenced is declared; no action has both `card` and `answers`;
       every card has a free reaction and at least one card is always
       eligible.
 - [ ] Every event has exactly one of `probability` and `deck`, and

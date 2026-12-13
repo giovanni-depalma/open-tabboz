@@ -114,6 +114,7 @@ const ACTION_KEYS: &[&str] = &[
     "item_effects",
     "tags",
     "card",
+    "answers",
     "apply_statuses",
     "clear_statuses",
     "outcomes",

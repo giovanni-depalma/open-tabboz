@@ -391,6 +391,9 @@ pub enum ScenarioErrorKind {
     /// A stat has `listed: false` and `observable: false` (spec rule 27).
     /// The path names the `listed` field.
     HiddenUnlisted,
+    /// An action has both `card` and `answers` (spec rule 28). The path
+    /// names the action.
+    AnswersAndCard,
 }
 
 impl fmt::Display for ScenarioErrorKind {
@@ -518,6 +521,9 @@ impl fmt::Display for ScenarioErrorKind {
             Self::ScaledDeckEvent { id } => write!(f, "event {id:?} is in a deck"),
             Self::HiddenHeadline => f.write_str("a headline status must be observable"),
             Self::HiddenUnlisted => f.write_str("only an observable stat can be unlisted"),
+            Self::AnswersAndCard => {
+                f.write_str("an action answers an event or reacts to a card, not both")
+            }
         }
     }
 }

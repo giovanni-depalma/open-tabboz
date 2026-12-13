@@ -33,7 +33,7 @@
 //! format bounds it to `±(2^53 - 1)`: stat `min`, `max`, and `initial` and
 //! the `value` of a value label are format *int*s; `max_steps`, `max_owned`,
 //! and `duration` are positive *int*s; the feed `size` is at most 65536;
-//! `card` and `acquires` are indices into lists of the scenario. A format
+//! `card`, `answers`, and `acquires` are indices into lists of the scenario. A format
 //! change that lifts one of these bounds must revisit this list.
 
 use serde::{Deserialize, Deserializer, Serialize};
@@ -143,6 +143,12 @@ pub struct ActionView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
     pub card: Option<usize>,
+    /// The index of the event the action answers; `undefined` when it
+    /// declares none. Presentation only: the UI may show a legal answer
+    /// together with its event, apart from the static menu.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub answers: Option<usize>,
     /// The index of the item the action acquires; `undefined` when none.
     #[serde(deserialize_with = "required")]
     pub acquires: Option<usize>,

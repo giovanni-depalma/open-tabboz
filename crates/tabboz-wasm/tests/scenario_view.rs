@@ -103,6 +103,7 @@ fn check_menu(view: &ScenarioView, core: &Scenario, diffs: &mut Vec<String>) {
             && v.description.as_deref() == c.description()
             && v.tags == tags
             && v.card == c.card()
+            && v.answers == c.answers()
             && v.acquires == c.acquires().map(ItemIndex::get)
             && outcome_texts_match(&v.outcomes, c.outcomes());
         note(diffs, format!("actions[{i}]"), ok);
@@ -245,7 +246,8 @@ fn fixture() -> String {
             { "id": "rest", "label": "Rest", "description": "Sit down." },
             { "id": "chat", "label": "Chat", "tags": ["social"], "card": "rumor",
               "outcomes": [ { "weight": 1, "text": "Fun." }, { "weight": 1 } ] },
-            { "id": "buy", "label": "Buy", "acquires": "hat" }
+            { "id": "buy", "label": "Buy", "acquires": "hat" },
+            { "id": "shelter", "label": "Shelter", "answers": "rain" }
         ],
         "items": [ { "id": "hat", "label": "Hat", "price": { "mood": 1 }, "max_owned": 3 } ],
         "events": [
@@ -285,6 +287,12 @@ fn view_spot_checks_inline_fixture() {
     assert_eq!(view.actions[1].outcomes[1].text, None);
     assert_eq!(view.actions[2].acquires, Some(0));
     assert_eq!(view.actions[2].description, None);
+    assert_eq!(view.actions[3].answers, Some(0));
+    assert!(
+        view.actions[..3]
+            .iter()
+            .all(|action| action.answers.is_none())
+    );
     assert_eq!(view.items[0].label, "Hat");
     assert_eq!(view.items[0].max_owned, 3);
     assert_eq!(view.statuses[0].duration, Some(2));
@@ -346,7 +354,8 @@ fn view_converts_to_javascript() {
     assert!(seen["stats"][1].get("value_labels").is_none());
     assert_eq!(seen["actions"][1]["tags"], json!(["social"]));
     assert_eq!(seen["actions"][1]["card"], json!(0));
-    for key in ["tags", "card", "outcomes"] {
+    assert_eq!(seen["actions"][3]["answers"], json!(0));
+    for key in ["tags", "card", "answers", "outcomes"] {
         assert!(seen["actions"][0].get(key).is_none(), "{key}");
     }
     assert!(seen["actions"][1]["outcomes"][1].get("text").is_none());

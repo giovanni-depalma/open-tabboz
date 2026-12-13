@@ -489,7 +489,7 @@ fn unknown_fields_are_rejected() {
         (
             "action",
             set("/actions/0/cost", json!(1)),
-            "actions[0].cost: unknown field (expected one of: id, label, description, requires, acquires, effects, item_effects, tags, card, apply_statuses, clear_statuses, outcomes)",
+            "actions[0].cost: unknown field (expected one of: id, label, description, requires, acquires, effects, item_effects, tags, card, answers, apply_statuses, clear_statuses, outcomes)",
         ),
         (
             "item",
@@ -2247,4 +2247,67 @@ fn spec_example_message_event_scaling() {
         ),
         r#"statuses[0].event_scaling[0].events[1]: unknown event "storm""#,
     )]);
+}
+
+/// The base document with a one-card feed, its free reaction (`actions[2]`),
+/// and the `extra` fields added to that reaction.
+fn with_reaction(extra: &[(&str, Value)]) -> String {
+    let mut doc = base();
+    doc["feed"] = json!({ "size": 1 });
+    doc["cards"] = json!([{ "id": "post", "label": "Post", "weight": 1 }]);
+    let mut reaction = json!({ "id": "like", "label": "Like", "card": "post" });
+    for (key, value) in extra {
+        reaction[*key] = value.clone();
+    }
+    doc["actions"]
+        .as_array_mut()
+        .expect("actions is an array")
+        .push(reaction);
+    doc.to_string()
+}
+
+/// The presentation-only `answers` of an action: absent by default, a
+/// declared event resolved to its index, and never together with `card`
+/// (rule 28).
+#[test]
+fn action_answers_names_a_declared_event_and_excludes_card() {
+    let scenario = Scenario::from_json_str(&base().to_string())
+        .unwrap_or_else(|error| panic!("rejected: {error}"));
+    assert!(scenario.actions().iter().all(|a| a.answers().is_none()));
+
+    let scenario = Scenario::from_json_str(&set("/actions/0/answers", json!("surprise")))
+        .unwrap_or_else(|error| panic!("rejected: {error}"));
+    assert_eq!(scenario.actions()[0].answers(), Some(0));
+    assert_eq!(scenario.actions()[1].answers(), None);
+
+    let error = load_error(&with_reaction(&[("answers", json!("surprise"))])).expect("rejected");
+    assert_eq!(error.kind, ScenarioErrorKind::AnswersAndCard);
+
+    check(&[
+        (
+            "unknown event",
+            set("/actions/1/answers", json!("storm")),
+            "actions[1].answers: unknown event \"storm\"",
+        ),
+        (
+            "answers not a string",
+            set("/actions/0/answers", json!(3)),
+            "actions[0].answers: expected a string, found integer",
+        ),
+        (
+            "answers not an id",
+            set("/actions/0/answers", json!("Bad Id")),
+            "actions[0].answers: invalid id \"Bad Id\" (expected snake_case matching ^[a-z][a-z0-9]*(_[a-z0-9]+)*$, at most 64 characters)",
+        ),
+        (
+            "answers and card",
+            with_reaction(&[("answers", json!("surprise"))]),
+            "actions[2]: an action answers an event or reacts to a card, not both",
+        ),
+        (
+            "answers and card, unknown event",
+            with_reaction(&[("answers", json!("storm"))]),
+            "actions[2]: an action answers an event or reacts to a card, not both",
+        ),
+    ]);
 }

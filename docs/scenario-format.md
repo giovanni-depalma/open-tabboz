@@ -256,6 +256,7 @@ statuses; see [Action scaling](#action-scaling). No other effects are ever scale
 | `item_effects` | *item effects* | no | `{}` | Declared items; applied right after the action's `effects`. See [Item effects](#item-effects). |
 | `tags` | *id list* | no | `[]` | Declared tags; [action scaling](#action-scaling) selects actions by them. |
 | `card` | *id* | no | none | A declared card: the action is a **reaction** to it, legal only while the card is in the feed. |
+| `answers` | *id* | no | none | A declared event the action **answers**; see below. Not with `card` (rule 28). **Presentation only**: no rule, PRNG draw, observation, action mask, reward, saved state, or trajectory depends on it. |
 | `apply_statuses` | *id list* | no | `[]` | Declared statuses applied right after the action's `item_effects`. |
 | `clear_statuses` | *id list* | no | `[]` | Declared statuses cleared right after `apply_statuses`. No id may be in both lists. |
 | `outcomes` | array of [outcomes](#outcomes) | no | none | 2 to 256 alternative results. One is chosen by weight and applied after everything above. |
@@ -282,6 +283,18 @@ still have effects and apply or clear statuses.
 Legality never depends on `item_effects` or `outcomes`: an action is
 legal or not from its `requires`, `acquires`, and `card` alone. A free
 reaction may have both.
+
+An action with `answers: "e"` is an **answer** to the event `e`: the
+scenario says that the action is how the player responds to that event,
+for example an encounter whose possible replies are made legal by a
+status or a hidden stat the event sets. The field changes nothing in the
+simulation: legality still comes from `requires` and `acquires` alone, and
+the action stays in the action space at its declared index. For a front
+end, while an answer is legal it may be shown together with its event (the
+event's label and the text of its latest firing), apart from the static
+menu; a blocked answer is explained like any other blocked action. An
+action answers an event or reacts to a card, not both (rule 28): a
+reaction is shown under its post, so the two placements conflict.
 
 ## Items
 
@@ -1244,6 +1257,8 @@ decks[0]: 65537 events name deck "street" (at most 65536)
 statuses[0].event_scaling[0].events[1]: event "tow_truck" is in a deck
 statuses[2].headline: a headline status must be observable
 stats[1].listed: only an observable stat can be unlisted
+actions[3].answers: unknown event "x"
+actions[2]: an action answers an event or reacts to a card, not both
 ```
 
 Paths use `.field` for object members and `[i]` (0-based) for array
@@ -1274,7 +1289,10 @@ checks in a fixed order:
    `events`, rule 24 checks the number of members of every deck, in deck
    declaration order.
 4. The `events` of every status `event_scaling`, which can only be resolved
-   once `events` is decoded (rules 3 and 25).
+   once `events` is decoded (rules 3 and 25), then the `answers` of every
+   action, in action declaration order (rule 3). Rule 28 is checked while
+   the action is decoded, so an action with both `card` and an unknown
+   `answers` reports rule 28.
 5. `termination`, then `reward`.
 6. Rule 6; then rule 7 without a feed, or rules 16 (cards in declaration
    order) and 17 with one; then rule 8.
@@ -1309,8 +1327,8 @@ the core does not use the schema):
    a declared item. Every tag in an action's `tags` or an
    action scaling `tags` is a declared tag; every status in
    `apply_statuses`, `clear_statuses`, or a condition `status` is a declared
-   status; every event in an event scaling `events` is a declared event;
-   every action `card` is a declared card. Every key of
+   status; every event in an event scaling `events` or an action
+   `answers` is a declared event; every action `card` is a declared card. Every key of
    an `item_effects` object is a declared item, and every event `deck` is a
    declared deck. All of this applies inside outcomes and inside the weight
    modifiers of deck events and outcomes too
@@ -1397,6 +1415,10 @@ the core does not use the schema):
     `observable: false` (`stats[1].listed: only an observable stat can be
     unlisted`): a hidden stat is never shown, so the pair says nothing. The
     flag changes nothing else, so this rule is the only one that reads it.
+28. **Answer or reaction**: no action has both `card` and `answers`
+    (`actions[2]: an action answers an event or reacts to a card, not
+    both`). Apart from rule 3, this rule is the only one that reads
+    `answers`.
 
 Item effects, outcomes, event memory, and decks change nothing in rules 6,
 7, 8, 16, and 17: legality ignores `item_effects` and `outcomes`, so a reaction that has them is still

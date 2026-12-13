@@ -201,6 +201,10 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "label"],
+      "not": {
+        "description": "Loader rule 28: an action answers an event or reacts to a card, not both.",
+        "required": ["card", "answers"]
+      },
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "label": { "$ref": "#/$defs/text" },
@@ -220,6 +224,10 @@
         },
         "card": {
           "description": "Card this action reacts to: legal only while the card is in the feed.",
+          "$ref": "#/$defs/id"
+        },
+        "answers": {
+          "description": "Presentation only: the event this action answers, so front ends may show a legal answer together with the event. Legality still comes from requires alone. Not with card (loader rule 28).",
           "$ref": "#/$defs/id"
         },
         "apply_statuses": { "$ref": "#/$defs/id_list", "default": [] },
