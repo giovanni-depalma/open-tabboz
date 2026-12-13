@@ -446,6 +446,48 @@
       "label": "In sospeso: qualcuno aspetta una risposta",
       "description": "Un imprevisto è ancora aperto e aspetta che tu risponda. Finché non lo chiudi, commenti, condivisioni e passatempi restano in sospeso: nel menu trovi solo le risposte a chi ti sta aspettando.",
       "duration": 1
+    },
+    {
+      "id": "heart_warning",
+      "label": "Cuore in riserva — riposa: giardini, bocce, cardiologo",
+      "description": "La tenuta coronarica è a 15 o meno. A zero arriva il coccolone e la partita finisce. Ogni sfuriata, diretta e polemica la consuma; due passi ai giardini senza telefono, le bocce, una telefonata a Paola o una visita dal cardiologo la rimettono in piedi. L'avviso si spegne quando torni almeno a 25.",
+      "observable": true
+    },
+    {
+      "id": "debunk_warning",
+      "label": "Nel mirino dei verificatori — verifica prima di condividere",
+      "description": "Il rischio sbufalamento è a 5 o più. Da 6 in su, a ogni turno una testata di verifica può dedicarti un articolo e Urlami ti sospende per sette giorni. Se in quei giorni la famiglia ti ha bloccato, resti solo e la partita finisce. Condividere senza controllare lo alza; cercare la fonte vera o correggere i post in silenzio lo abbassano. L'avviso si spegne quando scendi a 2 o meno.",
+      "observable": true
+    },
+    {
+      "id": "family_warning",
+      "label": "Famiglia ai ferri corti — fai pace prima di perderla",
+      "description": "I legami familiari sono a 3 o meno. A zero tutta la famiglia ti blocca, e se Urlami ti sospende proprio allora resti solo: la partita finisce. Le polemiche con i parenti e i discorsi a tavola li consumano; una telefonata a Paola, il pranzo della domenica, un «brava» detto senza aggiunte li ricuciono. L'avviso si spegne quando risali almeno a 6.",
+      "observable": true
+    },
+    {
+      "id": "family_blocked",
+      "label": "Bloccato da tutta la famiglia — una sospensione e resti solo",
+      "description": "I legami familiari sono a zero: Paola, Marisa e i nipoti non ti rispondono più. Se Urlami ti sospende adesso, resti solo e la partita finisce: tieni basso il rischio sbufalamento e cerca un gesto che ti faccia sbloccare. L'avviso si spegne quando i legami tornano almeno a 1.",
+      "observable": true
+    },
+    {
+      "id": "bankruptcy_warning",
+      "label": "Pignoramento in vista — paga il bollo finché puoi",
+      "description": "Hai la cartella del bollo da pagare e sull'ArgentoCard restano 300 euro o meno. Se il saldo arriva a zero con la cartella ancora aperta, scatta il pignoramento e la partita finisce. Pagare il bollo arretrato costa 120 euro e chiude la cartella; televendite, collette e multe svuotano il conto. L'avviso si spegne quando paghi o risali almeno a 500 euro.",
+      "observable": true
+    },
+    {
+      "id": "meme_warning",
+      "label": "Stai diventando un meme — chiedi scusa e stai fermo",
+      "description": "Le figuracce pubbliche sono a 7 o più. A 10 diventi un meme nazionale e la partita finisce. Ogni sbufalamento, diretta e uscita fuori luogo ne aggiunge una; chiedere scusa nel gruppo ne toglie tre. L'avviso si spegne quando scendi a 5 o meno.",
+      "observable": true
+    },
+    {
+      "id": "broke_warning",
+      "label": "Conto a zero — una cartella adesso e ti pignorano",
+      "description": "Sull'ArgentoCard non resta niente. Se in queste condizioni arriva la cartella del bollo, il pignoramento scatta subito e la partita finisce. Aspetta la pensione del lunedì, o vendi l'auto, prima di spendere ancora. L'avviso si spegne quando risali almeno a 100 euro.",
+      "observable": true
     }
   ],
   "feed": {
@@ -12172,6 +12214,352 @@
       "once": true,
       "apply_statuses": [
         "open_door"
+      ]
+    },
+    {
+      "id": "heart_warning_starts",
+      "label": "Il cuore batte in testa",
+      "text": "Salendo le scale senti il cuore in gola, poi nelle tempie, poi nelle orecchie. Il cardiofrequenzimetro del nipote suona da solo. Avviso: la tenuta coronarica è sotto 15, e a zero arriva il coccolone. Riposati, prima della prossima polemica.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": "<=",
+          "value": 15
+        },
+        {
+          "status": "heart_warning",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "heart_warning"
+      ]
+    },
+    {
+      "id": "heart_warning_ends",
+      "label": "Il cuore si calma",
+      "text": "Stamattina il cuore batte dove deve, e solo lì. Per ora.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 25
+        },
+        {
+          "status": "heart_warning",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "clear_statuses": [
+        "heart_warning"
+      ]
+    },
+    {
+      "id": "debunk_warning_starts",
+      "label": "Il dossier dei verificatori",
+      "text": "Un'utente con la lente d'ingrandimento nell'avatar ha aperto una cartella chiamata col tuo nome: dentro, tutte le tue condivisioni senza fonte. Avviso: alla prossima bufala una testata di verifica può scriverci un articolo, e Urlami ti sospende per sette giorni.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "debunk_risk",
+          "op": ">=",
+          "value": 5
+        },
+        {
+          "status": "debunk_warning",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "debunk_warning"
+      ]
+    },
+    {
+      "id": "debunk_warning_ends",
+      "label": "Il dossier si chiude",
+      "text": "La cartella col tuo nome non si aggiorna da giorni. I verificatori hanno trovato di meglio da fare.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "debunk_risk",
+          "op": "<=",
+          "value": 2
+        },
+        {
+          "status": "debunk_warning",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "clear_statuses": [
+        "debunk_warning"
+      ]
+    },
+    {
+      "id": "family_warning_starts",
+      "label": "Il telefono che non squilla",
+      "text": "Domenica nessuno ti ha chiesto se vieni a pranzo. Marisa risponde a monosillabi, Paola con gli emoji. Avviso: i legami familiari sono a 3 o meno. A zero ti bloccano tutti, e se Urlami ti sospende proprio allora resti solo.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "family_ties",
+          "op": "<=",
+          "value": 3
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "status": "family_warning",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "family_blocked",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "family_warning"
+      ]
+    },
+    {
+      "id": "family_warning_ends",
+      "label": "Di nuovo a tavola",
+      "text": "Paola ti chiede se porti tu il vino. Non è un perdono, ma è un invito.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 6
+        },
+        {
+          "status": "family_warning",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "clear_statuses": [
+        "family_warning"
+      ]
+    },
+    {
+      "id": "family_blocked_starts",
+      "label": "Bloccato",
+      "text": "Il gruppo «Famiglia ❤️» ti ha rimosso. Paola, Marisa, Giada, perfino Remo: le tue spunte restano grigie. Ultimo avviso: se adesso Urlami ti sospende, resti solo, e la partita finisce.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "family_ties",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "family_blocked",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "family_blocked"
+      ],
+      "clear_statuses": [
+        "family_warning"
+      ]
+    },
+    {
+      "id": "family_blocked_ends",
+      "label": "Sbloccato",
+      "text": "Qualcuno ti ha sbloccato. Le spunte tornano blu: siete ancora ai ferri corti, ma la porta è socchiusa.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "status": "family_blocked",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "apply_statuses": [
+        "family_warning"
+      ],
+      "clear_statuses": [
+        "family_blocked"
+      ]
+    },
+    {
+      "id": "bankruptcy_warning_starts",
+      "label": "Il saldo in rosso",
+      "text": "Allo sportello l'impiegata ti mostra il saldo girando lo schermo, come si fa con le brutte notizie. Avviso: con la cartella del bollo ancora aperta e meno di 300 euro sul conto, a zero scatta il pignoramento. Il bollo arretrato costa 120 euro: pagalo finché li hai.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "money",
+          "op": "<=",
+          "value": 300
+        },
+        {
+          "status": "bankruptcy_warning",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "bankruptcy_warning"
+      ]
+    },
+    {
+      "id": "bankruptcy_warning_ends",
+      "label": "Il conto respira",
+      "text": "L'app dell'ArgentoCard smette di mostrarti il saldo in rosso. Lo guardi due volte, per sicurezza.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 500
+        },
+        {
+          "status": "bankruptcy_warning",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "clear_statuses": [
+        "bankruptcy_warning"
+      ]
+    },
+    {
+      "id": "broke_warning_starts",
+      "label": "La carta rifiutata",
+      "text": "Al bar il POS fa un bip lungo e triste: carta rifiutata. Tullio ti offre il caffè, con lo sguardo di chi ha capito. Avviso: il conto è a zero. Se adesso arriva una cartella del bollo, il pignoramento è immediato.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "money",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "broke_warning",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "broke_warning"
+      ]
+    },
+    {
+      "id": "broke_warning_ends",
+      "label": "Di nuovo qualche euro",
+      "text": "Sull'ArgentoCard è tornato qualcosa. Non abbastanza per una televendita, per fortuna.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 100
+        },
+        {
+          "status": "broke_warning",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "clear_statuses": [
+        "broke_warning"
+      ]
+    },
+    {
+      "id": "bankruptcy_warning_paid",
+      "label": "La cartella chiusa",
+      "text": "Il bollo è pagato. Il pignoramento resta un problema di qualcun altro.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "bankruptcy_warning",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "clear_statuses": [
+        "bankruptcy_warning"
+      ]
+    },
+    {
+      "id": "meme_warning_starts",
+      "label": "Il primo meme",
+      "text": "Nel gruppo del bar gira una tua foto col cappello storto e la scritta «QUANDO IL GOMBLOTTO TI CHIAMA». Hanno riso anche quelli che ti danno ragione. Avviso: le figuracce sono a 7 o più, e a 10 diventi un meme nazionale. Chiedere scusa nel gruppo ne toglie tre.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "ridicule",
+          "op": ">=",
+          "value": 7
+        },
+        {
+          "status": "meme_warning",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "meme_warning"
+      ]
+    },
+    {
+      "id": "meme_warning_ends",
+      "label": "Il meme passa di moda",
+      "text": "Il tuo meme non lo condivide più nessuno: c'è un gatto nuovo che suona il piano.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "ridicule",
+          "op": "<=",
+          "value": 5
+        },
+        {
+          "status": "meme_warning",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "clear_statuses": [
+        "meme_warning"
       ]
     },
     {
