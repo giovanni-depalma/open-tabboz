@@ -227,7 +227,7 @@
           "$ref": "#/$defs/id"
         },
         "answers": {
-          "description": "Presentation only: the event this action answers, so front ends may show a legal answer together with the event. Legality still comes from requires alone. Not with card (loader rule 28).",
+          "description": "Presentation only: the event this action answers, so front ends may show a legal answer together with the event. Legality still comes from requires and acquires alone. Not with card (loader rule 28).",
           "$ref": "#/$defs/id"
         },
         "apply_statuses": { "$ref": "#/$defs/id_list", "default": [] },
