@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   activeStatuses,
+  blockedReasons,
   describeBlocker,
   describeChange,
   describeEnding,
@@ -198,13 +199,26 @@ describe("describeBlocker", () => {
         en,
       ),
     ).toBe("Needs Car owned = 0");
+  });
+
+  it.each([
+    ["==", 0, "Not while: Tired"],
+    ["<", 1, "Not while: Tired"],
+    ["<=", 0, "Not while: Tired"],
+    [">=", 1, "Only while: Tired"],
+    [">", 0, "Only while: Tired"],
+    ["!=", 0, "Only while: Tired"],
+    // Other thresholds on a timed status keep the comparison.
+    [">=", 2, "Needs Tired ≥ 2"],
+    ["<", 2, "Needs Tired < 2"],
+  ] as const)("words a status requirement %s %d as %s", (op, value, text) => {
     expect(
       describeBlocker(
-        { kind: "requirement", subject: { status: 0 }, op: "<", value: 1 },
+        { kind: "requirement", subject: { status: 0 }, op, value },
         view,
         en,
       ),
-    ).toBe("Needs Tired < 1");
+    ).toBe(text);
   });
 
   it("does not reveal a hidden stat or its threshold", () => {
@@ -283,8 +297,46 @@ describe("describeBlocker in Italian", () => {
       "Car costa 30 Alpha: non basta",
     ],
     [{ kind: "not_in_feed", card: 0 }, "Big news non è nel feed"],
+    [
+      { kind: "requirement", subject: { status: 0 }, op: "==", value: 0 },
+      "Non mentre: Tired",
+    ],
+    [
+      { kind: "requirement", subject: { status: 0 }, op: ">=", value: 1 },
+      "Solo con: Tired",
+    ],
   ] as const)("explains %o", (blocker, text) => {
     expect(describeBlocker(blocker, view, it_)).toBe(text);
+  });
+});
+
+describe("blockedReasons", () => {
+  it("explains the blocked reactions of a post once each, in first-seen order", () => {
+    const tired = {
+      kind: "requirement",
+      subject: { status: 0 },
+      op: "==",
+      value: 0,
+    } as const;
+    const hidden = {
+      kind: "requirement",
+      subject: { stat: 1 },
+      op: ">=",
+      value: 5,
+    } as const;
+    const hiddenToo = { ...hidden, value: 7 } as const;
+    expect(
+      blockedReasons(
+        [
+          { action: 0, blockers: [tired, hidden] },
+          { action: 1, blockers: [hiddenToo] },
+          { action: 2, blockers: [tired] },
+        ],
+        view,
+        en,
+      ),
+    ).toEqual(["Not while: Tired", "A hidden condition is not met"]);
+    expect(blockedReasons([], view, en)).toEqual([]);
   });
 });
 

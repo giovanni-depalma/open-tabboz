@@ -67,20 +67,71 @@ describe("groupActions", () => {
       [null, null, null, null, [notInFeed(2)], null, [requirement]],
     );
     expect(menu.posts).toEqual([
-      { card: 1, reactions: [2] },
-      { card: 0, reactions: [1, 3] },
+      { card: 1, reactions: [2], blocked: [] },
+      {
+        card: 0,
+        reactions: [1, 3],
+        blocked: [{ action: 6, blockers: [requirement] }],
+      },
     ]);
     expect(menu.menu).toEqual([0, 5]);
   });
 
-  it("keeps a post whose reactions are all blocked, with none", () => {
+  it("keeps a post whose reactions are all blocked, with its blocked reactions", () => {
     const menu = groupActions(
       view,
       [3],
       [null, null, null, null, [requirement], null, null],
     );
-    expect(menu.posts).toEqual([{ card: 2, reactions: [] }]);
-    expect(menu.blocked).toEqual([{ action: 4, blockers: [requirement] }]);
+    expect(menu.posts).toEqual([
+      {
+        card: 2,
+        reactions: [],
+        blocked: [{ action: 4, blockers: [requirement] }],
+      },
+    ]);
+    // Not repeated in the list of unavailable actions.
+    expect(menu.blocked).toEqual([]);
+  });
+
+  it("attaches the blocked reactions to their post, and only to it", () => {
+    const status: Blocker = {
+      kind: "requirement",
+      subject: { status: 0 },
+      op: "==",
+      value: 0,
+    };
+    const menu = groupActions(
+      view,
+      [1, 2],
+      [
+        null,
+        [status],
+        [status, requirement],
+        null,
+        [notInFeed(2)],
+        [requirement],
+        [requirement],
+      ],
+    );
+    expect(menu.posts).toEqual([
+      {
+        card: 0,
+        reactions: [3],
+        blocked: [
+          { action: 1, blockers: [status] },
+          { action: 6, blockers: [requirement] },
+        ],
+      },
+      {
+        card: 1,
+        reactions: [],
+        blocked: [{ action: 2, blockers: [status, requirement] }],
+      },
+    ]);
+    // The static menu's own blocked action stays in the list.
+    expect(menu.blocked).toEqual([{ action: 5, blockers: [requirement] }]);
+    expect(menu.hidden).toBe(1);
   });
 
   it("hides the reactions blocked only because their post is not in the feed", () => {
@@ -108,7 +159,7 @@ describe("groupActions", () => {
   it("never drops a legal action, even a reaction to a card not in the feed", () => {
     const legal = view.actions.map(() => null);
     const menu = groupActions(view, [2, 0, 0], legal);
-    expect(menu.posts).toEqual([{ card: 1, reactions: [2] }]);
+    expect(menu.posts).toEqual([{ card: 1, reactions: [2], blocked: [] }]);
     // Legal reactions to cards not in the feed join the static menu.
     expect(menu.menu).toEqual([0, 1, 3, 4, 5, 6]);
     const shown = [
@@ -125,7 +176,9 @@ describe("groupActions", () => {
   it("shows a card in the feed twice as a single post", () => {
     const legal = view.actions.map(() => null);
     const menu = groupActions(view, [1, 1], legal);
-    expect(menu.posts).toEqual([{ card: 0, reactions: [1, 3, 6] }]);
+    expect(menu.posts).toEqual([
+      { card: 0, reactions: [1, 3, 6], blocked: [] },
+    ]);
   });
 
   it("lists every action in the static menu without a feed", () => {

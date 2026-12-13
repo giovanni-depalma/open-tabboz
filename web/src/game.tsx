@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   type ActiveStatus,
   activeStatuses,
+  blockedReasons,
+  type CauseKind,
   type ChangeGroup,
   deltasByStat,
   describeBlocker,
@@ -601,7 +603,7 @@ function Actions({
         <>
           <h3>{t.feed}</h3>
           <ul class="feed" lang={view.locale}>
-            {posts.map(({ card: index, reactions }) => {
+            {posts.map(({ card: index, reactions, blocked: held }) => {
               const post = view.cards?.[index];
               return (
                 post !== undefined && (
@@ -610,6 +612,13 @@ function Actions({
                     {post.text !== undefined && <p>{post.text}</p>}
                     {reactions.length > 0 && (
                       <ul class="actions">{reactions.map(actionCard)}</ul>
+                    )}
+                    {held.length > 0 && (
+                      // The reasons the engine reported, each once.
+                      <p class="post-blocked" lang={lang}>
+                        {t.blockedReactions(held.length)}:{" "}
+                        {blockedReasons(held, view, t).join("; ")}
+                      </p>
                     )}
                   </li>
                 )
@@ -718,9 +727,17 @@ interface LogProps {
   readonly t: Messages;
 }
 
+/**
+ * The causes that come back on most turns whatever the player does: their
+ * groups are compact and muted, so that the action and the events stand
+ * out. Presentation only: the engine's order of the groups is kept.
+ */
+const ROUTINE: readonly CauseKind[] = ["per_step", "passive", "status"];
+
 function Group({ view, group }: { view: ScenarioView; group: ChangeGroup }) {
+  const routine = ROUTINE.includes(group.kind) ? " cause-routine" : "";
   return (
-    <section class={`cause cause-${group.kind}`}>
+    <section class={`cause cause-${group.kind}${routine}`}>
       <h4>
         {group.title}
         {group.name !== undefined && (

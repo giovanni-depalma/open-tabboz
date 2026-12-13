@@ -598,6 +598,13 @@ h3 {
   margin-top: 0.75rem;
 }
 
+/* Why some reactions to the post are missing, as the engine reported it. */
+.post .post-blocked {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 /* The switch that shows the action descriptions. */
 .toggle {
   display: inline-flex;
@@ -820,6 +827,50 @@ summary {
 .cause .note {
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+/* An event is news: a card of its own, so that it is not lost among the
+   changes of the turn. The mark is decorative: the heading says "Event". */
+.cause-event {
+  margin: 0.75rem 0;
+  padding: 0.25rem 0.75rem 0.5rem;
+  background: var(--card);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.cause-event h4 {
+  color: var(--accent);
+}
+
+.cause-event h4::before {
+  content: "⚡ " / "";
+}
+
+/* What comes back on every turn whatever the player does: compact and
+   muted, under the action and the events. */
+.cause-routine {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.cause-routine h4 {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.cause-routine p {
+  margin: 0.125rem 0;
+}
+
+.cause-routine .changes {
+  font-size: 0.8125rem;
+}
+
+.cause-routine .changes li {
+  border-width: 1px;
 }
 
 /* End screens: one look per ending. */
