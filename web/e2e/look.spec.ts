@@ -28,10 +28,10 @@ async function expectAccessible(page: Page) {
  * balance of the bundled scenarios: `victory` plays tabboz_1997 on seed 0
  * with the cycle hang_out, study, work_bar; `failure` studies on seed 0
  * until Zarria runs out; `truncated` is a random outrage_bubble game (seed
- * 7) that reached its last step; `isolation` is a played outrage_bubble game
- * lost at step 32 to a suspension and then the isolation ending. After a
- * scenario change, check them from the repository root with
- * `cargo run -p tabboz-cli -- replay scenarios/<scenario>.json
+ * 0) that reached its last step; `isolation` is a random outrage_bubble
+ * game (seed 4) lost at step 63 to a suspension and then the isolation
+ * ending. After a scenario change, check them from the repository root
+ * with `cargo run -p tabboz-cli -- replay scenarios/<scenario>.json
  * web/e2e/endings/<file>.json`, and record a new one with
  * `tabboz play --record` (dropping `final_state`) if the ending moved.
  */
@@ -147,12 +147,12 @@ test.describe("with reduced motion", () => {
   }) => {
     await page.goto("/");
     await page.getByLabel("Scenario").selectOption("outrage_bubble");
-    await page.getByLabel("Seed").fill("1997");
+    await page.getByLabel("Seed").fill("376");
     await page.getByRole("button", { name: "Nuova partita" }).click();
     const game = page.getByRole("region", {
       name: "La bolla dell'indignazione",
     });
-    // Seed 1997 opens an encounter on step 2.
+    // Seed 376 opens an encounter on step 2.
     for (let step = 0; step < 2; step += 1) {
       await expect(game).toContainText(`turno ${String(step)} di`);
       await game.locator(".post").getByRole("button").first().click();
@@ -199,6 +199,7 @@ test.describe("with reduced motion", () => {
     await expect(screen).toBeVisible();
     // The suspension on the final step, then the ending it led to.
     await expect(screen.locator(".ending-event h4")).toHaveText([
+      "Un nuovo giorno",
       "Sospeso da Urlami",
       "L'isolamento",
     ]);
@@ -208,8 +209,10 @@ test.describe("with reduced motion", () => {
     await expect(screen.locator(".ending-event").last()).toContainText(
       isolation,
     );
-    // Every event here has a text: none is shown as a bare heading.
-    await expect(screen.locator(".ending-event.bare")).toHaveCount(0);
+    // The routine new day has no text: a bare heading, not a box.
+    await expect(screen.locator(".ending-event.bare h4")).toHaveText([
+      "Un nuovo giorno",
+    ]);
     // The turn panel keeps the event headings and their changes, but the
     // texts are only in the end screen.
     const latest = page.locator(".latest");

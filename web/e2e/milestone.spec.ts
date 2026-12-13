@@ -22,10 +22,10 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport);
-    // In the recorded game, step 5 promotes the player to grade 1.
-    await resumeRecord(page, "outrage_bubble", "rank_candidate", 4);
+    // In the recorded game, step 4 promotes the player to grade 1.
+    await resumeRecord(page, "outrage_bubble", "rank_candidate", 3);
     const game = page.getByRole("region", { name: BUBBLE });
-    await expect(game).toContainText("turno 4 di");
+    await expect(game).toContainText("turno 3 di");
     const latest = game.locator("[aria-live]");
     const milestone = latest.locator(".milestone");
 
@@ -34,10 +34,10 @@ for (const viewport of [
 
     await game
       .getByRole("button", {
-        name: "Monopattino: commentare «AI MIEI TEMPI SI ANDAVA A PIEDI, IN MACCHINA»",
+        name: "Filmare gli operai in pausa: «E NOI PAGHIAMO»",
       })
       .click();
-    await expect(game).toContainText("turno 5 di");
+    await expect(game).toContainText("turno 4 di");
     // In the live "this turn" panel, first, and on screen.
     await expect(milestone).toHaveCount(1);
     await expect(milestone).toContainText("Traguardo raggiunto");
@@ -62,7 +62,7 @@ for (const viewport of [
 
     // The next step is no milestone; the earlier one keeps its mark.
     await game.locator(".choices .card button").first().click();
-    await expect(game).toContainText("turno 6 di");
+    await expect(game).toContainText("turno 5 di");
     await expect(milestone).toHaveCount(0);
     const history = game.locator(".history");
     await history.locator("summary").click();
