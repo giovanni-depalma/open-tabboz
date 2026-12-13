@@ -37,8 +37,12 @@ fn outrage_bubble_on_hold_mirrors_pending() {
     let on_hold = index_of(&json, "statuses", "on_hold");
     let scenario = Scenario::from_json_str(&text).expect("the scenario loads");
 
-    let mut open_steps = 0_u64;
-    let mut reminders = 0_u64;
+    // Which `pending` values were opened, and which reminder outcomes were
+    // chosen, so that a rebalance can't silently drop an encounter.
+    let encounters = usize::try_from(json["stats"][pending]["max"].as_u64().expect("an int max"))
+        .expect("max fits usize");
+    let mut opened = vec![false; encounters];
+    let mut reminded = vec![false; encounters];
     for seed in 0..ROLLOUTS {
         let mut engine = SimulationEngine::new(scenario.clone());
         engine.reset(seed);
@@ -65,7 +69,9 @@ fn outrage_bubble_on_hold_mirrors_pending() {
                         "seed {seed}, step {}: reminder outcome",
                         state.step(),
                     );
-                    reminders += 1;
+                    if let Some(n) = expected {
+                        reminded[n] = true;
+                    }
                 }
             }
             let open = state.stats()[pending] > 0;
@@ -78,9 +84,26 @@ fn outrage_bubble_on_hold_mirrors_pending() {
                 state.stats()[pending],
                 state.statuses()[on_hold],
             );
-            open_steps += u64::from(open);
+            if let Ok(n) = usize::try_from(state.stats()[pending] - 1) {
+                opened[n] = true;
+            }
         }
     }
-    assert!(open_steps > 0, "no rollout opened an encounter");
-    assert!(reminders > 0, "no rollout left an encounter open");
+    let missing = |seen: &[bool]| -> Vec<usize> {
+        seen.iter()
+            .enumerate()
+            .filter(|(_, s)| !**s)
+            .map(|(n, _)| n + 1)
+            .collect()
+    };
+    assert_eq!(
+        missing(&opened),
+        Vec::<usize>::new(),
+        "pending values never opened"
+    );
+    assert_eq!(
+        missing(&reminded),
+        Vec::<usize>::new(),
+        "pending values never reminded"
+    );
 }
