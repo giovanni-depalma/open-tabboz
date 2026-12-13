@@ -102,6 +102,33 @@ test.describe("with reduced motion", () => {
     await expectAccessible(page);
   });
 
+  test("a turn with an event and blocked reactions passes the WCAG AA checks", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByLabel("Scenario").selectOption("outrage_bubble");
+    await page.getByLabel("Seed").fill("1997");
+    await page.getByRole("button", { name: "Nuova partita" }).click();
+    const game = page.getByRole("region", {
+      name: "La bolla dell'indignazione",
+    });
+    const event = game.locator(".latest .cause-event");
+    const note = game.locator(".post-blocked");
+    // Play the first action until a turn shows both.
+    for (
+      let step = 0;
+      step < 60 && ((await event.count()) === 0 || (await note.count()) === 0);
+      step += 1
+    ) {
+      await expect(game).toContainText(`turno ${String(step)} di`);
+      await game.locator(".post, .actions").getByRole("button").first().click();
+      await expect(game).toContainText(`turno ${String(step + 1)} di`);
+    }
+    await expect(event.first()).toBeVisible();
+    await expect(note.first()).toBeVisible();
+    await expectAccessible(page);
+  });
+
   for (const ending of ENDINGS) {
     test(`the ${ending.status} screen is its own and passes the WCAG AA checks`, async ({
       page,

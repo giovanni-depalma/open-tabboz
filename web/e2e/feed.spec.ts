@@ -145,3 +145,40 @@ test("the least recently seen posts come first", async ({ page }) => {
   await expect(game).toContainText("turno 8 di");
   expect(await postLabels(page)).toEqual(before);
 });
+
+test("a post explains its blocked reactions", async ({ page }) => {
+  await startGame(page, "outrage_bubble", "1997");
+  const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
+  const notes = game.locator(".post .post-blocked");
+
+  // Play the first reaction until an encounter is open: its reactions are
+  // then blocked while the encounter waits for an answer.
+  for (let step = 0; step < 40 && (await notes.count()) === 0; step += 1) {
+    await expect(game).toContainText(`turno ${String(step)} di`);
+    const first = game.locator(".post, .actions").getByRole("button").first();
+    await first.click();
+    await expect(game).toContainText(`turno ${String(step + 1)} di`);
+  }
+  await expect(notes.first()).toBeVisible();
+
+  const status = "In sospeso: qualcuno aspetta una risposta";
+  for (const note of await notes.all()) {
+    // The count, then each reason once.
+    const text = await note.innerText();
+    expect(text).toMatch(/^\d+ reazion[ei] non disponibil[ei]: /);
+    const reasons = text.slice(text.indexOf(": ") + 2).split("; ");
+    expect(reasons).toContain(`Non mentre: ${status}`);
+    expect(new Set(reasons).size).toBe(reasons.length);
+  }
+  // The blocked reactions to a post in the feed are not listed again.
+  const feed = (
+    await game
+      .locator(".post")
+      .getByRole("heading", { level: 4 })
+      .allInnerTexts()
+  ).map((label) => outrage.cards.find((card) => card.label === label)?.id);
+  for (const line of await game.locator(".blocked li").allTextContents()) {
+    const card = cardOf.get(line.slice(0, line.indexOf(": ")));
+    expect(card === undefined || !feed.includes(card), line).toBe(true);
+  }
+});

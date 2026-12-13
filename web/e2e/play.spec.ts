@@ -88,6 +88,13 @@ test("groups a turn's changes by cause", async ({ page }) => {
     /^Giorno \d+ → \d+ \(\+1\)$/,
   ]);
   await expect(turn.locator(".changes .up")).toHaveCount(1);
+  // The turn passes on every turn: its group is compact and muted.
+  await expect(turn).toHaveClass(/\bcause-routine\b/);
+  await expect(action).not.toHaveClass(/\bcause-routine\b/);
+  await expect(latest.locator(".cause")).toHaveClass([
+    /\bcause-action\b/,
+    /\bcause-per_step\b/,
+  ]);
 
   // The history shows the same groups.
   await game.getByRole("button", { name: "Studiare" }).click();
@@ -99,4 +106,60 @@ test("groups a turn's changes by cause", async ({ page }) => {
   await expect(
     earlier.getByRole("heading", { name: "Il turno passa" }),
   ).toBeVisible();
+});
+
+test("an event of the turn stands out from the action and the turn", async ({
+  page,
+}) => {
+  await page.getByLabel("Scenario").selectOption("outrage_bubble");
+  await page.getByLabel("Seed").fill("1997");
+  await page.getByRole("button", { name: "Nuova partita" }).click();
+  const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
+  const latest = game.locator(".latest");
+  const event = latest.locator(".cause-event").first();
+
+  // Play the first action until an event fires.
+  for (let step = 0; step < 40 && (await event.count()) === 0; step += 1) {
+    await expect(game).toContainText(`turno ${String(step)} di`);
+    await game.locator(".post, .actions").getByRole("button").first().click();
+    await expect(game).toContainText(`turno ${String(step + 1)} di`);
+  }
+  await expect(event).toBeVisible();
+  await expect(event.getByRole("heading", { level: 4 })).toHaveText(
+    /^Evento: /,
+  );
+
+  // A card of its own: an outline and a plain background, unlike the
+  // action and the routine groups.
+  const look = (group: typeof event) =>
+    group.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        border: style.borderTopStyle,
+        background: style.backgroundColor,
+      };
+    });
+  const action = latest.locator(".cause-action");
+  expect(await look(event)).toEqual({
+    border: "solid",
+    background: "rgb(255, 255, 255)",
+  });
+  expect((await look(action)).border).toBe("none");
+  for (const routine of await latest.locator(".cause-routine").all()) {
+    expect((await look(routine)).border).toBe("none");
+  }
+
+  // The engine's order is kept: the events come after the action.
+  const kinds = await latest
+    .locator(".cause")
+    .evaluateAll((groups) =>
+      groups.map((group) =>
+        [...group.classList].find(
+          (name) => name.startsWith("cause-") && name !== "cause-routine",
+        ),
+      ),
+    );
+  expect(kinds.indexOf("cause-action")).toBeLessThan(
+    kinds.indexOf("cause-event"),
+  );
 });

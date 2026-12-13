@@ -85,6 +85,8 @@ export interface Messages {
   readonly actionTags: string;
   /** The summary of the unavailable actions. */
   readonly unavailable: (count: number) => string;
+  /** How many reactions to a post are not available, before the reasons. */
+  readonly blockedReactions: (count: number) => string;
   /** Says that the reactions to posts not in the feed are not listed. */
   readonly hiddenReactions: string;
   /** The heading of the latest log entry. */
@@ -111,6 +113,10 @@ export interface Messages {
   readonly hiddenCondition: string;
   /** A requirement, with its subject, comparison, and value. */
   readonly needs: (subject: string, op: string, value: string) => string;
+  /** A requirement that a status be inactive. */
+  readonly notWhile: (status: string) => string;
+  /** A requirement that a status be active. */
+  readonly onlyWhile: (status: string) => string;
   /** The subject of a requirement on how many of an item are owned. */
   readonly itemOwned: (item: string) => string;
   /** An item is owned the maximum number of times. */
@@ -190,6 +196,10 @@ const en: Messages = {
   showDescriptions: "Show descriptions",
   actionTags: "Tags",
   unavailable: (count) => `Unavailable actions (${count.toString()})`,
+  blockedReactions: (count) =>
+    count === 1
+      ? "1 reaction not available"
+      : `${count.toString()} reactions not available`,
   hiddenReactions: "Reactions to posts that are not in the feed are hidden.",
   stepHeading: (step) => `Step ${step.toString()}`,
   earlierSteps: (count) => `Earlier steps (${count.toString()})`,
@@ -205,6 +215,8 @@ const en: Messages = {
 
   hiddenCondition: "A hidden condition is not met",
   needs: (subject, op, value) => `Needs ${subject} ${op} ${value}`,
+  notWhile: (status) => `Not while: ${status}`,
+  onlyWhile: (status) => `Only while: ${status}`,
   itemOwned: (item) => `${item} owned`,
   maxOwned: (item) => `${item} already owned the maximum number of times`,
   tooExpensive: (item) => `${item} costs more than you have`,
@@ -267,6 +279,10 @@ const it: Messages = {
   showDescriptions: "Mostra le descrizioni",
   actionTags: "Etichette",
   unavailable: (count) => `Azioni non disponibili (${count.toString()})`,
+  blockedReactions: (count) =>
+    count === 1
+      ? "1 reazione non disponibile"
+      : `${count.toString()} reazioni non disponibili`,
   hiddenReactions: "Le reazioni ai post che non sono nel feed sono nascoste.",
   stepHeading: (step) => `Turno ${step.toString()}`,
   earlierSteps: (count) => `Turni precedenti (${count.toString()})`,
@@ -283,6 +299,8 @@ const it: Messages = {
 
   hiddenCondition: "Una condizione nascosta non è soddisfatta",
   needs: (subject, op, value) => `Serve ${subject} ${op} ${value}`,
+  notWhile: (status) => `Non mentre: ${status}`,
+  onlyWhile: (status) => `Solo con: ${status}`,
   itemOwned: (item) => `${item} in possesso`,
   maxOwned: (item) => `${item}: ne possiedi già il numero massimo`,
   tooExpensive: (item) => `${item} costa più di quanto hai`,

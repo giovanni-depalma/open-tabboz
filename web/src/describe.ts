@@ -14,6 +14,7 @@ import type {
   StepResult,
 } from "./engine";
 import type { Messages } from "./i18n";
+import type { BlockedAction } from "./menu";
 
 type Op = Extract<Blocker, { kind: "requirement" }>["op"];
 type Subject = Extract<Blocker, { kind: "requirement" }>["subject"];
@@ -283,6 +284,33 @@ export function signed(delta: string): string {
 }
 
 /**
+ * Tells whether a requirement on a status only asks for it to be active or
+ * inactive. A status value is never negative (see *Status values* in
+ * `docs/scenario-format.md`), so `== 0`, `<= 0`, and `< 1` all mean
+ * inactive, and `>= 1`, `> 0`, and `!= 0` all mean active.
+ *
+ * @returns `inactive`, `active`, or `undefined` for any other threshold.
+ */
+function statusPresence(
+  op: Op,
+  value: number,
+): "inactive" | "active" | undefined {
+  if (
+    ((op === "==" || op === "<=") && value === 0) ||
+    (op === "<" && value === 1)
+  ) {
+    return "inactive";
+  }
+  if (
+    ((op === ">" || op === "!=") && value === 0) ||
+    (op === ">=" && value === 1)
+  ) {
+    return "active";
+  }
+  return undefined;
+}
+
+/**
  * Explains one reason an action is not available.
  *
  * Like the log, it never names a stat, item, or status that the scenario
@@ -292,6 +320,9 @@ export function signed(delta: string): string {
  * A threshold on a stat is shown by its value label when the scenario
  * gives one, whatever the operator: the scenario names values of ordered
  * scales (days, grades), so `Rank ≥ Local voice` reads as it should.
+ *
+ * A requirement that a status be inactive or active reads `Not while:
+ * Tired` or `Only while: Tired`, without the comparison.
  *
  * @param blocker - A blocker reported by `blockers()`.
  * @param view - The scenario view, for the labels.
@@ -308,6 +339,16 @@ export function describeBlocker(
       const name = subject(blocker.subject, view, t);
       if (name === null) {
         return t.hiddenCondition;
+      }
+      if ("status" in blocker.subject) {
+        switch (statusPresence(blocker.op, blocker.value)) {
+          case "inactive":
+            return t.notWhile(name);
+          case "active":
+            return t.onlyWhile(name);
+          case undefined:
+            break;
+        }
       }
       const stat =
         "stat" in blocker.subject
@@ -333,6 +374,35 @@ export function describeBlocker(
     case "not_in_feed":
       return t.notInFeed(labelOf(view.cards, blocker.card));
   }
+}
+
+/**
+ * Explains why some actions are not available, each reason once.
+ *
+ * The reasons are those of {@link describeBlocker}, deduplicated by their
+ * text, in the order they first appear.
+ *
+ * @param blocked - Unavailable actions, with the blockers the engine
+ *   reported, such as the blocked reactions of a post.
+ * @param view - The scenario view, for the labels.
+ * @param t - The interface text.
+ * @returns The distinct reasons.
+ */
+export function blockedReasons(
+  blocked: readonly BlockedAction[],
+  view: ScenarioView,
+  t: Messages,
+): readonly string[] {
+  const reasons: string[] = [];
+  for (const { blockers } of blocked) {
+    for (const blocker of blockers) {
+      const reason = describeBlocker(blocker, view, t);
+      if (!reasons.includes(reason)) {
+        reasons.push(reason);
+      }
+    }
+  }
+  return reasons;
 }
 
 /**
