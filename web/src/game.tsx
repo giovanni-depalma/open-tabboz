@@ -12,6 +12,7 @@ import {
   describeEnding,
   describeStep,
   type DeltaBadge,
+  endingEvents,
   endingQuip,
   headlineStatuses,
   isListed,
@@ -25,6 +26,7 @@ import { downloadJson, recordFileName } from "./download";
 import {
   type GameState,
   type LoadedScenario,
+  type ReplayedStep,
   type ScenarioView,
   gameRecord,
   legality,
@@ -49,6 +51,11 @@ export interface GameProps {
    * first: empty for a new game, replayed for a resumed one.
    */
   readonly initialHistory: readonly FeedSlots[];
+  /**
+   * The step that ended a resumed game, so that its end screen can tell why;
+   * `undefined` otherwise.
+   */
+  readonly initialFinal: ReplayedStep | undefined;
   /** Called after every step the player takes, once the state has moved. */
   readonly onStep: () => void;
 }
@@ -59,6 +66,7 @@ export function GameScreen({
   seed,
   initial,
   initialHistory,
+  initialFinal,
   onStep,
 }: GameProps) {
   const { engine, view } = scenario;
@@ -68,7 +76,20 @@ export function GameScreen({
   const [state, setState] = useState(initial);
   // What the feed showed at the start of every step, for its display order.
   const [history, setHistory] = useState(initialHistory);
-  const [log, setLog] = useState<readonly LogEntry[]>([]);
+  const [log, setLog] = useState<readonly LogEntry[]>(() =>
+    initialFinal === undefined
+      ? []
+      : [
+          describeStep(
+            initial.step,
+            initialFinal.action,
+            initialFinal.result,
+            view,
+            t,
+            initialFinal.before,
+          ),
+        ],
+  );
   // The deltas of the latest step, per stat, for the feedback on the bars.
   const [deltas, setDeltas] = useState<readonly (readonly DeltaBadge[])[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
@@ -91,6 +112,8 @@ export function GameScreen({
 
   const ending = describeEnding(state.status, t);
   const quip = endingQuip(state.status, t);
+  // The final step's events are the story of the ending.
+  const story = ending === null ? [] : endingEvents(log[0]);
   // Legality changes only with the state; the engine is fixed per game.
   const checked = useMemo(
     () => (ending === null ? legality(engine) : null),
@@ -222,11 +245,25 @@ export function GameScreen({
                 {ending}
               </h3>
               {quip !== null && <p class="quip">{quip}</p>}
+              {story.map((event, index) => (
+                <section key={index} class="ending-event" lang={view.locale}>
+                  {event.name !== undefined && <h4>{event.name}</h4>}
+                  {event.texts.map((text, line) => (
+                    <p key={line}>{text}</p>
+                  ))}
+                </section>
+              ))}
               <p>{t.ended(state.step)}</p>
               <p>{downloadButton}</p>
             </div>
           )}
-          <Latest view={view} log={log} t={t} latestRef={latestRef} />
+          <Latest
+            view={view}
+            log={log}
+            t={t}
+            latestRef={latestRef}
+            eventTexts={ending === null}
+          />
           {alert !== null && <p role="alert">{alert}</p>}
           {legal !== null && (
             <Actions
@@ -779,7 +816,14 @@ interface LogProps {
  */
 const ROUTINE: readonly CauseKind[] = ["per_step", "passive", "status"];
 
-function Group({ view, group }: { view: ScenarioView; group: ChangeGroup }) {
+interface GroupProps {
+  readonly view: ScenarioView;
+  readonly group: ChangeGroup;
+  /** Whether an event group shows its texts (the end screen may hold them). */
+  readonly eventTexts: boolean;
+}
+
+function Group({ view, group, eventTexts }: GroupProps) {
   const routine = ROUTINE.includes(group.kind) ? " cause-routine" : "";
   return (
     <section class={`cause cause-${group.kind}${routine}`}>
@@ -792,11 +836,12 @@ function Group({ view, group }: { view: ScenarioView; group: ChangeGroup }) {
         )}
       </h4>
       {group.note !== undefined && <p class="note">{group.note}</p>}
-      {group.texts.map((text, index) => (
-        <p key={index} lang={view.locale}>
-          {text}
-        </p>
-      ))}
+      {(group.kind !== "event" || eventTexts) &&
+        group.texts.map((text, index) => (
+          <p key={index} lang={view.locale}>
+            {text}
+          </p>
+        ))}
       {group.changes.length > 0 && (
         <ul class="changes" lang={view.locale}>
           {group.changes.map((line, index) => (
@@ -814,9 +859,11 @@ interface EntryProps {
   readonly view: ScenarioView;
   readonly entry: LogEntry;
   readonly t: Messages;
+  /** Whether event groups show their texts; by default they do. */
+  readonly eventTexts?: boolean;
 }
 
-function Entry({ view, entry, t }: EntryProps) {
+function Entry({ view, entry, t, eventTexts = true }: EntryProps) {
   return (
     <>
       {entry.milestones.length > 0 && (
@@ -835,7 +882,7 @@ function Entry({ view, entry, t }: EntryProps) {
         </div>
       )}
       {entry.groups.map((group, index) => (
-        <Group key={index} view={view} group={group} />
+        <Group key={index} view={view} group={group} eventTexts={eventTexts} />
       ))}
       {entry.statuses.length > 0 && (
         <ul class="changes">
@@ -850,10 +897,15 @@ function Entry({ view, entry, t }: EntryProps) {
 
 interface LatestProps extends LogProps {
   readonly latestRef: RefObject<HTMLDivElement>;
+  /**
+   * Whether event groups show their texts: not once the game has ended,
+   * because the end screen above tells them.
+   */
+  readonly eventTexts: boolean;
 }
 
 /** The latest step, the "this turn" panel above the actions. */
-function Latest({ view, log, t, latestRef }: LatestProps) {
+function Latest({ view, log, t, latestRef, eventTexts }: LatestProps) {
   const latest = log[0];
   return (
     // Always rendered: screen readers announce changes to a live region
@@ -862,7 +914,7 @@ function Latest({ view, log, t, latestRef }: LatestProps) {
       {latest && (
         <>
           <h3>{t.stepHeading(latest.step)}</h3>
-          <Entry view={view} entry={latest} t={t} />
+          <Entry view={view} entry={latest} t={t} eventTexts={eventTexts} />
         </>
       )}
     </div>

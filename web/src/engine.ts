@@ -187,9 +187,31 @@ export function restoreGame(
   });
 }
 
+/** The last step of a replayed game, as the log describes a step. */
+export interface ReplayedStep {
+  /** The index of the action taken. */
+  readonly action: number;
+  /** What the engine reported for the step. */
+  readonly result: StepResult;
+  /**
+   * The status values of the state before the step, if the scenario has
+   * statuses.
+   */
+  readonly before: readonly number[] | undefined;
+}
+
+/** What a replay rebuilds of a saved game. */
+export interface Replay {
+  /** The feed slots before each action (empty for a scenario without a feed). */
+  readonly feeds: number[][];
+  /** The last step, or `undefined` for a game with no steps. */
+  readonly last: ReplayedStep | undefined;
+}
+
 /**
  * Replays a game from its seed and reads the feed at the start of every
- * step, for the order in which the feed is shown.
+ * step, for the order in which the feed is shown, and what the engine
+ * reported for the last step, for the log of a resumed game.
  *
  * It leaves the engine in the replayed game. The caller restores the game
  * with `restoreGame` afterwards, which is what checks a saved record.
@@ -197,21 +219,25 @@ export function restoreGame(
  * @param engine - The engine of the game's scenario.
  * @param seed - The seed as a decimal `u64` string.
  * @param actions - The indices of the actions taken, in order.
- * @returns The feed slots before each action (empty for a scenario without
- *   a feed), or the error of the first call that failed.
+ * @returns The feeds and the last step, or the error of the first call that
+ *   failed.
  */
-export function replayFeeds(
+export function replayGame(
   engine: WasmEngine,
   seed: string,
   actions: readonly number[],
-): Result<number[][]> {
+): Result<Replay> {
   return attempt(() => {
     let state = engine.reset(seed);
-    return actions.map((action) => {
+    let last: ReplayedStep | undefined;
+    const feeds = actions.map((action) => {
       const feed = state.feed ?? [];
-      engine.step(action);
+      const before = state.statuses;
+      const result = engine.step(action);
+      last = { action, result, before };
       state = engine.state();
       return feed;
     });
+    return { feeds, last };
   });
 }
