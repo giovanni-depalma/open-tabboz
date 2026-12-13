@@ -11804,6 +11804,9 @@
       },
       "apply_statuses": [
         "suspended"
+      ],
+      "clear_statuses": [
+        "debunk_warning"
       ]
     },
     {
