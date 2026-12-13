@@ -12587,7 +12587,7 @@
     {
       "id": "bankruptcy",
       "label": "La bancarotta",
-      "text": "Il Saldo ArgentoCard è a zero con la Cartella del bollo auto ancora da pagare: scatta il pignoramento. Gli ultimi risparmi se ne sono andati un euro alla volta, tra multe, televendite e collette patriottiche. La bolla ti manda un cuoricino, ma non paga. La prossima volta paga il bollo arretrato appena arriva la cartella, finché hai i 120 euro, e lascia squillare le televendite.",
+      "text": "Il Saldo ArgentoCard è a zero con la Cartella del bollo auto ancora da pagare: scatta il pignoramento. Gli ultimi risparmi se ne sono andati un pezzo alla volta, tra multe, televendite e collette patriottiche. La bolla ti manda un cuoricino, ma non paga. La prossima volta paga il bollo arretrato appena arriva la cartella, finché hai i 120 euro, e scorri oltre le televendite.",
       "probability": 1,
       "conditions": [
         {
@@ -12675,7 +12675,7 @@
     {
       "id": "national_meme",
       "label": "Il Signor Tappo",
-      "text": "Sei diventato un meme nazionale: le Figuracce pubbliche sono arrivate a dieci, uno sbufalamento, una querela e un volantino alla volta. Ti fermano per strada, ma per farsi un selfie con «quello del tappo». TeleBalcone ti sostituisce in terza fila con un pappagallo che dice «VERGOGNA» a tempo. La prossima volta, quando gira il primo meme, chiedi scusa nel gruppo e stai fermo un giro.",
+      "text": "Sei diventato un meme nazionale: le Figuracce pubbliche sono arrivate a dieci, uno sbufalamento, una querela e un volantino alla volta. Ti fermano per strada, ma per farsi un selfie con «quello del tappo». TeleBalcone ti sostituisce in terza fila con un pappagallo che dice «VERGOGNA» a tempo. La prossima volta, quando gira il primo meme, chiedi scusa nel gruppo, finché non sei sospeso, e non aggiungerne altre: da sole le figuracce non passano.",
       "probability": 1,
       "conditions": [
         {
