@@ -12,6 +12,8 @@ import {
   direction,
   headlineStatuses,
   isListed,
+  latestFiring,
+  type LogEntry,
   signed,
   statLevel,
   valueLabel,
@@ -548,6 +550,7 @@ describe("describeStep", () => {
           title: "Event",
           name: "Rain",
           note: undefined,
+          event: 0,
           texts: ["It rains.", "You get wet."],
           changes: [
             { text: "Alpha 40 → 40 (0)", direction: "none" },
@@ -647,6 +650,24 @@ describe("describeStep", () => {
       { kind: "event", name: "Rain", texts: ["It rains."], changes: 0 },
       { kind: "event", name: "Sun", texts: [], changes: 1 },
     ]);
+  });
+
+  it("tells which event each event group is about", () => {
+    const twoEvents: ScenarioView = {
+      ...view,
+      events: [...view.events, { id: "sun", label: "Sun", text: undefined }],
+    };
+    const result = step([change({ kind: "event", event: 1 }, "4", 50, 54)], {
+      events: [
+        { index: 0, id: "rain", text: "It rains." },
+        { index: 1, id: "sun", text: undefined },
+      ],
+    });
+    expect(
+      describeStep(1, 0, result, twoEvents, en).groups.map(
+        (group) => group.event,
+      ),
+    ).toEqual([undefined, 0, 1]);
   });
 
   it("uses the interface language for headings and statuses", () => {
@@ -949,5 +970,55 @@ describe("activeStatuses and headlineStatuses", () => {
     delete bare.statuses;
     expect(activeStatuses(bare, undefined)).toEqual([]);
     expect(headlineStatuses(bare, undefined)).toEqual([]);
+  });
+});
+
+describe("latestFiring", () => {
+  const entry = (
+    step: number,
+    fired: readonly { event: number; texts: string[] }[],
+  ): LogEntry => ({
+    step,
+    action: "Go",
+    groups: [
+      {
+        kind: "action",
+        title: "Your action",
+        name: "Go",
+        note: undefined,
+        event: undefined,
+        texts: ["Done."],
+        changes: [],
+      },
+      ...fired.map(({ event, texts }) => ({
+        kind: "event" as const,
+        title: "Event",
+        name: "Rain",
+        note: undefined,
+        event,
+        texts,
+        changes: [],
+      })),
+    ],
+    statuses: [],
+    milestones: [],
+  });
+
+  it("gives the texts of the latest step where the event fired", () => {
+    // The log is newest first.
+    const log = [
+      entry(3, [{ event: 1, texts: ["Still waiting."] }]),
+      entry(2, [{ event: 0, texts: ["It pours.", "You run."] }]),
+      entry(1, [{ event: 0, texts: ["It drizzles."] }]),
+    ];
+    expect(latestFiring(log, 0)).toEqual(["It pours.", "You run."]);
+    expect(latestFiring(log, 1)).toEqual(["Still waiting."]);
+  });
+
+  it("gives undefined when the event did not fire in the log", () => {
+    expect(latestFiring([entry(1, [{ event: 1, texts: [] }])], 0)).toBe(
+      undefined,
+    );
+    expect(latestFiring([], 0)).toBe(undefined);
   });
 });

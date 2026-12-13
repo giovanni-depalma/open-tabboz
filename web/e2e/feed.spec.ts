@@ -7,7 +7,9 @@ interface Scenario {
   readonly actions: readonly {
     readonly label: string;
     readonly card?: string;
+    readonly answers?: string;
   }[];
+  readonly events: readonly { readonly id: string; readonly label: string }[];
 }
 
 // The scenario as the game bundles it, to tell which post a reaction is for.
@@ -181,4 +183,70 @@ test("a post explains its blocked reactions", async ({ page }) => {
     const card = cardOf.get(line.slice(0, line.indexOf(": ")));
     expect(card === undefined || !feed.includes(card), line).toBe(true);
   }
+});
+
+test("an open encounter shows its answers above the feed", async ({ page }) => {
+  await startGame(page, "outrage_bubble", "1997");
+  const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
+  const encounter = game.locator(".encounter");
+  const label =
+    outrage.events.find((event) => event.id === "bike_lane_overnight")?.label ??
+    "";
+  const answers = outrage.actions
+    .filter((action) => action.answers === "bike_lane_overnight")
+    .map((action) => action.label);
+  expect(answers).toHaveLength(3);
+
+  // Seed 1997 opens bike_lane_overnight on step 2, whatever the first
+  // reaction taken on each turn.
+  for (let step = 0; step < 2; step += 1) {
+    await expect(game).toContainText(`turno ${String(step)} di`);
+    await expect(encounter).toHaveCount(0);
+    await game.locator(".post").getByRole("button").first().click();
+  }
+  await expect(game).toContainText("turno 2 di");
+
+  // One block, named after the encounter, with the event's text from the
+  // log, holding exactly its answers.
+  await expect(encounter).toHaveCount(1);
+  await expect(encounter.getByText("Tocca a te")).toBeVisible();
+  await expect(encounter.getByRole("heading", { level: 3 })).toHaveText(label);
+  const fired = game
+    .locator(".latest .cause-event")
+    .filter({ hasText: label })
+    .locator("p");
+  const text = await fired.first().innerText();
+  await expect(encounter.getByText(text)).toBeVisible();
+  // Its legal answers are buttons, in scenario order; the others are
+  // explained under them (on this seed one needs a condition).
+  const buttons = await encounter.getByRole("button").allInnerTexts();
+  expect(buttons.length).toBeGreaterThan(0);
+  expect(buttons).toEqual(answers.filter((answer) => buttons.includes(answer)));
+  const held = answers.length - buttons.length;
+  if (held > 0) {
+    await expect(encounter.locator(".encounter-blocked")).toContainText(
+      held === 1
+        ? "1 risposta non disponibile: "
+        : `${String(held)} risposte non disponibili: `,
+    );
+  }
+
+  // First on screen: above the feed and the static menu, which do not
+  // repeat the answers; the keyboard is on the first answer.
+  const choices = game.locator(".choices");
+  await expect(choices.locator(":scope > *").first()).toHaveClass("encounter");
+  const encounterBox = await encounter.boundingBox();
+  const feedBox = await game.locator(".feed").boundingBox();
+  expect(encounterBox).not.toBeNull();
+  expect(feedBox).not.toBeNull();
+  expect(encounterBox?.y ?? 0).toBeLessThan(feedBox?.y ?? 0);
+  for (const answer of buttons) {
+    await expect(choices.getByRole("button", { name: answer })).toHaveCount(1);
+  }
+  await expect(encounter.getByRole("button").first()).toBeFocused();
+
+  // Taking an answer resolves the encounter: the block is gone.
+  await encounter.getByRole("button").first().click();
+  await expect(game).toContainText("turno 3 di");
+  await expect(encounter).toHaveCount(0);
 });

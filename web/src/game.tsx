@@ -15,6 +15,7 @@ import {
   endingQuip,
   headlineStatuses,
   isListed,
+  latestFiring,
   type LogEntry,
   statLevel,
   valueLabel,
@@ -236,6 +237,7 @@ export function GameScreen({
                   : feedOrder(state.feed, history)
               }
               legal={legal}
+              log={log}
               take={take}
               actionsRef={actionsRef}
               showDescriptions={showDescriptions}
@@ -540,6 +542,8 @@ interface ActionsProps {
   /** The feed slots in display order, `undefined` without a feed. */
   readonly feed: FeedSlots | undefined;
   readonly legal: Legality;
+  /** The log, newest first, for the text of an open encounter. */
+  readonly log: readonly LogEntry[];
   readonly take: (action: number) => void;
   readonly actionsRef: RefObject<HTMLDivElement>;
   /** Whether the action descriptions are shown under the labels. */
@@ -552,15 +556,17 @@ interface ActionsProps {
 }
 
 /**
- * The available actions: the posts in the feed, least recently seen first,
- * each with its reactions, then the static menu, then the unavailable
- * actions. The DOM order is the display order, so the keyboard and screen
- * readers follow it too.
+ * The available actions: the open encounters with their answers, then the
+ * posts in the feed, least recently seen first, each with its reactions,
+ * then the static menu, then the unavailable actions. The DOM order is the
+ * display order, so the keyboard and screen readers follow it too, and the
+ * keyboard lands on the first answer after a step.
  */
 function Actions({
   view,
   feed,
   legal,
+  log,
   take,
   actionsRef,
   showDescriptions,
@@ -568,7 +574,11 @@ function Actions({
   t,
   lang,
 }: ActionsProps) {
-  const { posts, menu, blocked, hidden } = groupActions(view, feed, legal);
+  const { encounters, posts, menu, blocked, hidden } = groupActions(
+    view,
+    feed,
+    legal,
+  );
   const actionCard = (index: number) => {
     const action = view.actions[index];
     return (
@@ -587,7 +597,42 @@ function Actions({
   };
   return (
     <div ref={actionsRef} class="choices">
-      {(posts.length > 0 || menu.length > 0) && (
+      {encounters.map(({ event: index, answers, blocked: held }) => {
+        const event = view.events[index];
+        // The text the engine reported the latest time the event fired;
+        // none in this session (a resumed game) leaves only the label.
+        const texts = latestFiring(log, index) ?? [];
+        return (
+          event !== undefined && (
+            <section
+              key={event.id}
+              class="encounter"
+              aria-labelledby={`encounter-${event.id}`}
+            >
+              <p class="encounter-kicker">{t.encounter}</p>
+              <h3 id={`encounter-${event.id}`} lang={view.locale}>
+                {event.label}
+              </h3>
+              {texts.map((text, position) => (
+                <p key={position} lang={view.locale}>
+                  {text}
+                </p>
+              ))}
+              <ul class="actions" lang={view.locale}>
+                {answers.map(actionCard)}
+              </ul>
+              {held.length > 0 && (
+                // The reasons the engine reported, each once.
+                <p class="encounter-blocked">
+                  {t.blockedAnswers(held.length)}:{" "}
+                  {blockedReasons(held, view, t).join("; ")}
+                </p>
+              )}
+            </section>
+          )
+        );
+      })}
+      {(encounters.length > 0 || posts.length > 0 || menu.length > 0) && (
         <label class="toggle">
           <input
             type="checkbox"

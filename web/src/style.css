@@ -598,6 +598,49 @@ h3 {
   margin-top: 0.75rem;
 }
 
+/* An open encounter: the event that waits for an answer, with the look of
+   an event in the log, first in the choices. The mark is decorative. */
+.encounter {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  background: var(--card);
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.encounter .encounter-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.encounter h3 {
+  margin: 0.125rem 0 0;
+  color: var(--accent);
+}
+
+.encounter h3::before {
+  content: "⚡ " / "";
+}
+
+.encounter p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.encounter .actions {
+  margin-top: 0.75rem;
+}
+
+/* Why some answers are missing, as the engine reported it. */
+.encounter .encounter-blocked {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 /* Why some reactions to the post are missing, as the engine reported it. */
 .post .post-blocked {
   margin-top: 0.5rem;
