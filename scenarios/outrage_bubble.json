@@ -440,6 +440,12 @@
       "per_step_effects": {
         "coronary_resilience": 1
       }
+    },
+    {
+      "id": "on_hold",
+      "label": "In sospeso: qualcuno aspetta una risposta",
+      "description": "Un imprevisto è ancora aperto e aspetta che tu risponda. Finché non lo chiudi, commenti, condivisioni e passatempi restano in sospeso: nel menu trovi solo le risposte a chi ti sta aspettando.",
+      "duration": 1
     }
   ],
   "feed": {
@@ -2508,7 +2514,7 @@
       "description": "Tutto maiuscolo, tre punti esclamativi. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -2538,7 +2544,7 @@
       "description": "Il titolo basta, il resto lo immagini. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -2611,7 +2617,7 @@
       "description": "Quaranta minuti dopo scopri che riguarda le etichette energetiche. Lo scrivi nel gruppo: tre like, due insulti. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -2646,7 +2652,7 @@
       "description": "Lo scrivi mostrando i denti allo schermo. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -2676,7 +2682,7 @@
       "description": "La camicia con la macchia di tappo fa la sua figura. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -2755,7 +2761,7 @@
       "description": "Lo scrivi col mestolo ancora in mano. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -2785,7 +2791,7 @@
       "description": "Prima che lo cancellino, o che qualcuno lo legga. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -2858,7 +2864,7 @@
       "description": "La fonte era un sito di satira. Te lo dicono in sei, e nessuno con gentilezza. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -2893,7 +2899,7 @@
       "description": "Lo scrivi guardando con sospetto i cracker in dispensa. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -2923,7 +2929,7 @@
       "description": "Sei punti esclamativi, perché cinque sembravano pochi. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -2996,7 +3002,7 @@
       "description": "L'etichetta dice «farina di grano tenero». Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3031,7 +3037,7 @@
       "description": "Lo scrivi con la forchetta in pugno. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3061,7 +3067,7 @@
       "description": "Il righello parla da solo. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3140,7 +3146,7 @@
       "description": "Lo scrivi in piedi, come un giuramento. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3170,7 +3176,7 @@
       "description": "Non si sa mai. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3243,7 +3249,7 @@
       "description": "Nessuno. Non c'è nessuno. Resti un po' deluso. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3278,7 +3284,7 @@
       "description": "Sei volte, da sei telefoni diversi. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3308,7 +3314,7 @@
       "description": "La bocciofila vota compatta. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3387,7 +3393,7 @@
       "description": "Il titolo basta e avanza. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3417,7 +3423,7 @@
       "description": "Del fornello resta solo il titolo. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3490,7 +3496,7 @@
       "description": "Un'esperienza nuova. Non sai bene a chi raccontarla.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3525,7 +3531,7 @@
       "description": "Lo scrivi dal divano, con la macchina sotto casa. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3555,7 +3561,7 @@
       "description": "Il sindaco non risponde, i tuoi sì. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3634,7 +3640,7 @@
       "description": "Li hai contati due volte. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3664,7 +3670,7 @@
       "description": "Le rastrelliere cerchiate di rosso si vedono da lontano. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3743,7 +3749,7 @@
       "description": "Lo scrivi pigiando forte sui tasti. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3773,7 +3779,7 @@
       "description": "Il tuo record sulla tangenziale lo vedono anche i vigili. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E la figuraccia è in agguato.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3853,7 +3859,7 @@
       "description": "La domanda resta senza risposta, come piace a te. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3883,7 +3889,7 @@
       "description": "Gli altri cinque secondi li tieni per te. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3956,7 +3962,7 @@
       "description": "Al nono secondo l'auto riparte, silenziosa e intera. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -3991,7 +3997,7 @@
       "description": "Lo scrivi tre volte, nel caso non l'avessero letto. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4021,7 +4027,7 @@
       "description": "Il bollo per le biciclette lo chiedi in maiuscolo. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4100,7 +4106,7 @@
       "description": "Lo scrivi a nome di tutto il quartiere. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4130,7 +4136,7 @@
       "description": "La mappa dei vicoli è un po' approssimativa. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4210,7 +4216,7 @@
       "description": "Lo scrivi dopo aver cercato te stesso nel disegno con la lente. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4240,7 +4246,7 @@
       "description": "Le auto disegnate col pennarello migliorano il progetto. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4319,7 +4325,7 @@
       "description": "Tua nipote ha ventitré anni e va a piedi, ma non importa. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4349,7 +4355,7 @@
       "description": "«NO COMMENT», e sotto tre paragrafi. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4428,7 +4434,7 @@
       "description": "Matilde, in realtà, va matta per la pasta e ceci. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4458,7 +4464,7 @@
       "description": "Una fiorentina da un chilo, sul piatto buono. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma l'Europa non c'entra: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4531,7 +4537,7 @@
       "description": "Il giovedì c'è pasta e fagioli, il piatto della tua infanzia. Ti senti tradito dal tuo stesso stomaco. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4566,7 +4572,7 @@
       "description": "La panchina ha dodici anni, ma il principio è antico. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4596,7 +4602,7 @@
       "description": "Cinque, sei, chi le conta. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma la foto è finta: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4669,7 +4675,7 @@
       "description": "Sei. Poi guardi la motosega: ha due manici. Lo scrivi sotto al post, e Ivano ti blocca. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4704,7 +4710,7 @@
       "description": "Il tuo piede, possibilmente: quarantatré, scarpa ortopedica. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4733,7 +4739,7 @@
       "description": "Rispondono in trenta, tutti col pollice. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4802,7 +4808,7 @@
       "description": "Lo punti sul pallino: undici centimetri, e avevi ragione tu. Per la prima volta in vita tua ami la tecnologia. Il cuore si distende e il feed si allarga un poco.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         }
@@ -4829,7 +4835,7 @@
       "description": "Arriva un magnete da frigo con un'aquila stampata. Non scherma niente, ma il venditore era così sicuro di sé.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4858,7 +4864,7 @@
       "description": "La cervicale c'è ancora, ma la recensione gira. Il sangue si scalda, qualcuno ti nota e sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4895,7 +4901,7 @@
       "description": "Al cuore non fanno nulla, al conto sì.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4932,7 +4938,7 @@
       "description": "Ti ringraziano con un attestato in PDF. Il drone, per ora, resta un disegno.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -4973,7 +4979,7 @@
       "description": "Il bollino dura un mese. I nuovi follower hanno tutti lo stesso nome seguito da otto cifre.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5014,7 +5020,7 @@
       "description": "L'attestato finale è firmato dal conduttore, con una firma che è chiaramente un timbro.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5055,7 +5061,7 @@
       "description": "Arriva in poliestere, cucita storta. Al primo lavaggio il bianco diventa rosa.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5086,7 +5092,7 @@
       "description": "I nipoti ringraziano. Uno chiede se si può scambiare con una ricarica.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5133,7 +5139,7 @@
       "description": "Un buongiorno col caffè glitterato. Qualche follower in più, il cuore si distende e il feed si allarga un poco.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5211,7 +5217,7 @@
       "description": "I gattini non c'entrano, ma ormai è scritto. Il sangue si scalda e in famiglia qualcuno sospira.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5249,7 +5255,7 @@
       "description": "Il sangue si scalda e la pressione sale, per una teglia.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5286,7 +5292,7 @@
       "description": "Il sangue si scalda, e sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5324,7 +5330,7 @@
       "description": "Due ore senza telefono. Perdi ai quarti contro un novantenne, e stai benissimo.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5362,7 +5368,7 @@
       "description": "Alla sagra si va per la polenta, ma tu no. Il sangue si scalda, qualcuno ti nota e in famiglia qualcuno sbuffa.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5397,7 +5403,7 @@
       "description": "Per una volta condividi una cosa vera. Fa uno strano effetto.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5474,7 +5480,7 @@
       "description": "Un caffè, due chiacchiere e un piccolo conto. Il cuore si distende e il feed si allarga un poco.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5513,7 +5519,7 @@
       "description": "Nonna Iole risponde con un cuore. È peggio di un insulto. Il sangue si scalda, e sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5552,7 +5558,7 @@
       "description": "Nessuno aveva parlato di direttive. Il sangue si scalda e in famiglia qualcuno sospira.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5592,7 +5598,7 @@
       "description": "Lei risponde con un video in cui fa il brodo in verticale sulla testa. Il sangue si scalda, qualcuno ride di te e in famiglia qualcuno sospira.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5643,7 +5649,7 @@
       "description": "Matilde legge i commenti. Il sangue si scalda, la famiglia si raffredda.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5680,7 +5686,7 @@
       "description": "Giada lo legge durante il rinfresco. Il sangue si scalda, e in famiglia ti tolgono il saluto.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5717,7 +5723,7 @@
       "description": "Lo scrivi sotto il post di tuo cognato. Il sangue ribolle e qualcuno ti nota, ma a Natale Remo se lo ricorderà.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5756,7 +5762,7 @@
       "description": "Punto primo, punto secondo, punto ventitré. Il sangue si scalda, la famiglia si raffredda e tutti assistono alla figuraccia.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5784,7 +5790,7 @@
       "description": "Dura fino a domani mattina alle sei e dieci.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5808,7 +5814,7 @@
       "description": "Lo scrivi sotto la rubrica che ti ha appena smentito. Il sangue ribolle e qualcuno ti nota, ma la pressione sale. E chi verifica ti tiene d'occhio: sale il rischio di farti sbufalare, e la figuraccia è servita.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5839,7 +5845,7 @@
       "description": "Cancelli, correggi, nessuno se ne accorge. Il sangue si calma e scende parecchio il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5874,7 +5880,7 @@
       "description": "La sigla la canticchi anche nel vocale. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5943,7 +5949,7 @@
       "description": "Lo chiedi in cinque commenti diversi. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -5981,7 +5987,7 @@
       "description": "Decima firma, sempre la stessa calligrafia. Il sangue ribolle e sale un poco il rischio di farti sbufalare.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6008,7 +6014,7 @@
       "description": "La raccolta firme rimbalza in tutte le chat. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6087,7 +6093,7 @@
       "description": "Il centoquarantunesimo si nota più degli altri. Il sangue ribolle e ti notano in parecchi, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6117,7 +6123,7 @@
       "description": "Ti riceve giovedì. È gentile, e questo ti disorienta per due giorni.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6154,7 +6160,7 @@
       "description": "Arriva anche ai contatti che non senti da anni, e più lontano del solito. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6223,7 +6229,7 @@
       "description": "Nessuno ci crede, ma la spiegazione gira. Il sangue si scalda, qualcuno ti nota e la figuraccia raddoppia.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6260,7 +6266,7 @@
       "description": "Un messaggio privato a testa, tutti con la parola «avvocato». Il sangue ribolle, la pressione schizza e le figuracce si moltiplicano.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6289,7 +6295,7 @@
       "description": "Quaranta euro di stampa. Le comprano soprattutto quelli che ti prendono in giro: sono follower anche loro.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6329,7 +6335,7 @@
       "description": "Il menisco, almeno, è tutto tuo. Il sangue ribolle e ti notano in parecchi, ma la pressione sale.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6359,7 +6365,7 @@
       "description": "I baffi disegnati fanno ridere, e non tutti ridono di loro. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. E la figuraccia è in agguato.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6439,7 +6445,7 @@
       "description": "Titolo: «Il pensionato che fa tremare la circoscrizione». Nel testo, tra virgolette, tutte le tue virgolette.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6465,7 +6471,7 @@
       "description": "Così non ci sono dubbi. Il sangue ribolle e il feed si stringe intorno a te.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6500,7 +6506,7 @@
       "description": "Cinquemila santini con l'errore. Il portafoglio piange, ti notano in tanti, e la figuraccia gira con loro.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6531,7 +6537,7 @@
       "description": "Mezz'ora al telefono con la tipografia. Il sangue ribolle, la pressione sale, e la storia ti porta qualche follower.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6576,7 +6582,7 @@
       "description": "Il post sui tappi merita un secondo giro. Il sangue si scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6622,7 +6628,7 @@
       "description": "Il post sui monopattini è ancora attuale, e lo sarà sempre. Il sangue si scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6668,7 +6674,7 @@
       "description": "Il post sul parcheggio torna in cima, come la tua auto sulle strisce. Il sangue si scalda, qualcuno ti nota, arriva qualche segnalazione e il feed si stringe intorno a te.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6705,7 +6711,7 @@
       "description": "Il talk show di ieri sera, in replica: urlano tutti, tu annuisci e ti appisoli. Il cuore ringrazia, il fervore tiene.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         }
@@ -6751,7 +6757,7 @@
       "description": "Caffè ristretto da un euro e dieci e i titoli del Tamburo del Mattino letti ad alta voce al tavolo della briscola.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6804,7 +6810,7 @@
       "description": "Sera, telefono in verticale, bandiera dietro le spalle: venti minuti contro Bruxelles e i monopattini. Le visualizzazioni salgono, la pressione anche.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -6869,7 +6875,7 @@
       "description": "Sulle strisce, in doppia fila o sulla ciclabile: «due minuti, prendo le sigarette». Ti senti libero. Il vigile, forse, la pensa diversamente.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7042,7 +7048,7 @@
       "description": "Lasagne, arrosto e la promessa solenne di non parlare di politica. Regge fino al caffè, più o meno. Il telefono resta nel cappotto.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7102,7 +7108,7 @@
       "description": "Le chiedi di Matilde, lei ti chiede se hai preso le pastiglie. Per dieci minuti nessuno nomina Bruxelles.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7156,7 +7162,7 @@
       "description": "Panchina, piccioni, un signore che dà ragione a tutti. Senza notifiche il cuore rallenta, e il fervore pure.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         }
@@ -7201,7 +7207,7 @@
       "description": "Elettrocardiogramma, ottanta euro e una predica: meno telefono, meno sale, meno urla. Esci più calmo e un po' umiliato.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7248,7 +7254,7 @@
       "description": "Coda alla ricevitoria, sbuffi e un «ladri!» sussurrato al tabaccaio. La cartella però sparisce.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7275,7 +7281,7 @@
       "description": "«Forse ho esagerato.» Tre parole che ti costano più del bollo. Le figuracce però sbiadiscono.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7306,7 +7312,7 @@
       "description": "«Gianfranco_Aquila_bis», cinquanta euro a un cugino «che ci capisce». Lo shadowban sparisce, e con lui i follower che non ti ritrovano.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7336,7 +7342,7 @@
       "description": "Il lunedì mattina la linea è tua. Parti dai tappi, arrivi alle ciclabili, ti sfumano con la pubblicità di un mobilificio.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7372,7 +7378,7 @@
       "description": "Terza fila a sinistra, con il compito di urlare al momento giusto. Il parcheggio dello studio costa venti euro e non c'è.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7410,7 +7416,7 @@
       "description": "In piedi su una cassetta di arance, megafono preso in prestito dall'arrotino. Si fermano in dodici, sei per le arance.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7443,7 +7449,7 @@
       "description": "Carta intestata, penna stilografica, «Egregio direttore». Un francobollo e due giorni di attesa: niente moderatori, niente segnalazioni. Il sangue si scalda e la pressione sale un poco; se la pubblicano, qualcuno ti nota.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7491,7 +7497,7 @@
       "description": "Due euro di tessera, un bianchino e tre partite. Il telefono resta nella giacca appesa all'attaccapanni. Il cuore si distende, il sangue si calma e il feed si allarga un poco. Salvo discussioni sulle misure.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7546,7 +7552,7 @@
       "description": "Davanti al cancello, in mezzo alle mamme, con il cappello buono. Matilde corre verso di te e ti racconta tutto, due volte. Il cuore si distende, il sangue si calma, la famiglia si avvicina e il feed si allarga.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7606,7 +7612,7 @@
       "description": "Cinque euro, la moneta da venti centesimi e la speranza di una vita. Il fisco, dici sempre, ruba. Il tabaccaio, invece, è un amico.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7656,7 +7662,7 @@
       "description": "Usata, dodicesimo proprietario, odore di cane bagnato. Ma è tua.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         }
@@ -7670,7 +7676,7 @@
       "description": "Station wagon turbodiesel rimappata, xeno accecanti e una nuvola nera a ogni semaforo. La Puledra resta in cortile, per le emergenze.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7689,7 +7695,7 @@
       "description": "SUV enorme, calandra cromata larga quanto un portone e clacson bitonale. Occupa due posti, o il marciapiede.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7708,7 +7714,7 @@
       "description": "Il cartello «VENDO» sul lunotto resta su tre settimane. Alla fine la prende un commerciante, che la guarda come si guarda un cane bagnato.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7736,7 +7742,7 @@
       "description": "Un ragazzo la prova, sgasa, tossisce nel fumo nero e paga in contanti. Dice che la porta all'estero.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7764,7 +7770,7 @@
       "description": "Il concessionario ti offre poco più di un terzo di quello che hai speso, e dice che ti fa un favore.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         },
@@ -7787,7 +7793,7 @@
       "description": "Polo col colletto alzato e felpa col nome della regione a caratteri cubitali, da alternare secondo il meteo.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         }
@@ -7801,7 +7807,7 @@
       "description": "Avvolgenti, specchiati, da tenere al chiuso anche al bancone del bar.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         }
@@ -7815,7 +7821,7 @@
       "description": "Similpelle consunta, chiusura a strappo, già pieno di scontrini del 2018 e tessere fedeltà scadute regalate dal cognato.",
       "requires": [
         {
-          "stat": "pending",
+          "status": "on_hold",
           "op": "==",
           "value": 0
         }
@@ -9370,7 +9376,316 @@
       ],
       "effects": {
         "coronary_resilience": -2
-      }
+      },
+      "apply_statuses": [
+        "on_hold"
+      ],
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 1
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il ciclista in lycra è ancora fermo al semaforo che ti guarda: finché non gli rispondi, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 2
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "A tavola Giada e la sua domanda sul salame aspettano ancora una tua risposta: finché non gliela dai, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 3
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "L'ispettore energetico è ancora in casa col metro laser: finché non gli rispondi, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 4
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il barista della terza ondata aspetta ancora la tua ordinazione: finché non gli rispondi, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 5
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il monopattino che ti ha tagliato la strada è ancora lì, accostato: finché non chiudi la faccenda, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 6
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "La ciclabile spuntata di notte ti aspetta sotto casa: finché non decidi cosa fare, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 7
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il varco ZTL lampeggia ancora davanti al cofano: finché non decidi cosa fare, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 8
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il finto nipote aspetta ancora i suoi 400 euro: finché non gli rispondi, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 9
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "La chat del condominio aspetta ancora di sapere di chi è il monopattino: finché non rispondi, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 10
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il link di Giada sotto il tuo post aspetta ancora una risposta: finché non gliela dai, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 11
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "La richiesta di «giada_quella_vera_2» aspetta ancora una risposta: finché non gliela dai, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 12
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "L'ascoltatore di Radio Ringhiera è ancora in diretta e aspetta la tua replica: finché non gliela dai, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 13
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "I tuoi venti secondi in studio non sono ancora finiti: finché non parli, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 14
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il muro dell'identità digitale ti chiede ancora la password: finché non lo affronti, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 15
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il cantiere della rotonda ti blocca ancora la strada: finché non decidi cosa fare, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 16
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il cassonetto con la tessera tiene ancora chiuso il coperchio: finché non lo affronti, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 17
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il sondaggio telefonico è ancora in linea: finché non rispondi alla domanda, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 18
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "La ricetta del medico, trenta minuti di bicicletta al giorno, aspetta ancora una tua decisione: finché non la prendi, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 19
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Nella chat dei coscritti il «😂» di Franco aspetta ancora una tua risposta: finché non gliela dai, commenti e condivisioni restano in sospeso."
+        }
+      ]
     },
     {
       "id": "new_day",
@@ -9821,6 +10136,9 @@
       "effects": {
         "pending": 1
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -9857,6 +10175,9 @@
       "effects": {
         "pending": 2
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -9881,6 +10202,9 @@
       "effects": {
         "pending": 3
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -9908,6 +10232,9 @@
       "effects": {
         "pending": 4
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -9932,6 +10259,9 @@
       "effects": {
         "pending": 5
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -9956,6 +10286,9 @@
       "effects": {
         "pending": 6
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -9983,6 +10316,9 @@
       "effects": {
         "pending": 7
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10014,6 +10350,9 @@
       "effects": {
         "pending": 8
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10034,6 +10373,9 @@
       "effects": {
         "pending": 9
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10070,6 +10412,9 @@
       "effects": {
         "pending": 10
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10119,7 +10464,10 @@
       ],
       "effects": {
         "pending": 11
-      }
+      },
+      "apply_statuses": [
+        "on_hold"
+      ]
     },
     {
       "id": "radio_listener",
@@ -10137,6 +10485,9 @@
       "effects": {
         "pending": 12
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10164,6 +10515,9 @@
       "effects": {
         "pending": 13
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10188,6 +10542,9 @@
       "effects": {
         "pending": 14
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10208,6 +10565,9 @@
       "effects": {
         "pending": 15
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10228,6 +10588,9 @@
       "effects": {
         "pending": 16
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10248,6 +10611,9 @@
       "effects": {
         "pending": 17
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10275,6 +10641,9 @@
       "effects": {
         "pending": 18
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,
@@ -10302,6 +10671,9 @@
       "effects": {
         "pending": 19
       },
+      "apply_statuses": [
+        "on_hold"
+      ],
       "outcomes": [
         {
           "weight": 1,

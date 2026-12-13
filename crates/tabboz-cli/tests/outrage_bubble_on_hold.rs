@@ -2,7 +2,8 @@
 //! `on_hold` mirrors the hidden stat `pending`, which holds the open
 //! encounter. The reactions require `on_hold == 0` instead of
 //! `pending == 0`, so legality is unchanged only while the two agree after
-//! every step.
+//! every step. The reminder event `someone_is_waiting` names the open
+//! encounter through one outcome per `pending` value.
 
 use std::fs;
 use std::num::NonZeroU32;
@@ -37,6 +38,7 @@ fn outrage_bubble_on_hold_mirrors_pending() {
     let scenario = Scenario::from_json_str(&text).expect("the scenario loads");
 
     let mut open_steps = 0_u64;
+    let mut reminders = 0_u64;
     for seed in 0..ROLLOUTS {
         let mut engine = SimulationEngine::new(scenario.clone());
         engine.reset(seed);
@@ -49,8 +51,23 @@ fn outrage_bubble_on_hold_mirrors_pending() {
                 .and_then(NonZeroU32::new)
                 .expect("a running game has a legal action");
             let pick = legal[policy.next_below(bound) as usize];
-            engine.step(pick).expect("a legal action steps");
+            let result = engine.step(pick).expect("a legal action steps");
             let state = engine.state();
+            let outcomes = result.event_outcomes().unwrap_or(&[]);
+            for (k, event) in result.events().iter().enumerate() {
+                if event.id().as_str() == "someone_is_waiting" {
+                    // Outcome `n - 1` names the encounter with `pending == n`,
+                    // and no encounter opens on a step where one is open.
+                    let expected = usize::try_from(state.stats()[pending] - 1).ok();
+                    assert_eq!(
+                        outcomes.get(k).copied().flatten(),
+                        expected,
+                        "seed {seed}, step {}: reminder outcome",
+                        state.step(),
+                    );
+                    reminders += 1;
+                }
+            }
             let open = state.stats()[pending] > 0;
             let held = state.statuses()[on_hold] > 0;
             assert_eq!(
@@ -65,4 +82,5 @@ fn outrage_bubble_on_hold_mirrors_pending() {
         }
     }
     assert!(open_steps > 0, "no rollout opened an encounter");
+    assert!(reminders > 0, "no rollout left an encounter open");
 }
