@@ -7849,7 +7849,8 @@
       "tags": [
         "quarrel",
         "drive"
-      ]
+      ],
+      "answers": "lycra_cyclist"
     },
     {
       "id": "rev_in_neutral",
@@ -7875,7 +7876,8 @@
       },
       "tags": [
         "drive"
-      ]
+      ],
+      "answers": "lycra_cyclist"
     },
     {
       "id": "move_the_car",
@@ -7892,7 +7894,8 @@
         "patriotic_fervor": -3,
         "coronary_resilience": 1,
         "pending": -1
-      }
+      },
+      "answers": "lycra_cyclist"
     },
     {
       "id": "milk_and_steak_speech",
@@ -7913,7 +7916,8 @@
       },
       "tags": [
         "quarrel"
-      ]
+      ],
+      "answers": "vegan_niece"
     },
     {
       "id": "fake_veggie_parmigiana",
@@ -7931,7 +7935,8 @@
         "coronary_resilience": -1,
         "family_ties": 2,
         "pending": -2
-      }
+      },
+      "answers": "vegan_niece"
     },
     {
       "id": "slam_the_door",
@@ -7951,7 +7956,8 @@
       },
       "tags": [
         "quarrel"
-      ]
+      ],
+      "answers": "energy_inspector"
     },
     {
       "id": "sign_heat_pump_loan",
@@ -7975,7 +7981,8 @@
         "money": -150,
         "family_ties": 3,
         "pending": -3
-      }
+      },
+      "answers": "energy_inspector"
     },
     {
       "id": "offer_inspector_coffee",
@@ -7992,7 +7999,8 @@
         "patriotic_fervor": -2,
         "coronary_resilience": -2,
         "pending": -3
-      }
+      },
+      "answers": "energy_inspector"
     },
     {
       "id": "demand_robusta",
@@ -8018,7 +8026,8 @@
       },
       "tags": [
         "quarrel"
-      ]
+      ],
+      "answers": "third_wave_barista"
     },
     {
       "id": "pay_for_filter",
@@ -8042,7 +8051,8 @@
         "followers": -1,
         "ridicule": 1,
         "pending": -4
-      }
+      },
+      "answers": "third_wave_barista"
     },
     {
       "id": "walk_out_of_bar",
@@ -8059,7 +8069,8 @@
         "patriotic_fervor": 1,
         "coronary_resilience": -1,
         "pending": -4
-      }
+      },
+      "answers": "third_wave_barista"
     },
     {
       "id": "chase_scooter_filming",
@@ -8082,7 +8093,8 @@
         "online",
         "street",
         "quarrel"
-      ]
+      ],
+      "answers": "scooter_cutoff"
     },
     {
       "id": "recite_highway_code",
@@ -8103,7 +8115,8 @@
       "tags": [
         "street",
         "quarrel"
-      ]
+      ],
+      "answers": "scooter_cutoff"
     },
     {
       "id": "count_to_ten",
@@ -8120,7 +8133,8 @@
         "patriotic_fervor": -2,
         "coronary_resilience": 1,
         "pending": -5
-      }
+      },
+      "answers": "scooter_cutoff"
     },
     {
       "id": "park_on_the_lane",
@@ -8148,6 +8162,7 @@
         "drive",
         "street"
       ],
+      "answers": "bike_lane_overnight",
       "outcomes": [
         {
           "weight": 30,
@@ -8315,7 +8330,8 @@
       },
       "tags": [
         "street"
-      ]
+      ],
+      "answers": "bike_lane_overnight"
     },
     {
       "id": "walk_around_the_block",
@@ -8332,7 +8348,8 @@
         "patriotic_fervor": -1,
         "coronary_resilience": -3,
         "pending": -6
-      }
+      },
+      "answers": "bike_lane_overnight"
     },
     {
       "id": "drive_through_gate",
@@ -8358,7 +8375,8 @@
       "tags": [
         "drive",
         "street"
-      ]
+      ],
+      "answers": "ltz_gate"
     },
     {
       "id": "tape_the_plate",
@@ -8380,7 +8398,8 @@
       "tags": [
         "drive",
         "street"
-      ]
+      ],
+      "answers": "ltz_gate"
     },
     {
       "id": "take_the_bus",
@@ -8398,7 +8417,8 @@
         "coronary_resilience": -2,
         "outrage_profile": -1,
         "pending": -7
-      }
+      },
+      "answers": "ltz_gate"
     },
     {
       "id": "wire_the_money",
@@ -8421,7 +8441,8 @@
         "money": -400,
         "ridicule": 1,
         "pending": -8
-      }
+      },
+      "answers": "fake_grandchild_scam"
     },
     {
       "id": "check_with_daughter",
@@ -8438,7 +8459,8 @@
         "patriotic_fervor": -2,
         "family_ties": 1,
         "pending": -8
-      }
+      },
+      "answers": "fake_grandchild_scam"
     },
     {
       "id": "lecture_the_scammer",
@@ -8455,7 +8477,8 @@
         "patriotic_fervor": 3,
         "coronary_resilience": -1,
         "pending": -8
-      }
+      },
+      "answers": "fake_grandchild_scam"
     },
     {
       "id": "seven_minute_voice_message",
@@ -8476,7 +8499,8 @@
       },
       "tags": [
         "quarrel"
-      ]
+      ],
+      "answers": "condo_chat"
     },
     {
       "id": "lift_notice",
@@ -8493,7 +8517,8 @@
         "patriotic_fervor": 2,
         "followers": 1,
         "pending": -9
-      }
+      },
+      "answers": "condo_chat"
     },
     {
       "id": "mute_condo_chat",
@@ -8510,7 +8535,8 @@
         "patriotic_fervor": -1,
         "coronary_resilience": 2,
         "pending": -9
-      }
+      },
+      "answers": "condo_chat"
     },
     {
       "id": "block_niece",
@@ -8528,7 +8554,8 @@
         "family_ties": -3,
         "pending": -10,
         "niece_timer": 12
-      }
+      },
+      "answers": "niece_fact_check"
     },
     {
       "id": "thank_niece",
@@ -8546,7 +8573,8 @@
         "family_ties": 1,
         "debunk_risk": -2,
         "pending": -10
-      }
+      },
+      "answers": "niece_fact_check"
     },
     {
       "id": "out_of_context_screenshot",
@@ -8568,7 +8596,8 @@
       },
       "tags": [
         "online"
-      ]
+      ],
+      "answers": "niece_fact_check"
     },
     {
       "id": "block_niece_again",
@@ -8587,7 +8616,8 @@
         "ridicule": 1,
         "pending": -11,
         "niece_timer": 12
-      }
+      },
+      "answers": "niece_returns"
     },
     {
       "id": "unblock_and_invite",
@@ -8606,7 +8636,8 @@
         "outrage_profile": -3,
         "pending": -11,
         "niece_timer": -12
-      }
+      },
+      "answers": "niece_returns"
     },
     {
       "id": "agree_with_reptiles",
@@ -8624,7 +8655,8 @@
         "debunk_risk": 3,
         "ridicule": 1,
         "pending": -12
-      }
+      },
+      "answers": "radio_listener"
     },
     {
       "id": "distance_from_reptiles",
@@ -8642,7 +8674,8 @@
         "followers": -1,
         "debunk_risk": -1,
         "pending": -12
-      }
+      },
+      "answers": "radio_listener"
     },
     {
       "id": "and_what_about_lanes",
@@ -8662,7 +8695,8 @@
       },
       "tags": [
         "quarrel"
-      ]
+      ],
+      "answers": "radio_listener"
     },
     {
       "id": "shout_over_everyone",
@@ -8684,7 +8718,8 @@
       "tags": [
         "quarrel",
         "tv"
-      ]
+      ],
+      "answers": "tv_cue"
     },
     {
       "id": "read_the_note",
@@ -8705,7 +8740,8 @@
       },
       "tags": [
         "tv"
-      ]
+      ],
+      "answers": "tv_cue"
     },
     {
       "id": "yield_the_floor",
@@ -8722,7 +8758,8 @@
         "patriotic_fervor": -3,
         "coronary_resilience": 1,
         "pending": -13
-      }
+      },
+      "answers": "tv_cue"
     },
     {
       "id": "spid_call_paola",
@@ -8740,7 +8777,8 @@
         "coronary_resilience": -1,
         "family_ties": 1,
         "pending": -14
-      }
+      },
+      "answers": "spid_wall"
     },
     {
       "id": "spid_queue",
@@ -8758,6 +8796,7 @@
         "coronary_resilience": -2,
         "pending": -14
       },
+      "answers": "spid_wall",
       "outcomes": [
         {
           "weight": 2,
@@ -8804,7 +8843,8 @@
       "tags": [
         "online",
         "outrage"
-      ]
+      ],
+      "answers": "spid_wall"
     },
     {
       "id": "supervise_the_site",
@@ -8823,6 +8863,7 @@
         "outrage_profile": -1,
         "pending": -15
       },
+      "answers": "roundabout_site",
       "outcomes": [
         {
           "weight": 1,
@@ -8874,6 +8915,7 @@
         "outrage",
         "street"
       ],
+      "answers": "roundabout_site",
       "outcomes": [
         {
           "weight": 1,
@@ -8909,7 +8951,8 @@
         "coronary_resilience": 2,
         "money": -6,
         "pending": -15
-      }
+      },
+      "answers": "roundabout_site"
     },
     {
       "id": "bag_beside_the_bin",
@@ -8930,6 +8973,7 @@
       "tags": [
         "street"
       ],
+      "answers": "smart_bin",
       "outcomes": [
         {
           "weight": 1,
@@ -8979,7 +9023,8 @@
       },
       "tags": [
         "drive"
-      ]
+      ],
+      "answers": "smart_bin"
     },
     {
       "id": "fetch_the_card",
@@ -8997,7 +9042,8 @@
         "coronary_resilience": -1,
         "outrage_profile": -1,
         "pending": -16
-      }
+      },
+      "answers": "smart_bin"
     },
     {
       "id": "answer_for_an_hour",
@@ -9018,7 +9064,8 @@
       },
       "tags": [
         "quarrel"
-      ]
+      ],
+      "answers": "pollster_call"
     },
     {
       "id": "play_undecided",
@@ -9034,7 +9081,8 @@
       "effects": {
         "followers": 1,
         "pending": -17
-      }
+      },
+      "answers": "pollster_call"
     },
     {
       "id": "hang_up_on_the_poll",
@@ -9051,7 +9099,8 @@
         "patriotic_fervor": 1,
         "coronary_resilience": 1,
         "pending": -17
-      }
+      },
+      "answers": "pollster_call"
     },
     {
       "id": "buy_a_secret_ebike",
@@ -9075,6 +9124,7 @@
         "outrage_profile": -1,
         "pending": -18
       },
+      "answers": "doctor_bike",
       "apply_statuses": [
         "secret_ebike"
       ],
@@ -9110,7 +9160,8 @@
       },
       "tags": [
         "quarrel"
-      ]
+      ],
+      "answers": "doctor_bike"
     },
     {
       "id": "negotiate_a_walk",
@@ -9128,7 +9179,8 @@
         "coronary_resilience": 3,
         "outrage_profile": -2,
         "pending": -18
-      }
+      },
+      "answers": "doctor_bike"
     },
     {
       "id": "leave_the_classmates",
@@ -9145,7 +9197,8 @@
         "patriotic_fervor": 2,
         "coronary_resilience": -1,
         "pending": -19
-      }
+      },
+      "answers": "classmates_chat"
     },
     {
       "id": "old_trip_photo",
@@ -9166,6 +9219,7 @@
       "tags": [
         "quarrel"
       ],
+      "answers": "classmates_chat",
       "outcomes": [
         {
           "weight": 1,
@@ -9205,7 +9259,8 @@
         "money": -20,
         "debunk_risk": -1,
         "pending": -19
-      }
+      },
+      "answers": "classmates_chat"
     }
   ],
   "items": [
