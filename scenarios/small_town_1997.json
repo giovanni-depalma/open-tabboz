@@ -5809,7 +5809,7 @@
       ]
     },
     {
-      "id": "nap",
+      "id": "sofa_nap",
       "label": "Pisolino sul divano",
       "description": "Mezz'ora che diventa due ore. Col walkman e una cassetta lenta, l'energia torna di più.",
       "requires": [
@@ -9402,7 +9402,7 @@
       ]
     },
     {
-      "id": "street",
+      "id": "street_life",
       "probability": 0.22,
       "conditions": [
         {
@@ -11949,7 +11949,7 @@
       "id": "rain_on_scooter",
       "label": "La pioggia sul Rondine",
       "text": "Acquazzone sulla provinciale. Arrivi a casa zuppo, il gel colato sulla faccia e il Rondine che tossisce.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 15,
       "conditions": [
         {
@@ -11973,7 +11973,7 @@
       "id": "flat_tyre",
       "label": "La foratura",
       "text": "Un chiodo della ferramenta, proprio davanti alla ferramenta. Ruota a terra e quindicimila lire dal gommista.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 12,
       "conditions": [
         {
@@ -12003,7 +12003,7 @@
       "id": "found_money",
       "label": "Diecimila lire per terra",
       "text": "Sul marciapiede davanti alla posta, piegate in quattro. Ti guardi intorno: nessuno. Sono tue.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "cooldown": 30,
       "effects": {
@@ -12014,7 +12014,7 @@
       "id": "red_sock",
       "label": "Il calzino rosso",
       "text": "Tua madre ha lavato i jeans bianchi con un calzino rosso. Ora sono rosa salmone, e sono gli unici puliti.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 12,
       "cooldown": 30,
       "effects": {
@@ -12026,7 +12026,7 @@
       "id": "pimple",
       "label": "Il brufolo del sabato",
       "text": "Venerdì sera, allo specchio: un brufolo in mezzo alla fronte, grande come un semaforo. Il dentifricio non funziona.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 12,
       "conditions": [
         {
@@ -12050,7 +12050,7 @@
       "id": "pulcinetto_dies",
       "label": "Il Pulcinetto è morto",
       "text": "Lo schermo mostra una lapide a pixel. Nella notte non gli hai dato da mangiare. Lo seppellisci nel cassetto dei calzini.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 15,
       "conditions": [
         {
@@ -12071,7 +12071,7 @@
       "id": "jacket_stolen",
       "label": "Il Polaris rubato",
       "text": "Lo appoggi un attimo sulla panchina del Galaxy. Quando ti giri, il Polaris non c'è più. In paese ce ne sono tre uguali. Nessuno è il tuo.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 8,
       "conditions": [
         {
@@ -12092,7 +12092,7 @@
       "id": "dad_pools",
       "label": "La schedina di papà",
       "text": "Papà fa dodici al Totocalcio. Non vince niente, ma è così felice che ti allunga ventimila lire.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "cooldown": 30,
       "effects": {
@@ -12104,7 +12104,7 @@
       "id": "power_cut",
       "label": "Salta la luce",
       "text": "Blackout in tutto il quartiere. Niente TV, niente telefono, niente radio. Vai a letto alle nove e dormi come un sasso.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "cooldown": 30,
       "effects": {
@@ -12115,7 +12115,7 @@
       "id": "tg_cameo",
       "label": "Inquadrato al TG",
       "text": "TeleBassa fa un servizio sulla nebbia. Sullo sfondo, al muretto, ci sei tu che fai il segno della vittoria.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "cooldown": 30,
       "effects": {
@@ -12126,7 +12126,7 @@
       "id": "mum_tapes",
       "label": "La pulizia di primavera",
       "text": "Tua madre ha fatto ordine in camera tua. Le cassette pirata sono finite nel bidone, e lei vuole parlarne.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "cooldown": 30,
       "effects": {
@@ -12138,7 +12138,7 @@
       "id": "aunt_scratch_card",
       "label": "Il gratta e vinci della zia",
       "text": "La zia Rina ti regala un gratta e vinci per l'onomastico. Vinci venticinquemila lire. La zia vuole metà.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "once": true,
       "effects": {
@@ -12149,7 +12149,7 @@
       "id": "teacher_strike",
       "label": "Sciopero dei professori",
       "text": "Domani sciopero: niente prima e seconda ora. Un'ora di sonno in più vale oro.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "conditions": [
         {
@@ -12172,7 +12172,7 @@
       "id": "fog",
       "label": "La nebbia",
       "text": "Stamattina la nebbia è così fitta che il pullman passa e non lo vedi. Arrivi a scuola a piedi, a metà della seconda ora.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "cooldown": 30,
       "effects": {
@@ -12183,7 +12183,7 @@
       "id": "cousin_clothes",
       "label": "I vestiti del cugino",
       "text": "Tua madre ha accettato un sacco di vestiti smessi del cugino Mauro, tutti del 1991. Domani metti la felpa con l'orsetto, perché il resto è a lavare.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "once": true,
       "effects": {
@@ -12195,7 +12195,7 @@
       "id": "barber_disaster",
       "label": "Il barbiere sotto casa",
       "text": "Hai chiesto «una sfumatura come quella dei cantanti». Il barbiere ti ha fatto la stessa di tuo nonno.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "cooldown": 30,
       "effects": {
@@ -12205,7 +12205,7 @@
     {
       "id": "teo_rumor",
       "label": "La voce del Teo",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 12,
       "cooldown": 20,
       "outcomes": [
@@ -12228,7 +12228,7 @@
     {
       "id": "phone_bill",
       "label": "La bolletta del telefono",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 40,
       "conditions": [
         {
@@ -12287,7 +12287,7 @@
       "id": "pager_fee",
       "label": "Il canone del cercapersone",
       "text": "Arriva il bollettino del canone del Bip 2000: diecimila lire. Il futuro costa.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 20,
       "conditions": [
         {
@@ -12305,7 +12305,7 @@
       "id": "telefonino_bill",
       "label": "La bolletta del telefonino",
       "text": "La bolletta dello Stellare: quarantamila lire. Il futuro costa ancora di più.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 25,
       "conditions": [
         {
@@ -12323,7 +12323,7 @@
       "id": "sister_gel",
       "label": "La Giorgia e il gel",
       "text": "La Giorgia ha usato il tuo Cemento Armato per incollare le figurine. Un tubetto intero.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "conditions": [
         {
@@ -12344,7 +12344,7 @@
       "id": "scooter_stolen",
       "label": "Il Rondine rubato",
       "text": "Lo avevi lasciato davanti al Galaxy, col lucchetto. Il lucchetto c'è ancora. Il Rondine no. Con lui se ne vanno tutte le elaborazioni.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 4,
       "conditions": [
         {
@@ -12366,7 +12366,7 @@
       "id": "martina_note",
       "label": "Un bigliettino nel diario",
       "text": "Nel diario trovi un bigliettino piegato a triangolo: «ciao :)». Nessuna firma, ma la calligrafia la riconosci.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 12,
       "conditions": [
         {
@@ -12385,7 +12385,7 @@
       "id": "martina_cools",
       "label": "Martina si annoia",
       "text": "Martina oggi ti saluta appena. Le amiche dicono che «si aspettava di più». Tu non sai di più cosa.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 12,
       "conditions": [
         {
@@ -12403,7 +12403,7 @@
       "id": "flu_bug",
       "label": "L'influenza",
       "text": "Mezza classe a casa con l'influenza. Stasera tocca a te: brividi, naso rosso, trentotto.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 8,
       "cooldown": 40,
       "effects": {
@@ -12417,7 +12417,7 @@
       "id": "dj_compilation",
       "label": "La compilation del DJ",
       "text": "DJ Mirko Sbam regala al muretto le sue compilation. Tu ne prendi tre.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 8,
       "cooldown": 30,
       "effects": {
@@ -12428,7 +12428,7 @@
       "id": "stadium_sunday",
       "label": "Domenica allo stadio",
       "text": "Papà ha due biglietti per la partita della squadra del paese, in Eccellenza. Ci vai. Perdono, ma papà ti offre il panino.",
-      "deck": "street",
+      "deck": "street_life",
       "weight": 10,
       "conditions": [
         {

@@ -100,7 +100,7 @@
     "mister_enter",
     "lie_low",
     "mister_enter",
-    "nap",
+    "sofa_nap",
     "tape_copy_sell",
     "gel_buy",
     "job_bakery",
@@ -271,7 +271,7 @@
     "lie_low",
     "party_gift",
     "vhs_skip",
-    "nap",
+    "sofa_nap",
     "foam_show"
   ],
   "final_state": {
