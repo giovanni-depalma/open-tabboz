@@ -936,6 +936,8 @@ pub struct Action {
     pub(crate) tags: Vec<TagId>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) card: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) answers: Option<usize>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) apply_statuses: Vec<StatusIndex>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1001,6 +1003,14 @@ impl Action {
     #[must_use]
     pub fn card(&self) -> Option<usize> {
         self.card
+    }
+
+    /// Returns the position in [`Scenario::events`] of the event this action
+    /// answers, or `None` when it declares none. Presentation only: no rule,
+    /// draw, observation, mask, or reward reads it.
+    #[must_use]
+    pub fn answers(&self) -> Option<usize> {
+        self.answers
     }
 
     /// Returns whether the action is a free reaction: it reacts to a card

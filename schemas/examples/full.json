@@ -28,7 +28,8 @@
       "label": "Refill the lamp",
       "description": "Spend coins on oil from the village store.",
       "requires": [ { "stat": "coins", "op": ">=", "value": 5 } ],
-      "effects": { "lamp_oil": 10, "coins": -5 }
+      "effects": { "lamp_oil": 10, "coins": -5 },
+      "answers": "winter_storm"
     },
     {
       "id": "go_fishing",
