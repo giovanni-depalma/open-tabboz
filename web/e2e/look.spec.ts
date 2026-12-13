@@ -29,8 +29,8 @@ async function expectAccessible(page: Page) {
  * with the cycle hang_out, study, work_bar; `failure` studies on seed 0
  * until Zarria runs out; `truncated` is a random outrage_bubble game (seed
  * 7) that reached its last step; `isolation` is a played outrage_bubble game
- * lost at step 32 to a suspension and then the isolation ending. After a scenario change, check them
- * from the repository root with
+ * lost at step 32 to a suspension and then the isolation ending. After a
+ * scenario change, check them from the repository root with
  * `cargo run -p tabboz-cli -- replay scenarios/<scenario>.json
  * web/e2e/endings/<file>.json`, and record a new one with
  * `tabboz play --record` (dropping `final_state`) if the ending moved.
@@ -43,6 +43,7 @@ const ENDINGS = [
     quip: "Contro ogni pronostico",
     // tabboz_1997 ends on its stats, without an ending event.
     events: [],
+    bare: [],
   },
   {
     status: "failure",
@@ -50,6 +51,7 @@ const ENDINGS = [
     heading: "Hai perso.",
     quip: "Rialzati, che il pavimento è freddo.",
     events: [],
+    bare: [],
   },
   {
     status: "truncated",
@@ -62,6 +64,7 @@ const ENDINGS = [
       "Una nuova settimana",
       "Fine del trimestre",
     ],
+    bare: ["Un nuovo giorno", "Una nuova settimana"],
   },
 ] as const;
 
@@ -178,6 +181,10 @@ test.describe("with reduced motion", () => {
       await expect(screen.locator(".ending-event h4")).toHaveText(
         ending.events,
       );
+      // Events without a text are a bare line, not a box like the story.
+      await expect(screen.locator(".ending-event.bare h4")).toHaveText(
+        ending.bare,
+      );
       // Only this ending's screen is on the page.
       await expect(page.locator(".ending")).toHaveCount(1);
       await expectAccessible(page);
@@ -201,6 +208,8 @@ test.describe("with reduced motion", () => {
     await expect(screen.locator(".ending-event").last()).toContainText(
       isolation,
     );
+    // Every event here has a text: none is shown as a bare heading.
+    await expect(screen.locator(".ending-event.bare")).toHaveCount(0);
     // The turn panel keeps the event headings and their changes, but the
     // texts are only in the end screen.
     const latest = page.locator(".latest");

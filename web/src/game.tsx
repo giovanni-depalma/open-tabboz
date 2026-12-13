@@ -246,7 +246,17 @@ export function GameScreen({
               </h3>
               {quip !== null && <p class="quip">{quip}</p>}
               {story.map((event, index) => (
-                <section key={index} class="ending-event" lang={view.locale}>
+                <section
+                  key={index}
+                  // An event without a text is a bare line, so that the
+                  // texts that tell the ending stand out.
+                  class={
+                    event.texts.length === 0
+                      ? "ending-event bare"
+                      : "ending-event"
+                  }
+                  lang={view.locale}
+                >
                   {event.name !== undefined && <h4>{event.name}</h4>}
                   {event.texts.map((text, line) => (
                     <p key={line}>{text}</p>

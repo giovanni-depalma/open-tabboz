@@ -947,6 +947,18 @@ summary {
   margin: 0.25rem 0;
 }
 
+.ending-event.bare {
+  margin: 0.25rem 0;
+  padding: 0 0.75rem;
+  background: none;
+  border: none;
+}
+
+.ending-event.bare h4 {
+  margin: 0;
+  font-weight: normal;
+}
+
 .emblem {
   display: block;
   font-size: 3.5rem;
