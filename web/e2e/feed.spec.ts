@@ -218,18 +218,15 @@ test("an open encounter shows its answers above the feed", async ({ page }) => {
   const text = await fired.first().innerText();
   await expect(encounter.getByText(text)).toBeVisible();
   // Its legal answers are buttons, in scenario order; the others are
-  // explained under them (on this seed one needs a condition).
+  // explained under them: on this seed one needs a condition.
   const buttons = await encounter.getByRole("button").allInnerTexts();
   expect(buttons.length).toBeGreaterThan(0);
   expect(buttons).toEqual(answers.filter((answer) => buttons.includes(answer)));
   const held = answers.length - buttons.length;
-  if (held > 0) {
-    await expect(encounter.locator(".encounter-blocked")).toContainText(
-      held === 1
-        ? "1 risposta non disponibile: "
-        : `${String(held)} risposte non disponibili: `,
-    );
-  }
+  expect(held).toBe(1);
+  await expect(encounter.locator(".encounter-blocked")).toContainText(
+    "1 risposta non disponibile: ",
+  );
 
   // First on screen: above the feed and the static menu, which do not
   // repeat the answers; the keyboard is on the first answer.
