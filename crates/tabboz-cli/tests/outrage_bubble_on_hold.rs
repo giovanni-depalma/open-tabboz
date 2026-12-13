@@ -4,6 +4,10 @@
 //! `pending == 0`, so legality is unchanged only while the two agree after
 //! every step. The reminder event `someone_is_waiting` names the open
 //! encounter through one outcome per `pending` value.
+//!
+//! Random play rarely reaches the rank of some encounters, so a second set
+//! of rollouts prefers the radio phone-in, which raises the rank, whenever
+//! it is legal.
 
 use std::fs;
 use std::num::NonZeroU32;
@@ -14,6 +18,13 @@ use tabboz_core::{Rng, Scenario, SimulationEngine};
 
 /// Number of seeded random rollouts.
 const ROLLOUTS: u64 = 200;
+
+/// Number of seeded rollouts that prefer [`PREFERRED`] whenever it is legal.
+const PREFERRING_ROLLOUTS: u64 = 100;
+
+/// The action the preferring rollouts take whenever it is legal: it raises
+/// the rank that the later encounters need.
+const PREFERRED: &str = "radio_call";
 
 fn scenario_path() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/outrage_bubble.json")
@@ -35,6 +46,7 @@ fn outrage_bubble_on_hold_mirrors_pending() {
     let json: Value = serde_json::from_str(&text).expect("the scenario is JSON");
     let pending = index_of(&json, "stats", "pending");
     let on_hold = index_of(&json, "statuses", "on_hold");
+    let preferred = index_of(&json, "actions", PREFERRED);
     let scenario = Scenario::from_json_str(&text).expect("the scenario loads");
 
     // Which `pending` values were opened, and which reminder outcomes were
@@ -43,7 +55,10 @@ fn outrage_bubble_on_hold_mirrors_pending() {
         .expect("max fits usize");
     let mut opened = vec![false; encounters];
     let mut reminded = vec![false; encounters];
-    for seed in 0..ROLLOUTS {
+    let runs = (0..ROLLOUTS)
+        .map(|seed| (seed, None))
+        .chain((0..PREFERRING_ROLLOUTS).map(|seed| (seed, Some(preferred))));
+    for (seed, prefer) in runs {
         let mut engine = SimulationEngine::new(scenario.clone());
         engine.reset(seed);
         // The policy has its own stream, so it never touches the game's PRNG.
@@ -54,7 +69,8 @@ fn outrage_bubble_on_hold_mirrors_pending() {
                 .ok()
                 .and_then(NonZeroU32::new)
                 .expect("a running game has a legal action");
-            let pick = legal[policy.next_below(bound) as usize];
+            let random = legal[policy.next_below(bound) as usize];
+            let pick = prefer.filter(|a| legal.contains(a)).unwrap_or(random);
             let result = engine.step(pick).expect("a legal action steps");
             let state = engine.state();
             let outcomes = result.event_outcomes().unwrap_or(&[]);
