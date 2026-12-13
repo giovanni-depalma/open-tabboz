@@ -598,17 +598,9 @@ h3 {
   margin-top: 0.75rem;
 }
 
-/* An open encounter: the event that waits for an answer, with the look of
-   an event in the log, first in the choices. The mark is decorative. */
-.encounter {
-  margin: 0.75rem 0;
-  padding: 0.5rem 0.75rem 0.75rem;
-  background: var(--card);
-  border: var(--outline);
-  border-radius: var(--radius);
-  box-shadow: 3px 3px 0 var(--ink);
-}
-
+/* An open encounter: the event that waits for an answer, first in the
+   choices. Its card, heading color, and mark are those of an event in the
+   log (see `.cause-event`). */
 .encounter .encounter-kicker {
   margin: 0;
   color: var(--muted);
@@ -618,11 +610,6 @@ h3 {
 
 .encounter h3 {
   margin: 0.125rem 0 0;
-  color: var(--accent);
-}
-
-.encounter h3::before {
-  content: "⚡ " / "";
 }
 
 .encounter p {
@@ -873,8 +860,10 @@ summary {
 }
 
 /* An event is news: a card of its own, so that it is not lost among the
-   changes of the turn. The mark is decorative: the heading says "Event". */
-.cause-event {
+   changes of the turn. The mark is decorative: the heading says "Event".
+   An open encounter in the choices has the same look. */
+.cause-event,
+.encounter {
   margin: 0.75rem 0;
   padding: 0.25rem 0.75rem 0.5rem;
   background: var(--card);
@@ -883,11 +872,13 @@ summary {
   box-shadow: 3px 3px 0 var(--ink);
 }
 
-.cause-event h4 {
+.cause-event h4,
+.encounter h3 {
   color: var(--accent);
 }
 
-.cause-event h4::before {
+.cause-event h4::before,
+.encounter h3::before {
   content: "⚡ " / "";
 }
 

@@ -71,9 +71,9 @@ export interface ActionMenu {
  * event, which is then an open encounter; an unavailable answer of an open
  * encounter goes there too, and the answers of any other event are listed
  * like other actions. An unavailable reaction to a card in the feed goes
- * under its post. Any other
- * unavailable action whose only blockers say that its card is not in the
- * feed is left out of the list and counted in `hidden` instead.
+ * under its post. Any other unavailable action whose only blockers say that
+ * its card is not in the feed is left out of the list and counted in
+ * `hidden` instead.
  *
  * @param view - The scenario view, for the `card` of each action.
  * @param feed - The feed slots (card index + 1, `0` for an empty slot) in
