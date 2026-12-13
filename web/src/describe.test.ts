@@ -10,6 +10,7 @@ import {
   deltasByStat,
   endingQuip,
   direction,
+  endingEvents,
   headlineStatuses,
   isListed,
   latestFiring,
@@ -1020,5 +1021,55 @@ describe("latestFiring", () => {
       undefined,
     );
     expect(latestFiring([], 0)).toBe(undefined);
+  });
+});
+
+describe("endingEvents", () => {
+  const group = (
+    kind: "action" | "per_step" | "event",
+    name: string,
+    event: number | undefined,
+    texts: string[],
+  ) => ({
+    kind,
+    title: kind === "event" ? "Event" : "Your action",
+    name,
+    note: undefined,
+    event,
+    texts,
+    changes: [],
+  });
+
+  it("gives the events of the final step, in the engine's order", () => {
+    const final: LogEntry = {
+      step: 32,
+      action: "Share",
+      groups: [
+        group("action", "Share", undefined, ["Shared."]),
+        group("event", "Suspended", 4, ["A week off the app."]),
+        group("per_step", "Time", undefined, []),
+        group("event", "Alone", 1, ["Nobody listens.", "Not even the pigeon."]),
+      ],
+      statuses: [],
+      milestones: [],
+    };
+    expect(
+      endingEvents(final).map(({ name, texts }) => ({ name, texts })),
+    ).toEqual([
+      { name: "Suspended", texts: ["A week off the app."] },
+      { name: "Alone", texts: ["Nobody listens.", "Not even the pigeon."] },
+    ]);
+  });
+
+  it("gives nothing for a step without events or no step at all", () => {
+    const quiet: LogEntry = {
+      step: 8,
+      action: "Study",
+      groups: [group("action", "Study", undefined, [])],
+      statuses: [],
+      milestones: [],
+    };
+    expect(endingEvents(quiet)).toEqual([]);
+    expect(endingEvents(undefined)).toEqual([]);
   });
 });

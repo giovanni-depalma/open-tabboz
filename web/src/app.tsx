@@ -8,7 +8,8 @@ import {
   initEngine,
   loadScenario,
   newGame,
-  replayFeeds,
+  type Replay,
+  replayGame,
   restoreGame,
 } from "./engine";
 import type { FeedSlots } from "./feed";
@@ -52,28 +53,35 @@ interface Game {
   readonly state: GameState;
   /** The feeds at the start of the steps already played, oldest first. */
   readonly history: readonly FeedSlots[];
+  /**
+   * The step that ended a resumed game, for the end screen; `undefined` for
+   * a game that is running or started here.
+   */
+  readonly final: Replay["last"];
 }
 
 /**
  * Replays a saved game to rebuild the feeds it has shown, so that a resumed
- * game orders its feed as before the reload. Any problem gives an empty
- * history. It moves the engine to the replayed game: call it only on a
+ * game orders its feed as before the reload, and its last step, so that a
+ * resumed game that has ended can tell why. Any problem gives an empty
+ * replay. It moves the engine to the replayed game: call it only on a
  * record that `restoreGame` accepted, and restore the record afterwards.
  */
-function pastFeeds(
+function pastGame(
   scenario: LoadedScenario,
   seed: string,
   record: string,
-): readonly FeedSlots[] {
+): Replay {
+  const empty: Replay = { feeds: [], last: undefined };
   const ids = recordActions(record) ?? [];
   const actions = ids.map((id) =>
     scenario.view.actions.findIndex((action) => action.id === id),
   );
   if (actions.includes(-1)) {
-    return [];
+    return empty;
   }
-  const feeds = replayFeeds(scenario.engine, seed, actions);
-  return feeds.ok ? feeds.value : [];
+  const replay = replayGame(scenario.engine, seed, actions);
+  return replay.ok ? replay.value : empty;
 }
 
 function loadAll(): Extract<Loading, { phase: "ready" }> {
@@ -199,6 +207,7 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
         seed,
         state: result.value,
         history: [],
+        final: undefined,
       });
     } else {
       setProblem(describeError(result.error));
@@ -215,8 +224,10 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
     // The engine accepted the record: replay it once more for the feeds it
     // showed, then restore it again, so that a rejected record never leaves
     // the engine in a partly replayed game.
-    const history =
-      restored.ok && seed !== null ? pastFeeds(scenario, seed, saved) : [];
+    const past =
+      restored.ok && seed !== null
+        ? pastGame(scenario, seed, saved)
+        : { feeds: [], last: undefined };
     const result = restored.ok ? restoreGame(scenario.engine, saved) : restored;
     if (result.ok) {
       setProblem(null);
@@ -226,7 +237,8 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
         // The engine accepted the record, so its seed is valid.
         seed: seed ?? "?",
         state: result.value,
-        history,
+        history: past.feeds,
+        final: result.value.status === "running" ? undefined : past.last,
       });
     } else {
       forgetGame(storage, scenario.view.id);
@@ -302,6 +314,7 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
           seed={game.seed}
           initial={game.state}
           initialHistory={game.history}
+          initialFinal={game.final}
           onStep={() => {
             save(game.scenario);
           }}

@@ -28,10 +28,11 @@ async function expectAccessible(page: Page) {
  * balance of the bundled scenarios: `victory` plays tabboz_1997 on seed 0
  * with the cycle hang_out, study, work_bar; `failure` studies on seed 0
  * until Zarria runs out; `truncated` is a random outrage_bubble game (seed
- * 7) that reached its last step. After a scenario change, check them
+ * 7) that reached its last step; `isolation` is a played outrage_bubble game
+ * lost at step 32 to a suspension and then the isolation ending. After a scenario change, check them
  * from the repository root with
  * `cargo run -p tabboz-cli -- replay scenarios/<scenario>.json
- * web/e2e/endings/<status>.json`, and record a new one with
+ * web/e2e/endings/<file>.json`, and record a new one with
  * `tabboz play --record` (dropping `final_state`) if the ending moved.
  */
 const ENDINGS = [
@@ -40,25 +41,34 @@ const ENDINGS = [
     scenario: "tabboz_1997",
     heading: "Hai vinto!",
     quip: "Contro ogni pronostico",
+    // tabboz_1997 ends on its stats, without an ending event.
+    events: [],
   },
   {
     status: "failure",
     scenario: "tabboz_1997",
     heading: "Hai perso.",
     quip: "Rialzati, che il pavimento è freddo.",
+    events: [],
   },
   {
     status: "truncated",
     scenario: "outrage_bubble",
     heading: "Tempo scaduto.",
     quip: "Il calendario è finito",
+    events: [
+      "Un nuovo giorno",
+      "Il pubblico dimentica",
+      "Una nuova settimana",
+      "Fine del trimestre",
+    ],
   },
 ] as const;
 
 /** Resumes the game a fixture record holds, through the saved-game flow. */
-async function resumeEnding(page: Page, status: string, scenario: string) {
+async function resumeEnding(page: Page, file: string, scenario: string) {
   const record = readFileSync(
-    new URL(`./endings/${status}.json`, import.meta.url),
+    new URL(`./endings/${file}.json`, import.meta.url),
     "utf8",
   );
   await page.goto("/");
@@ -164,11 +174,40 @@ test.describe("with reduced motion", () => {
         ending.heading,
       );
       await expect(screen.locator(".quip")).toContainText(ending.quip);
+      // The final step's events tell why the game ended.
+      await expect(screen.locator(".ending-event h4")).toHaveText(
+        ending.events,
+      );
       // Only this ending's screen is on the page.
       await expect(page.locator(".ending")).toHaveCount(1);
       await expectAccessible(page);
     });
   }
+
+  test("the end screen tells the events that ended the game", async ({
+    page,
+  }) => {
+    await resumeEnding(page, "isolation", "outrage_bubble");
+    const screen = page.locator(".ending-failure");
+    await expect(screen).toBeVisible();
+    // The suspension on the final step, then the ending it led to.
+    await expect(screen.locator(".ending-event h4")).toHaveText([
+      "Sospeso da Urlami",
+      "L'isolamento",
+    ]);
+    const isolation =
+      "Bloccato da tutta la famiglia e sospeso da Urlami, tieni comizi da " +
+      "solo alla fermata del tram.";
+    await expect(screen.locator(".ending-event").last()).toContainText(
+      isolation,
+    );
+    // The turn panel keeps the event headings and their changes, but the
+    // texts are only in the end screen.
+    const latest = page.locator(".latest");
+    await expect(latest).toContainText("L'isolamento");
+    await expect(latest).not.toContainText(isolation);
+    await expectAccessible(page);
+  });
 
   test("the deltas stay on screen without animation", async ({ page }) => {
     const game = await startGame(page);

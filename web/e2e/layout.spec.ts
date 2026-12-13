@@ -95,7 +95,7 @@ test.describe("on one column", () => {
     { width: 360, height: 740 },
     { width: 900, height: 800 },
   ]) {
-    test(`shows the whole end screen, focused, at ${String(viewport.width)}px`, async ({
+    test(`shows the start of the end screen, focused, at ${String(viewport.width)}px`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -108,8 +108,16 @@ test.describe("on one column", () => {
       while (!(await ending.isVisible())) {
         await game.locator(".actions .card button").first().click();
       }
-      await expect(ending.getByRole("heading", { level: 3 })).toBeFocused();
-      await expect(ending).toBeInViewport({ ratio: 1 });
+      const heading = ending.getByRole("heading", { level: 3 });
+      await expect(heading).toBeFocused();
+      // The events that ended the game can make the end screen taller than
+      // a phone (this one ends on two long ones): its start, mark and
+      // heading included, is in view, and the story reads on by scrolling.
+      // The failure heading is a rotated stamp: its box can stick out of
+      // the viewport by a fraction of a pixel.
+      await expect(heading).toBeInViewport({ ratio: 0.99 });
+      await expect(ending.locator(".emblem")).toBeInViewport({ ratio: 1 });
+      await expect(ending.locator(".ending-event").first()).toBeInViewport();
     });
   }
 });

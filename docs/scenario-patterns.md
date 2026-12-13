@@ -153,8 +153,10 @@ encounter (`neighbour`, `lend_bike`, `keep_bike`) uses `pending == 2`.
 
 ## Narrative ending
 
-A text shown just before the end screen. Add a `probability: 1` event with the
-same condition as a `failure` or `victory` entry, and declare it last.
+A text that tells why the game ended. Add a `probability: 1` event with the
+same condition as a `failure` or `victory` entry, and declare it last. The web
+game shows the label and text of every event of the final step in its end
+screen, so write the text to explain the ending, not only to color it.
 
 ```json
 "events": [

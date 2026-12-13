@@ -687,6 +687,20 @@ export function latestFiring(
 }
 
 /**
+ * Finds the events of the step that ended the game, which tell why it ended:
+ * scenarios write their endings as events.
+ *
+ * @param final - The log entry of the final step, if the log has it.
+ * @returns The event groups of the step, in the engine's order; none without
+ *   the entry.
+ */
+export function endingEvents(
+  final: LogEntry | undefined,
+): readonly ChangeGroup[] {
+  return final?.groups.filter((group) => group.kind === "event") ?? [];
+}
+
+/**
  * Describes how the game ended.
  *
  * @param status - The status of the game state.
