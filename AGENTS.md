@@ -96,7 +96,7 @@ Rules (enforced by review, CI, and tests):
   commit messages, issues, PRs, docs, and agent configuration.
 - **Exception:** player-facing strings inside scenario files (`name`, `label`,
   `description`, `text`) may use the scenario's declared `locale` (Italian for
-  `tabboz_1997`). Scenario *keys and ids* are always English `snake_case`.
+  `small_town_1997`). Scenario *keys and ids* are always English `snake_case`.
 
 ## 4. Coding standards
 
@@ -222,7 +222,7 @@ merge.
 
 - Every behavior change ships with tests. Bug fixes start with a failing test.
 - Core unit tests use small **inline fixture scenarios**, so they don't break
-  when `tabboz_1997.json` is rebalanced. Only smoke tests load `scenarios/`.
+  when a scenario in `scenarios/` is rebalanced. Only smoke tests load `scenarios/`.
 - Every file in `scenarios/` is loaded and validated by a test.
 - **Golden trajectories** (`tests/golden/*.json`: scenario, seed, action
   sequence, expected states) are checked by the core tests, the WASM tests,

@@ -16,7 +16,7 @@ fn a_wasm_session_record_replays_in_the_cli() {
             .expect("golden file"),
     )
     .expect("golden JSON");
-    let scenario_path = root.join("scenarios/tabboz_1997.json");
+    let scenario_path = root.join("tests/golden/scenarios/tabboz_1997.json");
     let scenario = fs::read_to_string(&scenario_path).expect("scenario");
 
     let mut session = Session::new(&scenario).expect("scenario loads");

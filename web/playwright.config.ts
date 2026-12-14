@@ -21,8 +21,9 @@ export default defineConfig({
     },
   ],
   // Tests the production bundle; building first keeps it from being stale.
+  // Mode `e2e` adds the test-only scenario `tabboz_1997` (src/scenarios.ts).
   webServer: {
-    command: `npm run build && npm run preview -- --port ${String(port)} --strictPort`,
+    command: `npm run build -- --mode e2e && npm run preview -- --port ${String(port)} --strictPort`,
     url: `http://localhost:${String(port)}`,
     reuseExistingServer: !ci,
   },

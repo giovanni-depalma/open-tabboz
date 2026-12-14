@@ -10,7 +10,8 @@
 #      a printing macro (`print!`, `println!`, `eprint!`, `eprintln!`, `dbg!`),
 #      or `unsafe`, or drop `#![forbid(unsafe_code)]` (comments are ignored);
 #   3. its sources (comments included) mention, as a whole word and ignoring
-#      case, any identifier found in `scenarios/*.json`: `id` values,
+#      case, any identifier found in `scenarios/*.json` or in the former
+#      baseline `tests/golden/scenarios/tabboz_1997.json`: `id` values,
 #      references (`stat`, `item`, `acquires`), and keys of id-keyed maps
 #      (`effects`, `per_step_effects`, `passive_effects`, `price`,
 #      `stat_weights`).
@@ -115,6 +116,12 @@ fi
 shopt -s nullglob
 scenarios=("$root"/scenarios/*.json)
 shopt -u nullglob
+# The former baseline scenario now lives with the golden fixtures, but its
+# words (`zarria`, `cash`, `study`, ...) are game content all the same.
+baseline="$root/tests/golden/scenarios/tabboz_1997.json"
+if [[ -f "$baseline" ]]; then
+    scenarios+=("$baseline")
+fi
 if ((${#scenarios[@]} == 0)); then
     printf 'core-purity: no scenarios/*.json found; identifier check has nothing to match\n'
 else

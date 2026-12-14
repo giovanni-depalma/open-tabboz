@@ -86,11 +86,18 @@ Schema, core loader, and `id` equal to the file stem), but they are not
 balanced. Fixture ids start with `golden_`, so their files are named
 `golden_<name>.json`. Several golden files may share one fixture.
 
+The one exception is `tabboz_1997.json`, the former baseline scenario of
+the CLI phase. It is a small Italian game, no longer shipped, and it keeps
+its id because saved-game records, the web tests, and
+`tabboz_1997_study_failure.json` refer to it. The web game bundles it only
+in its end-to-end build (`web/src/scenarios.ts`), and the core purity check
+still keeps its words out of `tabboz-core`.
+
 A golden file may also replay a shipped scenario from the top-level
-`scenarios/` directory (`scenario_path` `../../scenarios/<id>.json`), as
-`tabboz_1997_study_failure.json` does. It pins the real game content across
-adapters, so any change to that scenario (a rebalance included) means
-regenerating the file in a dedicated commit.
+`scenarios/` directory (`scenario_path` `../../scenarios/<id>.json`). It
+then pins the real game content across adapters, so any change to that
+scenario (a rebalance included) means regenerating the file in a dedicated
+commit.
 
 | Key             | Content |
 |-----------------|---------|

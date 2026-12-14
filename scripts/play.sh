@@ -5,7 +5,7 @@
 #
 # SCENARIO is a path to a scenario file or the name of one in `scenarios/`
 # (with or without `.json`). Without one, it asks which scenario to play (or
-# uses `tabboz_1997` when input is not a terminal). OPTIONS are passed
+# uses `small_town_1997` when input is not a terminal). OPTIONS are passed
 # to `tabboz play` unchanged, e.g. `--seed 42` or `--record game.json`.
 #
 # Examples:
@@ -46,7 +46,7 @@ elif [[ -t 0 ]]; then
     exit 2
   fi
 else
-  scenario="tabboz_1997"
+  scenario="small_town_1997"
 fi
 
 if [[ -f "$scenario" ]]; then

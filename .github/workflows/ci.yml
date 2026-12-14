@@ -136,7 +136,7 @@ jobs:
         run: |
           for project in chromium mobile; do
             record="test-results/records/tabboz_1997_study_failure-${project}.json"
-            out="$(cargo run -q -p tabboz-cli -- replay ../scenarios/tabboz_1997.json "$record")"
+            out="$(cargo run -q -p tabboz-cli -- replay ../tests/golden/scenarios/tabboz_1997.json "$record")"
             grep -qx "Final state matches the recording." <<<"$out"
             echo "${record}: final state matches the recording"
           done
