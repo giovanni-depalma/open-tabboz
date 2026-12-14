@@ -14,7 +14,7 @@ schema) unless the issue explicitly asks for an engine or schema change.
 
 ## Inputs
 
-- Path to the scenario file, e.g. `scenarios/tabboz_1997.json`.
+- Path to the scenario file, e.g. `scenarios/small_town_1997.json`.
 - The authoritative format: [`docs/scenario-format.md`](../../../docs/scenario-format.md)
   and [`schemas/scenario.schema.json`](../../../schemas/scenario.schema.json).
   If they disagree with the summary below, they win. Update this skill in the

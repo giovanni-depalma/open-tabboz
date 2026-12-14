@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "scenario_path": "../../scenarios/tabboz_1997.json",
+  "scenario_path": "scenarios/tabboz_1997.json",
   "seed": "1997",
   "actions": [0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
   "initial": {

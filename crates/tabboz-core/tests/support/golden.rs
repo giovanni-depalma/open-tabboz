@@ -55,7 +55,7 @@ pub const GOLDEN: &[GoldenCase] = &[
     case!("statuses_mixed.json", "scenarios/golden_statuses.json"),
     case!(
         "tabboz_1997_study_failure.json",
-        "../../scenarios/tabboz_1997.json"
+        "scenarios/tabboz_1997.json"
     ),
 ];
 

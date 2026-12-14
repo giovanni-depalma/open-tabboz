@@ -36,10 +36,6 @@ const SHIPPED: &[(&str, &str)] = &[
         "small_town_1997.json",
         include_str!("../../../scenarios/small_town_1997.json"),
     ),
-    (
-        "tabboz_1997.json",
-        include_str!("../../../scenarios/tabboz_1997.json"),
-    ),
 ];
 
 /// Records `what` when `ok` is false.
