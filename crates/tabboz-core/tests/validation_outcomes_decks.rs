@@ -10,7 +10,7 @@ use tabboz_core::{Scenario, ScenarioErrorKind, Threshold};
 
 fn base() -> Value {
     json!({
-        "schema_version": "4",
+        "schema_version": "5",
         "id": "fixture",
         "name": "Fixture",
         "locale": "en",

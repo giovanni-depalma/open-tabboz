@@ -7,7 +7,7 @@ use tabboz_core::{Scenario, SimulationEngine};
 /// A weekday counter that wraps, with some of its values labeled.
 fn fixture(labels: bool) -> Value {
     let mut doc = json!({
-        "schema_version": "4", "id": "labels", "name": "Labels", "locale": "it",
+        "schema_version": "5", "id": "labels", "name": "Labels", "locale": "it",
         "max_steps": 20,
         "stats": [
             { "id": "weekday", "label": "Giorno", "min": 0, "max": 6, "initial": 0 },

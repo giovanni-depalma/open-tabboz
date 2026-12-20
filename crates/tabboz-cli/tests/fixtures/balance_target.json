@@ -1,5 +1,5 @@
 {
-  "schema_version": "4",
+  "schema_version": "5",
   "id": "balance_target",
   "name": "Balance target",
   "description": "Test fixture for the stat-targeting policies: 35 steps, victory at 60 progress. Pushing (+2 progress) every step wins in 30 steps; a bribe declares +5 but costs 4, outcomes of a gamble move progress by 3 either way, and an echo ties with pushing.",

@@ -52,8 +52,8 @@ and how it is rewarded. The engine names no stat, action, item, or event:
 everything game-specific comes from this file.
 
 `schema_version` is a string holding a positive integer. This document
-defines version `"4"`, the only version the loader accepts; older files are
-covered by the [migration note](#migrating-from-versions-1-2-and-3).
+defines version `"5"`, the only version the loader accepts; older files are
+covered by the [migration note](#migrating-from-versions-1-to-4).
 
 Several concepts are optional: [tags](#tags), [statuses](#statuses), a
 [feed](#feed-and-cards) of cards, [item effects](#item-effects), weighted
@@ -68,22 +68,23 @@ are absent (see [Saved game state](#saved-game-state) and
 [Step result](#step-result)). Item effects and decks add no field to
 either.
 
-### Migrating from versions 1, 2, and 3
+### Migrating from versions 1 to 4
 
-Versions `"1"`, `"2"`, and `"3"` are retired
+Versions `"1"`, `"2"`, `"3"`, and `"4"` are retired
 ([ADR-0004](adr/0004-format-v3-outcomes-decks-item-effects.md), *Converging
-on version 3*, and [ADR-0005](adr/0005-format-v4-presentation-fields.md)).
-Each version accepts every document of the previous one once relabeled, so
-every version 1, 2, or 3 document is a valid version 4 document once its
-`schema_version` is changed to `"4"`, and it plays identically: same
+on version 3*, [ADR-0005](adr/0005-format-v4-presentation-fields.md), and
+[ADR-0006](adr/0006-format-v5-presentation-images.md)). Each version accepts
+every document of the previous one once relabeled, so every version 1 to 4
+document is a valid version 5 document once its `schema_version` is changed
+to `"5"`, and it plays identically: same
 observations, action masks, PRNG draws, rewards, and trajectories. The
 loader rejects the old versions with a message that says so (rule 9):
 
 ```text
-schema_version: version "3" is no longer supported; change it to "4" (every version 1, 2, or 3 document is a valid version 4 document and plays identically)
+schema_version: version "4" is no longer supported; change it to "5" (every version 1, 2, 3, or 4 document is a valid version 5 document and plays identically)
 ```
 
-The JSON Schema only reports that `"4"` was expected; `tabboz validate`
+The JSON Schema only reports that `"5"` was expected; `tabboz validate`
 reports the loader's message instead.
 
 `tabboz-core` implements the whole format described here.
@@ -125,7 +126,7 @@ All stats are integers. Engine arithmetic on them is exact; see
 
 | Field | Type | Required | Default | Constraint |
 |-------|------|----------|---------|------------|
-| `schema_version` | string | yes | — | `"4"`. Versions `"1"`, `"2"`, and `"3"` are retired; see [Migrating from versions 1, 2, and 3](#migrating-from-versions-1-2-and-3). |
+| `schema_version` | string | yes | — | `"5"`. Versions `"1"` to `"4"` are retired; see [Migrating from versions 1 to 4](#migrating-from-versions-1-to-4). |
 | `id` | *id* | yes | — | Equals the file stem (checked by the CLI, which reads the file; the core does no I/O). |
 | `name` | *text* | yes | — | Scenario title. |
 | `description` | *text* | no | none | Short blurb shown before the game starts. |
@@ -1219,7 +1220,7 @@ Any failure returns a `ScenarioError` whose message starts with the JSON
 path of the offending field, for example:
 
 ```text
-schema_version: unsupported version "5" (supported: "4")
+schema_version: unsupported version "6" (supported: "5")
 stats[1].initial: 120 is outside [0, 100]
 stats[0].value_labels[1].value: 9 is outside [0, 6]
 stats[0].value_labels[2].value: duplicate value 1 (first labeled at stats[0].value_labels[0])
@@ -1347,11 +1348,11 @@ the core does not use the schema):
 8. **Something to observe:** at least one stat, item, or status is
    observable, or a feed is declared, so the observation vector is
    never empty.
-9. **Version:** `schema_version` is `"4"`. A retired version, `"1"`,
-   `"2"`, or `"3"`, gets the migration error shown in
-   [Migrating from versions 1, 2, and 3](#migrating-from-versions-1-2-and-3); any
-   other version is unsupported (`schema_version: unsupported version "5"
-   (supported: "4")`).
+9. **Version:** `schema_version` is `"5"`. A retired version, `"1"`,
+   `"2"`, `"3"`, or `"4"`, gets the migration error shown in
+   [Migrating from versions 1 to 4](#migrating-from-versions-1-to-4); any
+   other version is unsupported (`schema_version: unsupported version "6"
+   (supported: "5")`).
 10. **Finite numbers:** every `probability` (of an event or of a
     deck) and the reward numbers are finite (JSON has no infinity, but some
     parsers read `1e999` as one), and every `probability` is in `[0, 1]`.

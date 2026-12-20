@@ -48,10 +48,10 @@ type Result<T> = std::result::Result<T, ScenarioError>;
 const MAX_ID_LEN: usize = 64;
 
 /// The only supported `schema_version` (spec rule 9).
-const VERSION: &str = "4";
-/// Versions the format defined before version 4 (spec rule 9): every
-/// document declaring one is a valid version 4 document once relabeled.
-const RETIRED_VERSIONS: &[&str] = &["1", "2", "3"];
+const VERSION: &str = "5";
+/// Versions the format defined before version 5 (spec rule 9): every
+/// document declaring one is a valid version 5 document once relabeled.
+const RETIRED_VERSIONS: &[&str] = &["1", "2", "3", "4"];
 
 const ROOT_FIELDS: &[&str] = &[
     "schema_version",
@@ -1503,7 +1503,7 @@ mod tests {
     #[test]
     fn decks_and_deck_events_are_decoded() {
         let text = r#"{
-            "schema_version": "4", "id": "fixture", "name": "Fixture", "locale": "en",
+            "schema_version": "5", "id": "fixture", "name": "Fixture", "locale": "en",
             "max_steps": 3,
             "stats": [ { "id": "alpha", "label": "Alpha", "min": 0, "max": 9, "initial": 1 } ],
             "actions": [ { "id": "wait", "label": "Wait" } ],
