@@ -85,4 +85,5 @@ Each option that was considered and rejected, and why.
 | [0003](0003-format-v2-feed-statuses-tags.md) | Scenario format v2: action feed, statuses, and tags | Accepted |
 | [0004](0004-format-v3-outcomes-decks-item-effects.md) | Scenario format v3: weighted outcomes, event memory, decks, and item effects | Accepted |
 | [0005](0005-format-v4-presentation-fields.md) | Scenario format v4: presentation-only fields, and version 3 retired | Accepted |
-| [0006](0006-format-v5-presentation-images.md) | Scenario format v5: presentation images and a layered portrait | Accepted |
+| [0006](0006-format-v5-presentation-images.md) | Scenario format v5: presentation images and a layered portrait | Accepted (art style superseded by 0007) |
+| [0007](0007-art-style-per-scenario.md) | Art style is chosen per scenario | Accepted |

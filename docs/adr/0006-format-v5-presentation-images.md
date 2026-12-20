@@ -1,6 +1,6 @@
 # 0006. Scenario format v5: presentation images and a layered portrait
 
-- **Status:** Accepted
+- **Status:** Accepted; its art-style sentence is superseded by [0007](0007-art-style-per-scenario.md)
 - **Date:** 2026-12-20
 - **Issue:** #257 (for #254)
 
