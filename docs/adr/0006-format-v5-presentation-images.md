@@ -65,7 +65,9 @@ same change, the way ADR-0005 retired version 3.
 - **Licensing.** Images are original work, contributed under the
   repository's license (GNU AGPL-3.0-only), like every other file. Their
   provenance must be clear: generated images whose licensing is uncertain
-  are not accepted.
+  are not accepted. The preferred art is deliberately crude and hand-made:
+  hand-written or hand-edited SVG (small and diffable) or small pixel art.
+  AI-generated raster images are not used.
 - Every version 4 document is a valid version 5 document once relabeled
   `"5"`, and it plays identically.
 
