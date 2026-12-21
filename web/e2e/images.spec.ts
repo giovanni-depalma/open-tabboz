@@ -198,7 +198,11 @@ test("a missing file leaves the game playable", async ({ page }) => {
   // The other layers are still drawn, and the game goes on.
   await take(game, 1, ["Buy the hat"]);
   await expect(game.locator(".portrait").getByRole("img")).toHaveCount(2);
-  expect(missing).toHaveLength(3);
+  // The default scenario's cover, shown before picture_day is chosen, has the
+  // same file name: check that each missing file was asked for, not how many
+  // requests matched.
+  const kinds = missing.map((url) => /\/(flash|base|cover)-/.exec(url)?.[1]);
+  expect(new Set(kinds)).toEqual(new Set(["flash", "base", "cover"]));
 });
 
 test("on a phone the pictures fit the screen", async ({ page }) => {
