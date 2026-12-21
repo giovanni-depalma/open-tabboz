@@ -65,6 +65,13 @@ enum Shape {
     Deck,
     /// An element of an action's or an event's `outcomes`.
     Outcome,
+    /// An `image` that names no layer: the cover, the portrait `base`,
+    /// and the image of an action, an event, an outcome, or a card.
+    Image,
+    /// The `image` of an item or a status, which may name a layer.
+    LayeredImage,
+    /// The `portrait` object.
+    Portrait,
     /// A map keyed by stat id.
     StatMap,
     /// A map keyed by item id (`item_effects`).
@@ -78,6 +85,8 @@ const ROOT_KEYS: &[&str] = &[
     "id",
     "name",
     "description",
+    "image",
+    "portrait",
     "locale",
     "max_steps",
     "stats",
@@ -108,6 +117,7 @@ const ACTION_KEYS: &[&str] = &[
     "id",
     "label",
     "description",
+    "image",
     "requires",
     "acquires",
     "effects",
@@ -123,6 +133,7 @@ const ITEM_KEYS: &[&str] = &[
     "id",
     "label",
     "description",
+    "image",
     "price",
     "passive_effects",
     "max_owned",
@@ -132,6 +143,7 @@ const EVENT_KEYS: &[&str] = &[
     "id",
     "label",
     "text",
+    "image",
     "probability",
     "deck",
     "weight",
@@ -149,6 +161,7 @@ const OUTCOME_KEYS: &[&str] = &[
     "weight",
     "weight_modifiers",
     "text",
+    "image",
     "effects",
     "item_effects",
     "apply_statuses",
@@ -159,6 +172,7 @@ const STATUS_KEYS: &[&str] = &[
     "id",
     "label",
     "description",
+    "image",
     "duration",
     "observable",
     "headline",
@@ -173,10 +187,14 @@ const CARD_KEYS: &[&str] = &[
     "id",
     "label",
     "text",
+    "image",
     "weight",
     "conditions",
     "weight_modifiers",
 ];
+const IMAGE_KEYS: &[&str] = &["src", "alt"];
+const LAYERED_IMAGE_KEYS: &[&str] = &["src", "alt", "layer"];
+const PORTRAIT_KEYS: &[&str] = &["base", "layers"];
 const WEIGHT_MODIFIER_KEYS: &[&str] = &["conditions", "add"];
 const CONDITION_KEYS: &[&str] = &["stat", "item", "status", "op", "value"];
 const TERMINATION_KEYS: &[&str] = &["failure", "victory"];
@@ -204,6 +222,9 @@ impl Shape {
             Self::Reward => REWARD_KEYS,
             Self::Deck => DECK_KEYS,
             Self::Outcome => OUTCOME_KEYS,
+            Self::Image => IMAGE_KEYS,
+            Self::LayeredImage => LAYERED_IMAGE_KEYS,
+            Self::Portrait => PORTRAIT_KEYS,
             Self::StatMap | Self::ItemMap | Self::Scalar => &[],
         }
     }
@@ -227,6 +248,10 @@ impl Shape {
             (Self::Card | Self::Event | Self::Outcome, "weight_modifiers") => Self::WeightModifier,
             (Self::Root, "termination") => Self::Termination,
             (Self::Root, "reward") => Self::Reward,
+            (Self::Root | Self::Action | Self::Event | Self::Card | Self::Outcome, "image")
+            | (Self::Portrait, "base") => Self::Image,
+            (Self::Item | Self::Status, "image") => Self::LayeredImage,
+            (Self::Root, "portrait") => Self::Portrait,
             (Self::Root | Self::Status, "per_step_effects")
             | (Self::Action | Self::Event | Self::Outcome, "effects")
             | (Self::Item, "price" | "passive_effects")
@@ -383,6 +408,9 @@ mod tests {
         (Shape::Reward, "/$defs/reward/properties"),
         (Shape::Deck, "/$defs/deck/properties"),
         (Shape::Outcome, "/$defs/outcome/properties"),
+        (Shape::Image, "/$defs/image/properties"),
+        (Shape::LayeredImage, "/$defs/layered_image/properties"),
+        (Shape::Portrait, "/$defs/portrait/properties"),
     ];
 
     /// The schema definition of the maps keyed by item id. Like a stat map,
@@ -591,6 +619,36 @@ mod tests {
         assert!(position("\"weight\": 2") < position("\"item_effects\""));
         assert!(position("\"weight\": 1") < position("\"text\""));
         assert!(position("\"zebra\": 1") < position("\"outcomes\""));
+    }
+
+    /// Images and the portrait use the key order of the schema, wherever
+    /// they appear.
+    #[test]
+    fn images_and_portrait_are_ordered() {
+        let document = serde_json::json!({
+            "portrait": { "layers": ["torso"], "base": { "alt": "b", "src": "base.svg" } },
+            "image": { "alt": "c", "src": "cover.svg" },
+            "name": "N",
+            "items": [ {
+                "image": { "layer": "torso", "alt": "i", "src": "item.svg" },
+                "label": "L",
+            } ],
+        });
+        let text = canonical(&document);
+        let position = |needle: &str| {
+            text.find(needle)
+                .unwrap_or_else(|| panic!("{needle} is in:\n{text}"))
+        };
+        // Root: name, image, portrait; portrait: base, layers.
+        assert!(position("\"name\"") < position("\"image\""));
+        assert!(position("\"src\": \"cover.svg\"") < position("\"alt\": \"c\""));
+        assert!(position("\"alt\": \"c\"") < position("\"portrait\""));
+        assert!(position("\"src\": \"base.svg\"") < position("\"alt\": \"b\""));
+        assert!(position("\"alt\": \"b\"") < position("\"layers\""));
+        // Item: label, image; image: src, alt, layer.
+        assert!(position("\"label\"") < position("\"src\": \"item.svg\""));
+        assert!(position("\"src\": \"item.svg\"") < position("\"alt\": \"i\""));
+        assert!(position("\"alt\": \"i\"") < position("\"layer\""));
     }
 
     #[test]

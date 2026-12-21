@@ -14,6 +14,11 @@
     "id": { "$ref": "#/$defs/id" },
     "name": { "$ref": "#/$defs/text" },
     "description": { "$ref": "#/$defs/text" },
+    "image": {
+      "description": "Cover picture of the scenario (presentation only).",
+      "$ref": "#/$defs/image"
+    },
+    "portrait": { "$ref": "#/$defs/portrait" },
     "locale": { "$ref": "#/$defs/locale" },
     "max_steps": {
       "description": "Truncation limit: number of steps after which a non-terminated episode is truncated.",
@@ -82,6 +87,46 @@
       "description": "Player-facing string in the scenario locale.",
       "type": "string",
       "minLength": 1
+    },
+    "image_path": {
+      "description": "Path of an image file, relative to the directory named after the scenario id next to the scenario file: segments of a-z, 0-9, _, -, and ., none starting with a dot, ending in .svg, .png, or .webp (loader rule 29).",
+      "type": "string",
+      "pattern": "^[a-z0-9_-][a-z0-9_.-]*(/[a-z0-9_-][a-z0-9_.-]*)*\\.(svg|png|webp)$",
+      "maxLength": 256
+    },
+    "image": {
+      "description": "Picture shown with an entity (presentation only). The core never reads the file; tabboz validate checks that it exists.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "alt"],
+      "properties": {
+        "src": { "$ref": "#/$defs/image_path" },
+        "alt": { "$ref": "#/$defs/text" }
+      }
+    },
+    "layered_image": {
+      "description": "Image of an item or a status: it may name a portrait layer to be drawn on (loader rules 3 and 30).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "alt"],
+      "properties": {
+        "src": { "$ref": "#/$defs/image_path" },
+        "alt": { "$ref": "#/$defs/text" },
+        "layer": { "$ref": "#/$defs/id" }
+      }
+    },
+    "portrait": {
+      "description": "Layered picture of the player character (presentation only): the base, then each layer in declared order; within a layer, the images of owned items, then of active statuses, each in declaration order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "layers"],
+      "properties": {
+        "base": { "$ref": "#/$defs/image" },
+        "layers": {
+          "description": "Layer ids from the bottom to the top. Item and status images name them in their layer.",
+          "$ref": "#/$defs/non_empty_id_list"
+        }
+      }
     },
     "locale": {
       "description": "BCP 47 language tag of the player-facing strings, e.g. \"it\" or \"en-GB\".",
@@ -209,6 +254,7 @@
         "id": { "$ref": "#/$defs/id" },
         "label": { "$ref": "#/$defs/text" },
         "description": { "$ref": "#/$defs/text" },
+        "image": { "$ref": "#/$defs/image" },
         "requires": { "$ref": "#/$defs/conditions", "default": [] },
         "acquires": { "$ref": "#/$defs/id" },
         "effects": { "$ref": "#/$defs/effects", "default": {} },
@@ -246,6 +292,7 @@
         "id": { "$ref": "#/$defs/id" },
         "label": { "$ref": "#/$defs/text" },
         "description": { "$ref": "#/$defs/text" },
+        "image": { "$ref": "#/$defs/layered_image" },
         "price": {
           "description": "Map from stat id to the positive amount paid on acquisition.",
           "type": "object",
@@ -267,6 +314,7 @@
         "id": { "$ref": "#/$defs/id" },
         "label": { "$ref": "#/$defs/text" },
         "text": { "$ref": "#/$defs/text" },
+        "image": { "$ref": "#/$defs/image" },
         "probability": { "type": "number", "minimum": 0, "maximum": 1 },
         "deck": {
           "description": "Deck this event belongs to, instead of a probability.",
@@ -355,6 +403,7 @@
           "default": []
         },
         "text": { "$ref": "#/$defs/text" },
+        "image": { "$ref": "#/$defs/image" },
         "effects": { "$ref": "#/$defs/effects", "default": {} },
         "item_effects": { "$ref": "#/$defs/item_effects", "default": {} },
         "apply_statuses": { "$ref": "#/$defs/id_list", "default": [] },
@@ -391,6 +440,7 @@
         "id": { "$ref": "#/$defs/id" },
         "label": { "$ref": "#/$defs/text" },
         "description": { "$ref": "#/$defs/text" },
+        "image": { "$ref": "#/$defs/layered_image" },
         "duration": {
           "description": "Steps the status lasts once applied. Absent: permanent until cleared.",
           "$ref": "#/$defs/positive_int"
@@ -465,6 +515,7 @@
         "id": { "$ref": "#/$defs/id" },
         "label": { "$ref": "#/$defs/text" },
         "text": { "$ref": "#/$defs/text" },
+        "image": { "$ref": "#/$defs/image" },
         "weight": { "$ref": "#/$defs/weight" },
         "conditions": { "$ref": "#/$defs/conditions", "default": [] },
         "weight_modifiers": {

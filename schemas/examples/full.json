@@ -3,6 +3,11 @@
   "id": "full",
   "name": "The lighthouse keeper",
   "description": "Keep the lamp burning through the winter and save enough coins to retire.",
+  "image": { "src": "cover.svg", "alt": "A lighthouse on a rock, its lamp lit against a dark sea." },
+  "portrait": {
+    "base": { "src": "portrait/keeper.svg", "alt": "The keeper in a wool jumper." },
+    "layers": ["hands", "eyes"]
+  },
   "locale": "en",
   "max_steps": 120,
   "stats": [
@@ -27,6 +32,7 @@
       "id": "refill_lamp",
       "label": "Refill the lamp",
       "description": "Spend coins on oil from the village store.",
+      "image": { "src": "actions/refill_lamp.svg", "alt": "A can of oil tipped over the lamp." },
       "requires": [ { "stat": "coins", "op": ">=", "value": 5 } ],
       "effects": { "lamp_oil": 10, "coins": -5 },
       "answers": "winter_storm"
@@ -61,6 +67,7 @@
       "id": "telescope",
       "label": "Telescope",
       "description": "A brass telescope, slightly dented.",
+      "image": { "src": "items/telescope.png", "alt": "A dented brass telescope.", "layer": "hands" },
       "price": { "coins": 60 },
       "passive_effects": { "morale": 2 },
       "max_owned": 1,
@@ -80,6 +87,7 @@
       "id": "winter_storm",
       "label": "Winter storm",
       "text": "The wind howls all night and the lamp burns twice as fast.",
+      "image": { "src": "events/winter_storm.webp", "alt": "Waves breaking over the lighthouse." },
       "probability": 0.1,
       "conditions": [ { "stat": "sea_luck", "op": "<", "value": 5 } ],
       "effects": { "lamp_oil": -6, "morale": -4 }

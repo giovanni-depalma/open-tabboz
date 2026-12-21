@@ -32,7 +32,7 @@ memory, decks, and item effects.
   file only needs relabeling to `"5"`, which keeps it valid and plays
   identically), `id` (equals the file stem), `name`, `locale`,
   `max_steps` (`>= 1`), `stats`, and `actions` are required; `description`,
-  `per_step_effects`, `tags`, `statuses`, `feed` and `cards`, `items`,
+  `image`, `portrait`, `per_step_effects`, `tags`, `statuses`, `feed` and `cards`, `items`,
   `decks`, `events`, `termination` (`failure` / `victory` lists), `reward` (`stat_weights`,
   `victory_bonus`, `failure_penalty`) are optional. Unknown fields are
   errors everywhere.
@@ -44,6 +44,15 @@ memory, decks, and item effects.
   naming some or all values (each within `[min, max]`, no value twice; any
   order). Presentation only: they never change a trajectory. Use them for
   counters whose numbers mean something (days, time slots, ranks).
+- Images (presentation only, never change a trajectory): an optional
+  `image` `{ "src", "alt", "layer"? }` on the root (cover), actions, items,
+  events, outcomes, statuses, and cards. `src` is relative to
+  `<scenario dir>/<scenario id>/`: lowercase segments of `a-z0-9_.-` not
+  starting with `.`, ending in `.svg`, `.png`, or `.webp`. `alt` is required
+  text in the scenario locale. Only item and status images may name a
+  `layer`, which the optional root `portrait` (`base` image, non-empty
+  `layers` list from bottom to top) must declare. Each scenario has its own
+  art style (ADR-0007); the art is original, never AI-generated.
 - Conditions: exactly one of `stat` / `item` (owned count) / `status`
   (remaining steps, `1` for an active permanent status), `op` in
   `"<"`, `"<="`, `"=="`, `"!="`, `">="`, `">"`, and an integer `value`.
