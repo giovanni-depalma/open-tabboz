@@ -7,7 +7,7 @@
 <rect x="22" y="26" width="98" height="58" fill="#04140c"/>
 <path d="M24 60 L40 60 L44 52 L48 68 L52 30 L58 76 L62 60 L74 60 L78 52 L82 68 L86 34 L92 76 L96 60 L118 60" fill="none" stroke="#3dff7a" stroke-width="1.8" stroke-linejoin="round"/>
 <text x="114" y="38" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#3dff7a" text-anchor="end">142</text>
-<text x="28" y="38" font-family="Helvetica, Arial, sans-serif" font-size="7" fill="#3dff7a" text-anchor="start">bpm · MAIUSC</text>
+<text x="26" y="82" font-family="Helvetica, Arial, sans-serif" font-size="7" fill="#3dff7a" text-anchor="start">bpm · MAIUSC</text>
 <circle cx="30" cy="91" r="3" fill="#e8323c"/><rect x="40" y="88" width="30" height="6" rx="2" fill="#555"/>
 </g>
 <g filter="url(#sh)">
