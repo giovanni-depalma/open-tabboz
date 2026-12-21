@@ -1,0 +1,218 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+/**
+ * Plays the fixture scenario `scenarios/picture_day.json`. On seed 1 the
+ * first pose has a picture of its own outcome, and the event it causes does
+ * not, so both the outcome picture and the fallback are on screen.
+ */
+const SEED = "1";
+
+async function choose(page: Page) {
+  await page.goto("/");
+  await page.getByLabel("Scenario").selectOption("picture_day");
+}
+
+async function startGame(page: Page): Promise<Locator> {
+  await choose(page);
+  return start(page);
+}
+
+async function start(page: Page): Promise<Locator> {
+  await page.getByLabel("Seed").fill(SEED);
+  await page.getByRole("button", { name: "New game" }).click();
+  return page.getByRole("region", { name: "Picture day" });
+}
+
+/** Takes actions by label, waiting for each step to be over. */
+async function take(game: Locator, from: number, labels: readonly string[]) {
+  for (const [index, label] of labels.entries()) {
+    await game.getByRole("button", { name: label, exact: true }).click();
+    await expect(game).toContainText(`step ${String(from + index + 1)} of`);
+  }
+}
+
+/** The `alt` texts of the images in a part of the page, in DOM order. */
+function alts(part: Locator): Promise<string[]> {
+  return part
+    .getByRole("img")
+    .evaluateAll((images) =>
+      images.map((image) => image.getAttribute("alt") ?? ""),
+    );
+}
+
+/** Checks that every image on the page is loaded and shown as it is. */
+async function expectPlainImages(page: Page) {
+  const images = page.locator("main img");
+  expect(await images.count()).toBeGreaterThan(0);
+  for (const image of await images.all()) {
+    await expect(image).toHaveCSS("filter", "none");
+    await expect(image).toHaveCSS("image-rendering", "auto");
+    await expect(image).toHaveCSS("object-fit", "contain");
+    await expect(image).toHaveAttribute("lang", "en");
+    await expect(image).not.toHaveJSProperty("naturalWidth", 0);
+  }
+}
+
+async function expectNoViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+}
+
+test.use({ reducedMotion: "reduce" });
+
+test("the picker shows the cover next to the description", async ({ page }) => {
+  await choose(page);
+  const form = page.locator("form");
+  await expect(
+    form.getByRole("img", { name: "A big camera on a pale wall." }),
+  ).toBeVisible();
+  await expect(form).toContainText("Dress up and pose");
+  await expectPlainImages(page);
+  await expectNoViolations(page);
+
+  // A scenario without a cover shows its description only.
+  await page.getByLabel("Scenario").selectOption("tabboz_1997");
+  await expect(form.getByRole("img")).toHaveCount(0);
+  await expect(form.locator(".blurb p")).toBeVisible();
+
+  // The game screen has the description: the picker does not repeat it.
+  await page.getByLabel("Scenario").selectOption("picture_day");
+  await start(page);
+  await expect(form.locator(".blurb")).toHaveCount(0);
+});
+
+test("a new picture never shows the old one while it loads", async ({
+  page,
+}) => {
+  const game = await startGame(page);
+  await take(game, 0, ["Pose"]);
+  const latest = game.locator(".latest");
+  await expect(latest.getByRole("img")).toHaveCount(2);
+  // A browser keeps painting the old file of an <img> whose `src` changes
+  // until the new one arrives, so a new picture needs a new element.
+  await latest.getByRole("img").evaluateAll((images) => {
+    for (const image of images) {
+      image.setAttribute("data-old", "");
+    }
+  });
+  await take(game, 1, ["Pose"]);
+  await expect(latest.getByRole("img")).toHaveCount(2);
+  await expect(latest.locator("[data-old]")).toHaveCount(0);
+});
+
+test("the portrait stacks its layers in draw order", async ({ page }) => {
+  const game = await startGame(page);
+  const portrait = game.locator(".portrait");
+  const base = "You, in a plain blue shirt.";
+  await expect(portrait.getByRole("img")).toHaveCount(1);
+  expect(await alts(portrait)).toEqual([base]);
+
+  // Bought in the opposite order, and one of them twice.
+  await take(game, 0, ["Buy the hat", "Buy the scarf", "Buy the scarf"]);
+  await take(game, 3, ["Pose"]);
+  await expect(portrait.getByRole("img")).toHaveCount(4);
+  expect(await alts(portrait)).toEqual([
+    base,
+    "A red scarf.",
+    "A green hat.",
+    "Your eyes, full of light.",
+  ]);
+  // One on top of the other: the DOM order is then the paint order.
+  const boxes = await Promise.all(
+    (await portrait.getByRole("img").all()).map((image) => image.boundingBox()),
+  );
+  expect(boxes[0]).not.toBeNull();
+  for (const box of boxes) {
+    expect(box).toEqual(boxes[0]);
+  }
+});
+
+test("a game shows the pictures of what happens", async ({ page }) => {
+  const game = await startGame(page);
+  await expect(
+    game.locator(".post").getByRole("img", { name: "A yellow poster." }),
+  ).toBeVisible();
+
+  await take(game, 0, ["Pose"]);
+  const latest = game.locator(".latest");
+  // The outcome's picture replaces the action's; the event has its own.
+  expect(await alts(latest)).toEqual([
+    "A wide smile.",
+    "A yellow lightning bolt.",
+  ]);
+  await expect(
+    game.locator(".headline").getByRole("img", { name: "A pink star." }),
+  ).toBeVisible();
+  await expectPlainImages(page);
+  await expectNoViolations(page);
+
+  await take(game, 1, ["Pose"]);
+  // This outcome has no picture: the action's is shown.
+  expect(await alts(latest)).toEqual([
+    "You, arms wide open.",
+    "An empty speech bubble.",
+  ]);
+  await expect(
+    game
+      .locator(".encounter")
+      .getByRole("img", { name: "An empty speech bubble." }),
+  ).toBeVisible();
+  // Only the latest step has pictures, not the earlier ones.
+  await game.getByText("Earlier steps (1)").click();
+  await expect(game.locator(".history li").first()).toBeVisible();
+  await expect(game.locator(".history").getByRole("img")).toHaveCount(0);
+  await expectNoViolations(page);
+
+  await take(game, 2, ["Say cheese", "Pose", "Pose", "Pose"]);
+  const ending = game.locator(".ending-victory");
+  await expect(
+    ending.getByRole("img", { name: "Two hands clapping." }),
+  ).toBeVisible();
+  // The end screen tells the event: its picture is not shown twice.
+  await expect(latest.locator(".cause-event").getByRole("img")).toHaveCount(0);
+  await expectPlainImages(page);
+  await expectNoViolations(page);
+});
+
+test("a missing file leaves the game playable", async ({ page }) => {
+  const missing: string[] = [];
+  await page.route(/\/(flash|base|cover)-[^/]*\.svg$/, async (route) => {
+    missing.push(route.request().url());
+    await route.fulfill({ status: 404, body: "" });
+  });
+  await choose(page);
+  const form = page.locator("form");
+  await expect(form).toContainText("Dress up and pose");
+  await expect(form.getByRole("img")).toHaveCount(0);
+  const game = await start(page);
+  await expect(game.locator(".portrait").getByRole("img")).toHaveCount(0);
+
+  await take(game, 0, ["Pose"]);
+  const latest = game.locator(".latest");
+  await expect(latest.getByRole("img")).toHaveCount(1);
+  expect(await alts(latest)).toEqual(["A wide smile."]);
+  await expect(latest).toContainText("The flash goes off.");
+  // The other layers are still drawn, and the game goes on.
+  await take(game, 1, ["Buy the hat"]);
+  await expect(game.locator(".portrait").getByRole("img")).toHaveCount(2);
+  expect(missing).toHaveLength(3);
+});
+
+test("on a phone the pictures fit the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const game = await startGame(page);
+  await take(game, 0, ["Buy the hat", "Pose"]);
+  // The portrait is in the panel, one tap away from the bar.
+  const portrait = game.locator(".portrait");
+  await expect(portrait).toBeHidden();
+  await game.getByRole("button", { name: "All", exact: true }).click();
+  await expect(portrait).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await expectNoViolations(page);
+});

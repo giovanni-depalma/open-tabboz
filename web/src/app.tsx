@@ -15,6 +15,7 @@ import {
 import type { FeedSlots } from "./feed";
 import { GameScreen } from "./game";
 import { chooseLanguage, type Messages, messages } from "./i18n";
+import { ScenarioImage } from "./picture";
 import { scenarioFiles } from "./scenarios";
 import { MAX_SEED, parseSeed, randomSeed } from "./seed";
 import {
@@ -181,6 +182,13 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
   const [game, setGame] = useState<Game | null>(null);
   const [storage] = useState(browserStorage);
 
+  // What the selected scenario is about, unless its game is on screen: the
+  // game screen has the description.
+  const chosen =
+    game?.scenario.view.id === selected
+      ? undefined
+      : scenarios.find(({ view }) => view.id === selected)?.view;
+
   // Offer the saved game of the selected scenario unless it is the one shown.
   const saved =
     game?.scenario.view.id === selected ? null : readGame(storage, selected);
@@ -277,6 +285,14 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
             ))}
           </select>
         </label>
+        {chosen !== undefined && (
+          <div class="blurb">
+            <ScenarioImage view={chosen} image={chosen.image} kind="cover" />
+            {chosen.description !== undefined && (
+              <p lang={chosen.locale}>{chosen.description}</p>
+            )}
+          </div>
+        )}
         <div class="seed-row">
           <label>
             {t.seed}

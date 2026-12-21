@@ -36,6 +36,7 @@ import { chooseLanguage, type Messages, messages } from "./i18n";
 import { type FeedSlots, feedOrder } from "./feed";
 import { groupActions, type Legality } from "./menu";
 import { readShowDescriptions, writeShowDescriptions } from "./preferences";
+import { Portrait, ScenarioImage } from "./picture";
 import { browserStorage } from "./storage";
 
 /** A game as started from the picker. */
@@ -248,16 +249,21 @@ export function GameScreen({
               {story.map((event, index) => (
                 <section
                   key={index}
-                  // An event without a text is a bare line, so that the
-                  // texts that tell the ending stand out.
+                  // An event without a text or a picture is a bare line, so
+                  // that what tells the ending stands out.
                   class={
-                    event.texts.length === 0
+                    event.texts.length === 0 && event.image === undefined
                       ? "ending-event bare"
                       : "ending-event"
                   }
                   lang={view.locale}
                 >
                   {event.name !== undefined && <h4>{event.name}</h4>}
+                  <ScenarioImage
+                    view={view}
+                    image={event.image}
+                    kind="ending"
+                  />
                   {event.texts.map((text, line) => (
                     <p key={line}>{text}</p>
                   ))}
@@ -440,6 +446,11 @@ function StatPanel({
           <ul>
             {headline.map((status) => (
               <li key={status.id}>
+                <ScenarioImage
+                  view={view}
+                  image={status.image}
+                  kind="headline"
+                />
                 <p class="headline-label">
                   {status.label}
                   {status.remaining !== undefined && (
@@ -458,6 +469,7 @@ function StatPanel({
         </section>
       )}
       <div id="stats-panel" class="stats-panel">
+        <Portrait view={view} state={state} />
         <dl class="stats">
           {view.stats.map((stat, index) => {
             if (!isListed(stat)) {
@@ -660,6 +672,7 @@ function Actions({
               <h3 id={`encounter-${event.id}`} lang={view.locale}>
                 {event.label}
               </h3>
+              <ScenarioImage view={view} image={event.image} kind="scene" />
               {texts.map((text, position) => (
                 <p key={position} lang={view.locale}>
                   {text}
@@ -701,6 +714,11 @@ function Actions({
                 post !== undefined && (
                   <li key={post.id} class="post">
                     <h4>{post.label}</h4>
+                    <ScenarioImage
+                      view={view}
+                      image={post.image}
+                      kind="scene"
+                    />
                     {post.text !== undefined && <p>{post.text}</p>}
                     {reactions.length > 0 && (
                       <ul class="actions">{reactions.map(actionCard)}</ul>
@@ -831,10 +849,14 @@ interface GroupProps {
   readonly group: ChangeGroup;
   /** Whether an event group shows its texts (the end screen may hold them). */
   readonly eventTexts: boolean;
+  /** Whether the group shows its picture. */
+  readonly pictures: boolean;
 }
 
-function Group({ view, group, eventTexts }: GroupProps) {
+function Group({ view, group, eventTexts, pictures }: GroupProps) {
   const routine = ROUTINE.includes(group.kind) ? " cause-routine" : "";
+  // The end screen that holds the texts of an event holds its picture too.
+  const told = group.kind !== "event" || eventTexts;
   return (
     <section class={`cause cause-${group.kind}${routine}`}>
       <h4>
@@ -846,7 +868,10 @@ function Group({ view, group, eventTexts }: GroupProps) {
         )}
       </h4>
       {group.note !== undefined && <p class="note">{group.note}</p>}
-      {(group.kind !== "event" || eventTexts) &&
+      {pictures && told && (
+        <ScenarioImage view={view} image={group.image} kind="scene" />
+      )}
+      {told &&
         group.texts.map((text, index) => (
           <p key={index} lang={view.locale}>
             {text}
@@ -871,9 +896,17 @@ interface EntryProps {
   readonly t: Messages;
   /** Whether event groups show their texts; by default they do. */
   readonly eventTexts?: boolean;
+  /** Whether the groups show their pictures; by default they do not. */
+  readonly pictures?: boolean;
 }
 
-function Entry({ view, entry, t, eventTexts = true }: EntryProps) {
+function Entry({
+  view,
+  entry,
+  t,
+  eventTexts = true,
+  pictures = false,
+}: EntryProps) {
   return (
     <>
       {entry.milestones.length > 0 && (
@@ -892,7 +925,13 @@ function Entry({ view, entry, t, eventTexts = true }: EntryProps) {
         </div>
       )}
       {entry.groups.map((group, index) => (
-        <Group key={index} view={view} group={group} eventTexts={eventTexts} />
+        <Group
+          key={index}
+          view={view}
+          group={group}
+          eventTexts={eventTexts}
+          pictures={pictures}
+        />
       ))}
       {entry.statuses.length > 0 && (
         <ul class="changes">
@@ -924,7 +963,13 @@ function Latest({ view, log, t, latestRef, eventTexts }: LatestProps) {
       {latest && (
         <>
           <h3>{t.stepHeading(latest.step)}</h3>
-          <Entry view={view} entry={latest} t={t} eventTexts={eventTexts} />
+          <Entry
+            view={view}
+            entry={latest}
+            t={t}
+            eventTexts={eventTexts}
+            pictures
+          />
         </>
       )}
     </div>
