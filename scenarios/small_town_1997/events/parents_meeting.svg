@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="53"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#c0c0c0" stroke="none"/>
+<rect x="20" y="110" width="200" height="16" fill="#804000"/>
+<path d="M30 126 L30 170 M210 126 L210 170" stroke-width="4"/>
+<circle cx="62" cy="72" r="16" fill="#ffcc99"/><path d="M46 70 Q48 48 62 50 Q78 48 78 70 L80 90 L72 72 L52 72 L44 90 Z" fill="#800000"/>
+<path d="M44 90 L80 90 L84 110 L40 110 Z" fill="#800080"/>
+<circle cx="176" cy="70" r="16" fill="#ffcc99"/><path d="M160 64 Q176 46 192 64 Z" fill="#808080"/>
+<rect x="164" y="66" width="10" height="7" fill="#fff" stroke-width="2"/><rect x="178" y="66" width="10" height="7" fill="#fff" stroke-width="2"/>
+<path d="M158 88 L194 88 L198 110 L154 110 Z" fill="#000080"/>
+<rect x="100" y="98" width="44" height="12" fill="#fff"/>
+<path d="M56 78 L60 80 M66 80 L70 78 M56 84 Q62 82 68 84" stroke-width="2" fill="none"/>
+<path d="M170 82 Q176 80 182 82" stroke-width="2" fill="none"/>
+</g>
+<text x="122" y="108" font-family="serif" font-size="8" text-anchor="middle">REGISTRO</text>
+<text x="120" y="30" font-family="sans-serif" font-weight="bold" font-size="14" fill="#800000" text-anchor="middle">«Signora, si sieda...»</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="57"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#ffff80" stroke="none"/>
+<rect x="10" y="10" width="220" height="40" fill="#fff"/>
+<circle cx="120" cy="74" r="14" fill="#ffcc99"/><path d="M106 70 Q108 54 120 56 Q134 54 134 70 Z" fill="#000"/>
+<path d="M106 90 L134 90 L136 124 L104 124 Z" fill="#008000"/>
+<path d="M134 80 L154 70 L162 84 L140 90 Z" fill="#fff"/>
+<rect x="80" y="124" width="80" height="16" fill="#804000"/>
+<path d="M20 150 L20 120 M44 150 L44 116 M68 150 L68 122 M172 150 L172 120 M196 150 L196 114 M220 150 L220 122" stroke-width="4"/>
+<circle cx="20" cy="116" r="5" fill="#ffcc99"/><circle cx="44" cy="112" r="5" fill="#ffcc99"/><circle cx="68" cy="118" r="5" fill="#ffcc99"/><circle cx="172" cy="116" r="5" fill="#ffcc99"/><circle cx="196" cy="110" r="5" fill="#ffcc99"/><circle cx="220" cy="118" r="5" fill="#ffcc99"/>
+<path d="M0 150 Q20 140 40 150 Q60 140 80 150 Q100 140 120 150 Q140 140 160 150 Q180 140 200 150 Q220 140 240 150 L240 180 L0 180 Z" fill="#808080"/>
+<path d="M166 66 L180 60 M166 76 L184 76 M166 86 L180 92" stroke="#ff0000" stroke-width="3"/>
+</g>
+<text x="120" y="37" font-family="sans-serif" font-weight="bold" font-size="18" fill="#ff0000" text-anchor="middle">OCCUPIAMO!!!</text>
+</svg>

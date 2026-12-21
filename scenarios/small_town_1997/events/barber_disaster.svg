@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="65"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#ffffff" stroke="none"/>
+<rect x="60" y="10" width="120" height="110" fill="#00ffff"/>
+<circle cx="120" cy="70" r="30" fill="#ffcc99"/>
+<path d="M90 64 Q92 36 120 36 Q148 36 150 64 L144 52 L96 52 Z" fill="#808080"/>
+<path d="M110 38 L106 52" stroke="#fff" stroke-width="2"/>
+<circle cx="108" cy="70" r="3" fill="#000"/><circle cx="132" cy="70" r="3" fill="#000"/>
+<path d="M108 86 Q120 80 132 86" stroke-width="2" fill="none"/>
+<path d="M60 128 L180 128 L196 180 L44 180 Z" fill="#fff"/>
+<path d="M200 30 L208 80 M216 30 L208 80" stroke-width="3"/><circle cx="198" cy="26" r="6" fill="none"/><circle cx="218" cy="26" r="6" fill="none"/>
+<path d="M20 120 L20 40 L36 40 L36 120 Z" fill="#fff"/><path d="M20 50 L36 60 M20 70 L36 80 M20 90 L36 100" stroke="#ff0000" stroke-width="5"/>
+</g>
+<text x="120" y="160" font-family="sans-serif" font-weight="bold" font-size="13" fill="#000" text-anchor="middle">«come i cantanti»</text>
+</svg>

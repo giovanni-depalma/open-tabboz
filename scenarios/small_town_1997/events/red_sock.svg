@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="64"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#80ffff" stroke="none"/>
+<path d="M60 20 L120 20 L126 160 L98 160 L92 70 L88 160 L60 160 Z" fill="#ff0080"/>
+<path d="M60 20 L120 20 L120 34 L60 34 Z" fill="#ff0080"/>
+<path d="M90 34 L90 60" stroke-width="2"/>
+<path d="M160 60 L184 60 L184 116 Q184 132 168 132 L148 132 Q138 132 140 120 Q142 112 160 112 Z" fill="#ff0000"/>
+<path d="M160 64 L184 64 M160 72 L184 72" stroke="#fff" stroke-width="2"/>
+<path d="M196 40 L206 30 M204 54 L218 50" stroke="#000" stroke-width="3"/>
+</g>
+<text x="184" y="160" font-family="sans-serif" font-weight="bold" font-size="14" fill="#800000" text-anchor="middle">rosa salmone</text>
+</svg>
