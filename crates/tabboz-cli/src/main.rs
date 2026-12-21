@@ -390,8 +390,10 @@ fn run_validate(files: &[PathBuf]) -> ExitCode {
     };
     let mut failed = false;
     for file in files {
-        match validate::load(&validator, file) {
-            Ok(_) => println!("{}: OK", file.display()),
+        let checked = validate::load(&validator, file)
+            .and_then(|scenario| validate::check_images(&scenario, file));
+        match checked {
+            Ok(()) => println!("{}: OK", file.display()),
             Err(errors) => {
                 failed = true;
                 for error in errors {

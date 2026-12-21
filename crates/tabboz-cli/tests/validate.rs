@@ -37,6 +37,9 @@ fn write_files(test: &str, files: &[(&str, &str)]) -> Vec<PathBuf> {
         .iter()
         .map(|(name, contents)| {
             let path = dir.join(name);
+            if let Some(parent) = path.parent() {
+                fs::create_dir_all(parent).expect("the fixture subdirectory can be created");
+            }
             fs::write(&path, contents).expect("the fixture file can be written");
             path
         })
@@ -454,4 +457,133 @@ fn validate_reports_item_and_deck_core_errors_with_json_paths() {
         &files[1],
         &[r#"events[0].deck: unknown deck "nope""#],
     );
+}
+
+/// A valid scenario with a cover, a portrait, a layered item, and eleven
+/// actions, of which `actions[2]` and `actions[10]` have an image.
+fn with_images(id: &str) -> String {
+    let actions: Vec<String> = (0..11)
+        .map(|index| {
+            let image = if index == 2 || index == 10 {
+                format!(r#", "image": {{ "src": "actions/act_{index}.svg", "alt": "Act {index}" }}"#)
+            } else {
+                String::new()
+            };
+            format!(
+                r#"{{ "id": "act_{index}", "label": "Act {index}", "effects": {{ "energy": 1 }}{image} }}"#
+            )
+        })
+        .collect();
+    format!(
+        r#"{{
+  "schema_version": "5",
+  "id": "{id}",
+  "name": "Fixture",
+  "locale": "en",
+  "image": {{ "src": "cover.svg", "alt": "Cover" }},
+  "portrait": {{
+    "base": {{ "src": "portrait/base.svg", "alt": "The player" }},
+    "layers": ["torso"]
+  }},
+  "max_steps": 10,
+  "stats": [
+    {{ "id": "energy", "label": "Energy", "min": 0, "max": 10, "initial": 5 }}
+  ],
+  "items": [
+    {{
+      "id": "jacket",
+      "label": "Jacket",
+      "image": {{ "src": "items/jacket.png", "alt": "A jacket", "layer": "torso" }}
+    }}
+  ],
+  "actions": [{}]
+}}"#,
+        actions.join(", ")
+    )
+}
+
+/// The image files of [`with_images`], relative to the image directory.
+const IMAGE_FILES: [&str; 5] = [
+    "cover.svg",
+    "portrait/base.svg",
+    "items/jacket.png",
+    "actions/act_2.svg",
+    "actions/act_10.svg",
+];
+
+/// Writes `pictured.json` and the image files named by `images`, under the
+/// `pictured/` image directory.
+fn write_pictured(test: &str, images: &[&str]) -> Vec<PathBuf> {
+    let scenario = with_images("pictured");
+    let image_paths: Vec<String> = images.iter().map(|src| format!("pictured/{src}")).collect();
+    let mut files: Vec<(&str, &str)> = vec![("pictured.json", &scenario)];
+    files.extend(image_paths.iter().map(|path| (path.as_str(), "<svg/>")));
+    write_files(test, &files)
+}
+
+#[test]
+fn validate_accepts_present_image_files() {
+    let files = write_pictured("images_present", &IMAGE_FILES);
+    let output = validate(&files[..1]);
+    assert_eq!(output.status.code(), Some(0), "stderr: {}", stderr(&output));
+    assert_eq!(stdout(&output), format!("{}: OK\n", files[0].display()));
+}
+
+#[test]
+fn validate_reports_every_missing_image_sorted_by_path() {
+    let files = write_pictured("images_missing", &[]);
+    let dir = files[0].with_file_name("pictured");
+    let looked_for = |src: &str| dir.join(src).display().to_string();
+    let expected = [
+        format!(
+            "actions[2].image.src: image file not found: {}",
+            looked_for("actions/act_2.svg")
+        ),
+        format!(
+            "actions[10].image.src: image file not found: {}",
+            looked_for("actions/act_10.svg")
+        ),
+        format!(
+            "image.src: image file not found: {}",
+            looked_for("cover.svg")
+        ),
+        format!(
+            "items[0].image.src: image file not found: {}",
+            looked_for("items/jacket.png")
+        ),
+        format!(
+            "portrait.base.src: image file not found: {}",
+            looked_for("portrait/base.svg")
+        ),
+    ];
+    let expected: Vec<&str> = expected.iter().map(String::as_str).collect();
+    assert_errors(&validate(&files[..1]), &files[0], &expected);
+}
+
+#[test]
+fn validate_requires_image_paths_to_be_regular_files() {
+    let present: Vec<&str> = IMAGE_FILES
+        .iter()
+        .copied()
+        .filter(|src| *src != "cover.svg")
+        .collect();
+    let files = write_pictured("images_directory", &present);
+    let cover = files[0].with_file_name("pictured").join("cover.svg");
+    fs::create_dir_all(&cover).expect("a directory can stand where the cover is expected");
+    assert_errors(
+        &validate(&files[..1]),
+        &files[0],
+        &[&format!(
+            "image.src: image file not found: {}",
+            cover.display()
+        )],
+    );
+}
+
+#[test]
+fn validate_needs_no_image_directory_without_images() {
+    let files = write_files("images_none", &[("plain.json", &valid("plain"))]);
+    assert!(!files[0].with_file_name("plain").exists());
+    let output = validate(&files);
+    assert_eq!(output.status.code(), Some(0), "stderr: {}", stderr(&output));
 }

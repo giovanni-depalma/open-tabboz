@@ -20,6 +20,13 @@
 //! 5. `id` equals the file stem (`docs/scenario-format.md`: the core does no
 //!    I/O, so the CLI checks it).
 //!
+//! `tabboz validate` then runs [`check_images`]: every image the core lists
+//! (`Scenario::images`) names a regular file, `<scenario dir>/<scenario
+//! id>/<src>`. All missing files are reported, sorted by path. The other
+//! commands (`play`, `balance`, `fmt`) skip this check: images never change
+//! how a scenario plays, so they work on a scenario whose art is not drawn
+//! yet.
+//!
 //! Errors are reported as `<path>: <message>` with core-style paths
 //! (`stats[0].min`), so schema and loader errors read the same way.
 
@@ -215,6 +222,44 @@ fn sort_key(path: &JsonPath) -> Vec<SortSegment> {
             PathSegment::Key(key) => SortSegment::Key(key.clone()),
         })
         .collect()
+}
+
+/// Checks that every image of `scenario`, loaded from the file at `path`,
+/// names a regular file in the scenario's image directory,
+/// `<directory of path>/<scenario id>/`.
+///
+/// # Errors
+///
+/// Returns one `<json path>.src: image file not found: <path looked for>`
+/// error per missing file, sorted by path, never an empty list.
+pub fn check_images(scenario: &Scenario, path: &Path) -> Result<(), Vec<FileError>> {
+    let dir = path
+        .parent()
+        .unwrap_or_else(|| Path::new(""))
+        .join(scenario.id().as_str());
+    let mut missing: Vec<(Vec<SortSegment>, FileError)> = scenario
+        .images()
+        .into_iter()
+        .filter_map(|(image_path, image)| {
+            let file = dir.join(image.src());
+            if file.is_file() {
+                return None;
+            }
+            let mut segments = image_path.segments().to_vec();
+            segments.push(PathSegment::Key("src".to_owned()));
+            let src_path = JsonPath::from(segments);
+            let error = FileError::at(
+                src_path.clone(),
+                format!("image file not found: {}", file.display()),
+            );
+            Some((sort_key(&src_path), error))
+        })
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    missing.sort_by(|(a, _), (b, _)| a.cmp(b));
+    Err(missing.into_iter().map(|(_, error)| error).collect())
 }
 
 /// Checks that the scenario `id` equals the stem of the file name.

@@ -51,7 +51,8 @@ memory, decks, and item effects.
   starting with `.`, ending in `.svg`, `.png`, or `.webp`. `alt` is required
   text in the scenario locale. Only item and status images may name a
   `layer`, which the optional root `portrait` (`base` image, non-empty
-  `layers` list from bottom to top) must declare. Each scenario has its own
+  `layers` list from bottom to top) must declare. Every `src` must name an
+  existing file (checked by `tabboz validate`). Each scenario has its own
   art style (ADR-0007); the art is original, and no AI-generated raster
   images are used.
 - Conditions: exactly one of `stat` / `item` (owned count) / `status`
@@ -129,7 +130,8 @@ cargo run -p tabboz-cli -- validate scenarios/<file>.json
 ```
 
 The command validates the file against the JSON Schema, loads it through
-`tabboz-core`, and checks that `id` equals the file stem. All must succeed.
+`tabboz-core`, checks that `id` equals the file stem, and checks that every
+image file exists under `scenarios/<scenario id>/`. All must succeed.
 
 ## Phase 2 — Semantic checks
 
