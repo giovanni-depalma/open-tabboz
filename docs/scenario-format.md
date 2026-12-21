@@ -783,7 +783,8 @@ of `/`-separated segments; each segment is made of `a-z`, `0-9`, `_`, `-`,
 and `.`, is not empty, and does not start with `.`; the path ends in
 `.svg`, `.png`, or `.webp` (rule 29). Such a path is relative and never
 leaves its directory. The core does no I/O, so it never checks that the
-file exists; tools that read files, such as `tabboz validate`, may.
+file exists; `tabboz validate` does, and reports each missing file at the
+path of its `src`.
 
 ### Portrait
 
@@ -1508,7 +1509,11 @@ a free reaction, and cooldown values are not observable.
 After a successful load, the rest of the engine **may** trust the data.
 
 The CLI additionally checks that `id` equals the file stem, because the core
-does not know file names.
+does not know file names. `tabboz validate` then checks that every image
+`src` names a regular file in the scenario's image directory
+([Images](#images)), reporting each missing one as
+`actions[0].image.src: image file not found: <path looked for>`, sorted by
+path.
 
 ## Design decisions
 
