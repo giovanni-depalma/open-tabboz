@@ -208,7 +208,8 @@ pub struct ItemView {
     pub max_owned: u64,
     /// Whether the owned count is part of the observation.
     pub observable: bool,
-    /// The picture of the item; its `layer`, if any, places it on the portrait; absent when none. Presentation only.
+    /// The picture of the item; its `layer`, if any, places it on the
+    /// portrait; absent when none. Presentation only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
     pub image: Option<ImageView>,
@@ -233,7 +234,8 @@ pub struct StatusView {
     /// Whether the front end may show the status prominently, such as the
     /// player's rank. Presentation only; a headline status is observable.
     pub headline: bool,
-    /// The picture of the status; its `layer`, if any, places it on the portrait; absent when none. Presentation only.
+    /// The picture of the status; its `layer`, if any, places it on the
+    /// portrait; absent when none. Presentation only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
     pub image: Option<ImageView>,

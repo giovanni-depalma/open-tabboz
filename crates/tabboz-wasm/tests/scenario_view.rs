@@ -410,7 +410,8 @@ fn fixture() -> String {
               "image": { "src": "rain.png", "alt": "Clouds." },
               "outcomes": [ { "weight": 1, "effects": { "mood": -1 },
                               "image": { "src": "wet.png", "alt": "Soaked." } },
-                            { "weight": 1 } ] }
+                            { "weight": 1 } ] },
+            { "id": "wind", "label": "Wind", "probability": 0.5, "effects": { "mood": 1 } }
         ]
     })
     .to_string()
@@ -470,6 +471,7 @@ fn view_spot_checks_inline_fixture() {
     assert_eq!(view.feed.as_ref().map(|feed| feed.size), Some(1));
     assert_eq!(view.cards[0].text.as_deref(), Some("Did you hear?"));
     assert_eq!(view.events[0].text.as_deref(), Some("It rains."));
+    assert!(view.events[1].outcomes.is_empty() && view.events[1].image.is_none());
     assert_eq!(
         image(view.image.as_ref()),
         Some(("cover.png", "A small town.", None))
@@ -585,4 +587,7 @@ fn view_converts_to_javascript() {
     assert!(seen["image"].get("layer").is_none());
     assert!(seen["actions"][2].get("image").is_none());
     assert!(seen["statuses"][0].get("image").is_none());
+    for key in ["outcomes", "image"] {
+        assert!(seen["events"][1].get(key).is_none(), "{key}");
+    }
 }
