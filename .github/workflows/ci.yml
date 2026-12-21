@@ -39,7 +39,8 @@ jobs:
         run: |
           shopt -s nullglob
           cargo run -p tabboz-cli -- validate schemas/examples/*.json \
-            tests/golden/scenarios/*.json scenarios/*.json
+            tests/golden/scenarios/*.json web/e2e/scenarios/*.json \
+            scenarios/*.json
       # Canonical layout. `schemas/examples/` stays hand-formatted. `fmt`
       # needs at least one file, so the step skips while `scenarios/` is empty.
       - name: Check scenario formatting with tabboz fmt
@@ -202,5 +203,6 @@ jobs:
           shopt -s nullglob
           check-jsonschema --schemafile schemas/scenario.schema.json \
             schemas/examples/*.json \
-            tests/golden/scenarios/*.json scenarios/*.json
+            tests/golden/scenarios/*.json web/e2e/scenarios/*.json \
+            scenarios/*.json
       - run: scripts/check_schema_coverage.sh

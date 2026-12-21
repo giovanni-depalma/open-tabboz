@@ -8,6 +8,7 @@
  */
 import type {
   Blocker,
+  ImageView,
   ScenarioView,
   StatChange,
   Status,
@@ -59,6 +60,11 @@ export interface ChangeGroup {
   readonly note: string | undefined;
   /** The index of the event, for an event group; `undefined` otherwise. */
   readonly event: number | undefined;
+  /**
+   * The picture of the action or event: the one of its chosen outcome, else
+   * its own; `undefined` when the scenario gives none, and for other causes.
+   */
+  readonly image: ImageView | undefined;
   /** Scenario texts (outcome, event), in the order they happened. */
   readonly texts: readonly string[];
   /** The changes to listed stats, in the engine's order. */
@@ -556,25 +562,32 @@ export function describeStep(
 ): LogEntry {
   interface Draft {
     readonly cause: Cause;
+    readonly image: ImageView | undefined;
     readonly texts: string[];
     readonly changes: ChangeLine[];
   }
   const drafts: Draft[] = [];
-  const open = (next: Cause, texts: string[] = []): Draft => {
-    const draft = { cause: next, texts, changes: [] };
+  const open = (
+    next: Cause,
+    texts: string[] = [],
+    image?: ImageView,
+  ): Draft => {
+    const draft = { cause: next, image, texts, changes: [] };
     drafts.push(draft);
     return draft;
   };
   const same = (left: Cause, right: Cause) =>
     left.kind === right.kind && left.index === right.index;
 
-  const outcomeText =
+  const taken = view.actions[action];
+  const actionOutcome =
     result.action_outcome === undefined
       ? undefined
-      : view.actions[action]?.outcomes?.[result.action_outcome]?.text;
+      : taken?.outcomes?.[result.action_outcome];
   const actionDraft: Draft = {
     cause: { kind: "action", index: -1 },
-    texts: outcomeText === undefined ? [] : [outcomeText],
+    image: actionOutcome?.image ?? taken?.image,
+    texts: actionOutcome?.text === undefined ? [] : [actionOutcome.text],
     changes: [],
   };
   let actionPlaced = false;
@@ -586,15 +599,15 @@ export function describeStep(
   };
   const fired = result.events.map((event, position) => {
     const texts = event.text === undefined ? [] : [event.text];
-    const outcome = result.event_outcomes?.[position];
-    const text =
-      outcome === undefined
-        ? undefined
-        : view.events[event.index]?.outcomes?.[outcome]?.text;
-    if (text !== undefined) {
-      texts.push(text);
+    const declared = view.events[event.index];
+    const chosen = result.event_outcomes?.[position];
+    const outcome =
+      chosen === undefined ? undefined : declared?.outcomes?.[chosen];
+    if (outcome?.text !== undefined) {
+      texts.push(outcome.text);
     }
-    return { index: event.index, texts, placed: false };
+    const image = outcome?.image ?? declared?.image;
+    return { index: event.index, texts, image, placed: false };
   });
   // Places the fired events up to the given one, in the order they fired.
   const placeEvent = (index: number): Draft | undefined => {
@@ -603,7 +616,11 @@ export function describeStep(
     for (const event of fired.slice(0, position + 1)) {
       if (!event.placed) {
         event.placed = true;
-        placed = open({ kind: "event", index: event.index }, event.texts);
+        placed = open(
+          { kind: "event", index: event.index },
+          event.texts,
+          event.image,
+        );
       }
     }
     return placed;
@@ -640,13 +657,14 @@ export function describeStep(
   return {
     step,
     action: labelOf(view.actions, action),
-    groups: drafts.flatMap(({ cause: which, texts, changes }) =>
+    groups: drafts.flatMap(({ cause: which, image, texts, changes }) =>
       which.kind === "action" || which.kind === "event" || changes.length > 0
         ? [
             {
               kind: which.kind,
               ...heading(which, action, view, t),
               event: which.kind === "event" ? which.index : undefined,
+              image,
               texts,
               changes,
             },

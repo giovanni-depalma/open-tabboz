@@ -671,6 +671,81 @@ describe("describeStep", () => {
     ).toEqual([undefined, 0, 1]);
   });
 
+  describe("images", () => {
+    const picture = (alt: string) => ({ src: `${alt}.svg`, alt });
+    // The first outcome of the action and of the event has a picture.
+    const pictured: ScenarioView = {
+      ...view,
+      actions: view.actions.map((action) => ({
+        ...action,
+        image: picture("go"),
+        outcomes: [{ image: picture("well") }, {}],
+      })),
+      events: view.events.map((event) => ({
+        ...event,
+        image: picture("rain"),
+        outcomes: [{ image: picture("wet") }, {}],
+      })),
+    };
+    const rain = { index: 0, id: "rain", text: "It rains." };
+    const images = (result: StepResult, of = pictured) =>
+      describeStep(1, 0, result, of, en).groups.map(({ kind, image }) => [
+        kind,
+        image?.alt,
+      ]);
+
+    it("prefers the picture of the chosen outcome", () => {
+      const result = step([], {
+        events: [rain],
+        action_outcome: 0,
+        event_outcomes: [0],
+      });
+      expect(images(result)).toEqual([
+        ["action", "well"],
+        ["event", "wet"],
+      ]);
+      // The ending story is made of these groups.
+      expect(
+        endingEvents(describeStep(1, 0, result, pictured, en)).map(
+          ({ image }) => image,
+        ),
+      ).toEqual([picture("wet")]);
+    });
+
+    it("falls back to the picture of the action or event", () => {
+      expect(
+        images(
+          step([], { events: [rain], action_outcome: 1, event_outcomes: [1] }),
+        ),
+      ).toEqual([
+        ["action", "go"],
+        ["event", "rain"],
+      ]);
+      expect(images(step([], { events: [rain] }))).toEqual([
+        ["action", "go"],
+        ["event", "rain"],
+      ]);
+    });
+
+    it("has none when the scenario gives none, or for another cause", () => {
+      expect(
+        images(
+          step([], { events: [rain], action_outcome: 0, event_outcomes: [0] }),
+          view,
+        ),
+      ).toEqual([
+        ["action", undefined],
+        ["event", undefined],
+      ]);
+      expect(
+        images(step([change({ kind: "per_step" }, "-1", 50, 49)])),
+      ).toEqual([
+        ["action", "go"],
+        ["per_step", undefined],
+      ]);
+    });
+  });
+
   it("uses the interface language for headings and statuses", () => {
     const result = step(
       [
@@ -988,6 +1063,7 @@ describe("latestFiring", () => {
         name: "Go",
         note: undefined,
         event: undefined,
+        image: undefined,
         texts: ["Done."],
         changes: [],
       },
@@ -997,6 +1073,7 @@ describe("latestFiring", () => {
         name: "Rain",
         note: undefined,
         event,
+        image: undefined,
         texts,
         changes: [],
       })),
@@ -1036,6 +1113,7 @@ describe("endingEvents", () => {
     name,
     note: undefined,
     event,
+    image: undefined,
     texts,
     changes: [],
   });
