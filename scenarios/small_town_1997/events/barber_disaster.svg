@@ -5,7 +5,7 @@
 <rect x="60" y="10" width="120" height="110" fill="#00ffff"/>
 <circle cx="120" cy="70" r="30" fill="#ffcc99"/>
 <path d="M90 64 Q92 36 120 36 Q148 36 150 64 L144 52 L96 52 Z" fill="#808080"/>
-<path d="M92 50 L148 50" stroke="#fff" stroke-width="2"/>
+<path d="M110 38 L106 52" stroke="#fff" stroke-width="2"/>
 <circle cx="108" cy="70" r="3" fill="#000"/><circle cx="132" cy="70" r="3" fill="#000"/>
 <path d="M108 86 Q120 80 132 86" stroke-width="2" fill="none"/>
 <path d="M60 128 L180 128 L196 180 L44 180 Z" fill="#fff"/>

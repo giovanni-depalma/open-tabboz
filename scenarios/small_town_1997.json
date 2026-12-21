@@ -10537,7 +10537,7 @@
       "label": "Il concorso Re della pista",
       "image": {
         "src": "events/dance_contest.svg",
-        "alt": "Tu sulla pista a quadri colorati dell'Ultrasuono, sotto la palla a specchi, con la fascia rossa del Re della pista."
+        "alt": "La pista a quadri colorati dell'Ultrasuono, vuota sotto la palla a specchi, con la fascia rossa del Re della pista che aspetta il suo padrone."
       },
       "probability": 1,
       "conditions": [
@@ -10582,6 +10582,10 @@
             }
           ],
           "text": "Sabato 6 dicembre, concorso Re della pista all'Ultrasuono. Quando DJ Mirko Sbam chiama il tuo nome, la pista si apre da sola: vinci la fascia e una foto sul giornale. Tutto il paese lo saprà entro lunedì.",
+          "image": {
+            "src": "outcomes/dance_contest_won.svg",
+            "alt": "Tu sulla pista a quadri dell'Ultrasuono, sotto la palla a specchi, con la fascia rossa del Re della pista e le braccia al cielo."
+          },
           "effects": {
             "zarria": 8,
             "fama": 15
@@ -11639,7 +11643,7 @@
       "label": "Lo sguardo di Martina",
       "image": {
         "src": "events/martina_glance.svg",
-        "alt": "Martina con la pinza fucsia nei capelli, davanti al distributore delle merendine, che ti dice «ciao». Cuoricini ovunque."
+        "alt": "Martina coi capelli raccolti nella pinza fucsia, davanti al distributore delle merendine, che ti dice «ciao». Cuoricini ovunque."
       },
       "deck": "encounters",
       "weight": 20,
@@ -11878,7 +11882,7 @@
       "label": "Tonino il buttafuori",
       "image": {
         "src": "events/bouncer.svg",
-        "alt": "Tonino il buttafuori, due metri per due, ti sbarra la porta dell'Ultrasuono col braccio. «Tu dove vai?»"
+        "alt": "Tonino il buttafuori, due metri per due e vestito di nero, ti sbarra la porta dell'Ultrasuono col braccio. «Tu dove vai?»"
       },
       "deck": "encounters",
       "weight": 40,

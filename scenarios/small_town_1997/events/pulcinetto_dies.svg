@@ -7,7 +7,7 @@
 <path d="M108 98 L108 70 Q120 56 132 70 L132 98 Z" fill="#808080" stroke-width="2"/>
 <path d="M120 70 L120 90 M112 78 L128 78" stroke-width="2"/>
 <circle cx="96" cy="126" r="7" fill="#ffff00"/><circle cx="120" cy="132" r="7" fill="#00ffff"/><circle cx="144" cy="126" r="7" fill="#ff0000"/>
-<path d="M30 168 L210 168" stroke-width="2"/>
+<path d="M30 160 L210 160" stroke-width="2"/>
 </g>
 <text x="120" y="176" font-family="sans-serif" font-weight="bold" font-size="11" fill="#fff" text-anchor="middle">R.I.P. 1997–1997</text>
 </svg>
