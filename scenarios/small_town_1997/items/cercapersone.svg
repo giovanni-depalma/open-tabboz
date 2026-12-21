@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60 60 Q60 48 72 48 L168 48 Q180 48 180 60 L180 128 Q180 140 168 140 L72 140 Q60 140 60 128 Z" fill="#000"/>
+<rect x="76" y="62" width="88" height="36" fill="#00ff00"/>
+<rect x="84" y="112" width="20" height="14" fill="#808080"/><rect x="110" y="112" width="20" height="14" fill="#808080"/><rect x="136" y="112" width="20" height="14" fill="#ff0000"/>
+<path d="M180 70 L196 70 L196 120 L180 120" fill="#808080"/>
+<path d="M190 30 L202 18 M204 40 L220 34 M176 26 L180 10" stroke="#ff0000" stroke-width="4" fill="none"/>
+</g>
+<text x="120" y="88" font-family="monospace" font-weight="bold" font-size="22" text-anchor="middle" fill="#004000">BIP 06</text>
+<text x="40" y="170" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ff0000" transform="rotate(-6 40 170)">BIP! BIP!</text>
+</svg>

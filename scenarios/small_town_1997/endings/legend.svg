@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="38"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#000" stroke="none"/>
+<path d="M30 0 L90 180 L130 180 Z" fill="#ff00ff" stroke="none"/>
+<path d="M210 0 L110 180 L150 180 Z" fill="#00ffff" stroke="none"/>
+<path d="M120 0 L100 180 L140 180 Z" fill="#ffff00" stroke="none"/>
+<circle cx="120" cy="70" r="20" fill="#ffcc99"/>
+<path d="M104 58 L100 34 L110 44 L114 26 L120 42 L126 26 L130 44 L140 34 L136 58 Q120 50 104 58 Z" fill="#000"/>
+<path d="M100 24 L100 10 L110 18 L120 6 L130 18 L140 10 L140 24 Z" fill="#ffff00"/>
+<path d="M108 66 L132 66 L130 72 L110 72 Z" fill="#000"/>
+<path d="M110 80 Q120 88 130 80" fill="none"/>
+<path d="M92 94 L148 94 L156 180 L84 180 Z" fill="#008080"/>
+<path d="M150 104 L176 86" stroke-width="5"/><circle cx="180" cy="82" r="7" fill="#808080"/>
+<path d="M20 150 L40 130 L60 150 M180 150 L200 130 L220 150" stroke="#fff" stroke-width="4" fill="none"/>
+</g>
+<text x="120" y="170" font-family="sans-serif" font-weight="bold" font-size="13" fill="#fff" text-anchor="middle">«...e la LEGGENDA di Bassorione!»</text>
+</svg>

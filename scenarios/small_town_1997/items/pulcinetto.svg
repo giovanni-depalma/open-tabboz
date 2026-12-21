@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M120 18 Q178 22 182 98 Q184 162 120 164 Q56 162 58 98 Q62 22 120 18 Z" fill="#ff00ff"/>
+<path d="M120 26 L120 10" stroke-width="4" fill="none"/><circle cx="120" cy="8" r="6" fill="#c0c0c0"/>
+<rect x="86" y="56" width="68" height="52" fill="#c0c0c0"/>
+<rect x="110" y="70" width="18" height="18" fill="#ffff00" stroke-width="2"/>
+<rect x="114" y="76" width="3" height="3" fill="#000" stroke-width="0"/>
+<path d="M128 78 L134 80 L128 82 Z" fill="#ff0000" stroke-width="1.5"/>
+<path d="M114 88 L114 96 M124 88 L124 96" stroke-width="2"/>
+<circle cx="96" cy="132" r="8" fill="#ffff00"/><circle cx="120" cy="138" r="8" fill="#00ffff"/><circle cx="144" cy="132" r="8" fill="#ff0000"/>
+</g>
+<text x="196" y="40" font-family="sans-serif" font-weight="bold" font-size="18" fill="#000" transform="rotate(10 196 40)">PIO!</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="37"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#000080" stroke="none"/>
+<path d="M36 10 L204 14 L200 172 L40 168 Z" fill="#fff"/>
+<path d="M50 50 L190 52 M50 78 L190 80 M50 106 L190 108 M50 134 L190 136" stroke="#808080" stroke-width="2" fill="none"/>
+<path d="M160 160 Q176 150 190 162" stroke="#000080" stroke-width="2" fill="none"/>
+</g>
+<text x="120" y="34" font-family="serif" font-weight="bold" font-size="16" fill="#000" text-anchor="middle">PAGELLA</text>
+<text x="54" y="72" font-family="serif" font-size="13">Italiano</text>
+<text x="54" y="100" font-family="serif" font-size="13">Matematica</text>
+<text x="54" y="128" font-family="serif" font-size="13">Latino</text>
+<text x="54" y="156" font-family="serif" font-size="13">Condotta</text>
+<text x="176" y="72" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ff0000">4</text>
+<text x="176" y="100" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ff0000">3</text>
+<text x="176" y="128" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ff0000">4</text>
+<text x="176" y="156" font-family="sans-serif" font-weight="bold" font-size="20" fill="#0000ff">6</text>
+</svg>

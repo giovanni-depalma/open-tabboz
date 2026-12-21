@@ -3,6 +3,23 @@
   "id": "small_town_1997",
   "name": "La leggenda del muretto",
   "description": "Un trimestre da tamarro nella provincia del 1997, dal primo giorno di scuola alla pagella di sabato 13 dicembre. Ogni giorno ha una mattina, un pomeriggio e una sera: scuola o filone, muretto o libri, Ultrasuono o cena in famiglia. Le voci del muretto cambiano a ogni turno, e più entri nel giro più ti parlano solo di motorini e discoteche. Scala la compagnia da sfigato del primo banco a Leggenda di Bassorione, conquista Martina, elabora il Rondine e arriva alla pagella senza farti bocciare, senza esaurirti, senza farti spedire dallo zio in montagna e senza debiti col Mollica. Ogni nome, marchio e prodotto è inventato.",
+  "image": {
+    "src": "cover.svg",
+    "alt": "Un tamarro con la cresta di gel seduto sul muretto, il Rondine parcheggiato accanto e il tramonto più fucsia della provincia."
+  },
+  "portrait": {
+    "base": {
+      "src": "portrait/base.svg",
+      "alt": "Tu, a inizio trimestre: maglietta bianca, jeans, scarpe da ginnastica e zero zarria."
+    },
+    "layers": [
+      "feet",
+      "torso",
+      "neck",
+      "hair",
+      "ears"
+    ]
+  },
   "locale": "it",
   "max_steps": 270,
   "stats": [
@@ -921,30 +938,50 @@
       "id": "rank_0",
       "label": "Grado 0 · Sfigato del primo banco — prossimo: fama 15, zarria 25",
       "description": "Per salire di grado ti servono fama in paese 15 e zarria 25 nello stesso momento. La fama la porta chi ti vede: muretto, serate, sfide e vanterie. La zarria evapora di un punto a ogni turno, se non la alimenti.",
+      "image": {
+        "src": "ranks/rank_0.svg",
+        "alt": "Un faccione con gli occhiali rattoppati col nastro e il sorriso all'ingiù: sfigato del primo banco."
+      },
       "headline": true
     },
     {
       "id": "rank_1",
       "label": "Grado 1 · Uno della compagnia — prossimo: fama 80, zarria 50",
       "description": "Per salire di grado ti servono fama in paese 80 e zarria 50 nello stesso momento. La fama la porta chi ti vede: muretto, serate, sfide e vanterie. La zarria evapora di un punto a ogni turno, se non la alimenti.",
+      "image": {
+        "src": "ranks/rank_1.svg",
+        "alt": "Tre teste tonde una accanto all'altra: finalmente sei uno della compagnia (quello in mezzo, ma ancora per poco)."
+      },
       "headline": true
     },
     {
       "id": "rank_2",
       "label": "Grado 2 · Tamarro di quartiere — prossimo: fama 180, zarria 65",
       "description": "Per salire di grado ti servono fama in paese 180 e zarria 65 nello stesso momento. La fama la porta chi ti vede: muretto, serate, sfide e vanterie. La zarria evapora di un punto a ogni turno, se non la alimenti.",
+      "image": {
+        "src": "ranks/rank_2.svg",
+        "alt": "Una faccina gialla con gli occhiali da sole neri: tamarro di quartiere, anche di sera."
+      },
       "headline": true
     },
     {
       "id": "rank_3",
       "label": "Grado 3 · Re del muretto — prossimo: fama 320, zarria 80",
       "description": "Per salire di grado ti servono fama in paese 320 e zarria 80 nello stesso momento. La fama la porta chi ti vede: muretto, serate, sfide e vanterie. La zarria evapora di un punto a ogni turno, se non la alimenti.",
+      "image": {
+        "src": "ranks/rank_3.svg",
+        "alt": "Una corona d'oro sopra un muretto di mattoni: il re del muretto, trono in cemento compreso."
+      },
       "headline": true
     },
     {
       "id": "rank_4",
       "label": "Grado 4 · Leggenda di Bassorione — vittoria: arrivare alla pagella con zarria 60 e profitto 35",
       "description": "Sei in cima. Per vincere devi solo arrivare alla pagella di sabato 13 dicembre con la zarria almeno a 60 e il profitto almeno a 35: una leggenda bocciata è solo un ripetente.",
+      "image": {
+        "src": "ranks/rank_4.svg",
+        "alt": "Una corona fucsia dentro una stella d'oro esplosa: Leggenda di Bassorione, firmato DJ Mirko Sbam."
+      },
       "headline": true
     },
     {
@@ -9301,6 +9338,10 @@
       "id": "rondine_50",
       "label": "Motorino Rondine 50 di terza mano",
       "description": "Grigio topo, sella rattoppata col nastro, ma è tuo. Apre i giri in motorino, le sfide e le elaborazioni del Bastiani.",
+      "image": {
+        "src": "items/rondine_50.svg",
+        "alt": "Il Rondine 50: grigio topo, sella col nastro adesivo, marmitta che fuma come lo zio a Natale."
+      },
       "price": {
         "soldi": 450
       }
@@ -9309,6 +9350,11 @@
       "id": "polaris_jacket",
       "label": "Piumino Polaris lucido",
       "description": "Gonfio, lucido, con lo stemma grande sulla manica. Finché ce l'hai addosso la zarria non evapora (un punto al turno), ma attento ai parcheggi delle discoteche.",
+      "image": {
+        "src": "portrait/polaris_jacket.svg",
+        "alt": "Il piumino Polaris: gonfio, lucido, con lo stemma sulla manica. Sembri un materasso, ma un materasso importante.",
+        "layer": "torso"
+      },
       "price": {
         "soldi": 320
       },
@@ -9320,6 +9366,11 @@
       "id": "bufaloni",
       "label": "Scarpe Bufalone col tacco da otto",
       "description": "Otto centimetri di suola in gomma. Il buttafuori dell'Ultrasuono le guarda e ti fa passare.",
+      "image": {
+        "src": "portrait/bufaloni.svg",
+        "alt": "Le Bufalone: otto centimetri di suola. Finalmente vedi il bancone dell'Ultrasuono.",
+        "layer": "feet"
+      },
       "price": {
         "soldi": 180
       }
@@ -9328,6 +9379,11 @@
       "id": "catenazza",
       "label": "Catenazza d'argento (forse)",
       "description": "Grossa come una catena da bicicletta. Il negoziante giura che è argento. Quando ti vanti, brilla.",
+      "image": {
+        "src": "portrait/catenazza.svg",
+        "alt": "La catenazza col ciondolo del dollaro: d'argento, giura il negoziante, anche se è gialla.",
+        "layer": "neck"
+      },
       "price": {
         "soldi": 90
       }
@@ -9336,6 +9392,11 @@
       "id": "walkman",
       "label": "Walkman autoreverse Sonoro",
       "description": "Gira la cassetta da solo. Col walkman i pisolini ricaricano di più.",
+      "image": {
+        "src": "portrait/walkman.svg",
+        "alt": "Le cuffiette rosse del walkman, col filo che arriva fino alla cintura. La cassetta gira da sola, tu no.",
+        "layer": "ears"
+      },
       "price": {
         "soldi": 70
       }
@@ -9344,6 +9405,10 @@
       "id": "cercapersone",
       "label": "Cercapersone Bip 2000",
       "description": "Bip! Martina può mandarti un numero, e tu puoi fingere che sia urgente. Il canone si paga ogni tanto.",
+      "image": {
+        "src": "items/cercapersone.svg",
+        "alt": "Il cercapersone Bip 2000 con un numero sul display. Sarà Martina? È tua madre."
+      },
       "price": {
         "soldi": 160
       }
@@ -9352,6 +9417,10 @@
       "id": "telefonino",
       "label": "Telefonino Stellare a conchiglia",
       "description": "Si apre con un colpo di polso. In paese ce l'hanno in tre: il sindaco, il farmacista e tu. La bolletta arriva come una tegola.",
+      "image": {
+        "src": "items/telefonino.svg",
+        "alt": "Il telefonino a conchiglia con l'antenna tirata su, che brilla come una reliquia. In paese ce l'hanno in tre."
+      },
       "price": {
         "soldi": 900
       }
@@ -9360,6 +9429,11 @@
       "id": "gel",
       "label": "Tubetto di gel Cemento Armato",
       "description": "Tiene la cresta anche col casco. Ogni pettinatura da serata ne consuma un tubetto.",
+      "image": {
+        "src": "portrait/gel.svg",
+        "alt": "La cresta al gel Cemento Armato: dura come il cemento, resiste al casco, al vento e alla preside.",
+        "layer": "hair"
+      },
       "price": {
         "soldi": 8
       },
@@ -9369,6 +9443,10 @@
       "id": "pulcinetto",
       "label": "Pulcinetto elettronico",
       "description": "Un uovo di plastica con un pulcino che chiede da mangiare. Ce l'hanno tutti in seconda. Muore se lo trascuri, e suona in classe.",
+      "image": {
+        "src": "items/pulcinetto.svg",
+        "alt": "Il Pulcinetto elettronico, un uovo fucsia con un pulcino che chiede da mangiare durante il compito di latino."
+      },
       "price": {
         "soldi": 25
       }
@@ -11133,6 +11211,10 @@
       "id": "mononucleosis",
       "label": "La mononucleosi",
       "text": "Ti svegli con trentanove di febbre e le ghiandole come noci. Il dottor Pellizza dice «mononucleosi, la malattia del bacio» davanti a tua madre, e tu non hai baciato nessuno. A letto fino a Natale, col Pulcinetto e la TV del pomeriggio. Fine della partita: l'energia è arrivata a zero.",
+      "image": {
+        "src": "endings/mononucleosis.svg",
+        "alt": "Tu a letto, rosso come un peperone, col termometro in bocca che segna 39. La malattia del bacio, senza il bacio."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -11154,6 +11236,10 @@
       "id": "uncle_ottavio",
       "label": "Lo zio Ottavio",
       "text": "Papà ha chiamato lo zio Ottavio. Domani parti per la montagna: stalla alle cinque, scuola del paese alle otto, e la ragazza più vicina ha sessant'anni e munge meglio di te. Fine della partita: la pace in famiglia è arrivata a zero.",
+      "image": {
+        "src": "endings/uncle_ottavio.svg",
+        "alt": "Lo zio Ottavio col forcone davanti alle montagne e una mucca che ti saluta: sveglia alle cinque, per sempre."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -11180,6 +11266,10 @@
       "id": "nickname",
       "label": "Il soprannome",
       "text": "Da oggi, per tutti, sei «Cotechino». Nessuno ricorda perché, e non importa. Lo scrivono sul muro della stazione, lo dice anche il parroco. Ti resterà fino al matrimonio, e oltre. Fine della partita: le figuracce sono arrivate a dieci.",
+      "image": {
+        "src": "endings/nickname.svg",
+        "alt": "Il muro della stazione con scritto COTECHINO a lettere rosse alte così. Ci sono anche le dediche."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -11206,6 +11296,10 @@
       "id": "mollica_knocks",
       "label": "Il Mollica bussa",
       "text": "Domenica mattina suona il campanello. È il Mollica, col sorriso e un foglietto. Papà paga tutto, poi ti vende il motorino, il walkman e la dignità. Fino a giugno lavori nell'officina dello zio per ripagarlo. Fine della partita: il debito è arrivato a quattrocento.",
+      "image": {
+        "src": "endings/mollica_knocks.svg",
+        "alt": "Il Mollica alla porta in giacca nera, sorridente, col foglietto: walkman, motorino, dignità."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -11232,6 +11326,10 @@
       "id": "too_many_absences",
       "label": "Il consiglio di classe",
       "text": "Venti assenze in un trimestre. Il consiglio di classe si riunisce, la preside chiama i tuoi e il verdetto è unanime: anno compromesso, lettera a casa, e il parco del Castello non ti vedrà più di mattina. Fine della partita: le assenze sono arrivate a venti.",
+      "image": {
+        "src": "endings/too_many_absences.svg",
+        "alt": "Un calendario pieno di croci rosse: venti assenze, venti filoni, una lettera a casa."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -11258,6 +11356,10 @@
       "id": "withdrawn",
       "label": "Ritirato da scuola",
       "text": "La media è così bassa che la preside convoca i tuoi «per valutare alternative». L'alternativa è la ferramenta dello zio, dal lunedì al sabato, a contare le viti. Fine della partita: il profitto è arrivato a zero.",
+      "image": {
+        "src": "endings/withdrawn.svg",
+        "alt": "Tu dietro il bancone della ferramenta dello zio, a contare viti M4 fino a giugno. Quattromiladuecentotredici."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -11284,6 +11386,10 @@
       "id": "red_report",
       "label": "La pagella rossa",
       "text": "Sabato 13 dicembre: la pagella. Più rosso che blu, più quattro che sei. Papà la firma in silenzio e ti sequestra motorino, uscite e telefono fino a giugno. Al muretto ti aspettano invano. Fine della partita: alla pagella il profitto era sotto 35.",
+      "image": {
+        "src": "endings/red_report.svg",
+        "alt": "La pagella: quattro, tre, quattro in rosso, e un sei in condotta. Almeno sei stato educato."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -11315,6 +11421,10 @@
       "id": "legend",
       "label": "La Leggenda di Bassorione",
       "text": "Sabato 13 dicembre: la pagella. Promosso, contro ogni previsione dei prof. Stasera all'Ultrasuono DJ Mirko Sbam ferma la musica e dice il tuo nome al microfono, e la pista applaude. Hai vinto: sei la Leggenda di Bassorione.",
+      "image": {
+        "src": "endings/legend.svg",
+        "alt": "Tu con la corona sotto i riflettori dell'Ultrasuono, mentre DJ Mirko Sbam ferma la musica e grida il tuo nome."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -11356,6 +11466,10 @@
       "id": "sweethearts",
       "label": "Fidanzati e promossi",
       "text": "Sabato 13 dicembre: la pagella. Promosso, e fuori da scuola ti aspetta Martina, sul muretto, con due biglietti per il cinema. Non sarai la leggenda del paese, ma per il quartiere sei un tamarro rispettato, e per lei sei il ragazzo giusto. Hai vinto: fidanzati e promossi.",
+      "image": {
+        "src": "endings/sweethearts.svg",
+        "alt": "Tu e Martina sul muretto al tramonto, con un cuore sopra la testa e due biglietti del cinema in mano."
+      },
       "probability": 1,
       "conditions": [
         {

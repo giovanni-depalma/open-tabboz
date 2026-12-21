@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 0 210 280" width="210" height="280" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M66 240 Q60 252 64 258 L98 258 Q101 248 97 240 Z" fill="#000"/>
+<path d="M134 240 Q140 252 136 258 L102 258 Q99 248 103 240 Z" fill="#000"/>
+<rect x="56" y="258" width="46" height="18" fill="#fff"/><rect x="98" y="258" width="46" height="18" fill="#fff"/>
+<path d="M58 264 L100 264 M58 270 L100 270 M100 264 L142 264 M100 270 L142 270" stroke-width="1.5" fill="none"/>
+</g>
+</svg>

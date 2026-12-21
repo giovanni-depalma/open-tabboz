@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="35"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#c0c0c0" stroke="none"/>
+<rect x="30" y="14" width="180" height="156" fill="#fff"/>
+<rect x="30" y="14" width="180" height="26" fill="#ff0000"/>
+<path d="M30 66 L210 66 M30 92 L210 92 M30 118 L210 118 M30 144 L210 144 M66 40 L66 170 M102 40 L102 170 M138 40 L138 170 M174 40 L174 170" stroke-width="2" fill="none"/>
+<path d="M36 44 L62 62 M62 44 L36 62 M72 44 L98 62 M98 44 L72 62 M108 44 L134 62 M134 44 L108 62 M144 70 L170 88 M170 70 L144 88 M36 70 L62 88 M62 70 L36 88 M72 96 L98 114 M98 96 L72 114 M108 96 L134 114 M134 96 L108 114 M180 96 L206 114 M206 96 L180 114 M36 122 L62 140 M62 122 L36 140 M144 122 L170 140 M170 122 L144 140 M180 122 L206 140 M206 122 L180 140 M72 148 L98 166 M98 148 L72 166 M108 148 L134 166 M134 148 L108 166" stroke="#ff0000" stroke-width="4" fill="none"/>
+</g>
+<text x="120" y="33" font-family="sans-serif" font-weight="bold" font-size="16" fill="#fff" text-anchor="middle">ASSENZE: 20</text>
+</svg>

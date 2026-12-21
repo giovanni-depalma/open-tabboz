@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 0 210 280" width="210" height="280" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M66 106 L48 164 L72 176 L86 118 Z" fill="#008080"/>
+<path d="M134 106 L152 164 L128 176 L114 118 Z" fill="#008080"/>
+<path d="M50 156 L74 166 M56 136 L78 144 M150 156 L126 166 M144 136 L122 144" fill="none" stroke-width="2"/>
+<path d="M64 104 Q78 96 92 100 L90 188 L58 188 Z" fill="#008080"/>
+<path d="M136 104 Q122 96 108 100 L110 188 L142 188 Z" fill="#008080"/>
+<path d="M62 126 L91 126 M61 148 L90 148 M60 170 L90 170 M138 126 L109 126 M139 148 L110 148 M140 170 L110 170" fill="none" stroke-width="2"/>
+<path d="M78 98 Q100 112 122 98 L118 90 Q100 104 82 90 Z" fill="#c0c0c0"/>
+<rect x="130" y="118" width="18" height="12" fill="#ff0000"/><path d="M130 124 L148 124" stroke="#ffff00" stroke-width="2"/>
+<path d="M58 112 L52 106 M60 98 L56 92 M142 112 L148 106 M140 98 L144 92" stroke="#fff" stroke-width="2" fill="none"/>
+</g>
+</svg>

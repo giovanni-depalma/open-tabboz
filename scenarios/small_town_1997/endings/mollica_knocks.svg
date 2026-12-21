@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="34"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#ffcc99" stroke="none"/>
+<rect x="20" y="10" width="90" height="170" fill="#804000"/>
+<rect x="32" y="24" width="66" height="60" fill="none"/><rect x="32" y="100" width="66" height="60" fill="none"/>
+<circle cx="96" cy="96" r="5" fill="#ffff00"/>
+<circle cx="168" cy="52" r="22" fill="#ffcc99"/>
+<path d="M150 40 Q168 24 186 40" fill="#000" />
+<path d="M156 62 Q168 72 182 60" fill="none"/>
+<circle cx="160" cy="50" r="2.5" fill="#000"/><circle cx="176" cy="50" r="2.5" fill="#000"/>
+<path d="M140 80 L196 80 L204 180 L132 180 Z" fill="#000"/>
+<path d="M160 80 L168 100 L176 80" fill="#fff"/><path d="M166 84 L168 110 L170 84" fill="#ff0000" stroke-width="1.5"/>
+<path d="M112 92 L162 84 L168 148 L118 156 Z" fill="#fff"/>
+</g>
+<text x="120" y="108" font-family="sans-serif" font-weight="bold" font-size="10" fill="#000" transform="rotate(-9 120 108)">walkman</text>
+<text x="121" y="124" font-family="sans-serif" font-weight="bold" font-size="10" fill="#000" transform="rotate(-9 121 124)">motorino</text>
+<text x="122" y="140" font-family="sans-serif" font-weight="bold" font-size="10" fill="#ff0000" transform="rotate(-9 122 140)">dignità</text>
+<text x="214" y="30" font-family="sans-serif" font-weight="bold" font-size="18" fill="#000" text-anchor="middle">DIN</text>
+<text x="214" y="48" font-family="sans-serif" font-weight="bold" font-size="18" fill="#000" text-anchor="middle">DON</text>
+</svg>
