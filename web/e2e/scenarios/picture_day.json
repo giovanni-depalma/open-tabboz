@@ -3,7 +3,10 @@
   "id": "picture_day",
   "name": "Picture day",
   "description": "Dress up and pose until the photographer is happy.",
-  "image": { "src": "cover.svg", "alt": "A big camera on a pale wall." },
+  "image": {
+    "src": "cover.svg",
+    "alt": "A big camera on a pale wall."
+  },
   "portrait": {
     "base": {
       "src": "portrait/base.svg",
@@ -14,8 +17,20 @@
   "locale": "en",
   "max_steps": 20,
   "stats": [
-    { "id": "coins", "label": "Coins", "min": 0, "max": 20, "initial": 10 },
-    { "id": "photos", "label": "Photos", "min": 0, "max": 5, "initial": 0 }
+    {
+      "id": "coins",
+      "label": "Coins",
+      "min": 0,
+      "max": 20,
+      "initial": 10
+    },
+    {
+      "id": "photos",
+      "label": "Photos",
+      "min": 0,
+      "max": 5,
+      "initial": 0
+    }
   ],
   "statuses": [
     {
@@ -27,15 +42,34 @@
         "layer": "face"
       },
       "duration": 2
+    },
+    {
+      "id": "model",
+      "label": "Model for a day",
+      "description": "The photographer knows your name.",
+      "image": {
+        "src": "statuses/model.svg",
+        "alt": "A pink star."
+      },
+      "headline": true
+    },
+    {
+      "id": "asked",
+      "label": "Asked a question"
     }
   ],
-  "feed": { "size": 1 },
+  "feed": {
+    "size": 1
+  },
   "cards": [
     {
       "id": "poster",
       "label": "Poster",
       "text": "Second-hand clothes, today only.",
-      "image": { "src": "cards/poster.svg", "alt": "A yellow poster." },
+      "image": {
+        "src": "cards/poster.svg",
+        "alt": "A yellow poster."
+      },
       "weight": 1
     }
   ],
@@ -43,15 +77,26 @@
     {
       "id": "pose",
       "label": "Pose",
-      "image": { "src": "actions/pose.svg", "alt": "You, arms wide open." },
-      "effects": { "photos": 1 },
+      "image": {
+        "src": "actions/pose.svg",
+        "alt": "You, arms wide open."
+      },
+      "effects": {
+        "photos": 1
+      },
       "outcomes": [
         {
           "weight": 1,
           "text": "You smile at the right moment.",
-          "image": { "src": "outcomes/smile.svg", "alt": "A wide smile." }
+          "image": {
+            "src": "outcomes/smile.svg",
+            "alt": "A wide smile."
+          }
         },
-        { "weight": 1, "text": "The picture is a little blurred." }
+        {
+          "weight": 1,
+          "text": "The picture is a little blurred."
+        }
       ]
     },
     {
@@ -62,9 +107,34 @@
         "alt": "You, waiting with your arms open."
       }
     },
-    { "id": "buy_scarf", "label": "Buy the scarf", "acquires": "scarf" },
-    { "id": "buy_hat", "label": "Buy the hat", "acquires": "hat" },
-    { "id": "read_poster", "label": "Read the poster", "card": "poster" }
+    {
+      "id": "buy_scarf",
+      "label": "Buy the scarf",
+      "acquires": "scarf"
+    },
+    {
+      "id": "buy_hat",
+      "label": "Buy the hat",
+      "acquires": "hat"
+    },
+    {
+      "id": "say_cheese",
+      "label": "Say cheese",
+      "answers": "question",
+      "requires": [
+        {
+          "status": "asked",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "clear_statuses": ["asked"]
+    },
+    {
+      "id": "read_poster",
+      "label": "Read the poster",
+      "card": "poster"
+    }
   ],
   "items": [
     {
@@ -75,7 +145,9 @@
         "alt": "A red scarf.",
         "layer": "clothes"
       },
-      "price": { "coins": 2 },
+      "price": {
+        "coins": 2
+      },
       "max_owned": 2
     },
     {
@@ -86,7 +158,9 @@
         "alt": "A green hat.",
         "layer": "clothes"
       },
-      "price": { "coins": 3 }
+      "price": {
+        "coins": 3
+      }
     }
   ],
   "events": [
@@ -94,22 +168,82 @@
       "id": "flash",
       "label": "Flash",
       "text": "The flash goes off.",
-      "image": { "src": "events/flash.svg", "alt": "A yellow lightning bolt." },
+      "image": {
+        "src": "events/flash.svg",
+        "alt": "A yellow lightning bolt."
+      },
       "probability": 1.0,
-      "conditions": [{ "stat": "photos", "op": ">=", "value": 1 }],
+      "conditions": [
+        {
+          "stat": "photos",
+          "op": ">=",
+          "value": 1
+        }
+      ],
       "cooldown": 3,
-      "apply_statuses": ["dazzled"],
+      "apply_statuses": ["dazzled", "model"],
       "outcomes": [
         {
           "weight": 1,
           "text": "You blink.",
-          "image": { "src": "outcomes/blink.svg", "alt": "Two closed eyes." }
+          "image": {
+            "src": "outcomes/blink.svg",
+            "alt": "Two closed eyes."
+          }
         },
-        { "weight": 1, "text": "You keep your eyes open." }
+        {
+          "weight": 1,
+          "text": "You keep your eyes open."
+        }
       ]
+    },
+    {
+      "id": "question",
+      "label": "A question",
+      "text": "The photographer asks what you say.",
+      "image": {
+        "src": "events/question.svg",
+        "alt": "An empty speech bubble."
+      },
+      "probability": 1.0,
+      "conditions": [
+        {
+          "stat": "photos",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "once": true,
+      "apply_statuses": ["asked"]
+    },
+    {
+      "id": "applause",
+      "label": "Applause",
+      "text": "The whole room claps.",
+      "image": {
+        "src": "events/applause.svg",
+        "alt": "Two hands clapping."
+      },
+      "probability": 1.0,
+      "conditions": [
+        {
+          "stat": "photos",
+          "op": ">=",
+          "value": 5
+        }
+      ],
+      "effects": {
+        "coins": 1
+      }
     }
   ],
   "termination": {
-    "victory": [{ "stat": "photos", "op": ">=", "value": 5 }]
+    "victory": [
+      {
+        "stat": "photos",
+        "op": ">=",
+        "value": 5
+      }
+    ]
   }
 }

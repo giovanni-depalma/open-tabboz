@@ -101,6 +101,8 @@ export interface ActiveStatus {
   readonly description: string | undefined;
   /** The remaining steps of a timed status; `undefined` when permanent. */
   readonly remaining: number | undefined;
+  /** The picture of the status, if the scenario gives one. */
+  readonly image: ImageView | undefined;
 }
 
 /**
@@ -152,6 +154,7 @@ function shownStatuses(
             label: status.label,
             description: status.description,
             remaining: status.duration === undefined ? undefined : value,
+            image: status.image,
           },
         ]
       : [];

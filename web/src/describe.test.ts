@@ -1035,6 +1035,18 @@ describe("activeStatuses and headlineStatuses", () => {
     ]);
   });
 
+  it("gives each status its picture", () => {
+    const image = { src: "rank.svg", alt: "A medal." };
+    const pictured: ScenarioView = {
+      ...statuses,
+      statuses: (statuses.statuses ?? []).map((status) =>
+        status.id === "rank" ? { ...status, image } : status,
+      ),
+    };
+    expect(headlineStatuses(pictured, [0, 1, 0, 0])[0]?.image).toEqual(image);
+    expect(activeStatuses(pictured, [1, 0, 0, 0])[0]?.image).toBeUndefined();
+  });
+
   it("lists no headline status while none is active", () => {
     expect(headlineStatuses(statuses, [1, 0, 1, 1])).toEqual([]);
     expect(headlineStatuses(statuses, undefined)).toEqual([]);
