@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 280" width="210" height="280">
+<defs><linearGradient id="leather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b5a2b"/><stop offset="1" stop-color="#5e3215"/></linearGradient></defs>
+<g transform="rotate(-12 50 176)" stroke="#3b2a1f" stroke-width="1.5" stroke-linejoin="round">
+<path d="M30 156 L36 138 L42 156 Z" fill="#fffdf2"/>
+<path d="M40 156 L50 132 L54 156 Z" fill="#fff"/>
+<path d="M52 156 L62 140 L64 156 Z" fill="#fffbe0"/>
+<path d="M60 157 L74 146 L70 158 Z" fill="#fff"/>
+<rect x="28" y="154" width="46" height="34" rx="5" fill="url(#leather)"/>
+<path d="M28 166 Q51 172 74 166" fill="none" stroke="#e8c79a" stroke-dasharray="2 2" stroke-width="1"/>
+<rect x="64" y="164" width="12" height="8" rx="2" fill="#c9a227"/>
+<rect x="34" y="174" width="26" height="10" rx="1.5" fill="#1b1b1b"/>
+</g>
+<text x="48" y="146" font-family="Helvetica, Arial, sans-serif" font-size="5" fill="#555" transform="rotate(-30 48 146)">2018</text>
+<g stroke="#5b3a29" stroke-width="2"><ellipse cx="66" cy="178" rx="5" ry="7" fill="#f0bd95"/></g>
+</svg>

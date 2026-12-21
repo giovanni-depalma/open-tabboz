@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 280" width="210" height="280">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa9f5"/><stop offset="0.6" stop-color="#bde6ff"/><stop offset="1" stop-color="#f4e3b5"/></linearGradient>
+<radialGradient id="flare" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c9a4"/><stop offset="1" stop-color="#e0a47c"/></linearGradient>
+<linearGradient id="shirt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6ee"/></linearGradient>
+<linearGradient id="pants" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8c49a"/><stop offset="1" stop-color="#bba67a"/></linearGradient>
+</defs>
+<rect width="210" height="280" fill="url(#bg)"/>
+<circle cx="172" cy="36" r="34" fill="url(#flare)"/>
+<circle cx="138" cy="72" r="6" fill="#fff" opacity="0.5"/><circle cx="118" cy="98" r="3" fill="#fff" opacity="0.5"/>
+<g stroke="#5b3a29" stroke-width="2" stroke-linejoin="round">
+<path d="M76 196 L72 258 L98 258 L104 206 L110 258 L136 258 L134 196 Z" fill="url(#pants)"/>
+<rect x="70" y="252" width="30" height="12" rx="3" fill="#fff"/><rect x="108" y="252" width="30" height="12" rx="3" fill="#fff"/>
+<path d="M66 262 L102 262 L104 272 L64 272 Z M106 262 L142 262 L144 272 L104 272 Z" fill="#8a5a33"/>
+<path d="M66 112 Q104 96 144 112 L150 200 Q104 214 60 200 Z" fill="url(#shirt)"/>
+<path d="M68 114 L46 156 L62 164 L78 132 Z" fill="url(#shirt)"/>
+<path d="M142 114 L160 140 L150 148 L134 130 Z" fill="url(#shirt)"/>
+<path d="M50 160 L58 184 L70 182 L62 160 Z" fill="url(#skin)"/>
+<path d="M150 146 L162 120 L172 122 L160 152 Z" fill="url(#skin)"/>
+<path d="M163 107 L163 95 Q163 89 167 89 Q171 89 171 95 L171 107 Z" fill="url(#skin)"/>
+<rect x="160" y="105" width="17" height="18" rx="5" fill="url(#skin)"/>
+<path d="M168 110 L177 110 M168 114.5 L177 114.5 M168 119 L176 119" fill="none" stroke-width="1.2"/>
+<rect x="62" y="194" width="88" height="8" fill="#3b2a1f"/><rect x="100" y="193" width="10" height="10" fill="#c9a227"/>
+<path d="M104 112 L104 196" fill="none" stroke-width="1.2"/>
+<circle cx="104" cy="130" r="1.8" fill="#fff"/><circle cx="104" cy="150" r="1.8" fill="#fff"/><circle cx="104" cy="170" r="1.8" fill="#fff"/>
+<rect x="94" y="90" width="20" height="18" fill="url(#skin)"/>
+<ellipse cx="104" cy="64" rx="30" ry="34" fill="url(#skin)"/>
+<path d="M74 62 Q72 76 80 82 M134 62 Q136 76 128 82" fill="none" stroke="#c8c8c8" stroke-width="6" stroke-linecap="round"/>
+<path d="M88 54 Q94 50 100 54 M108 54 Q114 50 120 54" fill="none" stroke="#9b9b9b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="94" cy="62" r="2.6" fill="#3b2a1f" stroke="none"/><circle cx="114" cy="62" r="2.6" fill="#3b2a1f" stroke="none"/>
+<path d="M104 64 Q100 74 106 76" fill="none"/>
+<path d="M88 82 Q96 76 104 80 Q112 76 120 82 Q112 88 104 84 Q96 88 88 82 Z" fill="#b9b9b9"/>
+<path d="M96 90 Q104 94 112 90" fill="none"/>
+<path d="M84 40 Q92 34 98 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+</g>
+<rect x="6" y="250" width="56" height="24" rx="4" fill="#000" opacity="0.35"/>
+<text x="34" y="266" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">IO!!</text>
+</svg>

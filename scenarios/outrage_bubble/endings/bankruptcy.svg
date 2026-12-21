@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" font-family="Helvetica, Arial, sans-serif">
+<defs><linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e9ee"/><stop offset="0.5" stop-color="#9aa6b2"/><stop offset="1" stop-color="#5d6d7e"/></linearGradient><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#000" flood-opacity="0.6"/></filter></defs>
+<rect width="240" height="180" fill="#2b2f36"/>
+<rect x="60" y="6" width="120" height="174" rx="12" fill="#111" stroke="#444" stroke-width="2"/>
+<rect x="66" y="16" width="108" height="164" fill="#f4f5f7"/>
+<rect x="66" y="16" width="108" height="34" fill="url(#card)"/>
+<text x="72" y="28" font-size="7" font-weight="bold" fill="#1d2f50">ArgentoCard</text>
+<text x="72" y="40" font-size="5.5" fill="#1d2f50">Saldo disponibile</text>
+<text x="120" y="70" font-size="20" font-weight="bold" fill="#e8323c" text-anchor="middle">€ 0,00</text>
+<g font-size="6" fill="#333">
+<text x="72" y="88">Televendita materasso</text><text x="168" y="88" text-anchor="end" fill="#c00">−199,00</text>
+<text x="72" y="100">Colletta patriottica</text><text x="168" y="100" text-anchor="end" fill="#c00">−50,00</text>
+<text x="72" y="112">Multa sosta (doppia)</text><text x="168" y="112" text-anchor="end" fill="#c00">−87,00</text>
+<text x="72" y="124">Pignoramento bollo</text><text x="168" y="124" text-anchor="end" fill="#c00">−tutto</text>
+</g>
+<path d="M70 92 L170 92 M70 104 L170 104 M70 116 L170 116" stroke="#e4e6eb"/>
+<g filter="url(#sh)">
+<rect x="24" y="134" width="192" height="30" rx="6" fill="#fff"/>
+<path d="M36 146 Q36 140 41 140 Q44 140 45 143 Q46 140 49 140 Q54 140 54 146 Q54 152 45 158 Q36 152 36 146 Z" fill="#e8323c"/>
+<text x="62" y="146" font-size="7" font-weight="bold" fill="#1c1e21">urlami</text>
+<text x="62" y="157" font-size="6.5" fill="#1c1e21">La bolla ti ha mandato un cuoricino.</text>
+</g>
+</svg>
