@@ -1,9 +1,11 @@
 //! Checks the scenario presentation view (`Session::scenario_view`) against
 //! the core, natively and on `wasm32`:
 //!
-//! - for every golden scenario and every shipped scenario, each field of the
-//!   view equals the matching core accessor, so a renamed or dropped core
-//!   field can't silently reach the UI as `undefined`;
+//! - for every golden scenario, every shipped scenario, and the
+//!   `schemas/examples/full*.json` examples (which use every image field),
+//!   each field of the view, images and the portrait included, equals the
+//!   matching core accessor, so a renamed or dropped core field can't
+//!   silently reach the UI as `undefined`;
 //! - the list of shipped scenarios below covers `scenarios/*.json`;
 //! - spot checks of labels, bounds, and indices on an inline fixture.
 
@@ -15,9 +17,9 @@
 mod golden;
 
 use serde_json::{Value, json};
-use tabboz_core::{Feed, ItemIndex, Scenario, TagId, WeightedOutcome};
+use tabboz_core::{Feed, Image, ItemIndex, LayerId, Portrait, Scenario, TagId, WeightedOutcome};
 use tabboz_wasm::boundary::mirror;
-use tabboz_wasm::view::{OutcomeView, ScenarioView};
+use tabboz_wasm::view::{ImageView, OutcomeView, PortraitView, ScenarioView};
 use tabboz_wasm::{ErrorKind, Session};
 
 #[cfg(target_arch = "wasm32")]
@@ -38,6 +40,23 @@ const SHIPPED: &[(&str, &str)] = &[
     ),
 ];
 
+/// The `schemas/examples/full*.json` examples, which together use every
+/// image field. `example_list_covers_the_full_examples` keeps it complete.
+const EXAMPLES: &[(&str, &str)] = &[
+    (
+        "full.json",
+        include_str!("../../../schemas/examples/full.json"),
+    ),
+    (
+        "full_decks.json",
+        include_str!("../../../schemas/examples/full_decks.json"),
+    ),
+    (
+        "full_feed.json",
+        include_str!("../../../schemas/examples/full_feed.json"),
+    ),
+];
+
 /// Records `what` when `ok` is false.
 fn note(diffs: &mut Vec<String>, what: String, ok: bool) {
     if !ok {
@@ -45,13 +64,37 @@ fn note(diffs: &mut Vec<String>, what: String, ok: bool) {
     }
 }
 
-/// Whether the outcome texts of the view equal the core's.
-fn outcome_texts_match(view: &[OutcomeView], core: &[WeightedOutcome]) -> bool {
+/// Whether the image of the view equals the core's.
+fn image_matches(view: Option<&ImageView>, core: Option<&Image>) -> bool {
+    match (view, core) {
+        (None, None) => true,
+        (Some(v), Some(c)) => {
+            v.src == c.src()
+                && v.alt == c.alt()
+                && v.layer.as_deref() == c.layer().map(LayerId::as_str)
+        }
+        _ => false,
+    }
+}
+
+/// Whether the portrait of the view equals the core's.
+fn portrait_matches(view: Option<&PortraitView>, core: Option<&Portrait>) -> bool {
+    match (view, core) {
+        (None, None) => true,
+        (Some(v), Some(c)) => {
+            let layers: Vec<&str> = c.layers().iter().map(LayerId::as_str).collect();
+            image_matches(Some(&v.base), Some(c.base())) && v.layers == layers
+        }
+        _ => false,
+    }
+}
+
+/// Whether the outcome texts and images of the view equal the core's.
+fn outcomes_match(view: &[OutcomeView], core: &[WeightedOutcome]) -> bool {
     view.len() == core.len()
-        && view
-            .iter()
-            .zip(core)
-            .all(|(v, c)| v.text.as_deref() == c.text())
+        && view.iter().zip(core).all(|(v, c)| {
+            v.text.as_deref() == c.text() && image_matches(v.image.as_ref(), c.image())
+        })
 }
 
 /// Compares the root fields, stats, actions, and items.
@@ -62,6 +105,16 @@ fn check_menu(view: &ScenarioView, core: &Scenario, diffs: &mut Vec<String>) {
         diffs,
         "description".into(),
         view.description.as_deref() == core.description(),
+    );
+    note(
+        diffs,
+        "image".into(),
+        image_matches(view.image.as_ref(), core.image()),
+    );
+    note(
+        diffs,
+        "portrait".into(),
+        portrait_matches(view.portrait.as_ref(), core.portrait()),
     );
     note(diffs, "locale".into(), view.locale == core.locale());
     note(
@@ -105,7 +158,8 @@ fn check_menu(view: &ScenarioView, core: &Scenario, diffs: &mut Vec<String>) {
             && v.card == c.card()
             && v.answers == c.answers()
             && v.acquires == c.acquires().map(ItemIndex::get)
-            && outcome_texts_match(&v.outcomes, c.outcomes());
+            && image_matches(v.image.as_ref(), c.image())
+            && outcomes_match(&v.outcomes, c.outcomes());
         note(diffs, format!("actions[{i}]"), ok);
     }
 
@@ -119,7 +173,8 @@ fn check_menu(view: &ScenarioView, core: &Scenario, diffs: &mut Vec<String>) {
             && v.label == c.label()
             && v.description.as_deref() == c.description()
             && v.max_owned == c.max_owned()
-            && v.observable == c.observable();
+            && v.observable == c.observable()
+            && image_matches(v.image.as_ref(), c.image());
         note(diffs, format!("items[{i}]"), ok);
     }
 }
@@ -137,7 +192,8 @@ fn check_world(view: &ScenarioView, core: &Scenario, diffs: &mut Vec<String>) {
             && v.description.as_deref() == c.description()
             && v.duration == c.duration()
             && v.observable == c.observable()
-            && v.headline == c.headline();
+            && v.headline == c.headline()
+            && image_matches(v.image.as_ref(), c.image());
         note(diffs, format!("statuses[{i}]"), ok);
     }
 
@@ -152,7 +208,10 @@ fn check_world(view: &ScenarioView, core: &Scenario, diffs: &mut Vec<String>) {
         view.cards.len() == core.cards().len(),
     );
     for (i, (v, c)) in view.cards.iter().zip(core.cards()).enumerate() {
-        let ok = v.id == c.id().as_str() && v.label == c.label() && v.text.as_deref() == c.text();
+        let ok = v.id == c.id().as_str()
+            && v.label == c.label()
+            && v.text.as_deref() == c.text()
+            && image_matches(v.image.as_ref(), c.image());
         note(diffs, format!("cards[{i}]"), ok);
     }
 
@@ -165,7 +224,8 @@ fn check_world(view: &ScenarioView, core: &Scenario, diffs: &mut Vec<String>) {
         let ok = v.id == c.id().as_str()
             && v.label == c.label()
             && v.text.as_deref() == c.text()
-            && outcome_texts_match(&v.outcomes, c.outcomes());
+            && image_matches(v.image.as_ref(), c.image())
+            && outcomes_match(&v.outcomes, c.outcomes());
         note(diffs, format!("events[{i}]"), ok);
     }
 }
@@ -199,7 +259,14 @@ fn view_matches_core_accessors() {
     let shipped = SHIPPED
         .iter()
         .map(|(name, json)| check_document(name, json));
-    let failures: Vec<String> = golden.chain(shipped).filter_map(Result::err).collect();
+    let examples = EXAMPLES
+        .iter()
+        .map(|(name, json)| check_document(name, json));
+    let failures: Vec<String> = golden
+        .chain(shipped)
+        .chain(examples)
+        .filter_map(Result::err)
+        .collect();
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
@@ -224,10 +291,92 @@ fn shipped_list_covers_the_scenarios_directory() {
     assert_eq!(on_disk, listed, "update SHIPPED in this file");
 }
 
+/// Every `schemas/examples/full*.json` is in [`EXAMPLES`]. Native only:
+/// `wasm32` has no filesystem.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn example_list_covers_the_full_examples() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/examples");
+    let mut on_disk: Vec<String> = std::fs::read_dir(&dir)
+        .expect("schemas/examples/ is readable")
+        .map(|entry| entry.expect("directory entry").file_name())
+        .filter_map(|name| name.into_string().ok())
+        .filter(|name| {
+            name.starts_with("full")
+                && std::path::Path::new(name)
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+        })
+        .collect();
+    on_disk.sort();
+    let listed: Vec<&str> = EXAMPLES.iter().map(|(name, _)| *name).collect();
+    assert_eq!(on_disk, listed, "update EXAMPLES in this file");
+}
+
+/// The examples put an image on every kind of object that takes one, and a
+/// portrait layer on an item image, so the comparison above covers each of
+/// them with a value, not only with `None`. The inline fixture covers a
+/// layered status image and an event outcome image.
+#[test]
+fn examples_carry_every_image_field() {
+    let views: Vec<ScenarioView> = EXAMPLES
+        .iter()
+        .map(|(_, json)| {
+            Session::new(json)
+                .expect("example loads")
+                .scenario_view()
+                .expect("view builds")
+        })
+        .collect();
+    let outcome_image = |outcomes: &[OutcomeView]| outcomes.iter().any(|o| o.image.is_some());
+    let any = |f: &dyn Fn(&ScenarioView) -> bool| views.iter().any(f);
+    let seen = [
+        ("cover", any(&|v| v.image.is_some())),
+        ("portrait", any(&|v| v.portrait.is_some())),
+        (
+            "action",
+            any(&|v| v.actions.iter().any(|a| a.image.is_some())),
+        ),
+        (
+            "outcome",
+            any(&|v| {
+                v.actions.iter().any(|a| outcome_image(&a.outcomes))
+                    || v.events.iter().any(|e| outcome_image(&e.outcomes))
+            }),
+        ),
+        ("item", any(&|v| v.items.iter().any(|i| i.image.is_some()))),
+        (
+            "item layer",
+            any(&|v| {
+                v.items
+                    .iter()
+                    .any(|i| i.image.as_ref().is_some_and(|m| m.layer.is_some()))
+            }),
+        ),
+        (
+            "status",
+            any(&|v| v.statuses.iter().any(|s| s.image.is_some())),
+        ),
+        ("card", any(&|v| v.cards.iter().any(|c| c.image.is_some()))),
+        (
+            "event",
+            any(&|v| v.events.iter().any(|e| e.image.is_some())),
+        ),
+    ];
+    let missing: Vec<&str> = seen
+        .iter()
+        .filter(|(_, ok)| !ok)
+        .map(|(name, _)| *name)
+        .collect();
+    assert!(missing.is_empty(), "no example uses: {missing:?}");
+}
+
 fn fixture() -> String {
     json!({
         "schema_version": "5", "id": "view_fixture", "name": "View fixture",
         "description": "A small world.", "locale": "en", "max_steps": 7,
+        "image": { "src": "cover.png", "alt": "A small town." },
+        "portrait": { "base": { "src": "me.svg", "alt": "Me." }, "layers": ["body", "head"] },
         "tags": ["social"],
         "stats": [
             { "id": "mood", "label": "Mood", "min": -5, "max": 5, "initial": 1,
@@ -239,23 +388,44 @@ fn fixture() -> String {
               "listed": false }
         ],
         "statuses": [ { "id": "tired", "label": "Tired", "duration": 2 },
-                      { "id": "rank", "label": "Rank", "headline": true } ],
+                      { "id": "rank", "label": "Rank", "headline": true,
+                        "image": { "src": "rank.svg", "alt": "A badge.", "layer": "body" } } ],
         "feed": { "size": 1 },
-        "cards": [ { "id": "rumor", "label": "Rumor", "text": "Did you hear?", "weight": 1 } ],
+        "cards": [ { "id": "rumor", "label": "Rumor", "text": "Did you hear?", "weight": 1,
+                     "image": { "src": "rumor.png", "alt": "Whispers." } } ],
         "actions": [
-            { "id": "rest", "label": "Rest", "description": "Sit down." },
+            { "id": "rest", "label": "Rest", "description": "Sit down.",
+              "image": { "src": "rest.png", "alt": "A bench." } },
             { "id": "chat", "label": "Chat", "tags": ["social"], "card": "rumor",
-              "outcomes": [ { "weight": 1, "text": "Fun." }, { "weight": 1 } ] },
+              "outcomes": [ { "weight": 1, "text": "Fun.",
+                              "image": { "src": "fun.png", "alt": "Laughs." } },
+                            { "weight": 1 } ] },
             { "id": "buy", "label": "Buy", "acquires": "hat" },
             { "id": "shelter", "label": "Shelter", "answers": "rain" }
         ],
-        "items": [ { "id": "hat", "label": "Hat", "price": { "mood": 1 }, "max_owned": 3 } ],
+        "items": [ { "id": "hat", "label": "Hat", "price": { "mood": 1 }, "max_owned": 3,
+                     "image": { "src": "hat.svg", "alt": "A hat.", "layer": "head" } } ],
         "events": [
             { "id": "rain", "label": "Rain", "text": "It rains.", "probability": 0.5,
-              "effects": { "mood": -1 } }
+              "image": { "src": "rain.png", "alt": "Clouds." },
+              "outcomes": [ { "weight": 1, "effects": { "mood": -1 },
+                              "image": { "src": "wet.png", "alt": "Soaked." } },
+                            { "weight": 1 } ] },
+            { "id": "wind", "label": "Wind", "probability": 0.5, "effects": { "mood": 1 } }
         ]
     })
     .to_string()
+}
+
+/// The source, text alternative, and layer of an image of the view.
+fn image(view: Option<&ImageView>) -> Option<(&str, &str, Option<&str>)> {
+    view.map(|image| {
+        (
+            image.src.as_str(),
+            image.alt.as_str(),
+            image.layer.as_deref(),
+        )
+    })
 }
 
 #[test]
@@ -301,7 +471,52 @@ fn view_spot_checks_inline_fixture() {
     assert_eq!(view.feed.as_ref().map(|feed| feed.size), Some(1));
     assert_eq!(view.cards[0].text.as_deref(), Some("Did you hear?"));
     assert_eq!(view.events[0].text.as_deref(), Some("It rains."));
-    assert!(view.events[0].outcomes.is_empty());
+    assert!(view.events[1].outcomes.is_empty() && view.events[1].image.is_none());
+    assert_eq!(
+        image(view.image.as_ref()),
+        Some(("cover.png", "A small town.", None))
+    );
+    let portrait = view.portrait.as_ref().expect("portrait");
+    assert_eq!(image(Some(&portrait.base)), Some(("me.svg", "Me.", None)));
+    assert_eq!(portrait.layers, ["body", "head"]);
+    assert_eq!(
+        image(view.actions[0].image.as_ref()),
+        Some(("rest.png", "A bench.", None))
+    );
+    assert_eq!(
+        image(view.actions[1].outcomes[0].image.as_ref()),
+        Some(("fun.png", "Laughs.", None))
+    );
+    assert_eq!(view.actions[1].outcomes[1].image, None);
+    assert_eq!(view.actions[2].image, None);
+    assert_eq!(
+        image(view.items[0].image.as_ref()),
+        Some(("hat.svg", "A hat.", Some("head")))
+    );
+    assert_eq!(view.statuses[0].image, None);
+    assert_eq!(
+        image(view.statuses[1].image.as_ref()),
+        Some(("rank.svg", "A badge.", Some("body")))
+    );
+    assert_eq!(
+        image(view.cards[0].image.as_ref()),
+        Some(("rumor.png", "Whispers.", None))
+    );
+    assert_eq!(
+        image(view.events[0].image.as_ref()),
+        Some(("rain.png", "Clouds.", None))
+    );
+    assert_eq!(
+        image(view.events[0].outcomes[0].image.as_ref()),
+        Some(("wet.png", "Soaked.", None))
+    );
+}
+
+/// The fixture's images and portrait also pass the full comparison with the
+/// core accessors.
+#[test]
+fn fixture_images_match_core_accessors() {
+    check_document("fixture", &fixture()).expect("view matches the core");
 }
 
 /// Optional keys the core always writes stay required in the view, so a
@@ -359,4 +574,20 @@ fn view_converts_to_javascript() {
         assert!(seen["actions"][0].get(key).is_none(), "{key}");
     }
     assert!(seen["actions"][1]["outcomes"][1].get("text").is_none());
+    assert_eq!(
+        seen["portrait"],
+        json!({ "base": { "src": "me.svg", "alt": "Me." }, "layers": ["body", "head"] })
+    );
+    assert_eq!(
+        seen["items"][0]["image"],
+        json!({ "src": "hat.svg", "alt": "A hat.", "layer": "head" })
+    );
+    // An image without a layer leaves the key out; an entity without an
+    // image leaves `image` out.
+    assert!(seen["image"].get("layer").is_none());
+    assert!(seen["actions"][2].get("image").is_none());
+    assert!(seen["statuses"][0].get("image").is_none());
+    for key in ["outcomes", "image"] {
+        assert!(seen["events"][1].get(key).is_none(), "{key}");
+    }
 }
