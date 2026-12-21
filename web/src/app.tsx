@@ -182,7 +182,12 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
   const [game, setGame] = useState<Game | null>(null);
   const [storage] = useState(browserStorage);
 
-  const chosen = scenarios.find(({ view }) => view.id === selected)?.view;
+  // What the selected scenario is about, unless its game is on screen: the
+  // game screen has the description.
+  const chosen =
+    game?.scenario.view.id === selected
+      ? undefined
+      : scenarios.find(({ view }) => view.id === selected)?.view;
 
   // Offer the saved game of the selected scenario unless it is the one shown.
   const saved =

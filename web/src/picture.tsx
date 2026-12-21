@@ -36,6 +36,9 @@ export function ScenarioImage({ view, image, kind }: ScenarioImageProps) {
   }
   return (
     <img
+      // A new element per file: a reused one would keep showing the old
+      // picture, under the new text, until the new file arrives.
+      key={url}
       class={`picture picture-${kind}`}
       src={url}
       alt={image.alt}

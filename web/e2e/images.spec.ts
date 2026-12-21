@@ -15,6 +15,10 @@ async function choose(page: Page) {
 
 async function startGame(page: Page): Promise<Locator> {
   await choose(page);
+  return start(page);
+}
+
+async function start(page: Page): Promise<Locator> {
   await page.getByLabel("Seed").fill(SEED);
   await page.getByRole("button", { name: "New game" }).click();
   return page.getByRole("region", { name: "Picture day" });
@@ -73,6 +77,30 @@ test("the picker shows the cover next to the description", async ({ page }) => {
   await page.getByLabel("Scenario").selectOption("tabboz_1997");
   await expect(form.getByRole("img")).toHaveCount(0);
   await expect(form.locator(".blurb p")).toBeVisible();
+
+  // The game screen has the description: the picker does not repeat it.
+  await page.getByLabel("Scenario").selectOption("picture_day");
+  await start(page);
+  await expect(form.locator(".blurb")).toHaveCount(0);
+});
+
+test("a new picture never shows the old one while it loads", async ({
+  page,
+}) => {
+  const game = await startGame(page);
+  await take(game, 0, ["Pose"]);
+  const latest = game.locator(".latest");
+  await expect(latest.getByRole("img")).toHaveCount(2);
+  // A browser keeps painting the old file of an <img> whose `src` changes
+  // until the new one arrives, so a new picture needs a new element.
+  await latest.getByRole("img").evaluateAll((images) => {
+    for (const image of images) {
+      image.setAttribute("data-old", "");
+    }
+  });
+  await take(game, 1, ["Pose"]);
+  await expect(latest.getByRole("img")).toHaveCount(2);
+  await expect(latest.locator("[data-old]")).toHaveCount(0);
 });
 
 test("the portrait stacks its layers in draw order", async ({ page }) => {
@@ -155,8 +183,11 @@ test("a missing file leaves the game playable", async ({ page }) => {
     missing.push(route.request().url());
     await route.fulfill({ status: 404, body: "" });
   });
-  const game = await startGame(page);
-  await expect(page.locator("form").getByRole("img")).toHaveCount(0);
+  await choose(page);
+  const form = page.locator("form");
+  await expect(form).toContainText("Dress up and pose");
+  await expect(form.getByRole("img")).toHaveCount(0);
+  const game = await start(page);
   await expect(game.locator(".portrait").getByRole("img")).toHaveCount(0);
 
   await take(game, 0, ["Pose"]);
