@@ -1,0 +1,115 @@
+{
+  "schema_version": "5",
+  "id": "picture_day",
+  "name": "Picture day",
+  "description": "Dress up and pose until the photographer is happy.",
+  "image": { "src": "cover.svg", "alt": "A big camera on a pale wall." },
+  "portrait": {
+    "base": {
+      "src": "portrait/base.svg",
+      "alt": "You, in a plain blue shirt."
+    },
+    "layers": ["clothes", "face"]
+  },
+  "locale": "en",
+  "max_steps": 20,
+  "stats": [
+    { "id": "coins", "label": "Coins", "min": 0, "max": 20, "initial": 10 },
+    { "id": "photos", "label": "Photos", "min": 0, "max": 5, "initial": 0 }
+  ],
+  "statuses": [
+    {
+      "id": "dazzled",
+      "label": "Dazzled",
+      "image": {
+        "src": "statuses/dazzled.svg",
+        "alt": "Your eyes, full of light.",
+        "layer": "face"
+      },
+      "duration": 2
+    }
+  ],
+  "feed": { "size": 1 },
+  "cards": [
+    {
+      "id": "poster",
+      "label": "Poster",
+      "text": "Second-hand clothes, today only.",
+      "image": { "src": "cards/poster.svg", "alt": "A yellow poster." },
+      "weight": 1
+    }
+  ],
+  "actions": [
+    {
+      "id": "pose",
+      "label": "Pose",
+      "image": { "src": "actions/pose.svg", "alt": "You, arms wide open." },
+      "effects": { "photos": 1 },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "You smile at the right moment.",
+          "image": { "src": "outcomes/smile.svg", "alt": "A wide smile." }
+        },
+        { "weight": 1, "text": "The picture is a little blurred." }
+      ]
+    },
+    {
+      "id": "wait",
+      "label": "Wait",
+      "image": {
+        "src": "actions/pose.svg",
+        "alt": "You, waiting with your arms open."
+      }
+    },
+    { "id": "buy_scarf", "label": "Buy the scarf", "acquires": "scarf" },
+    { "id": "buy_hat", "label": "Buy the hat", "acquires": "hat" },
+    { "id": "read_poster", "label": "Read the poster", "card": "poster" }
+  ],
+  "items": [
+    {
+      "id": "scarf",
+      "label": "Scarf",
+      "image": {
+        "src": "items/scarf.svg",
+        "alt": "A red scarf.",
+        "layer": "clothes"
+      },
+      "price": { "coins": 2 },
+      "max_owned": 2
+    },
+    {
+      "id": "hat",
+      "label": "Hat",
+      "image": {
+        "src": "items/hat.svg",
+        "alt": "A green hat.",
+        "layer": "clothes"
+      },
+      "price": { "coins": 3 }
+    }
+  ],
+  "events": [
+    {
+      "id": "flash",
+      "label": "Flash",
+      "text": "The flash goes off.",
+      "image": { "src": "events/flash.svg", "alt": "A yellow lightning bolt." },
+      "probability": 1.0,
+      "conditions": [{ "stat": "photos", "op": ">=", "value": 1 }],
+      "cooldown": 3,
+      "apply_statuses": ["dazzled"],
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "You blink.",
+          "image": { "src": "outcomes/blink.svg", "alt": "Two closed eyes." }
+        },
+        { "weight": 1, "text": "You keep your eyes open." }
+      ]
+    }
+  ],
+  "termination": {
+    "victory": [{ "stat": "photos", "op": ">=", "value": 5 }]
+  }
+}

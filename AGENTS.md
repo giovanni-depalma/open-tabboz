@@ -193,10 +193,12 @@ pytest
 # Scenario schema, examples, and scenarios (pip install check-jsonschema)
 check-jsonschema --check-metaschema schemas/scenario.schema.json
 (shopt -s nullglob; check-jsonschema --schemafile schemas/scenario.schema.json \
-  schemas/examples/*.json tests/golden/scenarios/*.json scenarios/*.json)   # nullglob: scenarios/ may be empty
+  schemas/examples/*.json tests/golden/scenarios/*.json web/e2e/scenarios/*.json \
+  scenarios/*.json)   # nullglob: scenarios/ may be empty
 scripts/check_schema_coverage.sh   # every schema field documented and in a full*.json example
 (shopt -s nullglob; cargo run -p tabboz-cli -- validate \
-  schemas/examples/*.json tests/golden/scenarios/*.json scenarios/*.json)   # schema + core loader + id = file stem
+  schemas/examples/*.json tests/golden/scenarios/*.json web/e2e/scenarios/*.json \
+  scenarios/*.json)   # schema + core loader + id = file stem
 (shopt -s nullglob; files=(scenarios/*.json); if ((${#files[@]})); then \
   cargo run -p tabboz-cli -- fmt --check "${files[@]}"; fi)   # canonical layout
 
