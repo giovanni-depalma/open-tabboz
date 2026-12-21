@@ -76,7 +76,12 @@ fn assert_errors(output: &Output, file: &Path, expected: &[&str]) {
 #[test]
 fn validate_accepts_valid_file() {
     let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/examples");
-    let files = [examples.join("minimal.json"), examples.join("full.json")];
+    let files = [
+        examples.join("minimal.json"),
+        examples.join("full.json"),
+        examples.join("full_feed.json"),
+        examples.join("full_decks.json"),
+    ];
     let output = validate(&files);
     assert_eq!(output.status.code(), Some(0), "stderr: {}", stderr(&output));
     assert_eq!(stderr(&output), "");

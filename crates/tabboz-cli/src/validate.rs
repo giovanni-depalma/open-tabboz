@@ -231,7 +231,9 @@ fn sort_key(path: &JsonPath) -> Vec<SortSegment> {
 /// # Errors
 ///
 /// Returns one `<json path>.src: image file not found: <path looked for>`
-/// error per missing file, sorted by path, never an empty list.
+/// error per missing file, sorted by path, never an empty list. A path that
+/// cannot be inspected (a dangling link, an unreadable directory) counts as
+/// missing.
 pub fn check_images(scenario: &Scenario, path: &Path) -> Result<(), Vec<FileError>> {
     let dir = path
         .parent()
