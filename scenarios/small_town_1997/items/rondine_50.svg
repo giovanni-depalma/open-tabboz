@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 -4 248 186" width="248" height="186" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="252" cy="118" r="7" fill="#c0c0c0"/><circle cx="262" cy="102" r="10" fill="#c0c0c0"/><circle cx="254" cy="82" r="6" fill="#c0c0c0"/>
+<path d="M192 142 L244 132 L246 144 L194 152 Z" fill="#c0c0c0"/>
+<circle cx="62" cy="142" r="23" fill="#000"/><circle cx="62" cy="142" r="9" fill="#c0c0c0"/>
+<circle cx="204" cy="142" r="23" fill="#000"/><circle cx="204" cy="142" r="9" fill="#c0c0c0"/>
+<path d="M122 126 Q130 84 182 86 Q228 88 232 122 L226 138 L122 138 Z" fill="#808080"/>
+<path d="M80 124 L130 124 L130 138 L80 138 Z" fill="#808080"/>
+<path d="M70 62 L92 60 L98 124 L80 132 Z" fill="#808080"/>
+<path d="M40 128 Q60 108 82 126 Z" fill="#808080"/>
+<circle cx="160" cy="112" r="5" fill="#804000" stroke-width="1.5"/><circle cx="196" cy="104" r="3" fill="#804000" stroke-width="1.5"/><circle cx="88" cy="100" r="4" fill="#804000" stroke-width="1.5"/>
+<path d="M142 86 Q172 70 218 84 L214 94 L144 94 Z" fill="#000"/>
+<path d="M168 76 L184 96 M184 76 L168 96" stroke="#c0c0c0" stroke-width="6"/>
+<path d="M82 60 L76 30" fill="none" stroke-width="5"/>
+<path d="M58 28 L98 32" fill="none" stroke-width="6"/>
+<path d="M92 30 L100 14" fill="none"/><circle cx="102" cy="11" r="6" fill="#c0c0c0"/><path d="M99 8 L104 13 L101 16" fill="none" stroke-width="1.5"/>
+<circle cx="78" cy="42" r="9" fill="#ffff00"/>
+</g>
+</svg>

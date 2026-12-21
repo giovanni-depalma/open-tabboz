@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="36"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#ffffff" stroke="none"/>
+<rect x="10" y="8" width="220" height="30" fill="#008000"/>
+<rect x="10" y="118" width="220" height="62" fill="#804000"/>
+<path d="M30 60 L30 118 M210 60 L210 118 M30 60 L210 60" stroke-width="3" fill="none"/>
+<rect x="40" y="72" width="40" height="30" fill="#c0c0c0"/><rect x="100" y="72" width="40" height="30" fill="#c0c0c0"/><rect x="160" y="72" width="40" height="30" fill="#c0c0c0"/>
+<circle cx="120" cy="110" r="16" fill="#ffcc99"/>
+<path d="M112 108 L116 108 M124 108 L128 108 M114 120 Q120 116 126 120" stroke-width="2" fill="none"/>
+<path d="M60 140 L64 136 M70 150 L74 146 M160 142 L164 138 M176 152 L180 148 M150 160 L154 156 M84 160 L88 156" stroke="#808080" stroke-width="4"/>
+</g>
+<text x="120" y="29" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ffff00" text-anchor="middle">FERRAMENTA ZIO</text>
+<text x="60" y="92" font-family="monospace" font-size="10" text-anchor="middle">M3</text>
+<text x="120" y="92" font-family="monospace" font-size="10" text-anchor="middle">M4</text>
+<text x="180" y="92" font-family="monospace" font-size="10" text-anchor="middle">M5</text>
+<text x="120" y="174" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle">4.211, 4.212, 4.213...</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="32"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#00ffff" stroke="none"/>
+<path d="M-4 130 L60 40 L100 90 L150 20 L244 130 Z" fill="#808080"/>
+<path d="M40 68 L60 40 L78 64 Z M134 44 L150 20 L168 46 Z" fill="#fff"/>
+<rect x="-4" y="126" width="248" height="58" fill="#008000"/>
+<path d="M120 116 L196 116 L196 152 L120 152 Z" fill="#fff"/>
+<circle cx="140" cy="130" r="7" fill="#000"/><circle cx="176" cy="140" r="6" fill="#000"/>
+<path d="M196 112 L214 106 L222 124 L204 132 Z" fill="#fff"/><circle cx="218" cy="118" r="2" fill="#000"/>
+<path d="M126 152 L126 168 M140 152 L140 168 M176 152 L176 168 M190 152 L190 168" stroke-width="4"/>
+<circle cx="56" cy="104" r="12" fill="#ffcc99"/>
+<path d="M44 120 L68 120 L66 160 L46 160 Z" fill="#800000"/>
+<path d="M80 90 L80 168 M72 90 L72 80 M80 90 L80 80 M88 90 L88 80 M72 90 L88 90" stroke-width="3" fill="none"/>
+<path d="M52 104 L54 106 M58 104 L60 106 M52 112 Q56 108 60 112" stroke-width="2" fill="none"/>
+</g>
+<text x="120" y="174" font-family="sans-serif" font-weight="bold" font-size="14" fill="#fff" text-anchor="middle">MUUU (sveglia: ore 5)</text>
+</svg>
