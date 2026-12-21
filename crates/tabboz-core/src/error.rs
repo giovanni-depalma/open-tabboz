@@ -394,6 +394,29 @@ pub enum ScenarioErrorKind {
     /// An action has both `card` and `answers` (spec rule 28). The path
     /// names the action.
     AnswersAndCard,
+    /// An image `src` is not a relative path of well-formed segments ending
+    /// in `.svg`, `.png`, or `.webp` (spec rule 29). The path names `src`.
+    InvalidImagePath {
+        /// The path found.
+        src: String,
+    },
+    /// An image `layer` is not declared by the `portrait` (spec rule 3).
+    /// The path names `layer`.
+    UnknownLayer {
+        /// The unresolved id.
+        id: String,
+    },
+    /// An image that is not the image of an item or a status names a
+    /// `layer` (spec rule 30). The path names `layer`.
+    LayerNotAllowed,
+    /// The portrait `layers` list a layer twice (spec rule 13). The path
+    /// names the later entry.
+    DuplicateLayer {
+        /// The repeated id.
+        id: String,
+        /// Path of the first entry naming it.
+        first: JsonPath,
+    },
 }
 
 impl fmt::Display for ScenarioErrorKind {
@@ -523,6 +546,17 @@ impl fmt::Display for ScenarioErrorKind {
             Self::HiddenUnlisted => f.write_str("only an observable stat can be unlisted"),
             Self::AnswersAndCard => {
                 f.write_str("an action answers an event or reacts to a card, not both")
+            }
+            Self::InvalidImagePath { src } => write!(
+                f,
+                "invalid image path {src:?} (expected a relative path of segments made of \
+                 a-z, 0-9, \"_\", \"-\", and \".\", none starting with \".\", ending in \
+                 .svg, .png, or .webp, at most 256 characters)"
+            ),
+            Self::UnknownLayer { id } => write!(f, "unknown layer {id:?}"),
+            Self::LayerNotAllowed => f.write_str("only item and status images can name a layer"),
+            Self::DuplicateLayer { id, first } => {
+                write!(f, "duplicate layer {id:?} (first listed at {first})")
             }
         }
     }

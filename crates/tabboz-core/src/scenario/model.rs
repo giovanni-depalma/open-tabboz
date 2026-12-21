@@ -17,6 +17,7 @@ use std::fmt;
 
 use serde::Serialize;
 
+use crate::error::JsonPath;
 use crate::rng::Threshold;
 
 macro_rules! id_newtype {
@@ -81,6 +82,10 @@ id_newtype!(
 id_newtype!(
     /// Id of an event deck.
     DeckId
+);
+id_newtype!(
+    /// Id of a layer of the [`Portrait`].
+    LayerId
 );
 
 /// Position of a stat in [`Scenario::stats`].
@@ -195,6 +200,10 @@ pub struct Scenario {
     pub(crate) id: ScenarioId,
     pub(crate) name: String,
     pub(crate) description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) image: Option<Image>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) portrait: Option<Portrait>,
     pub(crate) locale: String,
     pub(crate) max_steps: u64,
     pub(crate) stats: Vec<Stat>,
@@ -238,6 +247,7 @@ pub(crate) struct Lookup {
     pub(crate) statuses: BTreeMap<String, StatusIndex>,
     pub(crate) cards: BTreeMap<String, usize>,
     pub(crate) decks: BTreeMap<String, usize>,
+    pub(crate) layers: BTreeMap<String, usize>,
 }
 
 impl Scenario {
@@ -257,6 +267,72 @@ impl Scenario {
     #[must_use]
     pub fn description(&self) -> Option<&str> {
         self.description.as_deref()
+    }
+
+    /// Returns the cover picture of the scenario, if any.
+    #[must_use]
+    pub fn image(&self) -> Option<&Image> {
+        self.image.as_ref()
+    }
+
+    /// Returns the layered portrait of the player character, if any
+    /// (`docs/scenario-format.md`, *Images*).
+    #[must_use]
+    pub fn portrait(&self) -> Option<&Portrait> {
+        self.portrait.as_ref()
+    }
+
+    /// Returns every image of the scenario with the JSON path of its
+    /// object, in this order: the cover, the portrait base, then the images
+    /// of the statuses, items, cards, actions (each followed by its
+    /// outcomes), and events (likewise), each in declaration order. A front
+    /// end or a validator that reads files uses it to find them all.
+    #[must_use]
+    pub fn images(&self) -> Vec<(JsonPath, &Image)> {
+        fn push<'a>(
+            list: &mut Vec<(JsonPath, &'a Image)>,
+            path: &JsonPath,
+            image: Option<&'a Image>,
+        ) {
+            if let Some(image) = image {
+                list.push((path.key("image"), image));
+            }
+        }
+        fn with_outcomes<'a>(
+            list: &mut Vec<(JsonPath, &'a Image)>,
+            path: &JsonPath,
+            image: Option<&'a Image>,
+            outcomes: &'a [WeightedOutcome],
+        ) {
+            push(list, path, image);
+            for (i, outcome) in outcomes.iter().enumerate() {
+                push(list, &path.key("outcomes").index(i), outcome.image());
+            }
+        }
+        let root = JsonPath::root();
+        let mut list = Vec::new();
+        push(&mut list, &root, self.image());
+        if let Some(portrait) = &self.portrait {
+            list.push((root.key("portrait").key("base"), &portrait.base));
+        }
+        for (i, status) in self.statuses.iter().enumerate() {
+            push(&mut list, &root.key("statuses").index(i), status.image());
+        }
+        for (i, item) in self.items.iter().enumerate() {
+            push(&mut list, &root.key("items").index(i), item.image());
+        }
+        for (i, card) in self.cards.iter().enumerate() {
+            push(&mut list, &root.key("cards").index(i), card.image());
+        }
+        for (i, action) in self.actions.iter().enumerate() {
+            let path = root.key("actions").index(i);
+            with_outcomes(&mut list, &path, action.image(), &action.outcomes);
+        }
+        for (i, event) in self.events.iter().enumerate() {
+            let path = root.key("events").index(i);
+            with_outcomes(&mut list, &path, event.image(), &event.outcomes);
+        }
+        list
     }
 
     /// Returns the BCP 47 tag of the player-facing strings.
@@ -471,6 +547,8 @@ pub struct Card {
     pub(crate) id: CardId,
     pub(crate) label: String,
     pub(crate) text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) image: Option<Image>,
     pub(crate) weight: u16,
     pub(crate) conditions: Vec<Condition>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -494,6 +572,13 @@ impl Card {
     #[must_use]
     pub fn text(&self) -> Option<&str> {
         self.text.as_deref()
+    }
+
+    /// Returns the picture shown with it, if any (presentation only: the
+    /// simulation never reads it).
+    #[must_use]
+    pub fn image(&self) -> Option<&Image> {
+        self.image.as_ref()
     }
 
     /// Returns the base weight, in `0..=65535`.
@@ -549,6 +634,8 @@ pub struct ScenarioStatus {
     pub(crate) id: StatusId,
     pub(crate) label: String,
     pub(crate) description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) image: Option<Image>,
     pub(crate) duration: Option<u64>,
     pub(crate) observable: bool,
     pub(crate) headline: bool,
@@ -576,6 +663,13 @@ impl ScenarioStatus {
     #[must_use]
     pub fn description(&self) -> Option<&str> {
         self.description.as_deref()
+    }
+
+    /// Returns the picture shown with it, if any (presentation only: the
+    /// simulation never reads it).
+    #[must_use]
+    pub fn image(&self) -> Option<&Image> {
+        self.image.as_ref()
     }
 
     /// Returns the number of steps the status affects once applied, at
@@ -820,6 +914,64 @@ impl Stat {
     }
 }
 
+/// A picture of a scenario entity (`docs/scenario-format.md`, *Images*).
+/// Presentation only: no rule, random draw, observation, or trajectory
+/// depends on it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Image {
+    pub(crate) src: String,
+    pub(crate) alt: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) layer: Option<LayerId>,
+}
+
+impl Image {
+    /// Returns the path of the image file, relative to the directory named
+    /// after the scenario id next to the scenario file. The loader checks
+    /// its shape only; it never reads the file.
+    #[must_use]
+    pub fn src(&self) -> &str {
+        &self.src
+    }
+
+    /// Returns the text alternative, in the scenario locale.
+    #[must_use]
+    pub fn alt(&self) -> &str {
+        &self.alt
+    }
+
+    /// Returns the [`Portrait`] layer the image is drawn on, if any. Only
+    /// item and status images have one.
+    #[must_use]
+    pub fn layer(&self) -> Option<&LayerId> {
+        self.layer.as_ref()
+    }
+}
+
+/// The player character drawn from layers (`docs/scenario-format.md`,
+/// *Images*): the base, then, layer by layer in declared order, the images
+/// of owned items and then of active statuses on that layer, each in
+/// declaration order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Portrait {
+    pub(crate) base: Image,
+    pub(crate) layers: Vec<LayerId>,
+}
+
+impl Portrait {
+    /// Returns the image drawn first, under every layer.
+    #[must_use]
+    pub fn base(&self) -> &Image {
+        &self.base
+    }
+
+    /// Returns the declared layers, from the bottom to the top.
+    #[must_use]
+    pub fn layers(&self) -> &[LayerId] {
+        &self.layers
+    }
+}
+
 /// A player-facing name for one value of a [`Stat`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ValueLabel {
@@ -927,6 +1079,8 @@ pub struct Action {
     pub(crate) id: ActionId,
     pub(crate) label: String,
     pub(crate) description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) image: Option<Image>,
     pub(crate) requires: Vec<Condition>,
     pub(crate) acquires: Option<ItemIndex>,
     pub(crate) effects: Effects,
@@ -963,6 +1117,13 @@ impl Action {
     #[must_use]
     pub fn description(&self) -> Option<&str> {
         self.description.as_deref()
+    }
+
+    /// Returns the picture shown with it, if any (presentation only: the
+    /// simulation never reads it).
+    #[must_use]
+    pub fn image(&self) -> Option<&Image> {
+        self.image.as_ref()
     }
 
     /// Returns the conditions that must all hold for the action to be legal.
@@ -1051,6 +1212,8 @@ pub struct Item {
     pub(crate) id: ItemId,
     pub(crate) label: String,
     pub(crate) description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) image: Option<Image>,
     pub(crate) price: StatMap<i64>,
     pub(crate) passive_effects: Effects,
     pub(crate) max_owned: u64,
@@ -1074,6 +1237,13 @@ impl Item {
     #[must_use]
     pub fn description(&self) -> Option<&str> {
         self.description.as_deref()
+    }
+
+    /// Returns the picture shown with it, if any (presentation only: the
+    /// simulation never reads it).
+    #[must_use]
+    pub fn image(&self) -> Option<&Image> {
+        self.image.as_ref()
     }
 
     /// Returns the positive amount subtracted from each stat on acquisition.
@@ -1110,6 +1280,8 @@ pub struct RandomEvent {
     pub(crate) id: EventId,
     pub(crate) label: String,
     pub(crate) text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) image: Option<Image>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) probability: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1194,6 +1366,13 @@ impl RandomEvent {
         self.text.as_deref()
     }
 
+    /// Returns the picture shown with it, if any (presentation only: the
+    /// simulation never reads it).
+    #[must_use]
+    pub fn image(&self) -> Option<&Image> {
+        self.image.as_ref()
+    }
+
     /// Returns the probability as written in the scenario, in `[0, 1]`,
     /// for an independent event; `None` for a deck event.
     #[must_use]
@@ -1271,6 +1450,8 @@ pub struct WeightedOutcome {
     pub(crate) weight_modifiers: Vec<WeightModifier>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) image: Option<Image>,
     pub(crate) effects: Effects,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) item_effects: ItemEffects,
@@ -1298,6 +1479,13 @@ impl WeightedOutcome {
     #[must_use]
     pub fn text(&self) -> Option<&str> {
         self.text.as_deref()
+    }
+
+    /// Returns the picture shown with it, if any (presentation only: the
+    /// simulation never reads it).
+    #[must_use]
+    pub fn image(&self) -> Option<&Image> {
+        self.image.as_ref()
     }
 
     /// Returns the effects applied when the outcome is chosen; may be
