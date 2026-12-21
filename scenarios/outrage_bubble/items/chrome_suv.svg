@@ -10,8 +10,8 @@
 <rect width="240" height="180" fill="url(#sky)"/>
 <rect y="140" width="240" height="40" fill="#8d8d88"/>
 <path d="M24 140 L14 180 M120 140 L120 180 M216 140 L226 180" stroke="#fff" stroke-width="3"/>
-<text x="68" y="174" font-family="Helvetica, Arial, sans-serif" font-size="6" font-weight="bold" fill="#fff" text-anchor="middle">POSTO 1</text>
-<text x="172" y="174" font-family="Helvetica, Arial, sans-serif" font-size="6" font-weight="bold" fill="#fff" text-anchor="middle">POSTO 2</text>
+<text x="68" y="176" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">POSTO 1</text>
+<text x="172" y="176" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">POSTO 2</text>
 <g stroke="#000" stroke-width="2" stroke-linejoin="round">
 <path d="M34 150 L32 104 Q34 92 46 90 L66 66 Q70 62 80 62 L166 62 Q176 62 182 70 L198 90 Q212 92 214 104 L214 150 Z" fill="url(#paint)"/>
 <path d="M70 86 L84 70 L118 70 L118 86 Z M124 70 L164 70 Q172 70 176 76 L184 86 L124 86 Z" fill="#30404e"/>

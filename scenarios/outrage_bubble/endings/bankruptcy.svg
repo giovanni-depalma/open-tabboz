@@ -7,17 +7,17 @@
 <text x="72" y="28" font-size="7" font-weight="bold" fill="#1d2f50">ArgentoCard</text>
 <text x="72" y="40" font-size="5.5" fill="#1d2f50">Saldo disponibile</text>
 <text x="120" y="70" font-size="20" font-weight="bold" fill="#e8323c" text-anchor="middle">€ 0,00</text>
-<g font-size="6" fill="#333">
-<text x="72" y="88">Televendita materasso</text><text x="168" y="88" text-anchor="end" fill="#c00">−199,00</text>
+<g font-size="7" fill="#333">
+<text x="72" y="88">Materasso in TV</text><text x="168" y="88" text-anchor="end" fill="#c00">−199,00</text>
 <text x="72" y="100">Colletta patriottica</text><text x="168" y="100" text-anchor="end" fill="#c00">−50,00</text>
 <text x="72" y="112">Multa sosta (doppia)</text><text x="168" y="112" text-anchor="end" fill="#c00">−87,00</text>
 <text x="72" y="124">Pignoramento bollo</text><text x="168" y="124" text-anchor="end" fill="#c00">−tutto</text>
 </g>
-<path d="M70 92 L170 92 M70 104 L170 104 M70 116 L170 116" stroke="#e4e6eb"/>
+<path d="M70 92 L170 92 M70 104 L170 104 M70 116 L170 116" stroke="#f1dfe8"/>
 <g filter="url(#sh)">
 <rect x="24" y="134" width="192" height="30" rx="6" fill="#fff"/>
 <path d="M36 146 Q36 140 41 140 Q44 140 45 143 Q46 140 49 140 Q54 140 54 146 Q54 152 45 158 Q36 152 36 146 Z" fill="#e8323c"/>
-<text x="62" y="146" font-size="7" font-weight="bold" fill="#1c1e21">urlami</text>
-<text x="62" y="157" font-size="6.5" fill="#1c1e21">La bolla ti ha mandato un cuoricino.</text>
+<text x="62" y="146" font-size="7" font-weight="bold" fill="#2a1a2e">urlami</text>
+<text x="62" y="157" font-size="6.5" fill="#2a1a2e">La bolla ti ha mandato un cuoricino.</text>
 </g>
 </svg>

@@ -19,7 +19,7 @@
 <g font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" filter="url(#sh)">
 <text x="120" y="38" font-size="30" fill="url(#gold)" stroke="#a0003a" stroke-width="2" paint-order="stroke" transform="rotate(-3 120 38)">Buongiorno</text>
 </g>
-<text x="124" y="62" font-family="cursive, sans-serif" font-size="12" font-weight="bold" fill="#fff" stroke="#a0003a" stroke-width="2.5" paint-order="stroke" text-anchor="middle">90 giorni dopo, la rassegna stampa</text>
-<text x="124" y="78" font-family="cursive, sans-serif" font-size="12" font-weight="bold" fill="#fff" stroke="#a0003a" stroke-width="2.5" paint-order="stroke" text-anchor="middle">non si legge da sola!!!</text>
+<text x="124" y="62" font-family="cursive, sans-serif" font-size="12" font-weight="bold" fill="#fff" stroke="#a0003a" stroke-width="2.5" paint-order="stroke" text-anchor="middle" textLength="200" lengthAdjust="spacingAndGlyphs">90 giorni dopo, la rassegna stampa</text>
+<text x="124" y="78" font-family="cursive, sans-serif" font-size="12" font-weight="bold" fill="#fff" stroke="#a0003a" stroke-width="2.5" paint-order="stroke" text-anchor="middle" textLength="140" lengthAdjust="spacingAndGlyphs">non si legge da sola!!!</text>
 <use href="#spark" x="14" y="16" width="12" height="12"/><use href="#spark" x="212" y="20" width="10" height="10"/><use href="#spark" x="200" y="66" width="8" height="8"/>
 </svg>

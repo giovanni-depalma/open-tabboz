@@ -5,12 +5,12 @@
   "description": "Novanta giorni da pensionato in prima linea su Urlami, tra tappi attaccati, monopattini e direttive europee. Reagisci ai post che l'algoritmo sceglie per te e scala la bolla fino alla candidatura, prima che cedano il cuore, il portafoglio, la famiglia o la dignità. Più ti indigni, più il feed si stringe. Le tendenze del giorno partono dal secondo giorno. Ogni nome, marchio e prodotto è inventato. L'obiettivo: duecentomila follower e la candidatura, un grado alla volta; ogni promozione ti dice cosa serve per la successiva.",
   "image": {
     "src": "cover.svg",
-    "alt": "Un pensionato chiuso in una bolla di sapone iridescente urla contro il telefono, tra faccine arrabbiate e un «99+» rosso. Sopra, in word-art dorata: «La bolla dell'indignazione». Condividi se sei d'accordo."
+    "alt": "Un pensionato chiuso in una bolla di sapone iridescente urla contro il telefono, tra faccine arrabbiate e un «99+» rosso. Sopra, in word-art arcobaleno: «La bolla dell'indignazione». Condividi se sei d'accordo."
   },
   "portrait": {
     "base": {
       "src": "portrait/base.svg",
-      "alt": "Tu, nella foto profilo: camicia bianca, calzini bianchi nei sandali, pollice alzato e un riflesso di sole che fa tanto professionista."
+      "alt": "Tu, nella foto profilo: camicia bianca, calzini bianchi corti sotto le scarpe della festa, pollice alzato e un riflesso di sole che fa tanto professionista."
     },
     "layers": [
       "torso",
@@ -449,7 +449,7 @@
       "description": "Per entrare in lista ti servono centoquarantamila follower e un fervore patriottico da almeno ottanta. Ogni mattina i follower ti dimenticano più in fretta.",
       "image": {
         "src": "ranks/rank_talk_guest.svg",
-        "alt": "Badge viola con un televisore a antenne e la fascia «IN DIRETTA»: dentro c'è il tuo testone, in terza fila."
+        "alt": "Badge viola con un televisore con le antenne e la fascia «IN DIRETTA»: dentro c'è il tuo testone, in terza fila."
       },
       "headline": true
     },
@@ -9386,7 +9386,7 @@
       "description": "Polo col colletto alzato e felpa regionale: tengono il fervore a temperatura.",
       "image": {
         "src": "portrait/collar_up_polo.svg",
-        "alt": "Polo blu col colletto bianco tirato su fino alle orecchie e una felpa verde buttata sulle spalle, come al circolo nautico. Il circolo più vicino è quello delle bocce.",
+        "alt": "Polo blu col colletto bianco tirato su fino alle orecchie e una felpa verde buttata sulle spalle con le maniche a penzoloni, come al circolo nautico. Il circolo più vicino è quello delle bocce.",
         "layer": "torso"
       },
       "price": {

@@ -7,7 +7,7 @@
 <rect x="22" y="26" width="98" height="58" fill="#04140c"/>
 <path d="M24 60 L40 60 L44 52 L48 68 L52 30 L58 76 L62 60 L74 60 L78 52 L82 68 L86 34 L92 76 L96 60 L118 60" fill="none" stroke="#3dff7a" stroke-width="1.8" stroke-linejoin="round"/>
 <text x="114" y="38" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#3dff7a" text-anchor="end">142</text>
-<text x="114" y="80" font-family="Helvetica, Arial, sans-serif" font-size="6" fill="#3dff7a" text-anchor="end">bpm · MAIUSC</text>
+<text x="28" y="38" font-family="Helvetica, Arial, sans-serif" font-size="7" fill="#3dff7a" text-anchor="start">bpm · MAIUSC</text>
 <circle cx="30" cy="91" r="3" fill="#e8323c"/><rect x="40" y="88" width="30" height="6" rx="2" fill="#555"/>
 </g>
 <g filter="url(#sh)">
@@ -20,7 +20,7 @@
 </g>
 <path d="M0 132 L240 132 L240 146 L0 146 Z" fill="#fff" stroke="#9aa" stroke-width="2"/>
 <path d="M20 120 L20 160 M80 120 L80 160 M140 120 L140 160 M200 120 L200 160 M10 120 L230 120" stroke="#b8c4c8" stroke-width="5" stroke-linecap="round"/>
-<g filter="url(#sh)"><rect x="150" y="90" width="46" height="26" rx="3" fill="#fff" stroke="#9aa"/>
-<text x="173" y="101" font-family="Helvetica, Arial, sans-serif" font-size="6" font-weight="bold" fill="#333" text-anchor="middle">TELEFONO</text>
-<text x="173" y="110" font-family="Helvetica, Arial, sans-serif" font-size="5.5" fill="#c00" text-anchor="middle">ritirato in reparto</text></g>
+<g filter="url(#sh)"><rect x="140" y="86" width="72" height="34" rx="3" fill="#fff" stroke="#9aa"/>
+<text x="176" y="100" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#333" text-anchor="middle">TELEFONO</text>
+<text x="176" y="113" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#c00" text-anchor="middle">ritirato in reparto</text></g>
 </svg>

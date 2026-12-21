@@ -11,6 +11,8 @@
 <path d="M47 153 L64 161" stroke="#fff" stroke-width="2.5"/><path d="M158 137 L148 146" stroke="#fff" stroke-width="2.5"/>
 <path d="M66 110 Q72 106 82 108 Q76 150 74 176 Q66 180 62 172 Q62 140 66 110 Z" fill="url(#felpa)"/>
 <path d="M144 110 Q138 106 128 108 Q134 150 136 176 Q144 180 148 172 Q148 140 144 110 Z" fill="url(#felpa)"/>
+<path d="M62 116 Q66 104 82 102 Q94 100 100 104 L98 110 Q86 108 76 114 Q70 118 66 124 Z" fill="url(#felpa)"/>
+<path d="M148 116 Q144 104 128 102 Q116 100 108 104 L110 110 Q122 108 132 114 Q138 118 144 124 Z" fill="url(#felpa)"/>
 <path d="M63 166 L75 168 M64 170 L75 172 M135 168 L147 166 M135 172 L146 170" stroke="#145a2c" stroke-width="1.2"/>
 <path d="M100 104 L104 134 L108 104" fill="#fff"/>
 <circle cx="104" cy="118" r="1.6" fill="#fff"/><circle cx="104" cy="127" r="1.6" fill="#fff"/>
