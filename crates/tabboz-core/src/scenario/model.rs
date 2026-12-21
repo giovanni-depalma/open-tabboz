@@ -12,7 +12,7 @@
 //! which validates them: the types derive `Serialize` but not `Deserialize`,
 //! and their fields are private.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use serde::Serialize;
@@ -247,7 +247,7 @@ pub(crate) struct Lookup {
     pub(crate) statuses: BTreeMap<String, StatusIndex>,
     pub(crate) cards: BTreeMap<String, usize>,
     pub(crate) decks: BTreeMap<String, usize>,
-    pub(crate) layers: BTreeMap<String, usize>,
+    pub(crate) layers: BTreeSet<String>,
 }
 
 impl Scenario {
@@ -950,8 +950,8 @@ impl Image {
 
 /// The player character drawn from layers (`docs/scenario-format.md`,
 /// *Images*): the base, then, layer by layer in declared order, the images
-/// of owned items and then of active statuses on that layer, each in
-/// declaration order.
+/// of owned items (once each, whatever the owned count) and then of active
+/// statuses on that layer, each in declaration order.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Portrait {
     pub(crate) base: Image,

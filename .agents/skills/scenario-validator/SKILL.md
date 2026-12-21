@@ -52,7 +52,8 @@ memory, decks, and item effects.
   text in the scenario locale. Only item and status images may name a
   `layer`, which the optional root `portrait` (`base` image, non-empty
   `layers` list from bottom to top) must declare. Each scenario has its own
-  art style (ADR-0007); the art is original, never AI-generated.
+  art style (ADR-0007); the art is original, and no AI-generated raster
+  images are used.
 - Conditions: exactly one of `stat` / `item` (owned count) / `status`
   (remaining steps, `1` for an active permanent status), `op` in
   `"<"`, `"<="`, `"=="`, `"!="`, `">="`, `">"`, and an integer `value`.

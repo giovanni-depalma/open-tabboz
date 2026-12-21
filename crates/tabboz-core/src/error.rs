@@ -551,7 +551,7 @@ impl fmt::Display for ScenarioErrorKind {
                 f,
                 "invalid image path {src:?} (expected a relative path of segments made of \
                  a-z, 0-9, \"_\", \"-\", and \".\", none starting with \".\", ending in \
-                 .svg, .png, or .webp, at most 256 characters)"
+                 .svg, .png, or .webp, at most 256 bytes)"
             ),
             Self::UnknownLayer { id } => write!(f, "unknown layer {id:?}"),
             Self::LayerNotAllowed => f.write_str("only item and status images can name a layer"),

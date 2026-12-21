@@ -802,8 +802,9 @@ draw order is **normative**, so a front end decides nothing:
    of the items the player owns (at least one), in item declaration order,
    then the images of the active statuses, in status declaration order.
 
-An item or status image without a `layer` is not part of the portrait. A
-declared layer with no image on it draws nothing.
+An owned item is drawn once, whatever its owned count. An item or status
+image without a `layer` is not part of the portrait. A declared layer with
+no image on it draws nothing.
 
 ## Termination
 
@@ -1323,7 +1324,7 @@ statuses[2].headline: a headline status must be observable
 stats[1].listed: only an observable stat can be unlisted
 actions[3].answers: unknown event "x"
 actions[2]: an action answers an event or reacts to a card, not both
-items[0].image.src: invalid image path "../jacket.svg" (expected a relative path of segments made of a-z, 0-9, "_", "-", and ".", none starting with ".", ending in .svg, .png, or .webp, at most 256 characters)
+items[0].image.src: invalid image path "../jacket.svg" (expected a relative path of segments made of a-z, 0-9, "_", "-", and ".", none starting with ".", ending in .svg, .png, or .webp, at most 256 bytes)
 items[0].image.layer: unknown layer "hat"
 actions[1].image.layer: only item and status images can name a layer
 ```

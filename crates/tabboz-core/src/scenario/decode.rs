@@ -1071,11 +1071,11 @@ fn image(value: &Json, path: &JsonPath, lookup: &Lookup, layer: Layer) -> Result
     let src = obj.required_with("src", image_path)?;
     let alt = obj.required_with("alt", text_value)?;
     let layer = obj.optional_with("layer", |v, p| {
-        let id = id_value(v, p)?;
         if matches!(layer, Layer::Denied) {
             return Err(fail(p, Kind::LayerNotAllowed));
         }
-        if lookup.layers.contains_key(&id) {
+        let id = id_value(v, p)?;
+        if lookup.layers.contains(&id) {
             Ok(LayerId::new(id))
         } else {
             Err(fail(p, Kind::UnknownLayer { id }))
@@ -1129,9 +1129,9 @@ fn decode_portrait(value: &Json, path: &JsonPath, lookup: &mut Lookup) -> Result
             |id, first| Kind::DuplicateLayer { id, first },
         )
     })?;
-    for (index, layer) in layers.iter().enumerate() {
-        lookup.layers.insert(layer.as_str().to_owned(), index);
-    }
+    lookup
+        .layers
+        .extend(layers.iter().map(|layer| layer.as_str().to_owned()));
     Ok(Portrait { base, layers })
 }
 

@@ -3,7 +3,7 @@
 //! path when malformed, and never change the game.
 
 use serde_json::{Value, json};
-use tabboz_core::{Image, LayerId, Scenario, SimulationEngine};
+use tabboz_core::{Image, LayerId, Scenario, ScenarioErrorKind, SimulationEngine};
 
 fn image(src: &str, alt: &str) -> Value {
     json!({ "src": src, "alt": alt })
@@ -180,7 +180,7 @@ fn error(edit: impl FnOnce(&mut Value)) -> String {
 
 const PATH_HINT: &str = "(expected a relative path of segments made of a-z, 0-9, \
                          \"_\", \"-\", and \".\", none starting with \".\", ending in \
-                         .svg, .png, or .webp, at most 256 characters)";
+                         .svg, .png, or .webp, at most 256 bytes)";
 
 #[test]
 fn malformed_sources_are_rejected() {
@@ -325,4 +325,40 @@ fn layers_are_checked() {
     for (found, expected) in cases {
         assert_eq!(found, expected);
     }
+}
+
+/// Applies `edit` to the fixture with images and returns the error kind.
+fn error_kind(edit: impl FnOnce(&mut Value)) -> ScenarioErrorKind {
+    let mut doc = fixture(true);
+    edit(&mut doc);
+    Scenario::from_json_str(&doc.to_string())
+        .expect_err("rejected")
+        .kind
+}
+
+#[test]
+fn image_error_kinds_are_exposed() {
+    assert_eq!(
+        error_kind(|doc| doc["image"]["src"] = json!("../cover.svg")),
+        ScenarioErrorKind::InvalidImagePath {
+            src: "../cover.svg".to_owned()
+        }
+    );
+    assert_eq!(
+        error_kind(|doc| doc["items"][0]["image"]["layer"] = json!("hat")),
+        ScenarioErrorKind::UnknownLayer {
+            id: "hat".to_owned()
+        }
+    );
+    assert_eq!(
+        error_kind(|doc| doc["cards"][0]["image"]["layer"] = json!("Torso")),
+        ScenarioErrorKind::LayerNotAllowed
+    );
+    let ScenarioErrorKind::DuplicateLayer { id, first } =
+        error_kind(|doc| doc["portrait"]["layers"] = json!(["legs", "legs"]))
+    else {
+        panic!("expected a duplicate layer");
+    };
+    assert_eq!(id, "legs");
+    assert_eq!(first.to_string(), "portrait.layers[0]");
 }
