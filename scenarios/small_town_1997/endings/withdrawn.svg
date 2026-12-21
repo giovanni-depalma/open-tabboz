@@ -6,8 +6,8 @@
 <rect x="10" y="118" width="220" height="62" fill="#804000"/>
 <path d="M30 60 L30 118 M210 60 L210 118 M30 60 L210 60" stroke-width="3" fill="none"/>
 <rect x="40" y="72" width="40" height="30" fill="#c0c0c0"/><rect x="100" y="72" width="40" height="30" fill="#c0c0c0"/><rect x="160" y="72" width="40" height="30" fill="#c0c0c0"/>
-<circle cx="120" cy="134" r="16" fill="#ffcc99"/>
-<path d="M112 134 L116 134 M124 134 L128 134 M114 144 Q120 140 126 144" stroke-width="2" fill="none"/>
+<circle cx="120" cy="110" r="16" fill="#ffcc99"/>
+<path d="M112 108 L116 108 M124 108 L128 108 M114 120 Q120 116 126 120" stroke-width="2" fill="none"/>
 <path d="M60 140 L64 136 M70 150 L74 146 M160 142 L164 138 M176 152 L180 148 M150 160 L154 156 M84 160 L88 156" stroke="#808080" stroke-width="4"/>
 </g>
 <text x="120" y="29" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ffff00" text-anchor="middle">FERRAMENTA ZIO</text>

@@ -980,7 +980,7 @@
       "description": "Sei in cima. Per vincere devi solo arrivare alla pagella di sabato 13 dicembre con la zarria almeno a 60 e il profitto almeno a 35: una leggenda bocciata è solo un ripetente.",
       "image": {
         "src": "ranks/rank_4.svg",
-        "alt": "Una corona fucsia dentro una stella d'oro esplosa: Leggenda di Bassorione, firmato DJ Mirko Sbam."
+        "alt": "Una corona fucsia dentro una stella d'oro esplosa: Leggenda di Bassorione, il grado più alto di tutta la provincia."
       },
       "headline": true
     },
@@ -11423,7 +11423,7 @@
       "text": "Sabato 13 dicembre: la pagella. Promosso, contro ogni previsione dei prof. Stasera all'Ultrasuono DJ Mirko Sbam ferma la musica e dice il tuo nome al microfono, e la pista applaude. Hai vinto: sei la Leggenda di Bassorione.",
       "image": {
         "src": "endings/legend.svg",
-        "alt": "Tu con la corona sotto i riflettori dell'Ultrasuono, mentre DJ Mirko Sbam ferma la musica e grida il tuo nome."
+        "alt": "Tu con la corona sotto i riflettori dell'Ultrasuono e il microfono di DJ Mirko Sbam in mano: stasera la musica la fermi tu."
       },
       "probability": 1,
       "conditions": [

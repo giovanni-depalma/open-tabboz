@@ -7,6 +7,6 @@
 <path d="M180 70 L196 70 L196 120 L180 120" fill="#808080"/>
 <path d="M190 30 L202 18 M204 40 L220 34 M176 26 L180 10" stroke="#ff0000" stroke-width="4" fill="none"/>
 </g>
-<text x="120" y="88" font-family="monospace" font-weight="bold" font-size="22" text-anchor="middle" fill="#004000">BIP 06</text>
+<text x="120" y="88" font-family="monospace" font-weight="bold" font-size="22" text-anchor="middle" fill="#000">BIP 06</text>
 <text x="40" y="170" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ff0000" transform="rotate(-6 40 170)">BIP! BIP!</text>
 </svg>
