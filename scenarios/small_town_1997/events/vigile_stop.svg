@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="61"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#c0c0c0" stroke="none"/>
+<path d="M0 60 Q60 40 120 60 Q180 80 240 60 L240 0 L0 0 Z" fill="#fff" stroke="none"/>
+<rect x="-4" y="140" width="248" height="44" fill="#808080"/>
+<circle cx="140" cy="54" r="16" fill="#ffcc99"/>
+<path d="M120 46 L160 46 L156 32 L124 32 Z" fill="#fff"/><rect x="120" y="44" width="40" height="6" fill="#000"/>
+<path d="M134 64 Q140 60 146 64" stroke-width="2" fill="none"/>
+<path d="M122 74 L158 74 L164 140 L116 140 Z" fill="#000080"/>
+<path d="M158 80 L190 56" stroke-width="5"/>
+<circle cx="196" cy="48" r="12" fill="#fff"/><circle cx="196" cy="48" r="7" fill="#ff0000"/><path d="M194 60 L194 74" stroke-width="3"/>
+<path d="M124 82 L104 104" stroke-width="5"/><rect x="94" y="100" width="16" height="20" fill="#fff" stroke-width="2"/>
+<circle cx="40" cy="150" r="12" fill="#000"/><circle cx="84" cy="150" r="12" fill="#000"/>
+<path d="M34 140 Q48 124 70 126 Q88 128 90 140 Z" fill="#808080"/>
+<path d="M94 138 L114 134 L114 144 Z" fill="#c0c0c0"/>
+</g>
+<text x="40" y="34" font-family="sans-serif" font-weight="bold" font-size="18" fill="#000" transform="rotate(-6 40 34)">FIIIT!</text>
+</svg>

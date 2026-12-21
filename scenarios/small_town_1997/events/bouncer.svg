@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="60"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#000" stroke="none"/>
+<rect x="100" y="10" width="130" height="24" fill="#ff00ff"/>
+<rect x="110" y="40" width="110" height="140" fill="#800080"/>
+<circle cx="160" cy="62" r="22" fill="#ffcc99"/>
+<path d="M140 58 Q160 34 180 58 Z" fill="#000"/>
+<path d="M144 62 L176 62 L174 70 L146 70 Z" fill="#000"/>
+<path d="M150 80 L170 80" stroke-width="3"/>
+<path d="M112 92 Q160 80 208 92 L214 180 L106 180 Z" fill="#000"/>
+<path d="M112 100 L40 106 L40 118 L112 116 Z" fill="#000"/>
+<circle cx="36" cy="112" r="9" fill="#ffcc99"/>
+<circle cx="60" cy="132" r="14" fill="#ffcc99"/>
+<path d="M48 128 L44 116 L54 120 L58 110 L64 120 L72 114 L74 128 Q60 122 48 128 Z" fill="#804000"/>
+<path d="M54 136 Q60 132 66 136" stroke-width="2" fill="none"/>
+<path d="M46 148 L74 148 L78 180 L42 180 Z" fill="#008080"/>
+</g>
+<text x="165" y="28" font-family="sans-serif" font-weight="bold" font-size="14" fill="#fff" text-anchor="middle">ULTRASUONO</text>
+<text x="6" y="30" font-family="sans-serif" font-weight="bold" font-size="12" fill="#fff">«Tu dove vai?»</text>
+</svg>

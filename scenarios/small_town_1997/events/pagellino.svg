@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="54"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#800000" stroke="none"/>
+<path d="M30 40 L210 36 L214 150 L26 154 Z" fill="#ffff00"/>
+<path d="M30 40 L120 100 L210 36" fill="none"/>
+<path d="M110 92 L132 92 L130 110 L112 110 Z" fill="#ff0000"/>
+<path d="M60 20 L76 40 M180 18 L166 38 M120 8 L120 30" stroke="#ffff80" stroke-width="4"/>
+</g>
+<text x="120" y="140" font-family="sans-serif" font-weight="bold" font-size="13" fill="#800000" text-anchor="middle">RISERVATO AI GENITORI</text>
+</svg>

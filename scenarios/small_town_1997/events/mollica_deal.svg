@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="62"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="240" height="180" fill="#808040" stroke="none"/>
+<rect x="10" y="110" width="220" height="40" fill="#c0c0c0"/>
+<path d="M10 130 L230 130 M60 110 L60 130 M120 110 L120 130 M180 110 L180 130 M90 130 L90 150 M150 130 L150 150" stroke="#808080" stroke-width="2" fill="none"/>
+<rect x="-4" y="150" width="248" height="34" fill="#808080"/>
+<circle cx="80" cy="66" r="14" fill="#ffcc99"/><path d="M66 62 L62 50 L72 54 L76 44 L82 54 L90 48 L94 62 Q80 56 66 62 Z" fill="#000"/>
+<path d="M68 82 L92 82 L94 110 L66 110 Z" fill="#008080"/>
+<circle cx="150" cy="62" r="16" fill="#ffcc99"/><path d="M134 54 Q150 40 166 54 Z" fill="#000"/>
+<path d="M142 70 Q150 76 160 68" stroke-width="2" fill="none"/>
+<circle cx="144" cy="60" r="2" fill="#000"/><circle cx="156" cy="60" r="2" fill="#000"/>
+<path d="M134 80 L166 80 L170 110 L130 110 Z" fill="#000"/>
+<path d="M134 86 L106 92" stroke-width="5"/>
+<rect x="98" y="86" width="16" height="10" fill="#ff00ff" stroke-width="2"/>
+</g>
+<text x="14" y="22" font-family="sans-serif" font-weight="bold" font-size="13" fill="#ffff00">«da amico»</text>
+<text x="14" y="40" font-family="sans-serif" font-weight="bold" font-size="13" fill="#fff">150 → 200</text>
+</svg>

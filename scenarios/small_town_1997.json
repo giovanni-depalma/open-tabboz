@@ -9532,6 +9532,10 @@
       "id": "welcome",
       "label": "Benvenuto a Bassorione",
       "text": "Lunedì 15 settembre 1997, primo giorno di scuola. Hai sedici anni, un giubbotto di tuo cugino e zero fama. Ogni turno è una mattina, un pomeriggio o una sera: scegli cosa fare dal menu, oppure reagisci alle voci del muretto, che cambiano a ogni turno. La zarria evapora di un punto al turno: muretto, serate, motorino e roba firmata la tengono su, lo studio la abbassa. Primo traguardo: fama 15 e zarria 25, e diventi uno della compagnia. Il traguardo finale: essere la Leggenda di Bassorione quando arriva la pagella, sabato 13 dicembre, senza farti bocciare; oppure arrivarci fidanzato con Martina, da tamarro di quartiere con la zarria almeno a 40. Occhio a energia, famiglia, figuracce, assenze e al Mollica: ognuno di loro può chiudere la partita prima.",
+      "image": {
+        "src": "events/welcome.svg",
+        "alt": "Tu, col giubbotto di tuo cugino, davanti all'Istituto Tecnico il primo giorno di scuola. La faccia dice già tutto."
+      },
       "probability": 1,
       "once": true,
       "apply_statuses": [
@@ -10272,6 +10276,10 @@
       "id": "occupation_vote",
       "label": "L'assemblea vota l'occupazione",
       "text": "Lunedì mattina, aula magna stracolma. Uno di quinta col megafono propone l'occupazione «contro la riforma». Nessuno sa quale. Si vota per alzata di mano: passa. Per cinque giorni la scuola è vostra.",
+      "image": {
+        "src": "events/occupation_vote.svg",
+        "alt": "Aula magna: uno di quinta col megafono sulla cattedra urla OCCUPIAMO, e una selva di mani alzate vota sì."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10322,6 +10330,10 @@
     {
       "id": "class_test",
       "label": "Il compito in classe del giovedì",
+      "image": {
+        "src": "events/class_test.svg",
+        "alt": "Compito in classe: alla lavagna un logaritmo, al banco tu che allunghi il collo verso il foglio del Bertoli e i suoi occhiali."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10390,6 +10402,10 @@
       "id": "parents_meeting",
       "label": "I colloqui coi professori",
       "text": "Stasera ci sono i colloqui coi professori. Tua madre si è messa il cappotto buono e ti aspetta in macchina. Il registro, invece, ti aspetta in aula.",
+      "image": {
+        "src": "events/parents_meeting.svg",
+        "alt": "Tua madre col cappotto buono seduta davanti al prof con gli occhiali e il registro aperto. «Signora, si sieda...»"
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10440,6 +10456,10 @@
       "id": "pagellino",
       "label": "Il pagellino di metà trimestre",
       "text": "Il pagellino di metà trimestre è nella tua cartella, chiuso in una busta gialla. I tuoi sanno che esiste. Tu sai cosa c'è scritto.",
+      "image": {
+        "src": "events/pagellino.svg",
+        "alt": "La busta gialla del pagellino, sigillata col bollino rosso: «riservato ai genitori». Brilla come una bomba."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10490,6 +10510,10 @@
       "id": "sagra_day",
       "label": "La sagra della castagna",
       "text": "Venerdì 10 ottobre: in piazza montano l'autoscontro, la banda e il banco delle caldarroste. Fino a stasera la sagra è aperta: autoscontro, caldarroste e tiro ai barattoli.",
+      "image": {
+        "src": "events/sagra_day.svg",
+        "alt": "La sagra della castagna di notte: lampadine colorate, l'autoscontro e il banco delle caldarroste che fuma."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10511,6 +10535,10 @@
     {
       "id": "dance_contest",
       "label": "Il concorso Re della pista",
+      "image": {
+        "src": "events/dance_contest.svg",
+        "alt": "Tu sulla pista a quadri colorati dell'Ultrasuono, sotto la palla a specchi, con la fascia rossa del Re della pista."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -11609,6 +11637,10 @@
     {
       "id": "martina_glance",
       "label": "Lo sguardo di Martina",
+      "image": {
+        "src": "events/martina_glance.svg",
+        "alt": "Martina con la pinza fucsia nei capelli, davanti al distributore delle merendine, che ti dice «ciao». Cuoricini ovunque."
+      },
       "deck": "encounters",
       "weight": 20,
       "conditions": [
@@ -11639,6 +11671,10 @@
     {
       "id": "ricky_challenge",
       "label": "Il Ricky della Madonnina",
+      "image": {
+        "src": "events/ricky_challenge.svg",
+        "alt": "Il Ricky della Madonnina, occhiali scuri, sgasa sul suo Fulmine rosso fumante. Vrrr: la sfida è servita."
+      },
       "deck": "encounters",
       "weight": 15,
       "conditions": [
@@ -11669,6 +11705,10 @@
     {
       "id": "vigile_stop",
       "label": "Il vigile Spadoni",
+      "image": {
+        "src": "events/vigile_stop.svg",
+        "alt": "Il vigile Spadoni col fischietto e la paletta alzata, il taccuino in mano e il tuo Rondine fermo sul bordo della strada."
+      },
       "deck": "encounters",
       "weight": 15,
       "conditions": [
@@ -11836,6 +11876,10 @@
     {
       "id": "bouncer",
       "label": "Tonino il buttafuori",
+      "image": {
+        "src": "events/bouncer.svg",
+        "alt": "Tonino il buttafuori, due metri per due, ti sbarra la porta dell'Ultrasuono col braccio. «Tu dove vai?»"
+      },
       "deck": "encounters",
       "weight": 40,
       "conditions": [
@@ -11876,6 +11920,10 @@
     {
       "id": "mollica_deal",
       "label": "L'affare del Mollica",
+      "image": {
+        "src": "events/mollica_deal.svg",
+        "alt": "Il Mollica sul muretto ti allunga una gomma da masticare, sorridendo. «Da amico»: centocinquanta oggi, duecento a Natale."
+      },
       "deck": "encounters",
       "weight": 10,
       "conditions": [
@@ -12128,6 +12176,10 @@
       "id": "red_sock",
       "label": "Il calzino rosso",
       "text": "Tua madre ha lavato i jeans bianchi con un calzino rosso. Ora sono rosa salmone, e sono gli unici puliti.",
+      "image": {
+        "src": "events/red_sock.svg",
+        "alt": "I jeans bianchi diventati rosa salmone, accanto al calzino rosso colpevole."
+      },
       "deck": "street_life",
       "weight": 12,
       "cooldown": 30,
@@ -12164,6 +12216,10 @@
       "id": "pulcinetto_dies",
       "label": "Il Pulcinetto è morto",
       "text": "Lo schermo mostra una lapide a pixel. Nella notte non gli hai dato da mangiare. Lo seppellisci nel cassetto dei calzini.",
+      "image": {
+        "src": "events/pulcinetto_dies.svg",
+        "alt": "Il Pulcinetto fucsia con una lapide a pixel sullo schermo. Riposa in pace, nel cassetto dei calzini."
+      },
       "deck": "street_life",
       "weight": 15,
       "conditions": [
@@ -12309,6 +12365,10 @@
       "id": "barber_disaster",
       "label": "Il barbiere sotto casa",
       "text": "Hai chiesto «una sfumatura come quella dei cantanti». Il barbiere ti ha fatto la stessa di tuo nonno.",
+      "image": {
+        "src": "events/barber_disaster.svg",
+        "alt": "Tu allo specchio del barbiere con la riga di lato e la sfumatura grigia di tuo nonno. Volevi quella dei cantanti."
+      },
       "deck": "street_life",
       "weight": 10,
       "cooldown": 30,
@@ -12458,6 +12518,10 @@
       "id": "scooter_stolen",
       "label": "Il Rondine rubato",
       "text": "Lo avevi lasciato davanti al Galaxy, col lucchetto. Il lucchetto c'è ancora. Il Rondine no. Con lui se ne vanno tutte le elaborazioni.",
+      "image": {
+        "src": "events/scooter_stolen.svg",
+        "alt": "Il palo davanti al Galaxy col lucchetto giallo ancora chiuso. Il lucchetto c'è. Il Rondine no."
+      },
       "deck": "street_life",
       "weight": 4,
       "conditions": [
