@@ -550,7 +550,7 @@ fn outcome_content_is_checked() {
             "unknown field",
             with(0, "id", json!("first")),
             "events[0].outcomes[0].id: unknown field (expected one of: weight, \
-             weight_modifiers, text, effects, item_effects, apply_statuses, clear_statuses)",
+             weight_modifiers, text, image, effects, item_effects, apply_statuses, clear_statuses)",
         ),
     ]);
 }

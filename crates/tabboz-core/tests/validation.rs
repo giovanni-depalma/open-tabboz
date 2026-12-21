@@ -472,7 +472,7 @@ fn pointer_to_path(pointer: &str) -> String {
 
 #[test]
 fn unknown_fields_are_rejected() {
-    let root = "schema_version, id, name, description, locale, max_steps, stats, \
+    let root = "schema_version, id, name, description, image, portrait, locale, max_steps, stats, \
                 per_step_effects, tags, statuses, feed, cards, actions, items, decks, events, \
                 termination, reward";
     check(&[
@@ -489,17 +489,17 @@ fn unknown_fields_are_rejected() {
         (
             "action",
             set("/actions/0/cost", json!(1)),
-            "actions[0].cost: unknown field (expected one of: id, label, description, requires, acquires, effects, item_effects, tags, card, answers, apply_statuses, clear_statuses, outcomes)",
+            "actions[0].cost: unknown field (expected one of: id, label, description, image, requires, acquires, effects, item_effects, tags, card, answers, apply_statuses, clear_statuses, outcomes)",
         ),
         (
             "item",
             set("/items/0/weight", json!(1)),
-            "items[0].weight: unknown field (expected one of: id, label, description, price, passive_effects, max_owned, observable)",
+            "items[0].weight: unknown field (expected one of: id, label, description, image, price, passive_effects, max_owned, observable)",
         ),
         (
             "event",
             set("/events/0/chance", json!(1)),
-            "events[0].chance: unknown field (expected one of: id, label, text, probability, deck, weight, conditions, weight_modifiers, once, cooldown, effects, item_effects, apply_statuses, clear_statuses, outcomes)",
+            "events[0].chance: unknown field (expected one of: id, label, text, image, probability, deck, weight, conditions, weight_modifiers, once, cooldown, effects, item_effects, apply_statuses, clear_statuses, outcomes)",
         ),
         (
             "condition",
@@ -1531,7 +1531,7 @@ fn cards_are_bounded_and_declared() {
         (
             "unknown card field",
             feed_with(|d| d["cards"][1]["odds"] = json!(1)),
-            "cards[1].odds: unknown field (expected one of: id, label, text, weight, \
+            "cards[1].odds: unknown field (expected one of: id, label, text, image, weight, \
              conditions, weight_modifiers)",
         ),
         (

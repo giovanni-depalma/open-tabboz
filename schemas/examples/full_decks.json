@@ -57,6 +57,7 @@
         {
           "weight": 5,
           "text": "They pay up, and come back with friends.",
+          "image": { "src": "outcomes/haggle_won.svg", "alt": "A purse bulging with coins." },
           "effects": { "coins": 10 },
           "apply_statuses": ["regulars"]
         },

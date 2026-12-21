@@ -36,13 +36,14 @@ The key words **must**, **must not**, and **may** are normative.
 12. [Tags](#tags)
 13. [Statuses](#statuses)
 14. [Feed and cards](#feed-and-cards)
-15. [Termination](#termination)
-16. [Reward](#reward)
-17. [Game state, observation, and action mask](#game-state-observation-and-action-mask)
-18. [Step order (normative)](#step-order-normative)
-19. [Randomness](#randomness)
-20. [Loader validation rules](#loader-validation-rules)
-21. [Design decisions](#design-decisions)
+15. [Images](#images)
+16. [Termination](#termination)
+17. [Reward](#reward)
+18. [Game state, observation, and action mask](#game-state-observation-and-action-mask)
+19. [Step order (normative)](#step-order-normative)
+20. [Randomness](#randomness)
+21. [Loader validation rules](#loader-validation-rules)
+22. [Design decisions](#design-decisions)
 
 ## Overview and versioning
 
@@ -67,6 +68,13 @@ results without the fields they add: `statuses`, `feed`, `applied`,
 are absent (see [Saved game state](#saved-game-state) and
 [Step result](#step-result)). Item effects and decks add no field to
 either.
+
+[Images](#images) and the layered portrait
+([ADR-0006](adr/0006-format-v5-presentation-images.md)) are presentation
+only, like stat value labels and the headline flag
+([ADR-0005](adr/0005-format-v4-presentation-fields.md)): no rule, random
+draw, observation, action mask, reward, saved state, or trajectory reads
+them.
 
 ### Migrating from versions 1 to 4
 
@@ -115,6 +123,7 @@ General rules:
 | *item effects* | Object mapping an item *id* to a non-zero *int* delta on its owned count. |
 | *conditions* | Array of [conditions](#conditions-and-operators). |
 | *id list* | Array of distinct *id*s. |
+| *image* | An [image](#images) object. |
 
 Integers **must** be written without a fraction or exponent. JSON Schema
 accepts `2.0` as an integer; the loader rejects it.
@@ -130,6 +139,8 @@ All stats are integers. Engine arithmetic on them is exact; see
 | `id` | *id* | yes | — | Equals the file stem (checked by the CLI, which reads the file; the core does no I/O). |
 | `name` | *text* | yes | — | Scenario title. |
 | `description` | *text* | no | none | Short blurb shown before the game starts. |
+| `image` | *image* | no | none | Cover picture. Names no `layer`. |
+| `portrait` | [portrait](#portrait) | no | none | The player character drawn from layers. |
 | `locale` | string | yes | — | BCP 47 tag matching `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$`, e.g. `it`, `en-GB`. |
 | `max_steps` | *positive int* | yes | — | Truncation limit; see [Termination](#termination). |
 | `stats` | array of [stats](#stats) | yes | — | At least one. |
@@ -251,6 +262,7 @@ statuses; see [Action scaling](#action-scaling). No other effects are ever scale
 | `id` | *id* | yes | — | Unique among actions. |
 | `label` | *text* | yes | — | |
 | `description` | *text* | no | none | |
+| `image` | *image* | no | none | Picture shown with it; see [Images](#images). Names no `layer`. |
 | `requires` | *conditions* | no | `[]` | All must hold for the action to be legal. |
 | `acquires` | *id* | no | none | A declared item: taking the action buys one unit of it. |
 | `effects` | *effects* | no | `{}` | Applied when the action is taken. |
@@ -304,6 +316,7 @@ reaction is shown under its post, so the two placements conflict.
 | `id` | *id* | yes | — | Unique among items. |
 | `label` | *text* | yes | — | |
 | `description` | *text* | no | none | |
+| `image` | *image* | no | none | Picture shown with it; see [Images](#images). May name a portrait `layer`. |
 | `price` | object: stat *id* → *positive int* | no | `{}` | Amount subtracted from each stat on acquisition. |
 | `passive_effects` | *effects* | no | `{}` | Applied at every step while owned. |
 | `max_owned` | *positive int* | no | `1` | Owned count never exceeds it. |
@@ -354,6 +367,7 @@ their clamp) and before its status changes.
 | `id` | *id* | yes | — | Unique among events. |
 | `label` | *text* | yes | — | |
 | `text` | *text* | no | none | Narrative shown when the event fires. |
+| `image` | *image* | no | none | Picture shown with it; see [Images](#images). Names no `layer`. |
 | `probability` | *number* | one of `probability` / `deck` | — | In `[0, 1]`. Chance of firing at a step where `conditions` hold and the event is not on cooldown. An event with a `probability` is an **independent event**. |
 | `deck` | *id* | one of `probability` / `deck` | — | A declared [deck](#decks): the event is a **deck event**, a member of that deck, and has no probability of its own. |
 | `weight` | *int* | with `deck`: yes | — | Base weight in `1..=65535`. Required with `deck`, not allowed without. |
@@ -425,6 +439,7 @@ at most one is chosen, by weight.
 | `weight` | *int* | yes | — | Base weight in `1..=65535`. |
 | `weight_modifiers` | array of [weight modifiers](#feed-and-cards) | no | `[]` | Summed onto the base weight, as for cards. |
 | `text` | *text* | no | none | Narrative shown when the outcome is chosen. |
+| `image` | *image* | no | none | Picture shown with it; see [Images](#images). Names no `layer`. |
 | `effects` | *effects* | no | `{}` | Applied when the outcome is chosen. |
 | `item_effects` | *item effects* | no | `{}` | Declared items; applied right after the outcome's `effects`. |
 | `apply_statuses` | *id list* | no | `[]` | Declared statuses applied right after the outcome's `item_effects`. |
@@ -556,6 +571,7 @@ a daily trend, or a permanent perk.
 | `id` | *id* | yes | — | Unique among statuses. |
 | `label` | *text* | yes | — | |
 | `description` | *text* | no | none | |
+| `image` | *image* | no | none | Picture shown with it; see [Images](#images). May name a portrait `layer`. |
 | `duration` | *positive int* | no | none | Number of steps the status affects once applied. Absent: **permanent**, active until cleared. |
 | `observable` | boolean | no | `true` | `false` keeps the status out of the observation vector. |
 | `headline` | boolean | no | `false` | `true` marks a status a front end may show prominently, such as the player's rank. Requires `observable: true` (rule 26). **Presentation only**: no rule, PRNG draw, observation, or trajectory depends on it. |
@@ -705,6 +721,7 @@ Each element of `cards`:
 | `id` | *id* | yes | — | Unique among cards. |
 | `label` | *text* | yes | — | |
 | `text` | *text* | no | none | The card's content, shown while it is in the feed. |
+| `image` | *image* | no | none | Picture shown with it; see [Images](#images). Names no `layer`. |
 | `weight` | *int* | yes | — | Base weight in `0..=65535`. |
 | `conditions` | *conditions* | no | `[]` | All must hold for the card to be eligible. |
 | `weight_modifiers` | array of weight modifiers | no | `[]` | Summed onto the base weight. |
@@ -741,6 +758,53 @@ without a legal action:
 So the feed is never empty, and while the episode runs at least one free
 reaction is legal. The dead-end check (step 12) can't fire in a scenario
 with a feed.
+
+## Images
+
+An image is a picture that a front end may show with an entity. Images are
+**presentation only**: the loader validates them and passes them through,
+and nothing else in the engine reads them. A front end that cannot show
+pictures shows the `alt` text, or nothing. The art style is chosen per
+scenario ([ADR-0007](adr/0007-art-style-per-scenario.md)).
+
+The scenario itself (its cover), the [portrait](#portrait) `base`, and every
+action, item, event, outcome, status, and card may have one `image`:
+
+| Field | Type | Required | Default | Constraint |
+|-------|------|----------|---------|------------|
+| `src` | string | yes | — | Path of the image file; see below. |
+| `alt` | *text* | yes | — | Text alternative in the scenario `locale`, meant to work on its own. |
+| `layer` | *id* | no | none | A layer declared by the `portrait`. Only item and status images may name one (rule 30). |
+
+`src` is a path relative to a directory named after the scenario `id`, next
+to the scenario file: `rondine_50.svg` in `scenarios/small_town_1997.json`
+names `scenarios/small_town_1997/rondine_50.svg`. It is at most 256 bytes
+of `/`-separated segments; each segment is made of `a-z`, `0-9`, `_`, `-`,
+and `.`, is not empty, and does not start with `.`; the path ends in
+`.svg`, `.png`, or `.webp` (rule 29). Such a path is relative and never
+leaves its directory. The core does no I/O, so it never checks that the
+file exists; tools that read files, such as `tabboz validate`, may.
+
+### Portrait
+
+The optional top-level `portrait` draws the player character from layers:
+
+| Field | Type | Required | Default | Constraint |
+|-------|------|----------|---------|------------|
+| `base` | *image* | yes | — | Drawn first, under every layer. Names no `layer`. |
+| `layers` | *id list* | yes | — | At least one. The layers from the bottom to the top. |
+
+The images of items and statuses that name a `layer` are drawn on it. The
+draw order is **normative**, so a front end decides nothing:
+
+1. the `base`;
+2. then each layer in the order of `layers`; on a layer, first the images
+   of the items the player owns (at least one), in item declaration order,
+   then the images of the active statuses, in status declaration order.
+
+An owned item is drawn once, whatever its owned count. An item or status
+image without a `layer` is not part of the portrait. A declared layer with
+no image on it draws nothing.
 
 ## Termination
 
@@ -1260,6 +1324,9 @@ statuses[2].headline: a headline status must be observable
 stats[1].listed: only an observable stat can be unlisted
 actions[3].answers: unknown event "x"
 actions[2]: an action answers an event or reacts to a card, not both
+items[0].image.src: invalid image path "../jacket.svg" (expected a relative path of segments made of a-z, 0-9, "_", "-", and ".", none starting with ".", ending in .svg, .png, or .webp, at most 256 bytes)
+items[0].image.layer: unknown layer "hat"
+actions[1].image.layer: only item and status images can name a layer
 ```
 
 Paths use `.field` for object members and `[i]` (0-based) for array
@@ -1281,7 +1348,8 @@ checks in a fixed order:
 2. The root is an object; `schema_version` (rule 9), so a retired or
    unknown version is reported before any field a newer version may
    define; then unknown root fields.
-3. The root fields `id`, `name`, `description`, `locale`, `max_steps`,
+3. The root fields `id`, `name`, `description`, `image`, `portrait`,
+   `locale`, `max_steps`,
    `stats`, `per_step_effects`, `tags`, `statuses`, `items`, `feed`,
    `cards`, `actions`, `decks`, and `events`, in that order (not the order
    of the field table). Right after `cards`, rule 15 checks that `feed` and
@@ -1329,7 +1397,8 @@ the core does not use the schema):
    action scaling `tags` is a declared tag; every status in
    `apply_statuses`, `clear_statuses`, or a condition `status` is a declared
    status; every event in an event scaling `events` or an action
-   `answers` is a declared event; every action `card` is a declared card. Every key of
+   `answers` is a declared event; every action `card` is a declared card;
+   every image `layer` is a layer of the `portrait`. Every key of
    an `item_effects` object is a declared item, and every event `deck` is a
    declared deck. All of this applies inside outcomes and inside the weight
    modifiers of deck events and outcomes too
@@ -1361,8 +1430,9 @@ the core does not use the schema):
 12. *Removed* (replaced by rule 21).
 13. **Distinct lists**: no id appears twice in an action `tags`, an
     `apply_statuses`, a `clear_statuses`, or an action or event scaling
-    `tags`, `stats`, or `events` list (`actions[1].tags[2]: duplicate tag
-    "costly" (first listed at actions[1].tags[0])`). The scaling lists are
+    `tags`, `stats`, or `events` list, or in the portrait `layers`
+    (`actions[1].tags[2]: duplicate tag "costly" (first listed at
+    actions[1].tags[0])`). The scaling lists and the portrait `layers` are
     non-empty. The lists of every outcome are checked too.
 14. **Apply or clear**: no status is in both `apply_statuses` and
     `clear_statuses` of the same action or event, or of the same
@@ -1420,6 +1490,16 @@ the core does not use the schema):
     (`actions[2]: an action answers an event or reacts to a card, not
     both`). Apart from rule 3, this rule is the only one that reads
     `answers`.
+29. **Image paths**: every image `src` is a well-formed relative path
+    ending in `.svg`, `.png`, or `.webp`, as described in
+    [Images](#images) (`items[0].image.src: invalid image path
+    "../jacket.svg" (expected ...)`).
+30. **Layers on items and statuses**: only the image of an item or a
+    status names a `layer`; the cover, the portrait `base`, and the images
+    of actions, events, outcomes, and cards do not
+    (`actions[1].image.layer: only item and status images can name a
+    layer`). Apart from rule 3, rules 29 and 30 are the only ones that read
+    images.
 
 Item effects, outcomes, event memory, and decks change nothing in rules 6,
 7, 8, 16, and 17: legality ignores `item_effects` and `outcomes`, so a reaction that has them is still

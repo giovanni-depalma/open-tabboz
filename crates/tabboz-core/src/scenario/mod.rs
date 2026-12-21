@@ -22,9 +22,10 @@ pub(crate) use model::stat_index;
 pub(crate) use model::status_index;
 pub use model::{
     Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, Deck, DeckId, Effects,
-    EventId, EventScaling, Feed, Item, ItemEffects, ItemId, ItemIndex, Op, RandomEvent, Reward,
-    Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex,
-    Subject, TagId, Termination, ValueLabel, WeightModifier, WeightedOutcome,
+    EventId, EventScaling, Feed, Image, Item, ItemEffects, ItemId, ItemIndex, LayerId, Op,
+    Portrait, RandomEvent, Reward, Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex,
+    StatMap, StatusId, StatusIndex, Subject, TagId, Termination, ValueLabel, WeightModifier,
+    WeightedOutcome,
 };
 
 use crate::error::ScenarioError;

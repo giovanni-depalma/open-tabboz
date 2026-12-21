@@ -24,9 +24,10 @@ pub use record::{GameRecord, RecordError};
 pub use rng::{DEFAULT_STREAM, Rng, RngStateError, Threshold, proportional_choice};
 pub use scenario::{
     Action, ActionId, ActionScaling, AppliesTo, Blocker, Card, CardId, Condition, Deck, DeckId,
-    Effects, EventId, EventScaling, Feed, Item, ItemEffects, ItemId, ItemIndex, Op, RandomEvent,
-    Reward, Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId,
-    StatusIndex, Subject, TagId, Termination, ValueLabel, WeightModifier, WeightedOutcome,
+    Effects, EventId, EventScaling, Feed, Image, Item, ItemEffects, ItemId, ItemIndex, LayerId, Op,
+    Portrait, RandomEvent, Reward, Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex,
+    StatMap, StatusId, StatusIndex, Subject, TagId, Termination, ValueLabel, WeightModifier,
+    WeightedOutcome,
 };
 
 /// Returns the version of the engine, as declared in its `Cargo.toml`.

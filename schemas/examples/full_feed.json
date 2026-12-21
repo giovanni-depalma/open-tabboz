@@ -17,6 +17,7 @@
       "id": "rumour_mill",
       "label": "Rumour mill",
       "description": "The whole quay is talking about you.",
+      "image": { "src": "statuses/rumour_mill.svg", "alt": "Two fishwives whispering behind a crate." },
       "duration": 3,
       "observable": true,
       "headline": true,
@@ -43,6 +44,7 @@
       "id": "lost_cat_notice",
       "label": "Lost cat",
       "text": "Grey tabby, answers to Biscuit. Last seen near the fish market.",
+      "image": { "src": "cards/lost_cat.svg", "alt": "A hand-drawn poster of a grey tabby cat." },
       "weight": 10
     },
     {

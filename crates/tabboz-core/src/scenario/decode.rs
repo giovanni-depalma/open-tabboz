@@ -35,10 +35,10 @@ use std::collections::BTreeMap;
 use super::json::{Json, MAX_INT};
 use super::model::{
     Action, ActionId, ActionScaling, AppliesTo, Card, CardId, Condition, Deck, DeckId, EventId,
-    EventScaling, Feed, Item, ItemEffects, ItemId, ItemIndex, Lookup, Op, RandomEvent, Reward,
-    Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap, StatusId, StatusIndex,
-    Subject, TagId, Termination, ValueLabel, WeightModifier, WeightedOutcome, item_index,
-    stat_index, status_index,
+    EventScaling, Feed, Image, Item, ItemEffects, ItemId, ItemIndex, LayerId, Lookup, Op, Portrait,
+    RandomEvent, Reward, Scenario, ScenarioId, ScenarioStatus, Stat, StatId, StatIndex, StatMap,
+    StatusId, StatusIndex, Subject, TagId, Termination, ValueLabel, WeightModifier,
+    WeightedOutcome, item_index, stat_index, status_index,
 };
 use crate::error::{JsonPath, ScenarioError, ScenarioErrorKind as Kind};
 use crate::rng::Threshold;
@@ -58,6 +58,8 @@ const ROOT_FIELDS: &[&str] = &[
     "id",
     "name",
     "description",
+    "image",
+    "portrait",
     "locale",
     "max_steps",
     "stats",
@@ -88,6 +90,7 @@ const ACTION_FIELDS: &[&str] = &[
     "id",
     "label",
     "description",
+    "image",
     "requires",
     "acquires",
     "effects",
@@ -103,6 +106,7 @@ const ITEM_FIELDS: &[&str] = &[
     "id",
     "label",
     "description",
+    "image",
     "price",
     "passive_effects",
     "max_owned",
@@ -112,6 +116,7 @@ const EVENT_FIELDS: &[&str] = &[
     "id",
     "label",
     "text",
+    "image",
     "probability",
     "deck",
     "weight",
@@ -129,6 +134,7 @@ const STATUS_FIELDS: &[&str] = &[
     "id",
     "label",
     "description",
+    "image",
     "duration",
     "observable",
     "headline",
@@ -145,6 +151,7 @@ const CARD_FIELDS: &[&str] = &[
     "id",
     "label",
     "text",
+    "image",
     "weight",
     "conditions",
     "weight_modifiers",
@@ -158,6 +165,7 @@ const OUTCOME_FIELDS: &[&str] = &[
     "weight",
     "weight_modifiers",
     "text",
+    "image",
     "effects",
     "item_effects",
     "apply_statuses",
@@ -168,6 +176,12 @@ const OUTCOME_COUNT: std::ops::RangeInclusive<usize> = 2..=256;
 /// Largest number of cards (spec rule 15): with weights of at most
 /// [`u16::MAX`], the total weight of a deal stays below `2^32`.
 const MAX_CARDS: usize = 65_536;
+const IMAGE_FIELDS: &[&str] = &["src", "alt", "layer"];
+const PORTRAIT_FIELDS: &[&str] = &["base", "layers"];
+/// Longest image `src`, in bytes (spec rule 29).
+const MAX_IMAGE_PATH_LEN: usize = 256;
+/// The file extensions an image `src` may end with (spec rule 29).
+const IMAGE_EXTENSIONS: &[&str] = &[".svg", ".png", ".webp"];
 const CONDITION_FIELDS: &[&str] = &["stat", "item", "status", "op", "value"];
 const TERMINATION_FIELDS: &[&str] = &["failure", "victory"];
 const REWARD_FIELDS: &[&str] = &["stat_weights", "victory_bonus", "failure_penalty"];
@@ -177,28 +191,18 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
     let obj = Obj::new(root, JsonPath::root())?;
     // The version comes first: a newer file may use fields this loader does
     // not know, and "unsupported version" is the useful message then.
-    let (value, path) = obj.required("schema_version")?;
-    let text = string(value, &path)?;
-    if text != VERSION {
-        let version = text.to_owned();
-        return Err(fail(
-            &path,
-            if RETIRED_VERSIONS.contains(&text) {
-                Kind::RetiredVersion { version }
-            } else {
-                Kind::UnsupportedVersion { version }
-            },
-        ));
-    }
+    check_version(&obj)?;
     obj.deny_unknown(ROOT_FIELDS)?;
 
     let id = ScenarioId::new(obj.required_with("id", id_value)?);
     let name = obj.required_with("name", text_value)?;
     let description = obj.optional_with("description", text_value)?;
+    let mut lookup = Lookup::default();
+    let image = obj.optional_with("image", |v, p| image(v, p, &lookup, Layer::Denied))?;
+    let portrait = obj.optional_with("portrait", |v, p| decode_portrait(v, p, &mut lookup))?;
     let locale = obj.required_with("locale", locale)?;
     let max_steps = obj.required_with("max_steps", positive_int)?;
 
-    let mut lookup = Lookup::default();
     let stats = obj.required_with("stats", |v, p| {
         non_empty_array(v, p, |i, v, p| decode_stat(i, v, p, &mut lookup.stats))
     })?;
@@ -259,6 +263,8 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         id,
         name,
         description,
+        image,
+        portrait,
         locale,
         max_steps,
         stats,
@@ -277,6 +283,25 @@ pub(crate) fn scenario(root: &Json) -> Result<Scenario> {
         actions_declare_outcomes,
         lookup,
     })
+}
+
+/// Checks that `schema_version` is the supported version (spec rule 9),
+/// telling a retired version from an unknown one.
+fn check_version(obj: &Obj<'_>) -> Result<()> {
+    let (value, path) = obj.required("schema_version")?;
+    let text = string(value, &path)?;
+    if text == VERSION {
+        return Ok(());
+    }
+    let version = text.to_owned();
+    Err(fail(
+        &path,
+        if RETIRED_VERSIONS.contains(&text) {
+            Kind::RetiredVersion { version }
+        } else {
+            Kind::UnsupportedVersion { version }
+        },
+    ))
 }
 
 /// Decodes `feed`, then `cards`, then checks the rest of spec rule 15:
@@ -324,6 +349,7 @@ fn decode_card(index: usize, value: &Json, path: &JsonPath, lookup: &mut Lookup)
     let card = Card {
         label: obj.required_with("label", text_value)?,
         text: obj.optional_with("text", text_value)?,
+        image: obj.optional_with("image", |v, p| image(v, p, lookup, Layer::Denied))?,
         weight: obj.required_with("weight", |v, p| {
             let i = int(v, p)?;
             u16::try_from(i).map_err(|_| out_of_range(p, i.to_string(), "0", &u16::MAX.to_string()))
@@ -400,6 +426,7 @@ fn decode_item(index: usize, value: &Json, path: &JsonPath, lookup: &mut Lookup)
     let item = Item {
         label: obj.required_with("label", text_value)?,
         description: obj.optional_with("description", text_value)?,
+        image: obj.optional_with("image", |v, p| image(v, p, lookup, Layer::Allowed))?,
         price: obj
             .optional_with("price", |v, p| stat_map(v, p, lookup, positive_int_i64))?
             .unwrap_or_default(),
@@ -611,6 +638,7 @@ fn decode_status(
     let status = ScenarioStatus {
         label: obj.required_with("label", text_value)?,
         description: obj.optional_with("description", text_value)?,
+        image: obj.optional_with("image", |v, p| image(v, p, lookup, Layer::Allowed))?,
         duration: obj.optional_with("duration", positive_int)?,
         observable: obj.optional_with("observable", boolean)?.unwrap_or(true),
         headline: obj.optional_with("headline", boolean)?.unwrap_or(false),
@@ -745,6 +773,7 @@ fn decode_action(
     let id = obj.required_with("id", id_value)?;
     let label = obj.required_with("label", text_value)?;
     let description = obj.optional_with("description", text_value)?;
+    let image = obj.optional_with("image", |v, p| image(v, p, lookup, Layer::Denied))?;
     let requires = obj
         .optional_with("requires", |v, p| conditions(v, p, lookup))?
         .unwrap_or_default();
@@ -778,6 +807,7 @@ fn decode_action(
         id: ActionId::new(id.clone()),
         label,
         description,
+        image,
         requires,
         acquires,
         effects,
@@ -804,6 +834,7 @@ fn decode_event(
     let id = obj.required_with("id", id_value)?;
     let label = obj.required_with("label", text_value)?;
     let text = obj.optional_with("text", text_value)?;
+    let image = obj.optional_with("image", |v, p| image(v, p, lookup, Layer::Denied))?;
     // Spec rule 19: exactly one source, reported at the event.
     let has_deck = obj.optional("deck").is_some();
     if obj.optional("probability").is_some() == has_deck {
@@ -873,6 +904,7 @@ fn decode_event(
         id: EventId::new(id),
         label,
         text,
+        image,
         probability,
         threshold,
         deck,
@@ -973,6 +1005,7 @@ fn decode_outcome(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Weig
         })?
         .unwrap_or_default();
     let text = obj.optional_with("text", text_value)?;
+    let image = obj.optional_with("image", |v, p| image(v, p, lookup, Layer::Denied))?;
     let effects = obj
         .optional_with("effects", |v, p| stat_map(v, p, lookup, int))?
         .unwrap_or_default();
@@ -984,6 +1017,7 @@ fn decode_outcome(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<Weig
         weight,
         weight_modifiers,
         text,
+        image,
         effects,
         item_effects,
         apply_statuses,
@@ -1017,6 +1051,88 @@ fn item_effects(value: &Json, path: &JsonPath, lookup: &Lookup) -> Result<ItemEf
     // unique, so each item appears at most once.
     entries.sort_by_key(|&(item, _)| item);
     Ok(entries)
+}
+
+/// Whether an image may name a portrait layer (spec rule 30).
+#[derive(Clone, Copy)]
+enum Layer {
+    /// The image of an item or a status.
+    Allowed,
+    /// Any other image.
+    Denied,
+}
+
+/// Decodes an image: a well-formed `src` (spec rule 29), a non-empty
+/// `alt`, and a `layer` that the portrait declares (spec rule 3), allowed
+/// only where `layer` says so (spec rule 30).
+fn image(value: &Json, path: &JsonPath, lookup: &Lookup, layer: Layer) -> Result<Image> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(IMAGE_FIELDS)?;
+    let src = obj.required_with("src", image_path)?;
+    let alt = obj.required_with("alt", text_value)?;
+    let layer = obj.optional_with("layer", |v, p| {
+        if matches!(layer, Layer::Denied) {
+            return Err(fail(p, Kind::LayerNotAllowed));
+        }
+        let id = id_value(v, p)?;
+        if lookup.layers.contains(&id) {
+            Ok(LayerId::new(id))
+        } else {
+            Err(fail(p, Kind::UnknownLayer { id }))
+        }
+    })?;
+    Ok(Image { src, alt, layer })
+}
+
+/// Checks an image `src` (spec rule 29): at most 256 bytes, `/`-separated
+/// segments of `a-z`, `0-9`, `_`, `-`, and `.`, none empty or starting with
+/// `.`, ending in one of [`IMAGE_EXTENSIONS`]. Such a path is relative and
+/// can never climb out of its directory.
+fn image_path(value: &Json, path: &JsonPath) -> Result<String> {
+    let src = string(value, path)?;
+    let segment = |segment: &str| {
+        let starts_well = segment.bytes().next().is_some_and(|b| {
+            b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-'
+        });
+        starts_well
+            && segment.bytes().all(|b| {
+                b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-' | b'.')
+            })
+    };
+    let well_formed = src.len() <= MAX_IMAGE_PATH_LEN
+        && IMAGE_EXTENSIONS.iter().any(|ext| src.ends_with(ext))
+        && src.split('/').all(segment);
+    if well_formed {
+        Ok(src.to_owned())
+    } else {
+        Err(fail(
+            path,
+            Kind::InvalidImagePath {
+                src: src.to_owned(),
+            },
+        ))
+    }
+}
+
+/// Decodes the `portrait`: a `base` image, which names no layer, and a
+/// non-empty list of distinct `layers` (spec rule 13), which it registers
+/// for the `layer` of item and status images.
+fn decode_portrait(value: &Json, path: &JsonPath, lookup: &mut Lookup) -> Result<Portrait> {
+    let obj = Obj::new(value, path.clone())?;
+    obj.deny_unknown(PORTRAIT_FIELDS)?;
+    let base = obj.required_with("base", |v, p| image(v, p, lookup, Layer::Denied))?;
+    let layers = obj.required_with("layers", |v, p| {
+        non_empty_distinct_ids(
+            v,
+            p,
+            |id, _| Ok(LayerId::new(id)),
+            |id, first| Kind::DuplicateLayer { id, first },
+        )
+    })?;
+    lookup
+        .layers
+        .extend(layers.iter().map(|layer| layer.as_str().to_owned()));
+    Ok(Portrait { base, layers })
 }
 
 /// Spec rule 4: `min < max` and `min <= initial <= max`.
