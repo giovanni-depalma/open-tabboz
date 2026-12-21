@@ -11,6 +11,14 @@
 //! A list that is empty is left out, like the optional fields of the other
 //! boundary types, so the generated declaration marks it optional.
 //!
+//! # Images
+//!
+//! The cover, the portrait, and the pictures of actions, outcomes, items,
+//! statuses, cards, and events cross as data only: the `src` path, the text
+//! alternative, and the portrait layer, exactly as the scenario declares
+//! them. The view never reads, checks, or resolves the image files; the
+//! web game loads them, and no rule depends on them.
+//!
 //! # A projection, built by a serde round trip
 //!
 //! Like the mirror types of [`boundary`](crate::boundary), the view is the
@@ -62,6 +70,16 @@ pub struct ScenarioView {
     /// The blurb shown before the game starts; `undefined` when none.
     #[serde(deserialize_with = "required")]
     pub description: Option<String>,
+    /// The cover picture of the scenario; absent when none. Presentation
+    /// only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub image: Option<ImageView>,
+    /// The layered portrait of the player character; absent when none.
+    /// Presentation only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub portrait: Option<PortraitView>,
     /// The BCP 47 tag of every player-facing string of the scenario.
     pub locale: String,
     /// The number of steps after which a running episode is truncated.
@@ -153,6 +171,10 @@ pub struct ActionView {
     /// The index of the item the action acquires; `undefined` when none.
     #[serde(deserialize_with = "required")]
     pub acquires: Option<usize>,
+    /// The picture of the action; absent when none. Presentation only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub image: Option<ImageView>,
     /// The alternative results of the action; absent when it has none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[tsify(optional)]
@@ -166,6 +188,10 @@ pub struct OutcomeView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
     pub text: Option<String>,
+    /// The picture of the outcome; absent when none. Presentation only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub image: Option<ImageView>,
 }
 
 /// The presentation data of an item.
@@ -182,6 +208,10 @@ pub struct ItemView {
     pub max_owned: u64,
     /// Whether the owned count is part of the observation.
     pub observable: bool,
+    /// The picture of the item; its `layer`, if any, places it on the portrait; absent when none. Presentation only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub image: Option<ImageView>,
 }
 
 /// The presentation data of a status.
@@ -203,6 +233,10 @@ pub struct StatusView {
     /// Whether the front end may show the status prominently, such as the
     /// player's rank. Presentation only; a headline status is observable.
     pub headline: bool,
+    /// The picture of the status; its `layer`, if any, places it on the portrait; absent when none. Presentation only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub image: Option<ImageView>,
 }
 
 /// The presentation data of the feed.
@@ -223,6 +257,10 @@ pub struct CardView {
     /// none.
     #[serde(deserialize_with = "required")]
     pub text: Option<String>,
+    /// The picture of the card; absent when none. Presentation only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub image: Option<ImageView>,
 }
 
 /// The presentation data of a random event.
@@ -235,8 +273,39 @@ pub struct EventView {
     /// The narrative shown when the event fires; `undefined` when none.
     #[serde(deserialize_with = "required")]
     pub text: Option<String>,
+    /// The picture of the event; absent when none. Presentation only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub image: Option<ImageView>,
     /// The alternative results of the event; absent when it has none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[tsify(optional)]
     pub outcomes: Vec<OutcomeView>,
+}
+
+/// A picture of a scenario entity, as the scenario declares it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Tsify)]
+pub struct ImageView {
+    /// The path of the image file, relative to the directory named after
+    /// the scenario id next to the scenario file.
+    pub src: String,
+    /// The text alternative, in the scenario locale.
+    pub alt: String,
+    /// The id of the portrait layer the image is drawn on; absent when
+    /// none. Only item and status images have one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub layer: Option<String>,
+}
+
+/// The player character drawn from layers: the base, then, layer by layer
+/// from the bottom, the images of owned items and active statuses on that
+/// layer, each in declaration order. The view lists the layers only; the
+/// web game composes the picture from the state.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Tsify)]
+pub struct PortraitView {
+    /// The image drawn first, under every layer.
+    pub base: ImageView,
+    /// The ids of the declared layers, from the bottom to the top.
+    pub layers: Vec<String>,
 }
