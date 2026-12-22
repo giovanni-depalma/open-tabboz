@@ -1890,6 +1890,10 @@
       "id": "granddaughter_recital",
       "label": "Paola (tua figlia): il saggio di Matilde",
       "text": "La nipotina vestita da girasole. Sotto, Paola ha scritto: «Papà, questa guardala e basta».",
+      "image": {
+        "src": "cards/granddaughter_recital.svg",
+        "alt": "Sul palco tra le tende rosse, Matilde vestita da girasole sorride. «GUARDALA E BASTA»."
+      },
       "weight": 6,
       "weight_modifiers": [
         {
@@ -1928,6 +1932,10 @@
       "id": "niece_graduation",
       "label": "Giada (tua nipote): «110 e lode in Scienze Ambientali»",
       "text": "Titolo della tesi: «L'impronta idrica degli insaccati». La dedica è «al nonno, che mi ha ispirata».",
+      "image": {
+        "src": "cards/niece_graduation.svg",
+        "alt": "Una corona d'alloro col tocco nero di laurea e la scritta «110 E LODE». Accanto, un salame e una goccia d'acqua, e la dedica «al nonno, che mi ha ispirata»."
+      },
       "weight": 6,
       "weight_modifiers": [
         {
@@ -1966,6 +1974,10 @@
       "id": "brother_in_law_ev",
       "label": "Remo (tuo cognato): foto con l'auto elettrica nuova",
       "text": "«Zero emissioni, zero pensieri!» L'ha presa a rate. Dietro si vede la colonnina, occupata da un furgone.",
+      "image": {
+        "src": "cards/brother_in_law_ev.svg",
+        "alt": "Remo fa il segno della vittoria accanto alla sua auto elettrica nuova. Dietro, la colonnina verde è occupata da un furgone bianco. «ZERO PENSIERI!»"
+      },
       "weight": 6,
       "weight_modifiers": [
         {
@@ -2004,6 +2016,10 @@
       "id": "wife_post",
       "label": "Marisa (tua moglie): «Qualcuno sa come si toglie il telefono a un marito?»",
       "text": "Quattordici risate, tre consigli pratici e un «coraggio» della vicina del terzo piano.",
+      "image": {
+        "src": "cards/wife_post.svg",
+        "alt": "Due mani si contendono un telefono con Urlami aperto, tirando da parti opposte. «MOLLALO!» e, sotto, «14 RISATE»."
+      },
       "weight": 6,
       "weight_modifiers": [
         {
@@ -11985,6 +12001,10 @@
     {
       "id": "remix_song",
       "label": "La canzone coi tuoi vocali",
+      "image": {
+        "src": "events/remix_song.svg",
+        "alt": "Una discoteca con la palla a specchi: due tuoi messaggi vocali diventano note musicali e partono da una grossa cassa. «VERGOGNATEVI!!!» REMIX"
+      },
       "deck": "fame",
       "weight": 3,
       "conditions": [
@@ -12013,6 +12033,10 @@
     {
       "id": "bar_counter_fame",
       "label": "Il personaggio del bancone",
+      "image": {
+        "src": "events/bar_counter_fame.svg",
+        "alt": "Al bancone del bar, tu con gli occhiali a specchio arcobaleno al chiuso. Da destra il flash di un telefono, dal fondo un fumetto: «è lui». «VIP!»"
+      },
       "deck": "fame",
       "weight": 10,
       "conditions": [
@@ -12046,6 +12070,10 @@
     {
       "id": "xenon_selfie",
       "label": "Il selfie con lo xeno",
+      "image": {
+        "src": "events/xenon_selfie.svg",
+        "alt": "La tua station wagon grigia sgasa a mezzogiorno con gli xeno accesi e una nuvola nera in cui spariscono due motorini. Il telefono mostra il selfie con 300 cuori. «SGASATA DA RECORD»"
+      },
       "deck": "fame",
       "weight": 8,
       "conditions": [
@@ -12073,6 +12101,10 @@
     {
       "id": "suv_roadshow",
       "label": "Il Mastodonte sul marciapiede",
+      "image": {
+        "src": "events/suv_roadshow.svg",
+        "alt": "Il tuo SUV nero di traverso sul marciapiede davanti a un palazzo, inquadrato da un video che registra (REC). Intorno, faccine arrabbiate e cuori. «VIRALE!»"
+      },
       "deck": "fame",
       "weight": 10,
       "conditions": [
@@ -12101,6 +12133,10 @@
     {
       "id": "sticker_face",
       "label": "Lo sticker con la tua faccia",
+      "image": {
+        "src": "events/sticker_face.svg",
+        "alt": "La chat «Sei di Borgo Ringhiera se…»: Don Lino avvisa che la messa è spostata alle 11, poi lo sticker della tua faccia urlante, «VERGOGNA», inoltrato molte volte. Sotto, Paola: «Papà sei tu!» con un cuore."
+      },
       "deck": "fame",
       "weight": 8,
       "conditions": [
@@ -12128,6 +12164,10 @@
     {
       "id": "market_fan",
       "label": "La fan del mercato",
+      "image": {
+        "src": "events/market_fan.svg",
+        "alt": "Al mercato, sotto il tendone a strisce: una signora si fa un selfie con te tra le forme di formaggio. Sul banco, un pacchetto di salsicce con scritto «per il signore di Urlami». «LEI È QUELLO DI URLAMI!»"
+      },
       "deck": "fame",
       "weight": 10,
       "conditions": [
@@ -12162,6 +12202,10 @@
     {
       "id": "fair_judge",
       "label": "Il giudice della sagra",
+      "image": {
+        "src": "events/fair_judge.svg",
+        "alt": "Alla sagra, sotto le bandierine: tu con la coccarda della GIURIA alzi la paletta del 10. Sul tavolo, una pentola di polenta fumante e una torta rosa. «PAROLA AL GIUDICE»"
+      },
       "deck": "fame",
       "weight": 8,
       "conditions": [
@@ -12191,6 +12235,10 @@
     {
       "id": "quoted_in_parliament",
       "label": "Citato in Parlamento",
+      "image": {
+        "src": "events/quoted_in_parliament.svg",
+        "alt": "Un'aula a emiciclo: un deputato al banco legge un foglio, il fumetto dice «IO LO STRAPPO COI DENTI», e dai banchi ridono, «AH AH». «CITATO!»"
+      },
       "deck": "fame",
       "weight": 6,
       "conditions": [
