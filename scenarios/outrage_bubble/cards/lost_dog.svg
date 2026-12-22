@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#3a0020" flood-opacity="0.7"/></filter><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffef5a"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs>
+<rect width="240" height="180" fill="#8a9aa4"/>
+<g transform="rotate(-2 120 90)"><rect x="24" y="6" width="192" height="168" fill="#fffdf0" filter="url(#sh)"/>
+<rect x="24" y="6" width="192" height="42" fill="#e8323c"/><text x="120" y="39" font-family="Impact, 'Arial Black', sans-serif" font-size="32" fill="#fff" text-anchor="middle" textLength="170" lengthAdjust="spacingAndGlyphs">SMARRITO</text>
+<g stroke="#2a1a1e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M84 148 Q120 132 156 148 L160 172 L80 172 Z" fill="#b8804a"/><path d="M78 70 Q56 64 54 96 Q56 122 74 116 Z" fill="#5a3418"/><path d="M162 70 Q184 50 188 74 Q186 92 166 98 Z" fill="#5a3418"/><path d="M76 92 Q76 58 120 58 Q164 58 164 92 Q164 142 120 144 Q76 142 76 92 Z" fill="#c8935a"/><path d="M124 60 Q164 58 164 92 Q162 108 142 108 Q124 100 124 60 Z" fill="#f4e4c8"/><ellipse cx="120" cy="120" rx="27" ry="20" fill="#f4e4c8"/><ellipse cx="120" cy="110" rx="11" ry="8" fill="#1a1a1a"/><circle cx="100" cy="92" r="6" fill="#1a1a1a"/><circle cx="142" cy="92" r="6" fill="#1a1a1a"/><path d="M88 78 L110 86 M154 78 L132 86" stroke-width="5"/><path d="M106 132 Q120 122 134 132" fill="none" stroke-width="3"/></g>
+<path d="M84 146 Q120 160 156 146" fill="none" stroke="#e8323c" stroke-width="11" stroke-linecap="round"/><circle cx="120" cy="162" r="7" fill="#ffd400" stroke="#8a5a00" stroke-width="2"/></g>
+<circle cx="122" cy="8" r="5" fill="#2a6ad0" stroke="#fff"/>
+</svg>

@@ -1117,6 +1117,10 @@
       "id": "scooter_trio_video",
       "label": "Video virale: in tre su un monopattino",
       "text": "Contromano, senza casco; quello dietro regge una pizza. Sotto, la gente discute della pizza.",
+      "image": {
+        "src": "cards/scooter_trio_video.svg",
+        "alt": "Fermo immagine di un video virale: tre ragazzi senza casco su un solo monopattino, quello dietro regge una pizza intera."
+      },
       "weight": 5,
       "weight_modifiers": [
         {
@@ -1602,6 +1606,10 @@
       "id": "recipe",
       "label": "La cucina di zia Pina: pasta al forno della domenica",
       "text": "Ragù, besciamella, tre formaggi e la nota: «le dosi sono a occhio, come la vita».",
+      "image": {
+        "src": "cards/recipe.svg",
+        "alt": "Una teglia di pasta al forno fumante, col formaggio che cola dai bordi, su una tovaglia a quadri. «A OCCHIO!»"
+      },
       "weight": 8,
       "weight_modifiers": [
         {
@@ -1650,6 +1658,10 @@
       "id": "weather",
       "label": "Meteo Ringhiera: sole fino a giovedì",
       "text": "«Venerdì qualche nuvola.» Nei commenti c'è già chi chiede chi le manda.",
+      "image": {
+        "src": "cards/weather.svg",
+        "alt": "Le previsioni: un sole enorme che sorride sopra GIOVEDÌ e, sopra VENERDÌ, una nuvoletta con un punto interrogativo rosso."
+      },
       "weight": 8,
       "weight_modifiers": [
         {
@@ -1698,6 +1710,10 @@
       "id": "bocce_tournament",
       "label": "Bocciofila Aurora: torneo sociale di sabato",
       "text": "«Iscrizione cinque euro, premi in natura.» L'anno scorso il primo premio era un prosciutto, il secondo anche.",
+      "image": {
+        "src": "cards/bocce_tournament.svg",
+        "alt": "Un prosciutto intero con la coccarda del primo posto sopra il campo da bocce, con una boccia rossa, una blu e il pallino. «BOCCE!»"
+      },
       "weight": 8,
       "weight_modifiers": [
         {
@@ -1746,6 +1762,10 @@
       "id": "polenta_fair",
       "label": "Pro Loco: Sagra della Polenta Taragna",
       "text": "Tre giorni di polenta, liscio e pesca di beneficenza. «Ampio parcheggio», promette il volantino.",
+      "image": {
+        "src": "cards/polenta_fair.svg",
+        "alt": "Un paiolo di polenta taragna fumante col mestolo di legno e la scritta «SAGRA», sotto le bandierine colorate. Accanto, il cartello blu del parcheggio."
+      },
       "weight": 8,
       "weight_modifiers": [
         {
@@ -1794,6 +1814,10 @@
       "id": "lost_dog",
       "label": "Smarrito cane Birillo",
       "text": "Meticcio, taglia media, collare rosso. «Risponde solo se chiamato con voce arrabbiata.»",
+      "image": {
+        "src": "cards/lost_dog.svg",
+        "alt": "Il volantino SMARRITO con la foto di Birillo: meticcio marrone e bianco, collare rosso, sopracciglia aggrottate e muso offeso."
+      },
       "weight": 8,
       "weight_modifiers": [
         {
@@ -1842,6 +1866,10 @@
       "id": "bar_tullio",
       "label": "Bar Sport da Tullio: «Stasera briscola e bianchino»",
       "text": "La foto è del 2016, il tavolo è lo stesso, anche il mazzo.",
+      "image": {
+        "src": "cards/bar_tullio.svg",
+        "alt": "Il tavolo verde del Bar Sport: tre carte da briscola, un calice di bianchino e la scritta «BRISCOLA»."
+      },
       "weight": 8,
       "weight_modifiers": [
         {
@@ -2058,6 +2086,10 @@
       "id": "fact_checker_column",
       "label": "Fonti alla Mano: «Il caso del pensionato di Borgo Ringhiera»",
       "text": "Una rubrica di verifica analizza tre tuoi post, con le frecce rosse e i cerchietti.",
+      "image": {
+        "src": "cards/fact_checker_column.svg",
+        "alt": "Un tuo post, «SVEGLIA!!!1!», pieno di cerchietti rossi, con una freccia rossa e una lente d'ingrandimento che ci trova dentro una grossa X."
+      },
       "weight": 8,
       "conditions": [
         {
@@ -2447,6 +2479,10 @@
       "id": "bocce_laser",
       "label": "Bocciofila Aurora: «Da sabato le misure col metro laser»",
       "text": "Il direttivo ha comprato un metro laser da sessanta euro. «Basta discussioni», c'è scritto. Ottimismo.",
+      "image": {
+        "src": "cards/bocce_laser.svg",
+        "alt": "Un metro laser giallo puntato su una boccia rossa: il raggio attraversa il campo, il display segna 1,07. «AL MILLIMETRO!»"
+      },
       "weight": 5,
       "weight_modifiers": [
         {
@@ -2485,6 +2521,10 @@
       "id": "horoscope",
       "label": "Nonna Iole: l'oroscopo del giorno",
       "text": "«Bilancia: giornata di grandi discussioni, evita i toni accesi. Numero fortunato: 7.» Sei Bilancia.",
+      "image": {
+        "src": "cards/horoscope.svg",
+        "alt": "Una bilancia dorata in un cielo viola pieno di stelle, un po' inclinata. In mezzo, cerchiato di rosso, il numero fortunato: 7."
+      },
       "weight": 8,
       "weight_modifiers": [
         {
@@ -2533,6 +2573,10 @@
       "id": "giant_tomatoes",
       "label": "Gino dell'orto: «Pomodori da record, un chilo l'uno»",
       "text": "Gino regge un pomodoro con due mani, come un trofeo. Sullo sfondo, il tuo orto, molto più piccolo.",
+      "image": {
+        "src": "cards/giant_tomatoes.svg",
+        "alt": "Gino, cappello di paglia e sorriso, regge con due mani un pomodoro enorme: «1 KG!». Sullo sfondo il tuo orto, una cassetta con tre pomodorini."
+      },
       "weight": 8,
       "weight_modifiers": [
         {
@@ -2581,6 +2625,10 @@
       "id": "yoga_granny",
       "label": "NonnaFit Borgo: «Yoga a 81 anni, provate con me»",
       "text": "Una signora del quartiere fa il saluto al sole sul balcone, in tuta fucsia. Ha più follower di te.",
+      "image": {
+        "src": "cards/yoga_granny.svg",
+        "alt": "Una signora coi capelli bianchi e la tuta fucsia fa il saluto al sole sul balcone, braccia in alto e occhi chiusi, tra i raggi e i gerani."
+      },
       "weight": 8,
       "weight_modifiers": [
         {
