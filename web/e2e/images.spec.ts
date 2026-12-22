@@ -132,15 +132,19 @@ test("the portrait stacks its layers in draw order", async ({ page }) => {
 
 test("a game shows the pictures of what happens", async ({ page }) => {
   const game = await startGame(page);
-  const post = game.locator(".post");
-  const poster = post.getByRole("img", { name: "A yellow poster." });
+  // The post that shows the poster (a `has` locator is relative to it).
+  const posterRole = { name: "A yellow poster." };
+  const post = game.locator(".post", {
+    has: page.getByRole("img", posterRole),
+  });
+  const poster = post.getByRole("img", posterRole);
   await expect(poster).toBeVisible();
   // A post's picture is a thumbnail beside its text, not a scene above it,
   // so that pictured posts don't push the actions off the screen.
   const thumbnail = await poster.boundingBox();
   // The text's box spans the post under the float: measure its first line.
   const firstLine = await post
-    .locator("p")
+    .locator("p:not(.post-blocked)")
     .first()
     .evaluate((paragraph) => {
       const range = document.createRange();
@@ -154,6 +158,14 @@ test("a game shows the pictures of what happens", async ({ page }) => {
     expect(thumbnail.width).toBeLessThan(100);
     expect(thumbnail.y).toBeLessThanOrEqual(firstLine.y + 1);
     expect(thumbnail.x + thumbnail.width).toBeLessThanOrEqual(firstLine.x);
+    // The reactions start below the thumbnail, with a gap.
+    const reactions = await post.locator(".actions").boundingBox();
+    expect(reactions).not.toBeNull();
+    if (reactions !== null) {
+      expect(reactions.y).toBeGreaterThanOrEqual(
+        thumbnail.y + thumbnail.height + 8,
+      );
+    }
   }
 
   await take(game, 0, ["Pose"]);
