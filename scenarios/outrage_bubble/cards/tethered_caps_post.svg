@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8323c"/><stop offset="1" stop-color="#ff6a2b"/></linearGradient>
+<linearGradient id="bottle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bfe8c6"/><stop offset="0.5" stop-color="#eafaee"/><stop offset="1" stop-color="#9fd6aa"/></linearGradient>
+<linearGradient id="photo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9cbb3"/><stop offset="1" stop-color="#a8957a"/></linearGradient>
+</defs>
+<rect width="240" height="180" fill="#fbeef4"/>
+<rect width="240" height="22" fill="url(#bar)"/>
+<path d="M10 8 L18 5 L18 17 L10 14 Z M7 8 L10 8 L10 14 L7 14 Z" fill="#fff"/>
+<path d="M21 7 Q24 11 21 15 M23 5 Q28 11 23 17" fill="none" stroke="#fff" stroke-width="1.3"/>
+<text x="32" y="16" font-size="12" font-weight="bold" fill="#fff" letter-spacing="0.5">urlami</text>
+<circle cx="222" cy="11" r="6" fill="#fff" opacity="0.25"/><path d="M219 13 Q219 7 222 7 Q225 7 225 13 Z" fill="#fff"/>
+<circle cx="228" cy="6" r="5" fill="#ffd400" stroke="#e8323c"/><text x="228" y="8" font-size="5.5" font-weight="bold" text-anchor="middle" fill="#a00">99+</text>
+<rect x="8" y="28" width="224" height="146" rx="6" fill="#fff" stroke="#f1dfe8"/>
+<circle cx="24" cy="44" r="10" fill="#9ab"/><circle cx="24" cy="41" r="4" fill="#eed8c4"/><path d="M16 51 Q24 44 32 51" fill="#3b5b8c"/>
+<text x="40" y="42" font-size="8.5" font-weight="bold" fill="#2a1a2e">Gianfranco</text>
+<path d="M98 41 Q102 36 106 40 Q110 36 114 41 L108 40 L106 44 L104 40 Z" fill="#7a5a2a"/>
+<text x="40" y="52" font-size="6.5" fill="#8a6f80">3 h · Gruppo «Coscritti del '58»</text>
+<text x="16" y="66" font-size="8" fill="#2a1a2e">Mi sono rovesciato la gassosa sulla camicia buona.</text>
+<text x="16" y="77" font-size="8" font-weight="bold" fill="#2a1a2e">GRAZIE EUROPA.</text>
+<rect x="16" y="82" width="208" height="62" fill="url(#photo)"/>
+<path d="M104 140 L104 104 Q104 96 112 94 L112 88 L124 88 L124 94 Q132 96 132 104 L132 140 Z" fill="url(#bottle)" stroke="#6aa877"/>
+<rect x="110" y="84" width="16" height="6" fill="#d33" rx="1"/>
+<path d="M110 90 Q100 92 98 100 L104 100" fill="none" stroke="#d33" stroke-width="2"/>
+<circle cx="150" cy="112" r="2" fill="#fff" opacity="0.6"/><circle cx="160" cy="122" r="3" fill="#fff" opacity="0.5"/>
+<text x="20" y="96" font-size="9" font-weight="bold" fill="#fff" stroke="#c00" stroke-width="2" paint-order="stroke" transform="rotate(-8 20 96)">VERGOGNA</text>
+<path d="M150 98 Q168 96 176 106" fill="none" stroke="#e00" stroke-width="2.5"/><path d="M172 100 L177 107 L169 107" fill="#e00"/>
+<g transform="translate(16 150)">
+<circle cx="6" cy="6" r="5.5" fill="#f0592a"/><path d="M3 4 L5 5 M9 4 L7 5 M3.5 9 Q6 7 8.5 9" stroke="#3a0d00" stroke-width="1" fill="none"/>
+<circle cx="14" cy="6" r="5.5" fill="#f7b928" stroke="#fff"/><path d="M11 5 L13 5 M15 5 L17 5 M11.5 8.5 Q14 6.5 16.5 8.5" stroke="#3a2600" stroke-width="1" fill="none"/>
+<text x="24" y="9" font-size="7" fill="#6b5262">312</text>
+<text x="208" y="9" font-size="7" fill="#6b5262" text-anchor="end">1,4 mila condivisioni · 87 commenti</text>
+</g>
+<path d="M16 164 L224 164" stroke="#f1dfe8"/>
+<text x="46" y="172" font-size="7" font-weight="bold" fill="#6b5262" text-anchor="middle">Mi arrabbio</text>
+<text x="120" y="172" font-size="7" font-weight="bold" fill="#6b5262" text-anchor="middle">Commenta</text>
+<text x="194" y="172" font-size="7" font-weight="bold" fill="#e8323c" text-anchor="middle">FAI GIRARE</text>
+</svg>

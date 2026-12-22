@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs><linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8323c"/><stop offset="1" stop-color="#ff6a2b"/></linearGradient><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#3a0020" flood-opacity="0.7"/></filter></defs>
+<rect width="240" height="180" fill="#2a1a2e"/>
+<rect x="20" y="10" width="200" height="160" rx="10" fill="#fbeef4" filter="url(#sh)"/>
+<rect x="20" y="10" width="200" height="22" rx="10" fill="url(#bar)"/><rect x="20" y="22" width="200" height="10" fill="url(#bar)"/>
+<text x="32" y="26" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff">urlami</text>
+<g transform="translate(120 66)"><path d="M-12 -4 L-12 -14 Q-12 -26 0 -26 Q12 -26 12 -14 L12 -4" fill="none" stroke="#2a1a2e" stroke-width="5"/><rect x="-18" y="-6" width="36" height="28" rx="4" fill="#e8323c" stroke="#2a1a2e" stroke-width="2"/><circle cx="0" cy="6" r="4" fill="#2a1a2e"/></g>
+<text x="120" y="112" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#2a1a2e" text-anchor="middle">Account sospeso</text>
+<text x="120" y="126" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="#2a1a2e" text-anchor="middle">per 7 giorni</text>
+<text x="120" y="140" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" fill="#8a6f80" text-anchor="middle" textLength="160" lengthAdjust="spacingAndGlyphs">Motivo: contenuti fuorvianti ripetuti</text>
+<rect x="80" y="148" width="80" height="16" rx="8" fill="#e8323c"/><text x="120" y="159" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" fill="#fff" text-anchor="middle">Ho capito</text>
+<g transform="translate(8 -110) rotate(12 196 150)"><rect x="170" y="130" width="54" height="40" fill="#f5f2e8" stroke="#777"/><text x="197" y="142" font-family="Georgia, serif" font-size="6" font-weight="bold" fill="#1f7a3f" text-anchor="middle">FONTI ALLA MANO</text><path d="M176 148 L218 148 M176 154 L214 154 M176 160 L218 160" stroke="#999"/></g>
+</svg>

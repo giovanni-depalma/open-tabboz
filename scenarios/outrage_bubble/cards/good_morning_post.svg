@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#b86b00"/></linearGradient><linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff0000"/><stop offset="0.2" stop-color="#ff9900"/><stop offset="0.4" stop-color="#ffee00"/><stop offset="0.6" stop-color="#22cc44"/><stop offset="0.8" stop-color="#2299ff"/><stop offset="1" stop-color="#aa33ff"/></linearGradient><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#3a0020" flood-opacity="0.7"/></filter><symbol id="spark" viewBox="-10 -10 20 20"><path d="M0 -10 L2 -2 L10 0 L2 2 L0 10 L-2 2 L-10 0 L-2 -2 Z" fill="#fff"/></symbol></defs>
+<radialGradient id="bg" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#fff2a0"/><stop offset="1" stop-color="#ff7ad9"/></radialGradient>
+<rect width="240" height="180" fill="url(#bg)"/>
+<g filter="url(#sh)">
+<ellipse cx="60" cy="150" rx="28" ry="6" fill="#fff" stroke="#c9a227"/><path d="M42 124 L78 124 L74 148 Q60 154 46 148 Z" fill="#fff" stroke="#c9a227" stroke-width="2"/>
+<path d="M78 128 Q88 130 84 140 Q82 144 76 143" fill="none" stroke="#fff" stroke-width="4"/><ellipse cx="60" cy="125" rx="17" ry="3.5" fill="#6b3a1f"/>
+<g transform="translate(184 124)"><path d="M0 16 Q4 34 -4 52" stroke="#1d7a2b" stroke-width="3" fill="none"/><path d="M2 36 Q14 30 18 38 Q8 42 2 36 Z" fill="#2fa84f"/><path d="M-16 0 Q-18 -16 -6 -16 Q0 -24 6 -16 Q18 -16 16 0 Q14 16 0 16 Q-14 16 -16 0 Z" fill="#e0115f" stroke="#8a0030" stroke-width="1"/><path d="M-8 -4 Q-6 -12 0 -10 Q8 -12 8 -2 Q4 6 -2 4 Q-8 4 -8 -4 Z M-4 -2 Q0 -6 3 -2" fill="#ff3d81" stroke="#8a0030" stroke-width="1"/></g>
+<g transform="translate(120 132)" stroke="#6b4a2b" stroke-width="1.5"><ellipse rx="26" ry="22" fill="#e8c79a"/><path d="M-26 -12 Q-36 4 -24 12 M26 -12 Q36 4 24 12" fill="#a0602b"/><circle cx="-9" cy="-4" r="8" fill="#fff"/><circle cx="9" cy="-4" r="8" fill="#fff"/><circle cx="-8" cy="-3" r="6" fill="#2a1a10"/><circle cx="10" cy="-3" r="6" fill="#2a1a10"/><circle cx="-6" cy="-6" r="2" fill="#fff" stroke="none"/><circle cx="12" cy="-6" r="2" fill="#fff" stroke="none"/><ellipse cx="1" cy="9" rx="4" ry="3" fill="#2a1a10"/></g>
+</g>
+<path d="M54 118 Q50 108 56 100 M64 116 Q60 106 66 98" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<g font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" filter="url(#sh)">
+<text x="120" y="44" font-size="28" fill="url(#gold)" stroke="url(#rainbow)" stroke-width="3" paint-order="stroke" textLength="220" lengthAdjust="spacingAndGlyphs" transform="rotate(-3 120 44)">Buongiornissimo!!!</text>
+<text x="124" y="76" font-size="20" fill="#fff" stroke="#c2003f" stroke-width="3" paint-order="stroke" transform="rotate(-3 124 76)">Kaffèèè???</text></g>
+<use href="#spark" x="196" y="96" width="10" height="10"/><use href="#spark" x="170" y="140" width="8" height="8"/><use href="#spark" x="6" y="10" width="12" height="12"/><use href="#spark" x="214" y="56" width="9" height="9"/><use href="#spark" x="30" y="88" width="8" height="8"/>
+</svg>

@@ -717,7 +717,7 @@ function Actions({
                     <ScenarioImage
                       view={view}
                       image={post.image}
-                      kind="scene"
+                      kind="thumbnail"
                     />
                     {post.text !== undefined && <p>{post.text}</p>}
                     {reactions.length > 0 && (

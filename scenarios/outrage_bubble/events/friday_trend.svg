@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#3a0020" flood-opacity="0.7"/></filter><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#b86b00"/></linearGradient></defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7a3f"/><stop offset="1" stop-color="#0d3b1f"/></linearGradient>
+<rect width="240" height="180" fill="url(#bg)"/>
+<text x="120" y="22" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" fill="#bfe8c6" text-anchor="middle">FONTI ALLA MANO · la classifica del venerdì</text>
+<text x="120" y="46" font-family="Impact, 'Arial Black', sans-serif" font-size="22" fill="url(#gold)" stroke="#000" stroke-width="2.5" paint-order="stroke" text-anchor="middle" textLength="200" lengthAdjust="spacingAndGlyphs">LE BUFALE DELLA SETTIMANA</text>
+<g filter="url(#sh)">
+<rect x="88" y="98" width="64" height="70" fill="#ffc400" stroke="#b86b00" stroke-width="2"/><text x="120" y="140" font-family="Impact, 'Arial Black', sans-serif" font-size="30" fill="#7a3d00" text-anchor="middle">1</text>
+<rect x="22" y="118" width="64" height="50" fill="#dfe6ee" stroke="#5d6d7e" stroke-width="2"/><text x="54" y="152" font-family="Impact, 'Arial Black', sans-serif" font-size="24" fill="#5d6d7e" text-anchor="middle">2</text>
+<rect x="154" y="132" width="64" height="36" fill="#e0a070" stroke="#8a5a33" stroke-width="2"/><text x="186" y="160" font-family="Impact, 'Arial Black', sans-serif" font-size="20" fill="#5e3215" text-anchor="middle">3</text>
+</g>
+<g font-family="Helvetica, Arial, sans-serif" font-size="7" font-weight="bold" text-anchor="middle" fill="#fff">
+<rect x="84" y="64" width="72" height="28" rx="4" fill="#c00"/><text x="120" y="76">Caldaie</text><text x="120" y="86">grigio perla</text>
+<rect x="14" y="84" width="66" height="28" rx="4" fill="#c00"/><text x="47" y="96">Ragù</text><text x="47" y="106">vietato</text>
+<rect x="158" y="98" width="68" height="28" rx="4" fill="#c00"/><text x="192" y="110">Il grillo</text><text x="192" y="120">nei grissini</text>
+</g>
+</svg>
