@@ -9,5 +9,5 @@
 <rect x="-38" y="-8" width="132" height="20" rx="6" fill="#f4f5f7"/><text x="-32" y="5" font-family="Helvetica, Arial, sans-serif" font-size="7" font-style="italic" fill="#2a1a2e" textLength="120" lengthAdjust="spacingAndGlyphs">«Nonno, la fonte era sempre quella»</text>
 <rect x="-90" y="28" width="84" height="24" rx="12" fill="url(#bar)"/><text x="-48" y="44" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Accetta</text>
 <rect x="6" y="28" width="84" height="24" rx="12" fill="#eee" stroke="#ccc"/><text x="48" y="44" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#555" text-anchor="middle">Rifiuta</text></g>
-<text x="196" y="176" font-family="Impact, 'Arial Black', sans-serif" font-size="13" fill="url(#wa)" stroke="#3a0020" stroke-width="1.2" paint-order="stroke" text-anchor="middle" textLength="76" lengthAdjust="spacingAndGlyphs" transform="rotate(-4 196 176)" filter="url(#sh)">ANCORA LEI!</text>
+<text x="186" y="178" font-family="Impact, 'Arial Black', sans-serif" font-size="12" fill="url(#wa)" stroke="#3a0020" stroke-width="1.2" paint-order="stroke" text-anchor="middle" textLength="68" lengthAdjust="spacingAndGlyphs" transform="rotate(-3 186 178)" filter="url(#sh)">ANCORA LEI!</text>
 </svg>

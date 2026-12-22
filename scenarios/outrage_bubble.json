@@ -10163,7 +10163,7 @@
       "text": "Quinto parcheggio creativo: ormai la tua auto occupa uno stato indeterminato tra la sosta e la fermata. I vigili esitano.",
       "image": {
         "src": "events/quantum_parker_unlocked.svg",
-        "alt": "PERK SBLOCCATO: la tua auto è in tre posti insieme, due dei quali trasparenti, tra «SOSTA» e «FERMATA». Il vigile la guarda con un grosso punto interrogativo."
+        "alt": "PERK SBLOCCATO: la tua Puledra a metano è in tre posti insieme, due dei quali trasparenti, tra «SOSTA» e «FERMATA». Il vigile la guarda con un grosso punto interrogativo."
       },
       "probability": 1,
       "conditions": [
@@ -10205,7 +10205,7 @@
       "text": "In studio scopri la mossa che chiude ogni discussione senza vincerla. Da oggi litigare stanca la metà.",
       "image": {
         "src": "events/whatabout_unlocked.svg",
-        "alt": "PERK SBLOCCATO: uno scudo dorato con scritto «E ALLORA GLI ALTRI?». Le frecce dei dati, delle fonti e dei fatti ci rimbalzano sopra."
+        "alt": "PERK SBLOCCATO: uno scudo dorato con scritto «E ALLORA GLI ALTRI?». Le frecce dei dati, delle fonti e dei fatti si fermano davanti."
       },
       "probability": 1,
       "conditions": [
@@ -12340,7 +12340,7 @@
       "text": "Radio Ringhiera ti invita a telefonare in diretta ogni lunedì mattina. Inizia il secondo atto. Per farti invitare in TV ti servono ottantamila follower e un fervore patriottico da almeno settanta. Attento: più sei noto, più in fretta si stufano, e ogni mattina qualche follower se ne va.",
       "image": {
         "src": "events/promotion_local_voice.svg",
-        "alt": "Lo studio di Radio Ringhiera: la scritta IN ONDA, un calendario fermo su «LUNEDÌ, ogni settimana», tu davanti al microfono e un telefono rosso. «LA VOCE DEL TERRITORIO»"
+        "alt": "La diretta di Radio Ringhiera: la scritta IN ONDA, un calendario fermo su «LUNEDÌ, ogni settimana» e tu con la cornetta del telefono rosso all'orecchio. «LA VOCE DEL TERRITORIO»"
       },
       "probability": 1,
       "conditions": [
@@ -12422,7 +12422,7 @@
       "text": "La Lista Civica Orgoglio di Quartiere ti mette in lista per il consiglio di circoscrizione. Simbolicamente, s'intende. Alla vittoria mancano solo i follower: duecentomila, prima che il cuore o il pubblico ti abbandonino.",
       "image": {
         "src": "events/promotion_candidate.svg",
-        "alt": "Il santino della Lista Civica Orgoglio di Quartiere, con la tua faccia sotto un cielo azzurro e lo slogan «PRIMA IL PARCHEGGIO». Consiglio di circoscrizione, con la croce sul simbolo."
+        "alt": "Il santino della Lista Civica Orgoglio di Quartiere, con la tua faccia sotto un cielo azzurro e lo slogan «PRIMA IL PARCHEGGIO». Consiglio di circoscrizione, con la croce sul cerchio."
       },
       "probability": 1,
       "conditions": [
@@ -12463,7 +12463,7 @@
       "text": "Giada ti scrive in privato, senza link: «Nonno, a pranzo si stava bene quando parlavi d'altro. Se un giorno ti stanchi di urlare, la sedia accanto alla mia è sempre libera.»",
       "image": {
         "src": "events/granddaughter_way_out.svg",
-        "alt": "Il pranzo in famiglia: Giada seduta a tavola e, accanto a lei, una sedia vuota con un cuore. In alto il suo messaggio privato: «la sedia accanto alla mia è sempre libera»."
+        "alt": "Il pranzo in famiglia: Giada a tavola e, accanto a lei, una sedia vuota con un cuore. In alto il suo messaggio privato: «la sedia accanto alla mia è sempre libera»."
       },
       "probability": 1,
       "conditions": [
