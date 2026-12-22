@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
-<defs><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#3a0020" flood-opacity="0.7"/></filter><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffef5a"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs>
+<defs><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#3a0020" flood-opacity="0.7"/></filter></defs>
 <rect width="240" height="180" fill="#8a9aa4"/>
 <g transform="rotate(-2 120 90)"><rect x="24" y="6" width="192" height="168" fill="#fffdf0" filter="url(#sh)"/>
 <rect x="24" y="6" width="192" height="42" fill="#e8323c"/><text x="120" y="39" font-family="Impact, 'Arial Black', sans-serif" font-size="32" fill="#fff" text-anchor="middle" textLength="170" lengthAdjust="spacingAndGlyphs">SMARRITO</text>

@@ -2088,7 +2088,7 @@
       "text": "Una rubrica di verifica analizza tre tuoi post, con le frecce rosse e i cerchietti.",
       "image": {
         "src": "cards/fact_checker_column.svg",
-        "alt": "Un tuo post, «SVEGLIA!!!1!», pieno di cerchietti rossi, con una freccia rossa e una lente d'ingrandimento che ci trova dentro una grossa X."
+        "alt": "Un tuo post, «SVEGLIA!!!1!», con due cerchi rossi, una freccia rossa e una lente d'ingrandimento che ci trova dentro una grossa X."
       },
       "weight": 8,
       "conditions": [
@@ -2481,7 +2481,7 @@
       "text": "Il direttivo ha comprato un metro laser da sessanta euro. «Basta discussioni», c'è scritto. Ottimismo.",
       "image": {
         "src": "cards/bocce_laser.svg",
-        "alt": "Un metro laser giallo puntato su una boccia rossa: il raggio attraversa il campo, il display segna 1,07. «AL MILLIMETRO!»"
+        "alt": "Un metro laser giallo puntato su una boccia rossa: il raggio attraversa il campo, il display segna 1,073. «AL MILLIMETRO!»"
       },
       "weight": 5,
       "weight_modifiers": [
