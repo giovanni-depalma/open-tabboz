@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#b86b00"/></linearGradient><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#000" flood-opacity="0.6"/></filter>
+<linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ffe9c2"/></linearGradient>
+<pattern id="check" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff"/><rect width="8" height="8" fill="#e8323c"/><rect x="8" y="8" width="8" height="8" fill="#e8323c"/></pattern></defs>
+<rect width="240" height="180" fill="url(#warm)"/>
+<path d="M0 100 L240 100 L240 180 L0 180 Z" fill="url(#check)" opacity="0.9"/>
+<g filter="url(#sh)">
+<ellipse cx="60" cy="130" rx="30" ry="10" fill="#fff" stroke="#c9a227" stroke-width="2"/><path d="M42 128 Q60 118 78 128" fill="#3fbf6a" stroke="#1f7a3f"/>
+<g transform="rotate(-12 130 130)"><rect x="116" y="112" width="22" height="32" rx="2" fill="#fff" stroke="#333"/><circle cx="127" cy="121" r="4" fill="#ffc400" stroke="#b86b00"/><circle cx="127" cy="135" r="4" fill="#ffc400" stroke="#b86b00"/><circle cx="127" cy="128" r="4" fill="#ffc400" stroke="#b86b00"/></g>
+<g transform="rotate(8 150 128)"><rect x="138" y="110" width="22" height="32" rx="2" fill="#fff" stroke="#333"/><path d="M143 118 L155 118 Q155 128 149 129 Q143 128 143 118 Z M149 129 L149 134 M145 135 L153 135" fill="#d9202e" stroke="#7a0010"/></g>
+<rect x="190" y="112" width="12" height="20" rx="3" fill="#fff" stroke="#666"/><circle cx="193" cy="115" r="1" fill="#666"/><circle cx="197" cy="116" r="1" fill="#666"/><circle cx="195" cy="119" r="1" fill="#666"/>
+<path d="M204 124 Q216 118 222 126" fill="none" stroke="#f6c9a4" stroke-width="6" stroke-linecap="round"/>
+<g transform="rotate(-6 96 160)"><rect x="80" y="152" width="32" height="18" rx="3" fill="#222"/><circle cx="87" cy="157" r="2" fill="#555" stroke="#888"/><circle cx="87" cy="163" r="2" fill="#555" stroke="#888"/></g>
+</g>
+<path d="M84 148 L88 144 M100 146 L104 150 M108 150 L110 146" stroke="#999" stroke-width="1"/>
+<g font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" filter="url(#sh)">
+<text x="120" y="40" font-size="28" fill="url(#gold)" stroke="#a0003a" stroke-width="2" paint-order="stroke" transform="rotate(-3 120 40)">Buona domenica</text>
+</g>
+<text x="124" y="66" font-family="cursive, sans-serif" font-size="12" font-weight="bold" fill="#fff" stroke="#a0003a" stroke-width="2.5" paint-order="stroke" text-anchor="middle" textLength="204" lengthAdjust="spacingAndGlyphs">a chi passa il sale senza discutere</text>
+<text x="124" y="84" font-family="cursive, sans-serif" font-size="10" font-weight="bold" fill="#fff" stroke="#1f7a3f" stroke-width="2.5" paint-order="stroke" text-anchor="middle" textLength="150" lengthAdjust="spacingAndGlyphs">(e a chi ha spento il telefono)</text>
+</svg>

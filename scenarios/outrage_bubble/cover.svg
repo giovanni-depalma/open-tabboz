@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset="0.55" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ffe066"/></linearGradient>
+<radialGradient id="bubble" cx="0.38" cy="0.32" r="0.7"><stop offset="0" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.75" stop-color="#bde6ff" stop-opacity="0.18"/><stop offset="0.93" stop-color="#ff7ad9" stop-opacity="0.6"/><stop offset="1" stop-color="#5fd3ff" stop-opacity="0.9"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#b86b00"/></linearGradient>
+<linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff0000"/><stop offset="0.2" stop-color="#ff9900"/><stop offset="0.4" stop-color="#ffee00"/><stop offset="0.6" stop-color="#22cc44"/><stop offset="0.8" stop-color="#2299ff"/><stop offset="1" stop-color="#aa33ff"/></linearGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c9a4"/><stop offset="1" stop-color="#e0a47c"/></linearGradient>
+<filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="2" dy="3" stdDeviation="1.5" flood-color="#5a0030" flood-opacity="0.8"/></filter>
+<symbol id="spark" viewBox="-10 -10 20 20"><path d="M0 -10 L2 -2 L10 0 L2 2 L0 10 L-2 2 L-10 0 L-2 -2 Z" fill="#fff"/></symbol>
+<symbol id="angry" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="#f0592a"/><path d="M3 4 L5 5 M9 4 L7 5 M3.5 9 Q6 7 8.5 9" stroke="#3a0d00" stroke-width="1" fill="none"/></symbol>
+</defs>
+<rect width="320" height="180" fill="url(#sky)"/>
+<path d="M0 150 Q80 136 160 148 Q240 160 320 144 L320 180 L0 180 Z" fill="#7a2f6b"/>
+<g stroke="#5b3a29" stroke-width="2" stroke-linejoin="round">
+<path d="M196 180 Q198 140 240 134 Q282 140 284 180 Z" fill="#fff"/>
+<path d="M230 134 L240 150 L250 134 Z" fill="#fff"/>
+<rect x="232" y="118" width="16" height="16" fill="url(#skin)"/>
+<ellipse cx="240" cy="94" rx="27" ry="31" fill="url(#skin)"/>
+<path d="M213 92 Q211 106 219 112 M267 92 Q269 106 261 112" fill="none" stroke="#c8c8c8" stroke-width="6" stroke-linecap="round"/>
+<path d="M224 80 L234 86 M256 80 L246 86" fill="none" stroke="#9b9b9b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="231" cy="92" r="2.4" fill="#3b2a1f" stroke="none"/><circle cx="249" cy="92" r="2.4" fill="#3b2a1f" stroke="none"/>
+<path d="M226 108 Q233 103 240 106 Q247 103 254 108 Q247 112 240 110 Q233 112 226 108 Z" fill="#b9b9b9"/>
+<ellipse cx="240" cy="116" rx="7" ry="5" fill="#5b1a1a"/>
+<path d="M276 180 L282 146 Q284 138 290 140 L296 150 L288 180 Z" fill="url(#skin)"/>
+<rect x="276" y="118" width="22" height="34" rx="3" fill="#222"/><rect x="279" y="122" width="16" height="24" fill="#5fd3ff"/>
+</g>
+<circle cx="240" cy="108" r="62" fill="url(#bubble)" stroke="#fff" stroke-width="1.5" stroke-opacity="0.8"/>
+<path d="M200 76 Q212 58 236 54" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+<g transform="translate(286 52)"><circle r="11" fill="#e8323c" stroke="#fff" stroke-width="1.5"/><text y="3.5" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">99+</text></g>
+<use href="#angry" x="186" y="44" width="14" height="14"/><use href="#angry" x="292" y="92" width="12" height="12"/><use href="#angry" x="176" y="128" width="11" height="11"/>
+<g font-family="Impact, 'Arial Black', sans-serif" filter="url(#sh)">
+<text x="14" y="58" font-size="30" fill="url(#gold)" stroke="url(#rainbow)" stroke-width="3" paint-order="stroke" textLength="152" lengthAdjust="spacingAndGlyphs" transform="rotate(-4 14 58)">La bolla</text>
+<text x="18" y="96" font-size="22" fill="#fff" stroke="#c2003f" stroke-width="3" paint-order="stroke" textLength="160" lengthAdjust="spacingAndGlyphs" transform="rotate(-4 18 96)">dell'indignazione</text>
+</g>
+<text x="22" y="124" font-family="cursive, sans-serif" font-size="11" font-weight="bold" fill="#fff" stroke="#7a2f6b" stroke-width="2.5" paint-order="stroke">novanta giorni in prima linea</text>
+<text x="22" y="138" font-family="cursive, sans-serif" font-size="11" font-weight="bold" fill="#fff" stroke="#7a2f6b" stroke-width="2.5" paint-order="stroke">su Urlami!!!</text>
+<use href="#spark" x="8" y="8" width="14" height="14"/><use href="#spark" x="150" y="14" width="9" height="9"/><use href="#spark" x="300" y="14" width="10" height="10"/><use href="#spark" x="160" y="104" width="8" height="8"/>
+<text x="10" y="172" font-family="sans-serif" font-size="7" fill="#fff" opacity="0.85">condividi se sei d'accordo</text>
+</svg>

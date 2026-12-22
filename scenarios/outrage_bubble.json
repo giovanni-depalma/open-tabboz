@@ -3,6 +3,22 @@
   "id": "outrage_bubble",
   "name": "La bolla dell'indignazione",
   "description": "Novanta giorni da pensionato in prima linea su Urlami, tra tappi attaccati, monopattini e direttive europee. Reagisci ai post che l'algoritmo sceglie per te e scala la bolla fino alla candidatura, prima che cedano il cuore, il portafoglio, la famiglia o la dignità. Più ti indigni, più il feed si stringe. Le tendenze del giorno partono dal secondo giorno. Ogni nome, marchio e prodotto è inventato. L'obiettivo: duecentomila follower e la candidatura, un grado alla volta; ogni promozione ti dice cosa serve per la successiva.",
+  "image": {
+    "src": "cover.svg",
+    "alt": "Un pensionato chiuso in una bolla di sapone iridescente urla contro il telefono, tra faccine arrabbiate e un «99+» rosso. Sopra, in word-art arcobaleno: «La bolla dell'indignazione». Condividi se sei d'accordo."
+  },
+  "portrait": {
+    "base": {
+      "src": "portrait/base.svg",
+      "alt": "Tu, nella foto profilo: camicia bianca, calzini bianchi corti sotto le scarpe della festa, pollice alzato e un riflesso di sole che fa tanto professionista."
+    },
+    "layers": [
+      "torso",
+      "neck",
+      "face",
+      "hand"
+    ]
+  },
   "locale": "it",
   "max_steps": 270,
   "stats": [
@@ -401,30 +417,50 @@
       "id": "rank_newcomer",
       "label": "Grado 0 · Indignato qualunque — prossimo: 8 mila follower, fervore 40",
       "description": "Per farti nominare amministratore del gruppo del quartiere ti servono ottomila follower e un fervore patriottico da almeno quaranta.",
+      "image": {
+        "src": "ranks/rank_newcomer.svg",
+        "alt": "Badge grigio con una faccina rossa e le sopracciglia a V: indignato qualunque, come altri cinque milioni."
+      },
       "headline": true
     },
     {
       "id": "rank_group_admin",
       "label": "Grado 1 · Amministratore del gruppo — prossimo: 30 mila follower, fervore 55",
       "description": "Per diventare la voce del territorio ti servono trentamila follower e un fervore patriottico da almeno cinquantacinque.",
+      "image": {
+        "src": "ranks/rank_group_admin.svg",
+        "alt": "Badge verde con uno scudo, una stella d'oro e la fascia rossa «ADMIN»: adesso i post li approvi tu."
+      },
       "headline": true
     },
     {
       "id": "rank_local_voice",
       "label": "Grado 2 · Voce del territorio — prossimo: 80 mila follower, fervore 70",
       "description": "Per farti invitare in TV ti servono ottantamila follower e un fervore patriottico da almeno settanta. Ogni mattina qualche follower ti dimentica.",
+      "image": {
+        "src": "ranks/rank_local_voice.svg",
+        "alt": "Badge arancione con un megafono che spara onde bianche: la voce del territorio, anche quando il territorio dorme."
+      },
       "headline": true
     },
     {
       "id": "rank_talk_guest",
       "label": "Grado 3 · Ospite dei talk — prossimo: 140 mila follower, fervore 80",
       "description": "Per entrare in lista ti servono centoquarantamila follower e un fervore patriottico da almeno ottanta. Ogni mattina i follower ti dimenticano più in fretta.",
+      "image": {
+        "src": "ranks/rank_talk_guest.svg",
+        "alt": "Badge viola con un televisore con le antenne e la fascia «IN DIRETTA»: dentro c'è il tuo testone, in terza fila."
+      },
       "headline": true
     },
     {
       "id": "rank_candidate",
       "label": "Grado 4 · Candidato di bandiera — vittoria: 200 mila follower",
       "description": "Alla vittoria mancano solo i follower: duecentomila, prima che il cuore o il pubblico ti abbandonino.",
+      "image": {
+        "src": "ranks/rank_candidate.svg",
+        "alt": "Una coccarda tricolore con due nastri, su un badge d'oro: candidato di bandiera. La bandiera ancora non lo sa."
+      },
       "headline": true
     },
     {
@@ -9303,6 +9339,10 @@
       "id": "methane_hatchback",
       "label": "Rombax Puledra a metano",
       "description": "Utilitaria stanca a metano: ti porta ovunque, piano. Consuma poco, ma consuma.",
+      "image": {
+        "src": "items/methane_hatchback.svg",
+        "alt": "La Rombax Puledra beige con l'adesivo del metano e una nuvoletta dal tubo di scarico. In corsivo dorato: «Fedele da 22 anni». Da zero a cento in giornata."
+      },
       "price": {
         "money": 250
       },
@@ -9314,6 +9354,10 @@
       "id": "turbodiesel_wagon",
       "label": "Rombax Carovana TD rimappata",
       "description": "Station wagon turbodiesel con xeno accecanti e fumo nero. Dà un punto di fervore al turno, e ogni tanto un selfie.",
+      "image": {
+        "src": "items/turbodiesel_wagon.svg",
+        "alt": "Station wagon grigio antracite di notte, con gli xeno accesi davanti e una nube nera dietro. In lettere cromate: «TURBODIESEL». Sotto: «chi mi sorpassa???». Nessuno: non si vede niente."
+      },
       "price": {
         "money": 500
       },
@@ -9325,6 +9369,10 @@
       "id": "chrome_suv",
       "label": "Rombax Mastodonte 3.0",
       "description": "SUV 3.0 con calandra cromata e clacson bitonale. Costa un euro in più al turno; in cambio fa notizia ovunque parcheggi.",
+      "image": {
+        "src": "items/chrome_suv.svg",
+        "alt": "Un SUV nero con la calandra cromata che scintilla, parcheggiato a cavallo tra il posto 1 e il posto 2. Sopra, in word-art: «IL MIO SUV, LE MIE REGOLE»."
+      },
       "price": {
         "money": 900
       },
@@ -9336,6 +9384,11 @@
       "id": "collar_up_polo",
       "label": "Divisa d'ordinanza",
       "description": "Polo col colletto alzato e felpa regionale: tengono il fervore a temperatura.",
+      "image": {
+        "src": "portrait/collar_up_polo.svg",
+        "alt": "Polo blu col colletto bianco tirato su fino alle orecchie e una felpa verde buttata sulle spalle con le maniche a penzoloni, come al circolo nautico. Il circolo più vicino è quello delle bocce.",
+        "layer": "torso"
+      },
       "price": {
         "money": 40
       },
@@ -9347,6 +9400,11 @@
       "id": "indoor_mirror_shades",
       "label": "Occhiali a specchio da interni",
       "description": "Al bancone del bar ti rendono un personaggio: qualcuno ti fotografa.",
+      "image": {
+        "src": "portrait/indoor_mirror_shades.svg",
+        "alt": "Occhiali a specchio arcobaleno, da portare rigorosamente al chiuso. Al bar non ti riconosce nessuno, ma ti guardano tutti.",
+        "layer": "face"
+      },
       "price": {
         "money": 25
       }
@@ -9355,6 +9413,11 @@
       "id": "receipt_phone_wallet",
       "label": "Portafoglio porta-telefono",
       "description": "Pieno di scontrini del 2018. Davanti al fisco, la carta straccia sfinisce anche l'algoritmo.",
+      "image": {
+        "src": "portrait/receipt_phone_wallet.svg",
+        "alt": "Il portafoglio-custodia del telefono, così gonfio di scontrini del 2018 che non si chiude più. Il telefono è lì dentro, da qualche parte.",
+        "layer": "hand"
+      },
       "price": {
         "money": 15
       }
@@ -9363,6 +9426,11 @@
       "id": "tricolor_tie",
       "label": "Cravatta tricolore in poliestere",
       "description": "Venduta come seta a 89 euro. Fa lo stesso effetto della divisa da quaranta, ma almeno è tricolore.",
+      "image": {
+        "src": "portrait/tricolor_tie.svg",
+        "alt": "Cravatta a righe verde, bianca e rossa, lucida come la seta che non è, con il cartellino da 89 euro ancora attaccato: così si vede.",
+        "layer": "neck"
+      },
       "price": {
         "money": 89
       },
@@ -12567,6 +12635,10 @@
       "id": "coronary_collapse",
       "label": "Il coccolone",
       "text": "A metà di un commento in maiuscolo il braccio sinistro si fa pesante. Ti svegli in cardiologia, senza telefono. L'infermiera ha cambiato canale.",
+      "image": {
+        "src": "endings/coronary_collapse.svg",
+        "alt": "In cardiologia: il monitor segna 142 battiti, in maiuscolo. Alla tele c'è un programma di cucina, e un cartello avvisa che il telefono è stato ritirato in reparto."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12588,6 +12660,10 @@
       "id": "bankruptcy",
       "label": "La bancarotta",
       "text": "L'ArgentoCard è vuota: gli ultimi risparmi se ne sono andati tra multe, televendite e collette patriottiche, e ora arriva il pignoramento per il bollo. La bolla ti manda un cuoricino, ma non paga.",
+      "image": {
+        "src": "endings/bankruptcy.svg",
+        "alt": "L'app dell'ArgentoCard: saldo € 0,00 in rosso, dopo materasso in televendita, colletta patriottica e multa. Sopra arriva la notifica di Urlami: «La bolla ti ha mandato un cuoricino»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12619,6 +12695,10 @@
       "id": "isolation",
       "label": "L'isolamento",
       "text": "Bloccato da tutta la famiglia e sospeso da Urlami, tieni comizi da solo alla fermata del tram. Ti ascolta un piccione, e non sembra convinto.",
+      "image": {
+        "src": "endings/isolation.svg",
+        "alt": "Di notte, alla fermata del tram 7, tieni un comizio col pugno alzato: «CITTADINI!!». Ti ascolta un piccione, che risponde «mah.»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12650,6 +12730,10 @@
       "id": "echo_chamber",
       "label": "La camera dell'eco",
       "text": "Hai parlato solo con te stesso, e adesso il feed parla solo a te. Da stamattina mostra solo i tuoi vecchi post, ricondivisi da te e commentati da te: rabbia e condivisioni hanno insegnato a Urlami che non volevi sentire nessun altro, e Urlami ti ha accontentato. Hai centoventi notifiche: sono tutte tue. Non hai mai avuto così ragione, né così poca compagnia.",
+      "image": {
+        "src": "endings/echo_chamber.svg",
+        "alt": "Centoventi notifiche, tutte con la tua faccia: tu hai commentato il tuo post, a te piace il tuo commento, tu ti hai menzionato. In fondo: «Non ci sono altre persone da mostrare»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12676,6 +12760,10 @@
       "id": "national_meme",
       "label": "Il Signor Tappo",
       "text": "Sei diventato un meme nazionale. Ti fermano per strada, ma per farsi un selfie con «quello del tappo». TeleBalcone ti sostituisce in terza fila con un pappagallo che dice «VERGOGNA» a tempo.",
+      "image": {
+        "src": "endings/national_meme.svg",
+        "alt": "Il meme: tu col cappello storto e un tappo rosso in mano, e in lettere bianche bordate di nero «QUANDO IL GOMBLOTTO TI CHIAMA». Lo hanno condiviso anche quelli che ti davano ragione."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12702,6 +12790,10 @@
       "id": "sovereign_victory",
       "label": "La vittoria sovrana",
       "text": "Duecentomila follower, la prima serata su TeleBalcone come «vera voce del popolo» e un santino elettorale col tuo faccione. Il consiglio di circoscrizione ti aspetta, simbolicamente.",
+      "image": {
+        "src": "endings/sovereign_victory.svg",
+        "alt": "Prima serata su TeleBalcone: tu in giacca e cravatta tricolore sotto i riflettori, la scritta «LA VERA VOCE DEL POPOLO» e un santino che dice «VOTA GIANFRANCO». Sondaggio in sovrimpressione: 103% d'accordo."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12728,6 +12820,10 @@
       "id": "out_of_the_bubble",
       "label": "Fuori dalla bolla",
       "text": "Una mattina ti accorgi che non apri Urlami da una settimana. Giada ti insegna il pesto di anacardi, Matilde ti batte a briscola. Per la bolla sei un traditore; a tavola, per la prima volta da anni, ti passano il sale senza paura.",
+      "image": {
+        "src": "endings/out_of_the_bubble.svg",
+        "alt": "Tovaglia a quadri, carte da briscola, il pesto di anacardi e una mano che passa il sale. Il telefono è a faccia in giù e ha preso polvere. In word-art: «Buona domenica, a chi passa il sale senza discutere»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12769,6 +12865,10 @@
       "id": "time_up",
       "label": "Fine del trimestre",
       "text": "Tre mesi di battaglie e la bolla gira come prima. Nessuno ti ha incoronato, ma domattina c'è la rassegna stampa al bar.",
+      "image": {
+        "src": "endings/time_up.svg",
+        "alt": "Il caffè al bancone e il Corriere del Bar che titola «TUTTO COME PRIMA». Sopra, in word-art dorata: «Buongiorno», e sotto: «90 giorni dopo, la rassegna stampa non si legge da sola!!!»."
+      },
       "probability": 1,
       "conditions": [
         {

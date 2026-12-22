@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 280" width="210" height="280">
+<defs>
+<linearGradient id="polo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3355c4"/><stop offset="1" stop-color="#1d2f7a"/></linearGradient>
+<linearGradient id="felpa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fbf6a"/><stop offset="1" stop-color="#1f7a3f"/></linearGradient>
+</defs>
+<g stroke="#5b3a29" stroke-width="2" stroke-linejoin="round">
+<path d="M66 112 Q104 96 144 112 L150 200 Q104 214 60 200 Z" fill="url(#polo)"/>
+<rect x="62" y="194" width="88" height="8" fill="#3b2a1f"/><rect x="100" y="193" width="10" height="10" fill="#c9a227"/>
+<path d="M68 114 L45 157 L63 165 L78 132 Z" fill="url(#polo)"/>
+<path d="M142 114 L161 140 L150 149 L134 130 Z" fill="url(#polo)"/>
+<path d="M47 153 L64 161" stroke="#fff" stroke-width="2.5"/><path d="M158 137 L148 146" stroke="#fff" stroke-width="2.5"/>
+<path d="M66 110 Q72 106 82 108 Q76 150 74 176 Q66 180 62 172 Q62 140 66 110 Z" fill="url(#felpa)"/>
+<path d="M144 110 Q138 106 128 108 Q134 150 136 176 Q144 180 148 172 Q148 140 144 110 Z" fill="url(#felpa)"/>
+<path d="M62 116 Q66 104 82 102 Q94 100 100 104 L98 110 Q86 108 76 114 Q70 118 66 124 Z" fill="url(#felpa)"/>
+<path d="M148 116 Q144 104 128 102 Q116 100 108 104 L110 110 Q122 108 132 114 Q138 118 144 124 Z" fill="url(#felpa)"/>
+<path d="M63 166 L75 168 M64 170 L75 172 M135 168 L147 166 M135 172 L146 170" stroke="#145a2c" stroke-width="1.2"/>
+<path d="M100 104 L104 134 L108 104" fill="#fff"/>
+<circle cx="104" cy="118" r="1.6" fill="#fff"/><circle cx="104" cy="127" r="1.6" fill="#fff"/>
+<path d="M99 114 L80 80 Q90 92 103 96 Z" fill="#fff"/>
+<path d="M109 114 L128 80 Q118 92 105 96 Z" fill="#fff"/>
+</g>
+</svg>

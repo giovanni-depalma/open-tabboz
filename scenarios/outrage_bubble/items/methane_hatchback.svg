@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8ff"/><stop offset="1" stop-color="#fff3c4"/></linearGradient>
+<linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d3a3"/><stop offset="1" stop-color="#a39b62"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#b86b00"/></linearGradient>
+<filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#333" flood-opacity="0.6"/></filter>
+</defs>
+<rect width="240" height="180" fill="url(#sky)"/>
+<rect y="132" width="240" height="48" fill="#9a9a96"/>
+<path d="M0 132 L240 132" stroke="#777" stroke-width="2"/>
+<ellipse cx="120" cy="150" rx="86" ry="7" fill="#000" opacity="0.25"/>
+<g stroke="#3a3a2a" stroke-width="2" stroke-linejoin="round">
+<path d="M42 146 L42 118 Q44 108 54 106 L74 84 Q80 78 92 78 L140 78 Q150 78 156 88 L170 106 Q194 108 198 120 L198 146 Z" fill="url(#paint)"/>
+<path d="M78 104 L92 86 L114 86 L114 104 Z M120 86 L140 86 Q146 86 150 94 L156 104 L120 104 Z" fill="#bfe3f2"/>
+<path d="M116 106 L116 142" fill="none" stroke-width="1.2"/>
+<path d="M138 116 Q146 122 152 116" fill="none" stroke-width="1.2"/>
+<rect x="190" y="118" width="8" height="8" rx="2" fill="#ffe680"/>
+<rect x="42" y="116" width="6" height="10" fill="#d33"/>
+<circle cx="72" cy="146" r="14" fill="#2b2b2b"/><circle cx="72" cy="146" r="6" fill="#bbb"/>
+<circle cx="170" cy="146" r="14" fill="#2b2b2b"/><circle cx="170" cy="146" r="6" fill="#bbb"/>
+</g>
+<rect x="54" y="110" width="22" height="9" rx="2" fill="#2f9e44" stroke="#14532d"/>
+<text x="65" y="117" font-family="Helvetica, Arial, sans-serif" font-size="5.5" font-weight="bold" fill="#fff" text-anchor="middle">CH4</text>
+<path d="M36 136 Q30 130 24 134 Q16 128 12 136 Q8 142 16 144 Q22 148 30 144 Q36 144 36 136 Z" fill="#fff" opacity="0.7"/>
+<g font-family="cursive, sans-serif" text-anchor="middle" filter="url(#sh)">
+<text x="120" y="34" font-size="20" font-weight="bold" fill="url(#gold)" stroke="#7a3d00" stroke-width="1.5" paint-order="stroke" transform="rotate(-3 120 34)">Fedele da 22 anni</text>
+<text x="120" y="56" font-size="10" font-weight="bold" fill="#fff" stroke="#c2003f" stroke-width="2.5" paint-order="stroke">altro che le macchine di adesso!!!</text>
+</g>
+<text x="236" y="174" font-family="Helvetica, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#fff" stroke="#555" stroke-width="1.5" paint-order="stroke" text-anchor="end">Rombax Puledra · 0-100 in giornata</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ffe7a0"/></linearGradient>
+<linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1b1f"/><stop offset="0.4" stop-color="#4a4a52"/><stop offset="1" stop-color="#121214"/></linearGradient>
+<linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#9aa6b2"/><stop offset="0.55" stop-color="#3d4652"/><stop offset="1" stop-color="#dfe6ee"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#b86b00"/></linearGradient>
+<filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="2" dy="2" stdDeviation="1.2" flood-color="#5a2000" flood-opacity="0.8"/></filter>
+<symbol id="spark" viewBox="-10 -10 20 20"><path d="M0 -10 L2 -2 L10 0 L2 2 L0 10 L-2 2 L-10 0 L-2 -2 Z" fill="#fff"/></symbol>
+</defs>
+<rect width="240" height="180" fill="url(#sky)"/>
+<rect y="140" width="240" height="40" fill="#8d8d88"/>
+<path d="M24 140 L14 180 M120 140 L120 180 M216 140 L226 180" stroke="#fff" stroke-width="3"/>
+<text x="68" y="176" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">POSTO 1</text>
+<text x="172" y="176" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">POSTO 2</text>
+<g stroke="#000" stroke-width="2" stroke-linejoin="round">
+<path d="M34 150 L32 104 Q34 92 46 90 L66 66 Q70 62 80 62 L166 62 Q176 62 182 70 L198 90 Q212 92 214 104 L214 150 Z" fill="url(#paint)"/>
+<path d="M70 86 L84 70 L118 70 L118 86 Z M124 70 L164 70 Q172 70 176 76 L184 86 L124 86 Z" fill="#30404e"/>
+<rect x="196" y="98" width="20" height="34" rx="3" fill="url(#chrome)"/>
+<path d="M200 102 L212 102 M200 108 L212 108 M200 114 L212 114 M200 120 L212 120 M200 126 L212 126" stroke="#3d4652" stroke-width="1.2"/>
+<path d="M40 112 L196 112" stroke="url(#chrome)" stroke-width="3"/>
+<path d="M60 58 L170 58" stroke="url(#chrome)" stroke-width="3"/>
+<circle cx="74" cy="150" r="19" fill="#111"/><circle cx="74" cy="150" r="11" fill="url(#chrome)"/>
+<circle cx="176" cy="150" r="19" fill="#111"/><circle cx="176" cy="150" r="11" fill="url(#chrome)"/>
+</g>
+<use href="#spark" x="200" y="92" width="12" height="12"/><use href="#spark" x="66" y="140" width="9" height="9"/><use href="#spark" x="150" y="52" width="10" height="10"/>
+<g font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" filter="url(#sh)">
+<text x="120" y="30" font-size="21" fill="url(#gold)" stroke="#a0003a" stroke-width="2" paint-order="stroke" transform="rotate(-3 120 30)">IL MIO SUV,</text>
+<text x="124" y="52" font-size="17" fill="#fff" stroke="#a0003a" stroke-width="2.5" paint-order="stroke" transform="rotate(-3 124 52)">LE MIE REGOLE</text>
+</g>
+</svg>
