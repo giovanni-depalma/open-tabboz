@@ -5,7 +5,7 @@
 <g filter="url(#sh)">
 <ellipse cx="60" cy="150" rx="28" ry="6" fill="#fff" stroke="#c9a227"/><path d="M42 124 L78 124 L74 148 Q60 154 46 148 Z" fill="#fff" stroke="#c9a227" stroke-width="2"/>
 <path d="M78 128 Q88 130 84 140 Q82 144 76 143" fill="none" stroke="#fff" stroke-width="4"/><ellipse cx="60" cy="125" rx="17" ry="3.5" fill="#6b3a1f"/>
-<g transform="translate(184 124)"><circle r="16" fill="#e0115f"/><path d="M-10 -4 Q0 -14 10 -4 Q0 2 -10 -4 Z" fill="#ff3d81"/><path d="M0 16 Q4 34 -4 52" stroke="#1d7a2b" stroke-width="3" fill="none"/></g>
+<g transform="translate(184 124)"><path d="M0 16 Q4 34 -4 52" stroke="#1d7a2b" stroke-width="3" fill="none"/><path d="M2 36 Q14 30 18 38 Q8 42 2 36 Z" fill="#2fa84f"/><path d="M-16 0 Q-18 -16 -6 -16 Q0 -24 6 -16 Q18 -16 16 0 Q14 16 0 16 Q-14 16 -16 0 Z" fill="#e0115f" stroke="#8a0030" stroke-width="1"/><path d="M-8 -4 Q-6 -12 0 -10 Q8 -12 8 -2 Q4 6 -2 4 Q-8 4 -8 -4 Z M-4 -2 Q0 -6 3 -2" fill="#ff3d81" stroke="#8a0030" stroke-width="1"/></g>
 <g transform="translate(120 132)" stroke="#6b4a2b" stroke-width="1.5"><ellipse rx="26" ry="22" fill="#e8c79a"/><path d="M-26 -12 Q-36 4 -24 12 M26 -12 Q36 4 24 12" fill="#a0602b"/><circle cx="-9" cy="-4" r="8" fill="#fff"/><circle cx="9" cy="-4" r="8" fill="#fff"/><circle cx="-8" cy="-3" r="6" fill="#2a1a10"/><circle cx="10" cy="-3" r="6" fill="#2a1a10"/><circle cx="-6" cy="-6" r="2" fill="#fff" stroke="none"/><circle cx="12" cy="-6" r="2" fill="#fff" stroke="none"/><ellipse cx="1" cy="9" rx="4" ry="3" fill="#2a1a10"/></g>
 </g>
 <path d="M54 118 Q50 108 56 100 M64 116 Q60 106 66 98" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>

@@ -5,7 +5,7 @@
 <text x="120" y="28" font-family="Georgia, serif" font-size="15" font-weight="bold" fill="#222" text-anchor="middle" textLength="196" lengthAdjust="spacingAndGlyphs">IL TAMBURO DEL MATTINO</text>
 <path d="M20 33 L220 33 M20 36 L220 36" stroke="#222"/>
 <text x="120" y="56" font-family="Impact, 'Arial Black', sans-serif" font-size="19" fill="#c00" text-anchor="middle" textLength="204" lengthAdjust="spacingAndGlyphs">DAL 2031 SOLO CALDAIE GRIGIO PERLA</text>
-<text x="120" y="70" font-family="Georgia, serif" font-size="8" font-style="italic" fill="#333" text-anchor="middle">«Lo dice un funzionario che preferisce restare anonimo»</text>
+<text x="120" y="70" font-family="Georgia, serif" font-size="8" font-style="italic" fill="#333" text-anchor="middle" textLength="196" lengthAdjust="spacingAndGlyphs">«Lo dice un funzionario che preferisce restare anonimo»</text>
 
 <rect x="24" y="78" width="192" height="88" fill="#e9e4d6"/>
 <g filter="url(#sh)"><rect x="92" y="84" width="56" height="74" rx="4" fill="#c9c9c4" stroke="#555" stroke-width="2"/>

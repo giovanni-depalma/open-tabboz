@@ -11,7 +11,7 @@
 </g>
 <g font-family="Helvetica, Arial, sans-serif" font-size="7" font-weight="bold" text-anchor="middle" fill="#fff">
 <rect x="84" y="64" width="72" height="28" rx="4" fill="#c00"/><text x="120" y="76">Caldaie</text><text x="120" y="86">grigio perla</text>
-<rect x="18" y="84" width="72" height="28" rx="4" fill="#c00"/><text x="54" y="96">Ragù</text><text x="54" y="106">vietato</text>
-<rect x="150" y="98" width="72" height="28" rx="4" fill="#c00"/><text x="186" y="110">Il grillo</text><text x="186" y="120">nei grissini</text>
+<rect x="14" y="84" width="66" height="28" rx="4" fill="#c00"/><text x="47" y="96">Ragù</text><text x="47" y="106">vietato</text>
+<rect x="158" y="98" width="68" height="28" rx="4" fill="#c00"/><text x="192" y="110">Il grillo</text><text x="192" y="120">nei grissini</text>
 </g>
 </svg>

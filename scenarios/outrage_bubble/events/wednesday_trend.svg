@@ -5,7 +5,7 @@
 <text x="120" y="28" font-family="Georgia, serif" font-size="15" font-weight="bold" fill="#222" text-anchor="middle" textLength="196" lengthAdjust="spacingAndGlyphs">IL TAMBURO DEL MATTINO</text>
 <path d="M20 33 L220 33 M20 36 L220 36" stroke="#222"/>
 <text x="120" y="56" font-family="Impact, 'Arial Black', sans-serif" font-size="19" fill="#c00" text-anchor="middle" textLength="200" lengthAdjust="spacingAndGlyphs">EDIZIONE STRAORDINARIA</text>
-<text x="120" y="70" font-family="Georgia, serif" font-size="8" font-style="italic" fill="#333" text-anchor="middle">Monopattino contro carrello davanti al discount: le immagini</text>
+<text x="120" y="70" font-family="Georgia, serif" font-size="8" font-style="italic" fill="#333" text-anchor="middle" textLength="196" lengthAdjust="spacingAndGlyphs">Monopattino contro carrello davanti al discount: le immagini</text>
 
 <rect x="24" y="78" width="192" height="88" fill="#bfb6a2"/>
 <rect x="24" y="148" width="192" height="18" fill="#8d8d88"/>
@@ -15,6 +15,6 @@
 </g>
 <path d="M118 112 L124 100 L128 112 L140 106 L132 118 L142 124 L128 124 L126 136 L118 126 L106 130 L112 120 L102 112 Z" fill="#ffd400" stroke="#c00" stroke-width="1.5"/>
 <rect x="150" y="80" width="60" height="16" fill="#c00"/><text x="180" y="91" font-family="Helvetica, Arial, sans-serif" font-size="7" font-weight="bold" fill="#fff" text-anchor="middle">ESCLUSIVO</text>
-<text x="96" y="104" font-family="Helvetica, Arial, sans-serif" font-size="6" fill="#333" text-anchor="middle">nessun ferito</text><text x="96" y="111" font-family="Helvetica, Arial, sans-serif" font-size="6" fill="#333" text-anchor="middle">(il carrello sta bene)</text>
+<text x="120" y="161" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">nessun ferito: il carrello sta bene</text>
 </g>
 </svg>

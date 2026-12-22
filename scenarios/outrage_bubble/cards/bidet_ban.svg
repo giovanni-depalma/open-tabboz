@@ -4,11 +4,14 @@
 <rect width="240" height="180" fill="url(#tile)"/>
 <rect y="132" width="240" height="48" fill="#9fb8b2"/>
 <g stroke="#5d6d7e" stroke-width="2" stroke-linejoin="round">
-<path d="M76 104 Q76 92 120 92 Q164 92 164 104 L160 128 Q150 142 120 142 Q90 142 80 128 Z" fill="#fff"/>
-<ellipse cx="120" cy="102" rx="34" ry="7" fill="#e8f2f6"/>
-<path d="M102 142 L104 158 L136 158 L138 142" fill="#fff"/>
-<rect x="114" y="80" width="12" height="12" rx="2" fill="#dfe6ee"/><path d="M120 80 L120 72 L136 72" fill="none" stroke-width="4"/>
+<path d="M66 112 Q66 100 120 98 Q174 100 174 112 Q170 132 150 138 L144 150 L96 150 L90 138 Q70 132 66 112 Z" fill="#fff"/>
+<ellipse cx="120" cy="108" rx="44" ry="8" fill="#e8f2f6"/>
+<rect x="160" y="92" width="10" height="10" rx="2" fill="#dfe6ee"/><path d="M165 92 L165 86 L152 86 L150 92" fill="none" stroke-width="3"/>
 </g>
+<g transform="translate(0 12)"><path d="M60 104 Q70 92 86 98 L92 146 Q76 148 62 140 Z" fill="#119944" stroke="#0b5a2a"/>
+<path d="M86 98 Q120 88 154 98 L148 146 Q120 152 92 146 Z" fill="#fff" stroke="#999"/>
+<path d="M154 98 Q170 92 180 104 L178 140 Q164 148 148 146 Z" fill="#d9202e" stroke="#7a0010"/>
+<path d="M70 110 Q74 124 72 138 M100 104 Q104 124 100 144 M136 104 Q140 124 136 144 M164 108 Q168 124 166 140" fill="none" stroke="#000" stroke-opacity="0.12" stroke-width="2"/></g>
 <g font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">
 <text x="120" y="34" font-size="22" textLength="224" lengthAdjust="spacingAndGlyphs">VOGLIONO TOGLIERCI IL BIDET</text>
 <text x="120" y="174" font-size="24" textLength="170" lengthAdjust="spacingAndGlyphs">NON PASSERANNO</text>
