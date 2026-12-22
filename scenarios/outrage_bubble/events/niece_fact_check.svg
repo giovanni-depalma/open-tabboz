@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs><linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8323c"/><stop offset="1" stop-color="#ff6a2b"/></linearGradient><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#3a0020" flood-opacity="0.7"/></filter><linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c9a4"/><stop offset="1" stop-color="#e0a47c"/></linearGradient></defs>
+<rect width="240" height="180" fill="#fbeef4"/>
+<rect width="240" height="22" fill="url(#bar)"/><path d="M10 8 L18 5 L18 17 L10 14 Z M7 8 L10 8 L10 14 L7 14 Z" fill="#fff"/><path d="M21 7 Q24 11 21 15 M23 5 Q28 11 23 17" fill="none" stroke="#fff" stroke-width="1.3"/><text x="32" y="16" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#fff">urlami</text>
+<rect x="8" y="28" width="224" height="34" rx="5" fill="#fff" stroke="#f1dfe8"/>
+<g transform="translate(22 45) scale(0.3)" stroke="#5b3a29" stroke-width="2" stroke-linejoin="round"><ellipse rx="30" ry="34" fill="url(#skin)"/><path d="M-30 -2 Q-32 12 -24 18 M30 -2 Q32 12 24 18" fill="none" stroke="#c8c8c8" stroke-width="6" stroke-linecap="round"/><path d="M-16 -10 Q-10 -14 -4 -10 M4 -10 Q10 -14 16 -10" fill="none" stroke="#9b9b9b" stroke-width="3" stroke-linecap="round"/><circle cx="-10" cy="-2" r="2.6" fill="#3b2a1f" stroke="none"/><circle cx="10" cy="-2" r="2.6" fill="#3b2a1f" stroke="none"/><path d="M0 0 Q-4 10 2 12" fill="none"/><path d="M-16 18 Q-8 12 0 16 Q8 12 16 18 Q8 24 0 20 Q-8 24 -16 18 Z" fill="#b9b9b9"/></g>
+<text x="36" y="42" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" fill="#2a1a2e">Tu</text>
+<text x="36" y="53" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" fill="#c00" textLength="190" lengthAdjust="spacingAndGlyphs">NOTIZIA BOMBA!!! FATE GIRARE PRIMA CHE CANCELLINO</text>
+<g transform="translate(28 82)"><g stroke="#3a2a1f" stroke-width="1.2"><circle cx="0" cy="0" r="10" fill="#c58bff"/><path d="M-7 -2 Q-8 -10 0 -10 Q8 -10 7 -2 L7 4 L-7 4 Z" fill="#4a2a1a"/><circle cx="0" cy="0" r="5.5" fill="#f6c9a4"/><circle cx="-2.4" cy="-0.5" r="1.8" fill="none" stroke-width="0.8"/><circle cx="2.4" cy="-0.5" r="1.8" fill="none" stroke-width="0.8"/><path d="M-5 10 Q0 4 5 10" fill="#1f7a3f"/></g></g>
+<rect x="42" y="68" width="190" height="104" rx="10" fill="#fff" stroke="#f1dfe8" filter="url(#sh)"/>
+<text x="52" y="82" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" fill="#2a1a2e">Giada</text>
+<text x="52" y="96" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#2a1a2e">Nonno, dai.</text>
+<g transform="translate(124 90) rotate(-15)" stroke="#a0603b" stroke-width="1"><rect x="-5" y="-4" width="10" height="10" rx="3" fill="#f7b928"/><path d="M-4 -4 L-4 -10 M-1.3 -4 L-1.3 -12 M1.3 -4 L1.3 -12 M4 -4 L4 -10" stroke="#f7b928" stroke-width="2.4" stroke-linecap="round"/><path d="M-5 2 L-9 -2" stroke="#f7b928" stroke-width="2.4" stroke-linecap="round"/></g><path d="M134 82 Q137 86 134 90 M138 80 Q142 86 138 92" fill="none" stroke="#f7b928" stroke-width="1.2"/>
+<rect x="52" y="104" width="170" height="58" rx="4" fill="#f4f5f7" stroke="#ddd"/>
+<rect x="52" y="104" width="54" height="58" rx="4" fill="#1f7a3f"/>
+<circle cx="76" cy="128" r="10" fill="none" stroke="#fff" stroke-width="3"/><path d="M83 135 L92 144" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<text x="112" y="116" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#8a6f80">fontiallamano · verifica</text>
+<text x="112" y="130" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" fill="#2a1a2e" textLength="104" lengthAdjust="spacingAndGlyphs">La «notizia bomba» del</text>
+<text x="112" y="140" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" fill="#2a1a2e">pensionato</text>
+<g transform="rotate(-10 180 150)"><rect x="152" y="142" width="58" height="16" rx="2" fill="none" stroke="#c00" stroke-width="2.5"/><text x="181" y="155" font-family="Impact, 'Arial Black', sans-serif" font-size="12" fill="#c00" text-anchor="middle">FALSO</text></g>
+</svg>

@@ -527,6 +527,10 @@
       "id": "boiler_colours",
       "label": "Il Tamburo del Mattino: «Bruxelles decide il colore delle caldaie»",
       "text": "«Dal 2031 solo caldaie grigio perla.» La fonte è un funzionario che preferisce restare anonimo, come il giornalista.",
+      "image": {
+        "src": "cards/boiler_colours.svg",
+        "alt": "Prima pagina del Tamburo del Mattino: «DAL 2031 SOLO CALDAIE GRIGIO PERLA», con la foto di una caldaia grigia e la freccia rossa «GRIGIA!!!». Il vostro modello rosso fuoco? FUORILEGGE."
+      },
       "weight": 5,
       "weight_modifiers": [
         {
@@ -565,6 +569,10 @@
       "id": "tethered_caps_post",
       "label": "Gianfranco 🦅: foto di un tappo attaccato alla bottiglia",
       "text": "«Mi sono rovesciato la gassosa sulla camicia buona. GRAZIE EUROPA.» Trecentododici faccine arrabbiate.",
+      "image": {
+        "src": "cards/tethered_caps_post.svg",
+        "alt": "Il post di Gianfranco nel gruppo «Coscritti del '58»: «Mi sono rovesciato la gassosa sulla camicia buona. GRAZIE EUROPA.», con la foto della bottiglia col tappo attaccato, il timbro VERGOGNA e il pulsante «FAI GIRARE»."
+      },
       "weight": 5,
       "weight_modifiers": [
         {
@@ -603,6 +611,10 @@
       "id": "ragu_ban",
       "label": "Catena inoltrata: «Bruxelles vieta il ragù della domenica»",
       "text": "«Dal primo del mese cottura massima quaranta minuti, per risparmiare gas. FATE GIRARE prima che lo cancellino.»",
+      "image": {
+        "src": "cards/ragu_ban.svg",
+        "alt": "Una catena inoltrata tantissime volte: «URGENTE!!! DA DOMENICA VIETATO IL RAGÙ!!! FATE GIRARE prima che censurino!!!!!!!!!!», sopra una pentola di ragù fumante col divieto rosso."
+      },
       "weight": 5,
       "weight_modifiers": [
         {
@@ -641,6 +653,10 @@
       "id": "cricket_flour_post",
       "label": "Ivano_Patriota58: «Nei grissini c'è il GRILLO»",
       "text": "Foto sfocata di un'etichetta. Ingrandendo si legge: «può contenere tracce di frutta a guscio».",
+      "image": {
+        "src": "cards/cricket_flour_post.svg",
+        "alt": "Il post di Ivano_Patriota58: «Nei grissini c'è il GRILLO!!! INGRANDITE!!!». La lente cerchiata di rosso mostra un puntino con le zampette. Sotto, in piccolo: è un granello di sesamo."
+      },
       "weight": 5,
       "weight_modifiers": [
         {
@@ -717,6 +733,10 @@
       "id": "bidet_ban",
       "label": "Meme: «Vogliono toglierci il bidet»",
       "text": "Un bidet avvolto nel tricolore e la scritta «NON PASSERANNO». Nessuna fonte, quattromila condivisioni.",
+      "image": {
+        "src": "cards/bidet_ban.svg",
+        "alt": "Meme in un bagno piastrellato: un bidet bianco e, in lettere bianche bordate di nero, «VOGLIONO TOGLIERCI IL BIDET» e «NON PASSERANNO»."
+      },
       "weight": 5,
       "weight_modifiers": [
         {
@@ -1478,6 +1498,10 @@
       "id": "good_morning_post",
       "label": "Nonna Iole: «Buongiornissimo!!! Kaffèèè?»",
       "text": "Una tazzina fumante, una rosa coi brillantini e un cucciolo con gli occhioni. Trentotto cuori.",
+      "image": {
+        "src": "cards/good_morning_post.svg",
+        "alt": "Il buongiorno di nonna Iole: una tazzina fumante, un cucciolo con gli occhioni e una rosa, tra brillantini su sfondo rosa e giallo. In word-art: «Buongiornissimo!!! Kaffèèè???»."
+      },
       "weight": 8,
       "weight_modifiers": [
         {
@@ -1526,6 +1550,10 @@
       "id": "kittens",
       "label": "Loredana: i gattini della cantina",
       "text": "Quattro micetti in una cassetta di mele. «Cercano casa, astenersi perditempo.»",
+      "image": {
+        "src": "cards/kittens.svg",
+        "alt": "Quattro micetti, rosso, grigio, nero e bianco, che spuntano da una cassetta di MELE in cantina. Il cartello dice «Cercano casa!!! astenersi perditempo»."
+      },
       "weight": 8,
       "weight_modifiers": [
         {
@@ -2139,6 +2167,10 @@
       "id": "hater_meme",
       "label": "Meme: «Il Signor Tappo»",
       "text": "La tua faccia paonazza con una bottiglia in mano. Due milioni di visualizzazioni, nessuna a tuo favore.",
+      "image": {
+        "src": "cards/hater_meme.svg",
+        "alt": "Il meme «IL SIGNOR TAPPO»: la tua faccia paonazza, con le sopracciglia aggrottate, accanto a una bottiglia col tappo attaccato. Sotto: «QUANDO LA BOTTIGLIA VINCE ANCORA». Due milioni di visualizzazioni."
+      },
       "weight": 8,
       "conditions": [
         {
@@ -9514,6 +9546,10 @@
       "id": "welcome_to_urlami",
       "label": "Benvenuto su Urlami",
       "text": "Ogni post ti offre le stesse reazioni. Commentare con rabbia fa ribollire il sangue e ti fa notare, ma alza la pressione; condividere porta follower e segnalazioni, e se è una bufala la famiglia se ne accorge; verificare calma il sangue e il rischio di farti sbufalare; scorrere oltre raffredda un poco il sangue. Rabbia e condivisioni portano follower, ma Urlami impara in fretta: esagera, e il feed si chiude intorno a te finché non senti più nessuno tranne te stesso. Primo traguardo: ottomila follower e un fervore patriottico da almeno quaranta, e il gruppo del quartiere ti fa amministratore. In cima alla bolla ti aspettano la candidatura e duecentomila follower.",
+      "image": {
+        "src": "events/welcome_to_urlami.svg",
+        "alt": "La schermata di benvenuto di Urlami: un megafono bianco, il motto «Dì la tua. Più forte.» e quattro pulsanti: Rabbia, Condividi, Verifica, Scorri. Il primo è il più consumato."
+      },
       "probability": 1,
       "once": true,
       "apply_statuses": [
@@ -9945,6 +9981,10 @@
       "id": "monday_trend",
       "label": "Tendenza del giorno",
       "text": "Lunedì: nella notte Bruxelles ha pubblicato quattrocento pagine di allegati tecnici. Nessuno le ha lette, tutti ne parlano.",
+      "image": {
+        "src": "events/monday_trend.svg",
+        "alt": "Le tendenze di Urlami: primo #Bruxelles, con 48 mila post e zero letture, secondo #Allegati. Accanto, una torre di quattrocento fogli con in cima «ALLEGATO 1/400»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -9971,6 +10011,10 @@
       "id": "wednesday_trend",
       "label": "Tendenza del giorno",
       "text": "Mercoledì: un monopattino ha urtato un carrello della spesa davanti al discount. Il Tamburo del Mattino esce in edizione straordinaria.",
+      "image": {
+        "src": "events/wednesday_trend.svg",
+        "alt": "Il Tamburo del Mattino in edizione straordinaria: la foto esclusiva di un monopattino contro un carrello della spesa, con lo scoppio giallo dei fumetti. Nessun ferito: il carrello sta bene."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -9997,6 +10041,10 @@
       "id": "friday_trend",
       "label": "Tendenza del giorno",
       "text": "Venerdì: le rubriche di verifica pubblicano la classifica settimanale delle bufale. Chi condivide oggi finisce in classifica.",
+      "image": {
+        "src": "events/friday_trend.svg",
+        "alt": "Fonti alla Mano presenta il podio delle bufale della settimana: oro alle caldaie grigio perla, argento al ragù vietato, bronzo al grillo nei grissini. Chissà chi le ha condivise."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10023,6 +10071,10 @@
       "id": "sunday_trend",
       "label": "Tendenza del giorno",
       "text": "Domenica ecologica: blocco del traffico dalle nove alle diciotto. In strada ci sono solo vigili, biciclette e te.",
+      "image": {
+        "src": "events/sunday_trend.svg",
+        "alt": "Domenica ecologica dalle nove alle diciotto: strada vuota, il cartello di divieto, un vigile con la paletta e due biciclette. In corsivo: «in strada solo vigili, biciclette e TE!!!»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10552,6 +10604,10 @@
     {
       "id": "niece_fact_check",
       "label": "Giada controlla le fonti",
+      "image": {
+        "src": "events/niece_fact_check.svg",
+        "alt": "Sotto la tua «NOTIZIA BOMBA!!!» arriva Giada, con gli occhiali e la mano che saluta: «Nonno, dai.», e il link a Fonti alla Mano col timbro rosso FALSO."
+      },
       "deck": "encounters",
       "weight": 50,
       "conditions": [
@@ -11819,6 +11875,10 @@
       "id": "debunk_minor",
       "label": "Sbufalato nei commenti",
       "text": "Un utente posta il link alla fonte originale sotto la tua notizia bomba. Venti risposte con la faccina che ride.",
+      "image": {
+        "src": "events/debunk_minor.svg",
+        "alt": "Sotto la tua «NOTIZIA BOMBA!!!» un utente qualunque incolla la fonte originale, del 2009. Seguono venti faccine che ridono fino alle lacrime."
+      },
       "probability": 0.12,
       "conditions": [
         {
@@ -11844,6 +11904,10 @@
       "id": "debunk_major",
       "label": "Sospeso da Urlami",
       "text": "Una testata di verifica dedica un articolo alle tue condivisioni. Urlami ti sospende per sette giorni: «contenuti fuorvianti ripetuti».",
+      "image": {
+        "src": "events/debunk_major.svg",
+        "alt": "Un lucchetto rosso su Urlami: «Account sospeso per 7 giorni. Motivo: contenuti fuorvianti ripetuti». L'unico pulsante dice «Ho capito». Di lato, il ritaglio dell'articolo di Fonti alla Mano."
+      },
       "probability": 0.25,
       "conditions": [
         {

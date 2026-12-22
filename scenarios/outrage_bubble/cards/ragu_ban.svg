@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#3a0020" flood-opacity="0.7"/></filter></defs>
+<rect width="240" height="180" fill="#3a2a3e"/>
+<path d="M14 8 L226 8 Q232 8 232 14 L232 164 Q232 170 226 170 L24 170 L10 178 L14 166 Q8 164 8 158 L8 14 Q8 8 14 8 Z" fill="#fff6c9" filter="url(#sh)"/>
+<text x="18" y="22" font-family="Helvetica, Arial, sans-serif" font-size="7" font-style="italic" fill="#8a6f80">↪ Inoltrato tantissime volte</text>
+<text x="18" y="38" font-family="Impact, 'Arial Black', sans-serif" font-size="15" fill="#c00" textLength="204" lengthAdjust="spacingAndGlyphs">URGENTE!!! DA DOMENICA VIETATO</text>
+<text x="18" y="56" font-family="Impact, 'Arial Black', sans-serif" font-size="15" fill="#c00" textLength="160" lengthAdjust="spacingAndGlyphs">IL RAGÙ!!! FATE GIRARE</text>
+<text x="18" y="70" font-family="Helvetica, Arial, sans-serif" font-size="8" fill="#2a1a2e">prima che censurino!!!!!!!!!!</text>
+<g filter="url(#sh)"><path d="M78 108 L162 108 L156 156 Q120 166 84 156 Z" fill="#8a8a8a" stroke="#333" stroke-width="2"/>
+<ellipse cx="120" cy="108" rx="42" ry="9" fill="#b3261e" stroke="#333" stroke-width="2"/><path d="M78 116 L68 112 M162 116 L172 112" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+<path d="M96 104 Q100 98 106 104 M126 102 Q130 96 136 102" fill="none" stroke="#7a1a12" stroke-width="2"/></g>
+<path d="M104 96 Q100 86 106 78 M120 94 Q116 84 122 76 M136 96 Q132 86 138 78" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+<circle cx="120" cy="124" r="44" fill="none" stroke="#e8323c" stroke-width="6" opacity="0.85"/><path d="M89 93 L151 155" stroke="#e8323c" stroke-width="6" opacity="0.85"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs></defs>
+<pattern id="tile" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#cfe8e4"/><path d="M0 0 L20 0 L20 20" fill="none" stroke="#a9cfc8" stroke-width="1.5"/></pattern>
+<rect width="240" height="180" fill="url(#tile)"/>
+<rect y="132" width="240" height="48" fill="#9fb8b2"/>
+<g stroke="#5d6d7e" stroke-width="2" stroke-linejoin="round">
+<path d="M76 104 Q76 92 120 92 Q164 92 164 104 L160 128 Q150 142 120 142 Q90 142 80 128 Z" fill="#fff"/>
+<ellipse cx="120" cy="102" rx="34" ry="7" fill="#e8f2f6"/>
+<path d="M102 142 L104 158 L136 158 L138 142" fill="#fff"/>
+<rect x="114" y="80" width="12" height="12" rx="2" fill="#dfe6ee"/><path d="M120 80 L120 72 L136 72" fill="none" stroke-width="4"/>
+</g>
+<g font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">
+<text x="120" y="34" font-size="22" textLength="224" lengthAdjust="spacingAndGlyphs">VOGLIONO TOGLIERCI IL BIDET</text>
+<text x="120" y="174" font-size="24" textLength="170" lengthAdjust="spacingAndGlyphs">NON PASSERANNO</text>
+</g>
+<text x="236" y="58" font-family="Helvetica, Arial, sans-serif" font-size="5" fill="#000" opacity="0.4" text-anchor="end">FabbricaMeme</text>
+</svg>
