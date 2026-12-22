@@ -10333,6 +10333,10 @@
     {
       "id": "lycra_cyclist",
       "label": "Il ciclista in lycra",
+      "image": {
+        "src": "events/lycra_cyclist.svg",
+        "alt": "La tua utilitaria gialla parcheggiata sulla ciclabile verde. Un ciclista in tutina fluorescente e casco bussa sul cofano: «Guardi che è sulla ciclabile!» «TOC TOC»"
+      },
       "deck": "encounters",
       "weight": 15,
       "conditions": [
@@ -10367,6 +10371,10 @@
     {
       "id": "vegan_niece",
       "label": "La nipote vegana",
+      "image": {
+        "src": "events/vegan_niece.svg",
+        "alt": "Il pranzo della domenica: due pentole di ragù, «IL MIO» e «IL SUO» di lenticchie. La nonna allunga il mestolo verso quello di Giada, accanto c'è il suo grafico della CO₂ per chilo. In alto: «ASSAGGIA PRIMA IL SUO!»"
+      },
       "deck": "encounters",
       "weight": 30,
       "conditions": [
@@ -10429,6 +10437,10 @@
     {
       "id": "third_wave_barista",
       "label": "Il barista della terza ondata",
+      "image": {
+        "src": "events/third_wave_barista.svg",
+        "alt": "Il bancone del nuovo bar: un barista con la barba curata, un filtro di vetro che gocciola, il menù dei metodi d'infusione (pagina 1 di 7) e il cartellino «3,20 €». «IL SOLITO?»"
+      },
       "deck": "encounters",
       "weight": 20,
       "conditions": [
@@ -10463,6 +10475,10 @@
     {
       "id": "scooter_cutoff",
       "label": "Il monopattino che ti taglia la strada",
+      "image": {
+        "src": "events/scooter_cutoff.svg",
+        "alt": "Un monopattino sfreccia sulle strisce con due ragazzi senza casco; quella dietro manda un vocale. La busta della spesa vola e le arance rotolano verso il tombino. «ZAC!»"
+      },
       "deck": "encounters",
       "weight": 20,
       "cooldown": 24,
@@ -10513,6 +10529,10 @@
     {
       "id": "ltz_gate",
       "label": "Il varco ZTL",
+      "image": {
+        "src": "events/ltz_gate.svg",
+        "alt": "Il varco ZTL con la telecamera e il pannello «VARCO ATTIVO – EURO 3 VIETATO». Davanti c'è la tua utilitaria Euro 3, oltre il varco la farmacia con la croce verde. «50 METRI!»"
+      },
       "deck": "encounters",
       "weight": 20,
       "conditions": [
@@ -10686,6 +10706,10 @@
     {
       "id": "radio_listener",
       "label": "L'ascoltatore di Radio Ringhiera",
+      "image": {
+        "src": "events/radio_listener.svg",
+        "alt": "Una vecchia radio di legno di Radio Ringhiera, IN DIRETTA. Nel fumetto un rettile con la cravatta dietro il banco del COMUNE e la frase «Lei sì che sa la verità». «RETTILIANI?!»"
+      },
       "deck": "encounters",
       "weight": 20,
       "conditions": [
@@ -10716,6 +10740,10 @@
     {
       "id": "tv_cue",
       "label": "Venti secondi in studio",
+      "image": {
+        "src": "events/tv_cue.svg",
+        "alt": "Lo studio di TeleBalcone al buio: un occhio di bue su di te in terza fila, la lucina rossa della telecamera accesa, il conduttore che ti indica e un timer a 00:20. «TOCCA A TE!»"
+      },
       "deck": "encounters",
       "weight": 25,
       "conditions": [
@@ -10959,6 +10987,10 @@
     {
       "id": "electric_car_crawl",
       "label": "L'auto elettrica a 78 all'ora",
+      "image": {
+        "src": "events/electric_car_crawl.svg",
+        "alt": "In autostrada, dietro un camion: una piccola auto elettrica con la spina sul cofano e un cartello «78 km/h». Una lumaca la tiene d'occhio dal bordo. «RISPARMIO AL KM!»"
+      },
       "deck": "street_surprises",
       "weight": 20,
       "conditions": [
@@ -11148,6 +11180,10 @@
     {
       "id": "cricket_crackers",
       "label": "I cracker di farina di grillo",
+      "image": {
+        "src": "events/cricket_crackers.svg",
+        "alt": "Lo scaffale del supermercato: tra i grissini, una scatola verde di cracker alla FARINA DI GRILLO. Il tuo telefono la fotografa e aggiunge sei punti esclamativi. «CI FANNO MANGIARE I GRILLI»"
+      },
       "deck": "street_surprises",
       "weight": 20,
       "conditions": [
@@ -11177,6 +11213,10 @@
     {
       "id": "eu_directive",
       "label": "La nuova direttiva europea",
+      "image": {
+        "src": "events/eu_directive.svg",
+        "alt": "La prima pagina del Tamburo del Mattino: «CE LO CHIEDE L'EUROPA». Nelle foto, un cetriolo misurato col righello e un tosaerba rosso che fa «shh…». Il sottotitolo ammette che il servizio è del 1994."
+      },
       "deck": "street_surprises",
       "weight": 20,
       "conditions": [
@@ -11261,6 +11301,10 @@
     {
       "id": "oat_milk",
       "label": "Il cappuccino all'avena",
+      "image": {
+        "src": "events/oat_milk.svg",
+        "alt": "Al bancone, i cartoni del latte di avena, soia, mandorla e riso; quello vaccino, a macchie, ha il cartello «FINITO». Accanto al cappuccino col cuore di schiuma, un fumetto: «VACCINO!»"
+      },
       "deck": "street_surprises",
       "weight": 20,
       "conditions": [
@@ -11426,6 +11470,10 @@
     {
       "id": "matilde_drawing",
       "label": "Il disegno di Matilde",
+      "image": {
+        "src": "events/matilde_drawing.svg",
+        "alt": "Un disegno a pastello di Matilde su un foglio a righe: il nonno sul balcone di una casa rossa, il sole giallo, un cuore e la scritta «NONNO». Nelle mani non ha nessun telefono."
+      },
       "deck": "street_surprises",
       "weight": 20,
       "conditions": [
