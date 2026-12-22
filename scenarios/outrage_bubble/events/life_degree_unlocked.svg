@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#3a0020" flood-opacity="0.7"/></filter><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#b86b00"/></linearGradient><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffef5a"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs>
+<rect width="240" height="180" fill="#5a2a3a"/>
+<g transform="translate(120 94) rotate(-3) scale(0.92)" filter="url(#sh)"><rect x="-90" y="-58" width="180" height="116" fill="#fff8e4" stroke="#b88a3a" stroke-width="3"/><rect x="-82" y="-50" width="164" height="100" fill="none" stroke="#b88a3a"/>
+<text y="-30" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#5a3a1a" text-anchor="middle" textLength="150" lengthAdjust="spacingAndGlyphs">Università della Vita</text>
+<text y="-12" font-family="Georgia, serif" font-size="7" fill="#5a3a1a" text-anchor="middle">conferisce la laurea in</text>
+<text y="6" font-family="Impact, 'Arial Black', sans-serif" font-size="15" fill="#e8323c" text-anchor="middle" textLength="140" lengthAdjust="spacingAndGlyphs">SCRIVERE IN MAIUSCOLO</text>
+<text y="22" font-family="Georgia, serif" font-size="7" fill="#5a3a1a" text-anchor="middle" textLength="128" lengthAdjust="spacingAndGlyphs">venti commenti · lode e bacio accademico</text>
+<g transform="translate(58 36)"><circle r="14" fill="url(#gold)" stroke="#8a5a00"/><path d="M-6 12 L-10 26 L0 20 L10 26 L6 12" fill="#e8323c" stroke="#8a1a1a"/></g></g>
+<g transform="translate(200 164)" filter="url(#sh)"><rect x="-34" y="-16" width="68" height="30" rx="5" fill="#eee" stroke="#555" stroke-width="1.5"/><rect x="-30" y="-12" width="60" height="22" rx="3" fill="#fff"/><text x="4" y="3" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" fill="#2a1a2e" text-anchor="middle">CAPS LOCK</text><circle cx="-22" cy="-6" r="3" fill="#3fdc5a"/></g>
+<g transform="translate(120 20)" filter="url(#sh)"><rect x="-70" y="-12" width="140" height="22" rx="11" fill="url(#gold)" stroke="#8a5a00"/><text y="4" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#5a2a00" text-anchor="middle" textLength="124" lengthAdjust="spacingAndGlyphs">★ PERK SBLOCCATO ★</text></g>
+</svg>

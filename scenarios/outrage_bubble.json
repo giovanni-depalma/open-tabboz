@@ -10116,6 +10116,10 @@
     {
       "id": "pension_day",
       "label": "Arriva la pensione",
+      "image": {
+        "src": "events/pension_day.svg",
+        "alt": "Una ArgentoCard d'argento e, accanto, la pensione divisa in quattro monete da un quarto, una per ogni lunedì. Sotto, un contatore: −1 follower. «PENSIONE A RATE»"
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10157,6 +10161,10 @@
       "id": "quantum_parker_unlocked",
       "label": "Perk sbloccato: parcheggiatore quantistico",
       "text": "Quinto parcheggio creativo: ormai la tua auto occupa uno stato indeterminato tra la sosta e la fermata. I vigili esitano.",
+      "image": {
+        "src": "events/quantum_parker_unlocked.svg",
+        "alt": "PERK SBLOCCATO: la tua auto è in tre posti insieme, due dei quali trasparenti, tra «SOSTA» e «FERMATA». Il vigile la guarda con un grosso punto interrogativo."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10174,6 +10182,10 @@
       "id": "life_degree_unlocked",
       "label": "Perk sbloccato: laurea all'Università della Vita",
       "text": "Ventesimo commento in maiuscolo. Aggiorni il profilo: «Ha studiato presso: Università della Vita».",
+      "image": {
+        "src": "events/life_degree_unlocked.svg",
+        "alt": "PERK SBLOCCATO: il diploma dell'Università della Vita, laurea in «SCRIVERE IN MAIUSCOLO», venti commenti, lode e bacio accademico, con il sigillo dorato. In un angolo, il tasto CAPS LOCK acceso."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10191,6 +10203,10 @@
       "id": "whatabout_unlocked",
       "label": "Perk sbloccato: «E allora gli altri?»",
       "text": "In studio scopri la mossa che chiude ogni discussione senza vincerla. Da oggi litigare stanca la metà.",
+      "image": {
+        "src": "events/whatabout_unlocked.svg",
+        "alt": "PERK SBLOCCATO: uno scudo dorato con scritto «E ALLORA GLI ALTRI?». Le frecce dei dati, delle fonti e dei fatti ci rimbalzano sopra."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10684,6 +10700,10 @@
       "id": "niece_returns",
       "label": "Giada torna con un altro profilo",
       "text": "Richiesta di amicizia da «giada_quella_vera_2». Primo messaggio: «Nonno, la fonte era sempre quella».",
+      "image": {
+        "src": "events/niece_returns.svg",
+        "alt": "Su Urlami, una nuova richiesta di amicizia da giada_quella_vera_2: «Nonno, la fonte era sempre quella». I pulsanti Accetta e Rifiuta. «ANCORA LEI!»"
+      },
       "probability": 1,
       "conditions": [
         {
@@ -11808,6 +11828,10 @@
     {
       "id": "car_seizure",
       "label": "Il pignoramento",
+      "image": {
+        "src": "events/car_seizure.svg",
+        "alt": "Un carro attrezzi arancione si porta via un'auto coperta da un telo, coi nastri rossi e il cartello SIGILLI. Sopra vola la CARTELLA, ancora DA PAGARE. «LA CARTELLA RESTA»"
+      },
       "probability": 0.02,
       "conditions": [
         {
@@ -11915,6 +11939,10 @@
       "id": "spam_flagged",
       "label": "Segnalato come spam",
       "text": "Quattro segnalazioni in una settimana. Urlami non ti avvisa: semplicemente, i tuoi post non arrivano più a nessuno.",
+      "image": {
+        "src": "events/spam_flagged.svg",
+        "alt": "Un tuo post su Urlami, sbiadito: «SVEGLIA!!! CONDIVIDETE TUTTI!!!», 0 visualizzazioni. Sotto, quattro bandierine rosse di segnalazione e un megafono sbarrato. «NESSUNO TI SENTE»"
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12269,6 +12297,10 @@
       "id": "promotion_group_admin",
       "label": "Amministratore del gruppo",
       "text": "Ti nominano amministratore di «Orgoglio di Quartiere - Quelli Veri». Ora puoi bannare anche tu. Per diventare la voce del territorio ti servono trentamila follower e un fervore patriottico da almeno cinquantacinque.",
+      "image": {
+        "src": "events/promotion_group_admin.svg",
+        "alt": "Su Urlami, il gruppo «Orgoglio di Quartiere - Quelli Veri», 4.812 membri. Tu con una corona dorata e il distintivo ADMIN, accanto un martelletto da giudice: «BAN!»"
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12306,6 +12338,10 @@
       "id": "promotion_local_voice",
       "label": "Voce del territorio",
       "text": "Radio Ringhiera ti invita a telefonare in diretta ogni lunedì mattina. Inizia il secondo atto. Per farti invitare in TV ti servono ottantamila follower e un fervore patriottico da almeno settanta. Attento: più sei noto, più in fretta si stufano, e ogni mattina qualche follower se ne va.",
+      "image": {
+        "src": "events/promotion_local_voice.svg",
+        "alt": "Lo studio di Radio Ringhiera: la scritta IN ONDA, un calendario fermo su «LUNEDÌ, ogni settimana», tu davanti al microfono e un telefono rosso. «LA VOCE DEL TERRITORIO»"
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12343,6 +12379,10 @@
       "id": "promotion_talk_guest",
       "label": "Ospite dei talk",
       "text": "TeleBalcone ti vuole in studio, terza fila a sinistra, a urlare al momento giusto. Inizia il terzo atto. Per entrare in lista ti servono centoquarantamila follower e un fervore patriottico da almeno ottanta.",
+      "image": {
+        "src": "events/promotion_talk_guest.svg",
+        "alt": "Un pass di TeleBalcone con la tua foto: OSPITE, fila 3, a sinistra, «urlare su segnale». In alto: «SEI IN TV!»"
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12380,6 +12420,10 @@
       "id": "promotion_candidate",
       "label": "Candidato di bandiera",
       "text": "La Lista Civica Orgoglio di Quartiere ti mette in lista per il consiglio di circoscrizione. Simbolicamente, s'intende. Alla vittoria mancano solo i follower: duecentomila, prima che il cuore o il pubblico ti abbandonino.",
+      "image": {
+        "src": "events/promotion_candidate.svg",
+        "alt": "Il santino della Lista Civica Orgoglio di Quartiere, con la tua faccia sotto un cielo azzurro e lo slogan «PRIMA IL PARCHEGGIO». Consiglio di circoscrizione, con la croce sul simbolo."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -12417,6 +12461,10 @@
       "id": "granddaughter_way_out",
       "label": "Un messaggio di Giada",
       "text": "Giada ti scrive in privato, senza link: «Nonno, a pranzo si stava bene quando parlavi d'altro. Se un giorno ti stanchi di urlare, la sedia accanto alla mia è sempre libera.»",
+      "image": {
+        "src": "events/granddaughter_way_out.svg",
+        "alt": "Il pranzo in famiglia: Giada seduta a tavola e, accanto a lei, una sedia vuota con un cuore. In alto il suo messaggio privato: «la sedia accanto alla mia è sempre libera»."
+      },
       "probability": 1,
       "conditions": [
         {
