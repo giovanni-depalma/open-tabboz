@@ -132,9 +132,29 @@ test("the portrait stacks its layers in draw order", async ({ page }) => {
 
 test("a game shows the pictures of what happens", async ({ page }) => {
   const game = await startGame(page);
-  await expect(
-    game.locator(".post").getByRole("img", { name: "A yellow poster." }),
-  ).toBeVisible();
+  const post = game.locator(".post");
+  const poster = post.getByRole("img", { name: "A yellow poster." });
+  await expect(poster).toBeVisible();
+  // A post's picture is a thumbnail beside its text, not a scene above it,
+  // so that pictured posts don't push the actions off the screen.
+  const thumbnail = await poster.boundingBox();
+  // The text's box spans the post under the float: measure its first line.
+  const firstLine = await post
+    .locator("p")
+    .first()
+    .evaluate((paragraph) => {
+      const range = document.createRange();
+      range.selectNodeContents(paragraph);
+      const line = range.getClientRects()[0];
+      return line === undefined ? null : { x: line.left, y: line.top };
+    });
+  expect(thumbnail).not.toBeNull();
+  expect(firstLine).not.toBeNull();
+  if (thumbnail !== null && firstLine !== null) {
+    expect(thumbnail.width).toBeLessThan(100);
+    expect(thumbnail.y).toBeLessThanOrEqual(firstLine.y + 1);
+    expect(thumbnail.x + thumbnail.width).toBeLessThanOrEqual(firstLine.x);
+  }
 
   await take(game, 0, ["Pose"]);
   const latest = game.locator(".latest");
