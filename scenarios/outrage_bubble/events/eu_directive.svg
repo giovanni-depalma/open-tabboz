@@ -13,7 +13,7 @@
 <path d="M30 -30 A36 36 0 0 1 46 -6" fill="none" stroke="#c00" stroke-width="1.5" stroke-dasharray="3 2"/><text x="36" y="-32" font-family="Georgia, serif" font-size="7" fill="#c00">12°</text></g>
 <g transform="translate(174 120)"><rect x="-44" y="-40" width="88" height="94" fill="#e0ead0" stroke="#777"/>
 <g stroke="#222" stroke-width="1.2"><rect x="-28" y="8" width="44" height="22" rx="6" fill="#e8323c"/><path d="M16 12 L40 -26" stroke-width="3"/><path d="M34 -26 L46 -26" stroke-width="4" stroke-linecap="round"/><circle cx="-18" cy="32" r="7" fill="#333"/><circle cx="8" cy="32" r="7" fill="#333"/></g>
-<text x="-14" y="-12" font-family="Impact, 'Arial Black', sans-serif" font-size="12" fill="#888" text-anchor="middle" transform="rotate(-12 -14 -12)">shh…</text>
+<text x="16" y="-20" font-family="Impact, 'Arial Black', sans-serif" font-size="12" fill="#888" text-anchor="middle" transform="rotate(-12 16 -20)">shh…</text>
 <path d="M-30 -22 L-6 4" stroke="#c00" stroke-width="2.5"/><circle cx="-34" cy="-28" r="7" fill="none" stroke="#c00" stroke-width="2"/><text x="-34" y="-25" font-family="Helvetica, Arial, sans-serif" font-size="7" font-weight="bold" fill="#c00" text-anchor="middle">dB</text></g>
 </g>
 </svg>

@@ -10335,7 +10335,7 @@
       "label": "Il ciclista in lycra",
       "image": {
         "src": "events/lycra_cyclist.svg",
-        "alt": "La tua utilitaria gialla parcheggiata sulla ciclabile verde. Un ciclista in tutina fluorescente e casco bussa sul cofano: «Guardi che è sulla ciclabile!» «TOC TOC»"
+        "alt": "La tua utilitaria gialla ferma sulla corsia verde delle bici, col semaforo rosso. Un ciclista in tutina fluorescente e casco bussa sul cofano, nel fumetto una bicicletta e un punto esclamativo. «TOC TOC»"
       },
       "deck": "encounters",
       "weight": 15,
@@ -10477,7 +10477,7 @@
       "label": "Il monopattino che ti taglia la strada",
       "image": {
         "src": "events/scooter_cutoff.svg",
-        "alt": "Un monopattino sfreccia sulle strisce con due ragazzi senza casco; quella dietro manda un vocale. La busta della spesa vola e le arance rotolano verso il tombino. «ZAC!»"
+        "alt": "Un monopattino sfreccia sulle strisce con due ragazzi senza casco; chi sta dietro manda un vocale. La busta della spesa vola e le arance rotolano verso il tombino. «ZAC!»"
       },
       "deck": "encounters",
       "weight": 20,
@@ -10708,7 +10708,7 @@
       "label": "L'ascoltatore di Radio Ringhiera",
       "image": {
         "src": "events/radio_listener.svg",
-        "alt": "Una vecchia radio di legno di Radio Ringhiera, IN DIRETTA. Nel fumetto un rettile con la cravatta dietro il banco del COMUNE e la frase «Lei sì che sa la verità». «RETTILIANI?!»"
+        "alt": "Una vecchia radio di legno di Radio Ringhiera, IN DIRETTA. Nel fumetto un rettile con la cravatta su un monopattino, davanti al cartello del COMUNE, e la frase «Lei sì che sa la verità». «RETTILIANI?!»"
       },
       "deck": "encounters",
       "weight": 20,
@@ -10742,7 +10742,7 @@
       "label": "Venti secondi in studio",
       "image": {
         "src": "events/tv_cue.svg",
-        "alt": "Lo studio di TeleBalcone al buio: un occhio di bue su di te in terza fila, la lucina rossa della telecamera accesa, il conduttore che ti indica e un timer a 00:20. «TOCCA A TE!»"
+        "alt": "Lo studio di TeleBalcone al buio: un occhio di bue su di te in mezzo al pubblico, la lucina rossa della telecamera accesa, il conduttore che ti indica e un timer a 00:20. «TOCCA A TE!»"
       },
       "deck": "encounters",
       "weight": 25,
@@ -10989,7 +10989,7 @@
       "label": "L'auto elettrica a 78 all'ora",
       "image": {
         "src": "events/electric_car_crawl.svg",
-        "alt": "In autostrada, dietro un camion: una piccola auto elettrica con la spina sul cofano e un cartello «78 km/h». Una lumaca la tiene d'occhio dal bordo. «RISPARMIO AL KM!»"
+        "alt": "Due scene. In autostrada, dietro un camion, una piccola auto elettrica col fulmine verde e il cartello «78 km/h». Alla colonnina, la stessa auto parcheggiata a cavallo di due posti da «6 ORE». «ZERO EMISSIONI, ZERO FRETTA»"
       },
       "deck": "street_surprises",
       "weight": 20,
@@ -11182,7 +11182,7 @@
       "label": "I cracker di farina di grillo",
       "image": {
         "src": "events/cricket_crackers.svg",
-        "alt": "Lo scaffale del supermercato: tra i grissini, una scatola verde di cracker alla FARINA DI GRILLO. Il tuo telefono la fotografa e aggiunge sei punti esclamativi. «CI FANNO MANGIARE I GRILLI»"
+        "alt": "Tra i grissini dello scaffale, una scatola verde di cracker alla FARINA DI GRILLO; accanto, la ciotola di patatine «al grillo» dell'aperitivo, con le olive. «CI FANNO MANGIARE I GRILLI»"
       },
       "deck": "street_surprises",
       "weight": 20,
@@ -11215,7 +11215,7 @@
       "label": "La nuova direttiva europea",
       "image": {
         "src": "events/eu_directive.svg",
-        "alt": "La prima pagina del Tamburo del Mattino: «CE LO CHIEDE L'EUROPA». Nelle foto, un cetriolo misurato col righello e un tosaerba rosso che fa «shh…». Il sottotitolo ammette che il servizio è del 1994."
+        "alt": "La prima pagina del Tamburo del Mattino: «CE LO CHIEDE L'EUROPA». Nelle foto, un cetriolo misurato col righello e un tosaerba rosso, cerchiato col segno dei decibel, che fa «shh…». Il sottotitolo ammette che il servizio è del 1994."
       },
       "deck": "street_surprises",
       "weight": 20,
@@ -11303,7 +11303,7 @@
       "label": "Il cappuccino all'avena",
       "image": {
         "src": "events/oat_milk.svg",
-        "alt": "Al bancone, i cartoni del latte di avena, soia, mandorla e riso; quello vaccino, a macchie, ha il cartello «FINITO». Accanto al cappuccino col cuore di schiuma, un fumetto: «VACCINO!»"
+        "alt": "Al bancone, i cartoni del latte di avena, soia, mandorla e riso; quello vaccino, a macchie, ha il cartello «FINITO». Accanto al cappuccino col cuore di schiuma, un fumetto: «VACCINO!» In alto: «LATTE DI COSA?!»"
       },
       "deck": "street_surprises",
       "weight": 20,
