@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="0.5" stop-color="#ffc400"/><stop offset="1" stop-color="#b86b00"/></linearGradient><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#000" flood-opacity="0.6"/></filter><linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c9a4"/><stop offset="1" stop-color="#e0a47c"/></linearGradient><symbol id="spark" viewBox="-10 -10 20 20"><path d="M0 -10 L2 -2 L10 0 L2 2 L0 10 L-2 2 L-10 0 L-2 -2 Z" fill="#fff"/></symbol><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc4ff"/><stop offset="1" stop-color="#e8f8ff"/></linearGradient></defs>
+<rect width="240" height="180" fill="url(#sky)"/>
+<rect x="150" y="74" width="90" height="80" fill="#f2c98a" stroke="#a8743a"/>
+<rect x="158" y="78" width="74" height="14" fill="#fff" stroke="#a8743a"/><text x="195" y="89" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#1d2f7a" text-anchor="middle" textLength="64" lengthAdjust="spacingAndGlyphs">SCUOLA PRIMARIA</text>
+<rect x="160" y="100" width="16" height="18" fill="#bde6ff" stroke="#a8743a"/><rect x="214" y="100" width="16" height="18" fill="#bde6ff" stroke="#a8743a"/><path d="M184 154 L184 106 Q195 96 206 106 L206 154 Z" fill="#8a5a2b" stroke="#5e3215"/>
+<rect y="150" width="240" height="30" fill="#8fce6a"/><path d="M0 164 Q120 154 240 164 L240 180 L0 180 Z" fill="#cfc8b8"/>
+<g filter="url(#sh)">
+<g stroke="#5b3a29" stroke-width="2" stroke-linejoin="round">
+<path d="M56 172 L58 146 L84 146 L86 172 L74 172 L71 154 L68 172 Z" fill="#6b5a45"/>
+<path d="M50 150 Q50 118 71 114 Q92 118 92 150 Z" fill="#7a9a5a"/>
+<path d="M88 126 L104 146" fill="none" stroke="#5b3a29" stroke-width="11" stroke-linecap="round"/><path d="M88 126 L104 146" fill="none" stroke="#7a9a5a" stroke-width="7.5" stroke-linecap="round"/>
+<path d="M54 126 Q38 134 42 146" fill="none" stroke="#5b3a29" stroke-width="11" stroke-linecap="round"/><path d="M54 126 Q38 134 42 146" fill="none" stroke="#7a9a5a" stroke-width="7.5" stroke-linecap="round"/>
+<rect x="30" y="144" width="22" height="24" rx="6" fill="#e84a9a"/><path d="M36 144 Q41 136 46 144" fill="none"/><rect x="34" y="154" width="14" height="9" rx="2" fill="#ffd400"/>
+</g>
+<g transform="translate(71 96) scale(0.62)" stroke="#5b3a29" stroke-width="2" stroke-linejoin="round"><ellipse cx="0" cy="0" rx="30" ry="34" fill="url(#skin)"/><path d="M-30 -2 Q-32 12 -24 18 M30 -2 Q32 12 24 18" fill="none" stroke="#c8c8c8" stroke-width="6" stroke-linecap="round"/><path d="M-16 -10 Q-10 -14 -4 -10 M4 -10 Q10 -14 16 -10" fill="none" stroke="#9b9b9b" stroke-width="3" stroke-linecap="round"/><circle cx="-10" cy="-2" r="2.6" fill="#3b2a1f" stroke="none"/><circle cx="10" cy="-2" r="2.6" fill="#3b2a1f" stroke="none"/><path d="M0 0 Q-4 10 2 12" fill="none"/><path d="M-16 18 Q-8 12 0 16 Q8 12 16 18 Q8 24 0 20 Q-8 24 -16 18 Z" fill="#b9b9b9"/><path d="M-10 25 Q0 34 10 25" fill="none"/></g>
+<g stroke="#5b3a29" stroke-width="2" stroke-linejoin="round">
+<path d="M114 172 L115 158 M126 172 L125 158" stroke-width="4" stroke-linecap="round"/>
+<path d="M107 162 L113 140 L127 140 L133 162 Z" fill="#e8323c"/>
+<path d="M114 144 L105 148" fill="none" stroke="#e0a47c" stroke-width="5" stroke-linecap="round"/><path d="M127 144 L138 134" fill="none" stroke="#e0a47c" stroke-width="5" stroke-linecap="round"/>
+<circle cx="120" cy="128" r="12" fill="#f6c9a4"/>
+<path d="M108 128 Q106 113 120 114 Q134 113 132 128 Q126 119 120 121 Q112 119 108 128 Z" fill="#7a4a20"/><path d="M108 124 Q98 124 101 134 M132 124 Q142 122 139 132" fill="none" stroke="#7a4a20" stroke-width="5" stroke-linecap="round"/>
+<circle cx="116" cy="128" r="1.5" fill="#3b2a1f" stroke="none"/><circle cx="124" cy="128" r="1.5" fill="#3b2a1f" stroke="none"/><path d="M115 133 Q120 138 125 133" fill="none"/>
+</g></g>
+<g font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" filter="url(#sh)"><text x="120" y="36" font-size="28" fill="url(#gold)" stroke="#a0003a" stroke-width="2" paint-order="stroke" transform="rotate(-3 120 36)" textLength="196" lengthAdjust="spacingAndGlyphs">Nonno in servizio</text></g>
+<text x="120" y="58" font-family="cursive, sans-serif" font-size="12" font-weight="bold" fill="#fff" stroke="#a0003a" stroke-width="2.5" paint-order="stroke" text-anchor="middle" textLength="150" lengthAdjust="spacingAndGlyphs">tutti i giorni alle 16:30</text>
+<use href="#spark" x="10" y="14" width="12" height="12"/><use href="#spark" x="216" y="40" width="10" height="10"/><use href="#spark" x="18" y="62" width="8" height="8"/>
+</svg>

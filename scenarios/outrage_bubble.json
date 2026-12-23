@@ -13120,7 +13120,6 @@
     {
       "id": "time_up",
       "label": "Fine del trimestre",
-      "text": "Tre mesi di battaglie e la bolla gira come prima. Nessuno ti ha incoronato, ma domattina c'è la rassegna stampa al bar.",
       "image": {
         "src": "endings/time_up.svg",
         "alt": "Il caffè al bancone e il Corriere del Bar che titola «TUTTO COME PRIMA». Sopra, in word-art dorata: «Buongiorno», e sotto: «90 giorni dopo, la rassegna stampa non si legge da sola!!!»."
@@ -13140,7 +13139,250 @@
       ],
       "effects": {
         "turns": 0
-      }
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "family_ties",
+                  "op": "<=",
+                  "value": 17
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 51
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Nonno a tempo pieno. Dopo tre mesi il telefono squilla ancora, ma è Paola che chiede se passi a prendere Matilde. Su Urlami qualcuno protesta che non urli abbastanza. A tavola non protesta nessuno: hai il posto fisso, vicino al sale.",
+          "image": {
+            "src": "endings/full_time_grandfather.svg",
+            "alt": "Davanti alla scuola primaria tieni per mano Matilde e le porti lo zaino rosa. In word-art dorata: «Nonno in servizio», e sotto: «tutti i giorni alle 16:30»."
+          }
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "family_ties",
+                  "op": ">=",
+                  "value": 18
+                },
+                {
+                  "stat": "patriotic_fervor",
+                  "op": "<=",
+                  "value": 50
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": "!=",
+                  "value": 4
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Candidato mancato. Il santino c'era, lo slogan pure, e allo spoglio sei risultato il primo dei non eletti: in tanti ti seguivano, ma non duecentomila. TeleBalcone ti assicura un posto alla prossima puntata, quello dietro la colonna. Tu parli già di riconteggio.",
+          "image": {
+            "src": "endings/missed_candidate.svg",
+            "alt": "Il tuo manifesto elettorale si stacca da un muro di mattoni. Di traverso, una fascia rossa: «PRIMO DEI NON ELETTI». Accanto, un cestino pieno dei tuoi santini."
+          }
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "family_ties",
+                  "op": ">=",
+                  "value": 18
+                },
+                {
+                  "stat": "patriotic_fervor",
+                  "op": "<=",
+                  "value": 50
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": "!=",
+                  "value": 3
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Celebrità di quartiere. Al mercato il pescivendolo ti chiama per nome, e in farmacia vogliono un selfie con «quello dei talk». Oltre la circonvallazione ti conoscono solo su Urlami. Ma tu, oltre la circonvallazione, non ci vai quasi mai.",
+          "image": {
+            "src": "endings/neighbourhood_celebrity.svg",
+            "alt": "Sullo schermo di un telefono, il selfie al banco del pesce: tu serio in giacca, il pescivendolo sorridente con un'orata in mano. Sotto, la scritta «SELFIE CON QUELLO DEI TALK»."
+          }
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "family_ties",
+                  "op": ">=",
+                  "value": 18
+                },
+                {
+                  "stat": "patriotic_fervor",
+                  "op": "<=",
+                  "value": 50
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": ">=",
+                  "value": 3
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "money",
+                  "op": ">=",
+                  "value": 61
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Al verde ma fiero. Sull'ArgentoCard restano, a dir tanto, gli spiccioli: il resto se n'è andato in novanta giorni, e tu giuri di non sapere come. «Tutti soldi spesi bene», dichiari al bancone. Il caffè, intanto, lo offre Tullio.",
+          "image": {
+            "src": "endings/broke_but_proud.svg",
+            "alt": "Un portafoglio aperto e vuoto: ne esce una falena, restano l'ArgentoCard e quindici centesimi. Accanto, un caffè col biglietto «offre Tullio». In word-art: «Al verde ma fiero», e sotto: «tutti soldi spesi bene!!!»."
+          }
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "family_ties",
+                  "op": ">=",
+                  "value": 18
+                },
+                {
+                  "stat": "patriotic_fervor",
+                  "op": "<=",
+                  "value": 50
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": ">=",
+                  "value": 3
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": "<=",
+                  "value": 0
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "money",
+                  "op": "<=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "L'oracolo del bar. Su Urlami c'è sempre chi urla più forte, ma al bancone, quando apri il giornale, si fa silenzio e Tullio abbassa la radio. Spieghi l'Europa, i tappi e le ciclabili. Poi qualcuno chiede se domani piove, e tu rispondi anche a quello.",
+          "image": {
+            "src": "endings/bar_oracle.svg",
+            "alt": "Al bancone del Bar Tullio reggi il Corriere del Bar, con un'aureola dorata sopra la testa. Il fumetto dice: «Domani piove. O forse no.»"
+          }
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "family_ties",
+                  "op": ">=",
+                  "value": 18
+                },
+                {
+                  "stat": "patriotic_fervor",
+                  "op": "<=",
+                  "value": 50
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "money",
+                  "op": "<=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Tutto come prima. Tre mesi di battaglie e la bolla gira come se niente fosse. Nessuno ti ha incoronato, ma domattina c'è la rassegna stampa al bar."
+        }
+      ]
     }
   ],
   "termination": {
