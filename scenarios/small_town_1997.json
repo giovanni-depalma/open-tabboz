@@ -1036,7 +1036,7 @@
       "text": "Fotocopia fucsia, un DJ in occhiali da sole e la scritta «ingresso omaggio donne fino alle 23». Il retro è la pubblicità di un gommista.",
       "image": {
         "src": "cards/foam_party_flyer.svg",
-        "alt": "Disegnato a mano: un DJ biondo con cuffie rosse e occhiali da sole spunta dalla schiuma, su sfondo fucsia. Sotto, enorme: «SCHIUMA!»"
+        "alt": "Una fotocopia fucsia: un DJ con cuffie rosse e occhiali da sole spunta dalla schiuma. Sotto, enorme: «SCHIUMA!» Del gommista, sul davanti, nessuna traccia."
       },
       "weight": 4,
       "weight_modifiers": [
@@ -1238,7 +1238,7 @@
       "text": "Copertina scritta a mano, dodici pezzi da una parte e quattordici dall'altra. Il quindicesimo è tagliato a metà.",
       "image": {
         "src": "cards/pirate_tape.svg",
-        "alt": "Una cassetta nera con l'etichetta a riga fucsia e la scritta a mano «MEGAMIX», un po' storta come tutto il resto."
+        "alt": "Una cassetta grigia con l'etichetta a riga fucsia e la scritta a mano «MEGAMIX», un po' storta come tutto il resto."
       },
       "weight": 4,
       "weight_modifiers": [
@@ -1499,7 +1499,7 @@
       "text": "La copertina mostra una mano che esce da un campo di granturco. Il commesso chiede la tessera ma non guarda la data di nascita.",
       "image": {
         "src": "cards/vhs_horror.svg",
-        "alt": "La copertina della cassetta: una mano verde esce dalla terra tra due pannocchie, sotto la luna. «ZOMBI», e più in basso «VIETATO AI MINORI DI 14»."
+        "alt": "La copertina della cassetta: una mano verde esce dalla terra tra due pannocchie, sotto la luna. «ZOMBI», e più in basso «VIETATO AI MINORI DI 14». La mano recita meglio di tutto il cast."
       },
       "weight": 3
     },
@@ -1597,7 +1597,7 @@
       "text": "Braccia rigide, piedi a papera, un salto a destra e uno a sinistra. Lo ballano tutti, dalla prima elementare all'ospizio.",
       "image": {
         "src": "cards/dance_craze.svg",
-        "alt": "Tre ragazzini in fila ballano con le braccia rigide e i piedi a papera, su raggi gialli e arancioni: «LA PINGUINA!»"
+        "alt": "Tre ragazzini in fila ballano con le braccia rigide e i piedi a papera, su raggi gialli e arancioni: «LA PINGUINA!» Dignità non pervenuta."
       },
       "weight": 3
     },
@@ -1698,7 +1698,7 @@
       "text": "DJ Mirko Sbam legge le dediche con la voce da notturno. Tra un pezzo e l'altro, la pubblicità del mobilificio.",
       "image": {
         "src": "cards/local_radio.svg",
-        "alt": "DJ Mirko Sbam in cuffia, a occhi chiusi, sussurra al microfono sotto la luna piena. Intorno volano cuori fucsia: «DEDICHE»."
+        "alt": "DJ Mirko Sbam in cuffia, a occhi chiusi, sussurra al microfono sotto la luna piena. Accanto a lui due cuori fucsia: «DEDICHE»."
       },
       "weight": 4
     },
@@ -1846,7 +1846,7 @@
       "text": "Torte, centrini all'uncinetto e un servizio di bicchieri incompleto. La nonna ha già detto a tutte che verrai.",
       "image": {
         "src": "cards/parish_stall.svg",
-        "alt": "La nonna Elvira, occhiali tondi e golfino viola, dietro il banco a righe bianche e rosse: una torta, due bicchieri e il cartello «TORTE E CENTRINI»."
+        "alt": "La nonna Elvira, occhiali tondi e golfino viola, sotto il tendone a righe bianche e rosse. Sul banco una torta, la scritta «TORTE E CENTRINI» e due bicchieri: degli altri quattro meglio non chiedere."
       },
       "weight": 3,
       "weight_modifiers": [
@@ -1878,7 +1878,7 @@
       "text": "La bibliotecaria ha appeso il cartello storto. Sotto, a penna, qualcuno ha scritto «c'è anche la Martina».",
       "image": {
         "src": "cards/library_month.svg",
-        "alt": "Un cartello appeso storto sopra uno scaffale di libri colorati: «LEGGERE!». Sotto, in rosso: «c'è anche la Martina»."
+        "alt": "Un cartello appeso storto sopra uno scaffale di libri colorati: «LEGGERE!». Sotto, in rosso: «c'è anche la Martina». È l'unica riga che hanno letto tutti."
       },
       "weight": 3,
       "weight_modifiers": [

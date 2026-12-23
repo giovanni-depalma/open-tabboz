@@ -11,5 +11,5 @@
 <path d="M150 186 L140 114" stroke-width="7"/><ellipse cx="136" cy="98" rx="16" ry="19" fill="#c0c0c0"/><path d="M124 92 L148 92 M124 102 L148 102" stroke-width="2"/>
 <path d="M190 98 Q166 78 178 66 Q188 60 192 72 Q198 58 210 66 Q220 78 190 98 Z" fill="#ff00ff"/><path d="M218 130 Q204 118 211 111 Q217 108 219 115 Q224 107 230 112 Q235 120 218 130 Z" fill="#ff00ff"/>
 </g>
-<text x="196" y="164" font-family="sans-serif" font-weight="bold" font-size="19" fill="#ffff00" text-anchor="middle" textLength="82" lengthAdjust="spacingAndGlyphs">DEDICHE</text>
+<text x="192" y="164" font-family="sans-serif" font-weight="bold" font-size="19" fill="#ffff00" text-anchor="middle" textLength="78" lengthAdjust="spacingAndGlyphs">DEDICHE</text>
 </svg>
