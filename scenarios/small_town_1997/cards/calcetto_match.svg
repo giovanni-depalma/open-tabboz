@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="209"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-6" y="-6" width="252" height="192" fill="#00c000" stroke="none"/>
+<rect x="-6" y="-6" width="252" height="56" fill="#80ffff"/>
+<path d="M28 116 L28 22 L212 22 L212 116" fill="none" stroke="#000" stroke-width="13"/><path d="M28 116 L28 22 L212 22 L212 116" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M-6 118 L246 118" stroke="#fff" stroke-width="5"/>
+<circle cx="120" cy="126" r="40" fill="#fff"/><path d="M120 106 L138 119 L131 140 L109 140 L102 119 Z" fill="#000"/><path d="M120 106 L120 88 M138 119 L157 112 M131 140 L143 157 M109 140 L97 157 M102 119 L83 112" fill="none"/>
+<path d="M62 160 q4 -10 8 0 q4 -8 8 2 M166 158 q6 -8 10 0 q4 -8 10 0" fill="none" stroke="#008000"/>
+</g>
+<text x="120" y="72" font-family="sans-serif" font-weight="bold" font-size="28" fill="#ffff00" text-anchor="middle" textLength="160" lengthAdjust="spacingAndGlyphs">NOI – LORO</text>
+</svg>

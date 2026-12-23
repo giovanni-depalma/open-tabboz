@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="208"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-6" y="-6" width="252" height="192" fill="#400040" stroke="none"/>
+<path d="M30 -6 L210 -6 L216 186 L24 186 Z" fill="#0000ff"/>
+<rect x="38" y="4" width="164" height="30" fill="#ffff00"/>
+<rect x="42" y="42" width="156" height="82" fill="#000" stroke="#c0c0c0" stroke-width="5"/>
+<path d="M32 134 L208 134 L222 174 L18 174 Z" fill="#c0c0c0"/>
+<path d="M66 158 L66 134" stroke-width="6"/><circle cx="66" cy="130" r="10" fill="#ff0000"/><circle cx="122" cy="154" r="9" fill="#ffff00"/><circle cx="150" cy="150" r="9" fill="#00ff00"/><circle cx="178" cy="154" r="9" fill="#ff00ff"/>
+</g>
+<text x="120" y="27" font-family="sans-serif" font-weight="bold" font-size="18" fill="#ff0000" text-anchor="middle" textLength="148" lengthAdjust="spacingAndGlyphs">PUGNO FURIOSO 2</text>
+<text x="120" y="84" font-family="sans-serif" font-weight="bold" font-size="36" fill="#00ff00" text-anchor="middle" textLength="120" lengthAdjust="spacingAndGlyphs">1. RIK</text>
+<text x="120" y="114" font-family="sans-serif" font-weight="bold" font-size="26" fill="#fff" text-anchor="middle" textLength="118" lengthAdjust="spacingAndGlyphs">999.900</text>
+</svg>

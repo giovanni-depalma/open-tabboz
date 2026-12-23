@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="202"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-6" y="-6" width="252" height="192" fill="#808080" stroke="none"/>
+<rect x="8" y="8" width="224" height="164" fill="#000080"/>
+<rect x="136" y="22" width="82" height="62" fill="#c0c0c0"/>
+<path d="M146 42 Q156 34 166 42 T186 42 T208 42 M146 56 Q156 48 166 56 T186 56 T208 56 M146 70 Q156 62 166 70 T186 70 T208 70" fill="none" stroke="#fff" stroke-width="5"/>
+<path d="M34 134 Q36 96 76 96 Q116 96 118 134 Z" fill="#808080"/><path d="M64 96 L76 116 L88 96 Z" fill="#fff"/><path d="M76 102 L70 130 L82 130 Z" fill="#000"/>
+<path d="M50 56 Q50 28 76 28 Q102 28 102 56 Q102 94 76 94 Q50 94 50 56 Z" fill="#ffcc99"/><path d="M48 54 Q46 22 76 22 Q106 22 104 54 Q92 36 60 40 Q50 44 48 54 Z" fill="#800000"/>
+<circle cx="65" cy="58" r="2.5" fill="#000" stroke="none"/><circle cx="87" cy="58" r="2.5" fill="#000" stroke="none"/><path d="M58 48 L68 52 M94 48 L84 52" stroke-width="3"/><path d="M64 82 Q76 72 88 82" fill="none"/>
+<rect x="8" y="132" width="224" height="40" fill="#ff0000"/>
+</g>
+<text x="120" y="163" font-family="sans-serif" font-weight="bold" font-size="32" fill="#ffff00" text-anchor="middle" textLength="180" lengthAdjust="spacingAndGlyphs">NEBBIA</text>
+</svg>

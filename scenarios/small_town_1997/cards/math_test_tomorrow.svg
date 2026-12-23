@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="205"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-6" y="-6" width="252" height="192" fill="#808000" stroke="none"/>
+<path d="M-6 40 L246 32 M-6 150 L246 144" stroke="#606000" stroke-width="3"/>
+<path d="M22 24 L216 14 L224 156 L30 166 Z" fill="#fff"/>
+<path d="M28 56 L218 46 M30 88 L220 78 M31 120 L222 110 M32 150 L223 140" stroke="#80c0ff" stroke-width="2"/>
+<g fill="#fff"><path d="M136 96 Q136 62 170 60 Q204 62 204 96 Q202 110 190 114 L190 130 L152 132 L151 116 Q138 112 136 96 Z"/><path d="M161 118 L162 130 M171 118 L172 130 M181 117 L182 129"/></g>
+<circle cx="157" cy="94" r="9" fill="#000"/><circle cx="184" cy="92" r="9" fill="#000"/><path d="M170 104 L166 111 L175 111 Z" fill="#000"/>
+</g>
+<text x="118" y="48" font-family="sans-serif" font-weight="bold" font-size="34" fill="#404040" text-anchor="middle" textLength="164" lengthAdjust="spacingAndGlyphs" transform="rotate(-3 118 48)">DOMANI</text>
+<text x="82" y="92" font-family="sans-serif" font-weight="bold" font-size="30" fill="#404040" text-anchor="middle" textLength="84" lengthAdjust="spacingAndGlyphs" transform="rotate(-3 82 92)">MATE</text>
+<text x="84" y="130" font-family="sans-serif" font-weight="bold" font-size="26" fill="#ff0000" text-anchor="middle" transform="rotate(-3 84 130)">cap. 4</text>
+</svg>
