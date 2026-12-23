@@ -195,11 +195,13 @@ sequenced scenarios). Each `--witness` is replayed like `tabboz replay`:
 load, was made on another scenario, takes an illegal action, or doesn't reach
 its recorded final state. Commit the witnesses under
 `scenarios/witnesses/<scenario_id>/`, never directly in `scenarios/`, where
-every `*.json` file is treated as a scenario; record them again when a
-scenario change breaks them. Keep the recorded `final_state` (it is optional,
-as in `tabboz replay`) so a scenario change that alters the game is caught. The report
+every `*.json` file is treated as a scenario; record them again when a scenario
+change breaks them. Keep the recorded `final_state` (it is optional, as in
+`tabboz replay`) so a scenario change that alters the game is caught. The report
 lists them in a *Witnesses* table (`witnesses` in JSON); one that ends in
-victory passes *Game is winnable*, the others are listed and don't count.
+victory passes *Game is winnable*, the others are listed and don't count. `cargo
+test` replays every committed witness and requires at least one victory per
+scenario directory.
 
 For long, multi-stage scenarios where no policy gets far, add
 `--policy rollout:<samples>x<depth>` (repeatable; e.g. `rollout:4x10`) to see

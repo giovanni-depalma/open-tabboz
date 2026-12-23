@@ -1,5 +1,6 @@
 //! Integration tests for `tabboz validate`.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -302,11 +303,9 @@ fn every_shipped_scenario_validates_and_is_formatted() {
     );
 }
 
-/// Every committed witness, `scenarios/witnesses/<scenario id>/*.json`,
-/// replays on its scenario to its recorded final state, so a scenario change
-/// that breaks one fails here instead of in a later `tabboz balance` run.
-#[test]
-fn every_committed_witness_replays_to_its_final_state() {
+/// Every committed witness, `scenarios/witnesses/<scenario id>/*.json`, as
+/// the path of its scenario and its own path, sorted.
+fn committed_witnesses() -> Vec<(PathBuf, PathBuf)> {
     let scenarios = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios");
     let mut witnesses: Vec<(PathBuf, PathBuf)> = Vec::new();
     for entry in fs::read_dir(scenarios.join("witnesses")).expect("scenarios/witnesses exists") {
@@ -326,7 +325,15 @@ fn every_committed_witness_replays_to_its_final_state() {
     }
     witnesses.sort();
     assert!(!witnesses.is_empty(), "scenarios/witnesses holds no record");
+    witnesses
+}
 
+/// Every committed witness replays on its scenario to its recorded final
+/// state, so a scenario change that breaks one fails here instead of in a
+/// later `tabboz balance` run.
+#[test]
+fn every_committed_witness_replays_to_its_final_state() {
+    let witnesses = committed_witnesses();
     for (scenario, record) in &witnesses {
         let output = Command::new(env!("CARGO_BIN_EXE_tabboz"))
             .arg("replay")
@@ -346,6 +353,25 @@ fn every_committed_witness_replays_to_its_final_state() {
             record.display()
         );
     }
+}
+
+/// Each scenario with committed witnesses has one that ends in victory, which
+/// proves that it can be won. The others may show how it is lost. The recorded
+/// status is the real one: the test above replays every record.
+#[test]
+fn every_scenario_with_witnesses_has_a_victory() {
+    let mut has_victory: BTreeMap<PathBuf, bool> = BTreeMap::new();
+    for (scenario, record) in committed_witnesses() {
+        let text = fs::read_to_string(&record).expect("a readable witness");
+        let json: serde_json::Value = serde_json::from_str(&text).expect("a JSON witness");
+        *has_victory.entry(scenario).or_default() |= json["final_state"]["status"] == "victory";
+    }
+    let never: Vec<&PathBuf> = has_victory
+        .iter()
+        .filter(|(_, won)| !**won)
+        .map(|(scenario, _)| scenario)
+        .collect();
+    assert!(never.is_empty(), "no winning witness for {never:?}");
 }
 
 /// A valid scenario with a feed, whose `id` is `{id}`: `meme` is
