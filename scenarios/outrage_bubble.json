@@ -13165,7 +13165,7 @@
               "add": -1
             }
           ],
-          "text": "Nonno a tempo pieno. Dopo tre mesi il telefono squilla ancora, ma è Paola che chiede se passi a prendere Matilde. Su Urlami qualcuno si domanda che fine hai fatto. A tavola non se lo domanda nessuno: hai il posto fisso, vicino al sale.",
+          "text": "Nonno a tempo pieno. Dopo tre mesi il telefono squilla ancora, ma è Paola che chiede se passi a prendere Matilde. Su Urlami qualcuno protesta che non urli abbastanza. A tavola non protesta nessuno: hai il posto fisso, vicino al sale.",
           "image": {
             "src": "endings/full_time_grandfather.svg",
             "alt": "Davanti alla scuola primaria tieni per mano Matilde e le porti lo zaino rosa. In word-art dorata: «Nonno in servizio», e sotto: «tutti i giorni alle 16:30»."
@@ -13235,7 +13235,7 @@
               "add": -1
             }
           ],
-          "text": "Celebrità di quartiere. Al mercato il pescivendolo ti chiama per nome, e in farmacia vogliono un selfie con «quello dei talk». Oltre la circonvallazione non ti conosce nessuno. Ma tu, oltre la circonvallazione, non ci vai mai.",
+          "text": "Celebrità di quartiere. Al mercato il pescivendolo ti chiama per nome, e in farmacia vogliono un selfie con «quello dei talk». Oltre la circonvallazione ti conoscono solo su Urlami. Ma tu, oltre la circonvallazione, non ci vai quasi mai.",
           "image": {
             "src": "endings/neighbourhood_celebrity.svg",
             "alt": "Sullo schermo di un telefono, il selfie al banco del pesce: tu serio in giacca, il pescivendolo sorridente con un'orata in mano. Sotto, la scritta «SELFIE CON QUELLO DEI TALK»."
@@ -13280,7 +13280,7 @@
               "add": -1
             }
           ],
-          "text": "Al verde ma fiero. Sull'ArgentoCard restano gli spiccioli: il resto se n'è andato in novanta giorni, e tu giuri di non sapere come. «Tutti soldi spesi bene», dichiari al bancone. Il caffè, intanto, lo offre Tullio.",
+          "text": "Al verde ma fiero. Sull'ArgentoCard restano, a dir tanto, gli spiccioli: il resto se n'è andato in novanta giorni, e tu giuri di non sapere come. «Tutti soldi spesi bene», dichiari al bancone. Il caffè, intanto, lo offre Tullio.",
           "image": {
             "src": "endings/broke_but_proud.svg",
             "alt": "Un portafoglio aperto e vuoto: ne esce una falena, restano l'ArgentoCard e quindici centesimi. Accanto, un caffè col biglietto «offre Tullio». In word-art: «Al verde ma fiero», e sotto: «tutti soldi spesi bene!!!»."
@@ -13335,7 +13335,7 @@
               "add": -1
             }
           ],
-          "text": "L'oracolo del bar. Su Urlami sei una voce tra tante, ma al bancone, quando apri il giornale, si fa silenzio e Tullio abbassa la radio. Spieghi l'Europa, i tappi e le ciclabili. Poi qualcuno chiede se domani piove, e tu rispondi anche a quello.",
+          "text": "L'oracolo del bar. Su Urlami c'è sempre chi urla più forte, ma al bancone, quando apri il giornale, si fa silenzio e Tullio abbassa la radio. Spieghi l'Europa, i tappi e le ciclabili. Poi qualcuno chiede se domani piove, e tu rispondi anche a quello.",
           "image": {
             "src": "endings/bar_oracle.svg",
             "alt": "Al bancone del Bar Tullio reggi il Corriere del Bar, con un'aureola dorata sopra la testa. Il fumetto dice: «Domani piove. O forse no.»"
@@ -13380,7 +13380,7 @@
               "add": -1
             }
           ],
-          "text": "Tutto come prima. Tre mesi di battaglie e la bolla gira come prima. Nessuno ti ha incoronato, ma domattina c'è la rassegna stampa al bar."
+          "text": "Tutto come prima. Tre mesi di battaglie e la bolla gira come se niente fosse. Nessuno ti ha incoronato, ma domattina c'è la rassegna stampa al bar."
         }
       ]
     }

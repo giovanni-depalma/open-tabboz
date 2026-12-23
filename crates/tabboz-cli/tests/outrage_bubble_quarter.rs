@@ -1,6 +1,7 @@
 //! The end of the quarter in `scenarios/outrage_bubble.json`: a game that
 //! reaches day 90 ends with exactly one of the outcomes of `time_up`, chosen
-//! by how the three months went.
+//! by how the three months went. The final states are built by hand: that
+//! real games reach each ending is checked with rollouts, not here.
 
 use std::fs;
 use std::num::NonZeroU32;
@@ -101,7 +102,7 @@ fn every_quarter_ends_with_the_one_ending_it_deserves() {
     // thresholds, and the ending is judged on the final stats.
     for r in 0..=4 {
         for ties in [0, 10, 16, 17, 18, 19, 20] {
-            for f in [0, 30, 46, 48, 50, 51, 52, 54, 56, 100] {
+            for f in [0, 30, 46, 47, 48, 50, 51, 52, 54, 56, 100] {
                 for m in [1, 40, 58, 60, 61, 62, 65, 1000] {
                     let mut saved = base.clone();
                     let stats = &mut saved["stats"];
