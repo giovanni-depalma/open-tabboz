@@ -66,6 +66,11 @@ export interface ChangeGroup {
    * its own; `undefined` when the scenario gives none, and for other causes.
    */
   readonly image: ImageView | undefined;
+  /**
+   * The picture of the item the action acquired, when the group has no
+   * `image` (see `itemPicture`).
+   */
+  readonly itemImage: ImageView | undefined;
   /** Scenario texts (outcome, event), in the order they happened. */
   readonly texts: readonly string[];
   /** The changes to listed stats, in the engine's order. */
@@ -606,15 +611,12 @@ export function describeStep(
       : taken?.outcomes?.[result.action_outcome];
   const actionDraft: Draft = {
     cause: { kind: "action", index: -1 },
-    image:
-      actionOutcome?.image ??
-      taken?.image ??
-      (result.acquired === undefined
-        ? undefined
-        : itemPicture(view.items[result.acquired])),
+    image: actionOutcome?.image ?? taken?.image,
     texts: actionOutcome?.text === undefined ? [] : [actionOutcome.text],
     changes: [],
   };
+  const acquired =
+    result.acquired === undefined ? undefined : view.items[result.acquired];
   let actionPlaced = false;
   const placeAction = () => {
     if (!actionPlaced) {
@@ -690,6 +692,10 @@ export function describeStep(
               ...heading(which, action, view, t),
               event: which.kind === "event" ? which.index : undefined,
               image,
+              itemImage:
+                which.kind === "action" && image === undefined
+                  ? itemPicture(acquired)
+                  : undefined,
               texts,
               changes,
             },

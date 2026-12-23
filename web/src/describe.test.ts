@@ -727,29 +727,41 @@ describe("describeStep", () => {
       ]);
     });
 
-    it("falls back to the picture of the acquired item", () => {
+    it("gives the picture of the acquired item to an action without one", () => {
       const sold = (item: Partial<ItemView>, action = {}): ScenarioView => ({
         ...view,
         actions: view.actions.map((declared) => ({ ...declared, ...action })),
         items: view.items.map((declared) => ({ ...declared, ...item })),
       });
-      const bought = step([], { acquired: 0 });
+      const itemImages = (result: StepResult, of: ScenarioView) =>
+        describeStep(1, 0, result, of, en).groups.map(({ kind, itemImage }) => [
+          kind,
+          itemImage?.alt,
+        ]);
+      const bought = step([], { acquired: 0, events: [rain] });
       const car = picture("car");
-      expect(images(bought, sold({ image: car }))).toEqual([["action", "car"]]);
-      // The action's own picture comes first.
+      expect(itemImages(bought, sold({ image: car }))).toEqual([
+        ["action", "car"],
+        ["event", undefined],
+      ]);
+      // Nothing next to the action's own picture, for a step that buys
+      // nothing, for an item drawn on the portrait, or for one the player is
+      // not told about.
+      const none = [
+        ["action", undefined],
+        ["event", undefined],
+      ];
+      const pose = { image: picture("go") };
+      expect(itemImages(bought, sold({ image: car }, pose))).toEqual(none);
       expect(
-        images(bought, sold({ image: car }, { image: picture("go") })),
-      ).toEqual([["action", "go"]]);
-      // Nothing for a step that buys nothing, an item drawn on the portrait,
-      // or one the player is not told about.
-      const none = [["action", undefined]];
-      expect(images(step([]), sold({ image: car }))).toEqual(none);
-      expect(
-        images(bought, sold({ image: { ...car, layer: "body" } })),
+        itemImages(step([], { events: [rain] }), sold({ image: car })),
       ).toEqual(none);
-      expect(images(bought, sold({ image: car, observable: false }))).toEqual(
-        none,
-      );
+      expect(
+        itemImages(bought, sold({ image: { ...car, layer: "body" } })),
+      ).toEqual(none);
+      expect(
+        itemImages(bought, sold({ image: car, observable: false })),
+      ).toEqual(none);
     });
 
     it("has none when the scenario gives none, or for another cause", () => {
@@ -1101,6 +1113,7 @@ describe("latestFiring", () => {
         note: undefined,
         event: undefined,
         image: undefined,
+        itemImage: undefined,
         texts: ["Done."],
         changes: [],
       },
@@ -1111,6 +1124,7 @@ describe("latestFiring", () => {
         note: undefined,
         event,
         image: undefined,
+        itemImage: undefined,
         texts,
         changes: [],
       })),
@@ -1151,6 +1165,7 @@ describe("endingEvents", () => {
     note: undefined,
     event,
     image: undefined,
+    itemImage: undefined,
     texts,
     changes: [],
   });

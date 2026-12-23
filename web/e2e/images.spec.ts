@@ -216,24 +216,36 @@ test("owned items show their pictures, unless on the portrait", async ({
   const owned = game.locator(".owned");
   await expect(owned).toHaveCount(0);
 
-  // The hat is drawn on the portrait: here it is only named.
-  await take(game, 0, ["Buy the hat"]);
-  await expect(owned).toHaveText("In your pockets: Hat");
-  await expect(owned.getByRole("img")).toHaveCount(0);
-  const latest = game.locator(".latest");
-  await expect(latest.getByRole("img")).toHaveCount(0);
-
-  await take(game, 1, ["Buy the balloon"]);
+  await take(game, 0, ["Buy the balloon"]);
   const entry = owned.getByRole("listitem");
   await expect(entry).toHaveCount(1);
   await expect(entry).toHaveText("Balloon");
   await expect(
     entry.getByRole("img", { name: "A purple balloon." }),
   ).toBeVisible();
-  await expect(owned.getByRole("img")).toHaveCount(1);
-  await expect(owned.locator("p")).toHaveText("In your pockets: Hat");
-  // The step that bought it shows it too.
+  await expect(owned.locator("p")).toHaveText("In your pockets:");
+  // The step that bought it shows it too: small and beside the title, so
+  // that a purchase does not push the actions off the screen.
+  const latest = game.locator(".latest");
   expect(await alts(latest)).toEqual(["A purple balloon."]);
+  await expectPlainImages(page);
+  await expectNoViolations(page);
+  const picture = await latest.getByRole("img").boundingBox();
+  const title = await latest.locator(".cause-action h4").boundingBox();
+  expect(picture).not.toBeNull();
+  expect(title).not.toBeNull();
+  if (picture !== null && title !== null) {
+    expect(picture.width).toBeLessThan(100);
+    expect(picture.y).toBeLessThan(title.y + title.height);
+    expect(title.y).toBeLessThan(picture.y + picture.height);
+  }
+
+  // The hat is drawn on the portrait: here it is only named.
+  await take(game, 1, ["Buy the hat"]);
+  await expect(owned.locator("p")).toHaveText("In your pockets: Hat");
+  await expect(entry).toHaveCount(1);
+  await expect(owned.getByRole("img")).toHaveCount(1);
+  await expect(latest.getByRole("img")).toHaveCount(0);
   await expect(game.locator(".portrait").getByRole("img")).toHaveCount(2);
   await expectPlainImages(page);
   await expectNoViolations(page);

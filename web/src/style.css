@@ -237,6 +237,18 @@ footer {
   height: 3rem;
 }
 
+.picture-acquired {
+  float: inline-end;
+  width: 4rem;
+  height: 3rem;
+  margin-inline-start: 0.5rem;
+}
+
+/* The picture stays beside its own group. */
+.cause-action {
+  display: flow-root;
+}
+
 .picture-ending {
   width: 12rem;
   height: 9rem;

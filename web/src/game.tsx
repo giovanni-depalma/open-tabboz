@@ -882,6 +882,11 @@ function Group({ view, group, eventTexts, pictures }: GroupProps) {
   const told = group.kind !== "event" || eventTexts;
   return (
     <section class={`cause cause-${group.kind}${routine}`}>
+      {pictures && (
+        // Beside the title, so that a purchase does not push the actions
+        // off the screen: the item is among the owned ones too.
+        <ScenarioImage view={view} image={group.itemImage} kind="acquired" />
+      )}
       <h4>
         {group.title}
         {group.name !== undefined && (
