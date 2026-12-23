@@ -62,7 +62,7 @@ fn last_turn(engine: &mut SimulationEngine, last_step: u64) -> Value {
     for seed in 0..200 {
         engine.reset(seed);
         let mut policy = Rng::with_stream(seed, 7);
-        while !engine.state().is_ended() && u64::from(engine.state().step()) < last_step {
+        while !engine.state().is_ended() && engine.state().step() < last_step {
             let legal = engine.legal_actions();
             let bound = u32::try_from(legal.len())
                 .ok()
@@ -103,8 +103,8 @@ fn every_quarter_ends_with_the_one_ending_it_deserves() {
         for ties in [0, 10, 16, 17, 18, 19, 20] {
             for f in [0, 30, 46, 48, 50, 51, 52, 54, 56, 100] {
                 for m in [1, 40, 58, 60, 61, 62, 65, 1000] {
-                    let mut state = base.clone();
-                    let stats = &mut state["stats"];
+                    let mut saved = base.clone();
+                    let stats = &mut saved["stats"];
                     stats[rank] = r.into();
                     stats[family] = ties.into();
                     stats[fervor] = f.into();
@@ -114,8 +114,8 @@ fn every_quarter_ends_with_the_one_ending_it_deserves() {
                     for id in ["followers", "tax_notice", "ridicule", "debunk_risk"] {
                         stats[stat(id)] = 0.into();
                     }
-                    let state: GameState = serde_json::from_value(state).expect("a state");
-                    engine.load_state(state).expect("a valid state");
+                    let saved: GameState = serde_json::from_value(saved).expect("a state");
+                    engine.load_state(saved).expect("a valid state");
                     let action = engine.legal_actions()[0];
                     let result = engine.step(action).expect("a legal action steps");
                     if engine.state().status() != Status::Truncated {
