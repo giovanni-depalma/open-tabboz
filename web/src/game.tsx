@@ -1,5 +1,11 @@
 import type { RefObject } from "preact";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "preact/hooks";
 
 import {
   type ActiveStatus,
@@ -333,8 +339,9 @@ function StatPanel({
   useEffect(() => {
     setExpanded(false);
   }, [state.step]);
-  // The height of the closed bar, which grows with the headline statuses:
-  // the outcome of a step scrolls into view below it (see the style sheet).
+  // The height of the bar, which grows with the headline statuses: the
+  // outcome of a step scrolls into view below it, and the open panel fills
+  // the rest of the screen (see the style sheet).
   const dashboardRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const dashboard = dashboardRef.current;
@@ -348,18 +355,30 @@ function StatPanel({
       return;
     }
     const observer = new ResizeObserver(() => {
-      if (!dashboard.classList.contains("expanded")) {
-        game.style.setProperty(
-          "--bar-height",
-          `${String(dashboard.offsetHeight)}px`,
-        );
-      }
+      game.style.setProperty(
+        "--bar-height",
+        `${String(dashboard.offsetHeight)}px`,
+      );
     });
     observer.observe(dashboard);
     return () => {
       observer.disconnect();
     };
   }, []);
+  // The open panel fills the screen below the bar: bring the bar to the top
+  // first if the game header is still above it. Once there it sticks, and
+  // opening the panel moves nothing.
+  useLayoutEffect(() => {
+    const dashboard = dashboardRef.current;
+    if (
+      expanded &&
+      dashboard !== null &&
+      dashboard.getBoundingClientRect().top >
+        (parseFloat(getComputedStyle(dashboard).top) || 0)
+    ) {
+      dashboard.scrollIntoView({ block: "start" });
+    }
+  }, [expanded]);
   const recent = view.stats.flatMap((stat, index) => {
     const badges = deltas[index] ?? [];
     return isListed(stat) && badges.length > 0
@@ -381,7 +400,7 @@ function StatPanel({
       class={expanded ? "dashboard expanded" : "dashboard"}
       aria-labelledby="stats-title"
       lang={view.locale}
-      // The dashboard scrolls on its own when taller than the screen: it
+      // Beside the play area it scrolls on its own when too tall: it
       // takes the focus so that the keyboard can scroll it too.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
@@ -441,7 +460,7 @@ function StatPanel({
         </button>
       </div>
       {headline.length > 0 && (
-        // Outside the panel: on a phone it stays under the bar, closed or
+        // Outside the panel: on a phone it stays in the bar, closed or
         // open. Not a live region: the log announces the step that changed
         // it.
         <section class="headline" aria-labelledby="headline-title">
@@ -473,7 +492,26 @@ function StatPanel({
           </ul>
         </section>
       )}
-      <div id="stats-panel" class="stats-panel">
+      <div
+        id="stats-panel"
+        class="stats-panel"
+        role="group"
+        aria-labelledby="stats-title"
+        // Open on a phone, the panel scrolls on its own: it takes the focus
+        // so that the keyboard can scroll it too.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={expanded ? 0 : undefined}
+      >
+        {/* Phone only: there the bar has room for the headline labels, not
+            for their descriptions. */}
+        {headline.map(
+          (status) =>
+            status.description !== undefined && (
+              <p key={status.id} class="headline-description">
+                {status.description}
+              </p>
+            ),
+        )}
         <Portrait view={view} state={state} />
         <dl class="stats">
           {view.stats.map((stat, index) => {
