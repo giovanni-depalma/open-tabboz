@@ -37,8 +37,7 @@ fn find<'a>(scenario: &'a Value, list: &str, id: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("no {id} in {list}"))
 }
 
-/// A label without its unit: "Saldo ArgentoCard (euro)" reads as
-/// "Saldo ArgentoCard" in a sentence.
+/// A label without the unit in parentheses, which reads badly in a sentence.
 fn without_unit(label: &str) -> &str {
     label.split(" (").next().unwrap_or(label)
 }
@@ -57,7 +56,11 @@ fn every_failure_ending_names_its_cause_and_gives_a_hint() {
                 "{ending} does not name \"{label}\": {text}"
             );
         }
-        assert!(text.contains(HINT), "{ending} gives no hint: {text}");
+        assert!(
+            text.split_once(HINT)
+                .is_some_and(|(_, hint)| !hint.trim().is_empty()),
+            "{ending} gives no hint: {text}"
+        );
     }
 }
 
