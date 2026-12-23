@@ -12,7 +12,7 @@ import { portraitLayers } from "./portrait";
 
 /** Where a picture is shown, which gives its box a size. */
 export type PictureKind =
-  "cover" | "layer" | "headline" | "scene" | "thumbnail" | "ending";
+  "cover" | "layer" | "headline" | "item" | "scene" | "thumbnail" | "ending";
 
 interface ScenarioImageProps {
   /** The scenario that declares the image. */

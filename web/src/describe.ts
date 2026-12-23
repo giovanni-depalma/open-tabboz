@@ -9,6 +9,7 @@
 import type {
   Blocker,
   ImageView,
+  ItemView,
   ScenarioView,
   StatChange,
   Status,
@@ -526,6 +527,22 @@ function milestoneSplit(
 }
 
 /**
+ * The picture that shows an item on its own, beside its name.
+ *
+ * An image that names a layer is a transparent overlay already drawn on the
+ * portrait, so it is not shown again; an item that is not observable is not
+ * told to the player, so neither is its picture.
+ *
+ * @param item - The item; `undefined` gives no picture.
+ * @returns The image to show, if any.
+ */
+export function itemPicture(item: ItemView | undefined): ImageView | undefined {
+  return item?.observable === true && item.image?.layer === undefined
+    ? item.image
+    : undefined;
+}
+
+/**
  * Builds the log entry of one step.
  *
  * The changes are grouped by cause in the engine's order: a new group
@@ -589,7 +606,12 @@ export function describeStep(
       : taken?.outcomes?.[result.action_outcome];
   const actionDraft: Draft = {
     cause: { kind: "action", index: -1 },
-    image: actionOutcome?.image ?? taken?.image,
+    image:
+      actionOutcome?.image ??
+      taken?.image ??
+      (result.acquired === undefined
+        ? undefined
+        : itemPicture(view.items[result.acquired])),
     texts: actionOutcome?.text === undefined ? [] : [actionOutcome.text],
     changes: [],
   };

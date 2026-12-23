@@ -20,7 +20,7 @@ import {
   valueLabel,
   valueText,
 } from "./describe";
-import type { ScenarioView, StepResult } from "./engine";
+import type { ItemView, ScenarioView, StepResult } from "./engine";
 import { messages } from "./i18n";
 
 const en = messages("en");
@@ -725,6 +725,31 @@ describe("describeStep", () => {
         ["action", "go"],
         ["event", "rain"],
       ]);
+    });
+
+    it("falls back to the picture of the acquired item", () => {
+      const sold = (item: Partial<ItemView>, action = {}): ScenarioView => ({
+        ...view,
+        actions: view.actions.map((declared) => ({ ...declared, ...action })),
+        items: view.items.map((declared) => ({ ...declared, ...item })),
+      });
+      const bought = step([], { acquired: 0 });
+      const car = picture("car");
+      expect(images(bought, sold({ image: car }))).toEqual([["action", "car"]]);
+      // The action's own picture comes first.
+      expect(
+        images(bought, sold({ image: car }, { image: picture("go") })),
+      ).toEqual([["action", "go"]]);
+      // Nothing for a step that buys nothing, an item drawn on the portrait,
+      // or one the player is not told about.
+      const none = [["action", undefined]];
+      expect(images(step([]), sold({ image: car }))).toEqual(none);
+      expect(
+        images(bought, sold({ image: { ...car, layer: "body" } })),
+      ).toEqual(none);
+      expect(images(bought, sold({ image: car, observable: false }))).toEqual(
+        none,
+      );
     });
 
     it("has none when the scenario gives none, or for another cause", () => {
