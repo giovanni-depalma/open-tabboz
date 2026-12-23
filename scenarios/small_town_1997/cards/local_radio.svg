@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="204"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-6" y="-6" width="252" height="192" fill="#000080" stroke="none"/>
+<circle cx="206" cy="30" r="17" fill="#ffff00"/>
+<path d="M30 180 Q30 118 84 118 Q138 118 138 180 Z" fill="#ff0000"/>
+<path d="M50 70 Q50 34 84 34 Q118 34 118 70 Q118 112 84 112 Q50 112 50 70 Z" fill="#ffcc99"/>
+<path d="M48 64 Q42 22 84 22 Q126 22 120 64 Q104 44 84 48 Q62 44 48 64 Z" fill="#000"/>
+<path d="M64 72 Q70 78 78 72 M92 72 Q100 78 106 72" fill="none"/><ellipse cx="92" cy="94" rx="8" ry="6" fill="#800000"/>
+<path d="M46 76 Q38 14 84 12 Q130 14 122 76" fill="none" stroke="#808080" stroke-width="6"/><rect x="36" y="64" width="16" height="30" fill="#c0c0c0"/><rect x="116" y="64" width="16" height="30" fill="#c0c0c0"/>
+<path d="M150 186 L140 114" stroke-width="7"/><ellipse cx="136" cy="98" rx="16" ry="19" fill="#c0c0c0"/><path d="M124 92 L148 92 M124 102 L148 102" stroke-width="2"/>
+<path d="M190 98 Q166 78 178 66 Q188 60 192 72 Q198 58 210 66 Q220 78 190 98 Z" fill="#ff00ff"/><path d="M218 130 Q204 118 211 111 Q217 108 219 115 Q224 107 230 112 Q235 120 218 130 Z" fill="#ff00ff"/>
+</g>
+<text x="192" y="164" font-family="sans-serif" font-weight="bold" font-size="19" fill="#ffff00" text-anchor="middle" textLength="78" lengthAdjust="spacingAndGlyphs">DEDICHE</text>
+</svg>

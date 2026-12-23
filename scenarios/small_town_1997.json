@@ -1034,6 +1034,10 @@
       "id": "foam_party_flyer",
       "label": "Volantino: «Sabato SCHIUMA PARTY all'Ultrasuono»",
       "text": "Fotocopia fucsia, un DJ in occhiali da sole e la scritta «ingresso omaggio donne fino alle 23». Il retro è la pubblicità di un gommista.",
+      "image": {
+        "src": "cards/foam_party_flyer.svg",
+        "alt": "Una fotocopia fucsia: un DJ con cuffie rosse e occhiali da sole spunta dalla schiuma. Sotto, enorme: «SCHIUMA!» Del gommista, sul davanti, nessuna traccia."
+      },
       "weight": 4,
       "weight_modifiers": [
         {
@@ -1232,6 +1236,10 @@
       "id": "pirate_tape",
       "label": "In cartella: «DANCE ESTATE '97 — MEGAMIX» (cassetta C90)",
       "text": "Copertina scritta a mano, dodici pezzi da una parte e quattordici dall'altra. Il quindicesimo è tagliato a metà.",
+      "image": {
+        "src": "cards/pirate_tape.svg",
+        "alt": "Una cassetta grigia con l'etichetta a riga fucsia e la scritta a mano «MEGAMIX», un po' storta come tutto il resto."
+      },
       "weight": 4,
       "weight_modifiers": [
         {
@@ -1260,6 +1268,10 @@
       "id": "chain_letter",
       "label": "Nello zaino: «Catena della Fortuna — copiala nove volte»",
       "text": "«Il Teo l'ha spezzata e ha preso quattro in latino. La Samanta l'ha copiata e ha trovato cinquantamila lire.» Firmato: nessuno.",
+      "image": {
+        "src": "cards/chain_letter.svg",
+        "alt": "Un foglio giallo con un trifoglio verde: «CATENA», «COPIALA», e in un bollo rosso «9x». Le foglie sono tre: la fortuna parte già male."
+      },
       "weight": 3
     },
     {
@@ -1339,6 +1351,10 @@
       "id": "math_test_tomorrow",
       "label": "Bigliettino sul banco: «domani verifica di mate, cap. 4»",
       "text": "Scritto a matita, con un teschio disegnato accanto. Il capitolo 4 è quello dei logaritmi, che nessuno ha capito.",
+      "image": {
+        "src": "cards/math_test_tomorrow.svg",
+        "alt": "Un bigliettino a righe appoggiato sul banco: «DOMANI MATE cap. 4». Accanto, un teschio disegnato meglio di qualunque logaritmo."
+      },
       "weight": 4,
       "conditions": [
         {
@@ -1384,6 +1400,10 @@
       "id": "calcetto_match",
       "label": "Sfida a calcetto: «voi contro quelli della Madonnina, giovedì alle 5»",
       "text": "Campo dell'oratorio, porte senza rete, palla firmata da un giocatore di serie C che nessuno ricorda.",
+      "image": {
+        "src": "cards/calcetto_match.svg",
+        "alt": "Il campo dell'oratorio: una porta senza rete, un pallone enorme e la scritta «NOI – LORO». Il risultato è ancora da scrivere, per fortuna."
+      },
       "weight": 3,
       "weight_modifiers": [
         {
@@ -1477,12 +1497,20 @@
       "id": "vhs_horror",
       "label": "Videoteca Ciak: «Zombi della Bassa 3 — vietato ai minori di 14»",
       "text": "La copertina mostra una mano che esce da un campo di granturco. Il commesso chiede la tessera ma non guarda la data di nascita.",
+      "image": {
+        "src": "cards/vhs_horror.svg",
+        "alt": "La copertina della cassetta: una mano verde esce dalla terra tra due pannocchie, sotto la luna. «ZOMBI», e più in basso «VIETATO AI MINORI DI 14». La mano recita meglio di tutto il cast."
+      },
       "weight": 3
     },
     {
       "id": "arcade_record",
       "label": "Sala giochi Galaxy: «nuovo record a Pugno Furioso 2: RIK 999.900»",
       "text": "Sulla classifica, al primo posto, tre lettere: RIK. Il Ricky della Madonnina ci passa davanti ogni giorno per guardarle.",
+      "image": {
+        "src": "cards/arcade_record.svg",
+        "alt": "Il cabinato blu di «PUGNO FURIOSO 2» con la classifica in verde: «1. RIK 999.900». Leva rossa, tre bottoni e il tuo orgoglio a zero."
+      },
       "weight": 3,
       "weight_modifiers": [
         {
@@ -1567,6 +1595,10 @@
       "id": "dance_craze",
       "label": "TeleBassa: «Il ballo dell'autunno è la Pinguina!»",
       "text": "Braccia rigide, piedi a papera, un salto a destra e uno a sinistra. Lo ballano tutti, dalla prima elementare all'ospizio.",
+      "image": {
+        "src": "cards/dance_craze.svg",
+        "alt": "Tre ragazzini in fila ballano con le braccia rigide e i piedi a papera, su raggi gialli e arancioni: «LA PINGUINA!» Dignità non pervenuta."
+      },
       "weight": 3
     },
     {
@@ -1664,6 +1696,10 @@
       "id": "local_radio",
       "label": "Radio Bassorione Network: «dediche in diretta, chiamate lo 0376…»",
       "text": "DJ Mirko Sbam legge le dediche con la voce da notturno. Tra un pezzo e l'altro, la pubblicità del mobilificio.",
+      "image": {
+        "src": "cards/local_radio.svg",
+        "alt": "DJ Mirko Sbam in cuffia, a occhi chiusi, sussurra al microfono sotto la luna piena. Accanto a lui due cuori fucsia: «DEDICHE»."
+      },
       "weight": 4
     },
     {
@@ -1808,6 +1844,10 @@
       "id": "parish_stall",
       "label": "La nonna Elvira: «mi aiuti al banco del mercatino della parrocchia?»",
       "text": "Torte, centrini all'uncinetto e un servizio di bicchieri incompleto. La nonna ha già detto a tutte che verrai.",
+      "image": {
+        "src": "cards/parish_stall.svg",
+        "alt": "La nonna Elvira, occhiali tondi e golfino viola, sotto il tendone a righe bianche e rosse. Sul banco una torta, la scritta «TORTE E CENTRINI» e due bicchieri: degli altri quattro meglio non chiedere."
+      },
       "weight": 3,
       "weight_modifiers": [
         {
@@ -1836,6 +1876,10 @@
       "id": "library_month",
       "label": "Biblioteca comunale: «mese della lettura, cercasi volontari»",
       "text": "La bibliotecaria ha appeso il cartello storto. Sotto, a penna, qualcuno ha scritto «c'è anche la Martina».",
+      "image": {
+        "src": "cards/library_month.svg",
+        "alt": "Un cartello appeso storto sopra uno scaffale di libri colorati: «LEGGERE!». Sotto, in rosso: «c'è anche la Martina». È l'unica riga che hanno letto tutti."
+      },
       "weight": 3,
       "weight_modifiers": [
         {
@@ -1937,6 +1981,10 @@
       "id": "tg_bassa",
       "label": "TG di TeleBassa: «nebbia in tangenziale, sagre e lavori in corso»",
       "text": "Il conduttore legge le notizie con la stessa voce dei necrologi. Poi c'è il meteo, che dice nebbia.",
+      "image": {
+        "src": "cards/tg_bassa.svg",
+        "alt": "Il conduttore di TeleBassa in giacca grigia, con la faccia da necrologio. Alle sue spalle una cartina tutta righe bianche e in sovrimpressione: «NEBBIA»."
+      },
       "weight": 4
     }
   ],

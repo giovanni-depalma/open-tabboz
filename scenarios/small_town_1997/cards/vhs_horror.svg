@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180" shape-rendering="crispEdges">
+<defs><filter id="w" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="210"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
+<g filter="url(#w)" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-6" y="-6" width="252" height="192" fill="#000" stroke="none"/>
+<circle cx="190" cy="36" r="22" fill="#ffff80"/>
+<path d="M-6 130 Q60 112 120 128 T246 122 L246 190 L-6 190 Z" fill="#804000"/>
+<path d="M32 144 L32 72" stroke="#008000" stroke-width="7"/><g fill="#008000" stroke-width="2"><path d="M32 134 Q10 98 0 124 Q14 120 32 150 Z M32 116 Q54 80 64 106 Q50 102 32 132 Z"/></g><path d="M23 100 Q21 58 32 54 Q43 58 41 100 Z" fill="#ffff00" stroke-width="2"/><path d="M29 62 L29 96 M36 62 L36 96 M24 72 L40 72 M24 84 L40 84" stroke="#ff8040" stroke-width="1.5"/><path d="M22 102 L20 76 L32 102 L44 76 L42 102 Z" fill="#00ff00" stroke-width="2"/><path d="M206 146 L206 86" stroke="#008000" stroke-width="7"/><g fill="#008000" stroke-width="2"><path d="M206 148 Q184 112 174 138 Q188 134 206 164 Z M206 130 Q228 94 238 120 Q224 116 206 146 Z"/></g><path d="M197 114 Q195 72 206 68 Q217 72 215 114 Z" fill="#ffff00" stroke-width="2"/><path d="M203 76 L203 110 M210 76 L210 110 M198 86 L214 86 M198 98 L214 98" stroke="#ff8040" stroke-width="1.5"/><path d="M196 116 L194 90 L206 116 L218 90 L216 116 Z" fill="#00ff00" stroke-width="2"/>
+<path transform="translate(0 6)" d="M96 146 L98 98 L78 74 Q74 64 84 64 L100 80 L96 42 Q98 32 106 40 L112 74 L114 34 Q120 24 126 34 L126 74 L136 42 Q144 36 146 46 L140 82 L154 72 Q164 72 158 82 L140 106 L142 146 Z" fill="#00ff80"/>
+<path d="M84 162 Q92 146 104 150 Q118 142 130 150 Q146 146 154 162 Z" fill="#804000" stroke="none"/>
+</g>
+<text x="80" y="28" font-family="sans-serif" font-weight="bold" font-size="34" fill="#ff0000" text-anchor="middle" textLength="120" lengthAdjust="spacingAndGlyphs">ZOMBI</text>
+<text x="120" y="174" font-family="sans-serif" font-weight="bold" font-size="15" fill="#ffff00" text-anchor="middle" textLength="210" lengthAdjust="spacingAndGlyphs">VIETATO AI MINORI DI 14</text>
+</svg>
