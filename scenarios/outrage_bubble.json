@@ -12890,7 +12890,7 @@
     {
       "id": "coronary_collapse",
       "label": "Il coccolone",
-      "text": "A metà di un commento in maiuscolo il braccio sinistro si fa pesante. Ti svegli in cardiologia, senza telefono. L'infermiera ha cambiato canale.",
+      "text": "A metà di un commento in maiuscolo il braccio sinistro si fa pesante. Ti svegli in cardiologia, senza telefono. L'infermiera ha cambiato canale. Tenuta coronarica a zero: ogni sfuriata ne ha consumata un po', e così ogni imprevisto lasciato senza risposta. La prossima volta: quando la barra scende, prima dell'ennesima polemica passa dai giardini, dalle bocce o dal cardiologo.",
       "image": {
         "src": "endings/coronary_collapse.svg",
         "alt": "In cardiologia: il monitor segna 142 battiti, in maiuscolo. Alla tele c'è un programma di cucina, e un cartello avvisa che il telefono è stato ritirato in reparto."
@@ -12915,7 +12915,7 @@
     {
       "id": "bankruptcy",
       "label": "La bancarotta",
-      "text": "L'ArgentoCard è vuota: gli ultimi risparmi se ne sono andati tra multe, televendite e collette patriottiche, e ora arriva il pignoramento per il bollo. La bolla ti manda un cuoricino, ma non paga.",
+      "text": "L'ArgentoCard è vuota: gli ultimi risparmi se ne sono andati tra multe, televendite e collette patriottiche, e ora arriva il pignoramento per il bollo. La bolla ti manda un cuoricino, ma non paga. Saldo ArgentoCard a zero con la Cartella del bollo auto ancora da pagare: una sola delle due cose non bastava. La prossima volta: tieni da parte 120 euro, salda il bollo appena arriva la cartella, e lascia gli integratori a chi li vende.",
       "image": {
         "src": "endings/bankruptcy.svg",
         "alt": "L'app dell'ArgentoCard: saldo € 0,00 in rosso, dopo materasso in televendita, colletta patriottica e multa. Sopra arriva la notifica di Urlami: «La bolla ti ha mandato un cuoricino»."
@@ -12950,7 +12950,7 @@
     {
       "id": "isolation",
       "label": "L'isolamento",
-      "text": "Bloccato da tutta la famiglia e sospeso da Urlami, tieni comizi da solo alla fermata del tram. Ti ascolta un piccione, e non sembra convinto.",
+      "text": "Bloccato da tutta la famiglia e sospeso da Urlami, tieni comizi da solo alla fermata del tram. Ti ascolta un piccione, e non sembra convinto. Legami familiari a zero mentre eri Sospeso da Urlami: li consumano le liti in casa e ogni bufala condivisa, e le bufale portano anche la sospensione. La prossima volta: una telefonata a Paola o un pranzo della domenica tengono la porta aperta, e cercare la fonte prima di condividere tiene lontana la sospensione.",
       "image": {
         "src": "endings/isolation.svg",
         "alt": "Di notte, alla fermata del tram 7, tieni un comizio col pugno alzato: «CITTADINI!!». Ti ascolta un piccione, che risponde «mah.»."
@@ -12985,7 +12985,7 @@
     {
       "id": "echo_chamber",
       "label": "La camera dell'eco",
-      "text": "Hai parlato solo con te stesso, e adesso il feed parla solo a te. Da stamattina mostra solo i tuoi vecchi post, ricondivisi da te e commentati da te: rabbia e condivisioni hanno insegnato a Urlami che non volevi sentire nessun altro, e Urlami ti ha accontentato. Hai centoventi notifiche: sono tutte tue. Non hai mai avuto così ragione, né così poca compagnia.",
+      "text": "Hai parlato solo con te stesso, e adesso il feed parla solo a te. Da stamattina mostra solo i tuoi vecchi post, ricondivisi da te e commentati da te. Hai centoventi notifiche: sono tutte tue. Non hai mai avuto così ragione, né così poca compagnia. Eco 3/3: a forza di rabbia e condivisioni hai insegnato a Urlami che non volevi sentire nessun altro. La prossima volta: quando la bolla si stringe, stacca dal telefono, verifica qualche notizia e, se il feed te li ripropone, nascondi i vecchi post, prima che cominci l'eco.",
       "image": {
         "src": "endings/echo_chamber.svg",
         "alt": "Centoventi notifiche, tutte con la tua faccia: tu hai commentato il tuo post, a te piace il tuo commento, tu ti hai menzionato. In fondo: «Non ci sono altre persone da mostrare»."
@@ -13015,7 +13015,7 @@
     {
       "id": "national_meme",
       "label": "Il Signor Tappo",
-      "text": "Sei diventato un meme nazionale. Ti fermano per strada, ma per farsi un selfie con «quello del tappo». TeleBalcone ti sostituisce in terza fila con un pappagallo che dice «VERGOGNA» a tempo.",
+      "text": "Sei diventato un meme nazionale. Ti fermano per strada, ma per farsi un selfie con «quello del tappo». TeleBalcone ti sostituisce in terza fila con un pappagallo che dice «VERGOGNA» a tempo. Figuracce pubbliche a 10: una smentita dopo l'altra, più qualche uscita di troppo. La prossima volta: verifica prima di condividere e chiedi scusa nel gruppo finché ridono in pochi e non sei sospeso; costa un po' di orgoglio e toglie tre figuracce.",
       "image": {
         "src": "endings/national_meme.svg",
         "alt": "Il meme: tu col cappello storto e un tappo rosso in mano, e in lettere bianche bordate di nero «QUANDO IL GOMBLOTTO TI CHIAMA». Lo hanno condiviso anche quelli che ti davano ragione."
