@@ -1,5 +1,11 @@
 import type { RefObject } from "preact";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "preact/hooks";
 
 import {
   type ActiveStatus,
@@ -333,9 +339,12 @@ function StatPanel({
   useEffect(() => {
     setExpanded(false);
   }, [state.step]);
-  // The height of the closed bar, which grows with the headline statuses:
-  // the outcome of a step scrolls into view below it (see the style sheet).
+  // The height of the bar, which grows with the headline statuses: the
+  // outcome of a step scrolls into view below it, and the open panel fills
+  // the rest of the screen (see the style sheet).
   const dashboardRef = useRef<HTMLElement>(null);
+  const statBarRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const dashboard = dashboardRef.current;
     const game = dashboard?.closest<HTMLElement>(".game");
@@ -348,10 +357,17 @@ function StatPanel({
       return;
     }
     const observer = new ResizeObserver(() => {
-      if (!dashboard.classList.contains("expanded")) {
+      game.style.setProperty(
+        "--bar-height",
+        `${String(dashboard.offsetHeight)}px`,
+      );
+      // Its first line alone, with the toggle: on a short screen the open
+      // panel covers the rest.
+      const line = statBarRef.current;
+      if (line !== null) {
         game.style.setProperty(
-          "--bar-height",
-          `${String(dashboard.offsetHeight)}px`,
+          "--bar-line-height",
+          `${String(line.offsetTop + line.offsetHeight)}px`,
         );
       }
     });
@@ -360,6 +376,52 @@ function StatPanel({
       observer.disconnect();
     };
   }, []);
+  // The open panel fills the screen below the bar: bring the bar to the top
+  // first if the game header is still above it. Once there it sticks, and
+  // opening the panel moves nothing.
+  useLayoutEffect(() => {
+    const dashboard = dashboardRef.current;
+    if (
+      expanded &&
+      dashboard !== null &&
+      dashboard.getBoundingClientRect().top >
+        (parseFloat(getComputedStyle(dashboard).top) || 0)
+    ) {
+      dashboard.scrollIntoView({ block: "start" });
+    }
+  }, [expanded]);
+  // The open panel covers the game: close it on Escape, when the keyboard
+  // moves on to something behind it, and when the screen turns wide, where
+  // the whole panel is always shown.
+  useEffect(() => {
+    const dashboard = dashboardRef.current;
+    if (!expanded || dashboard === null) {
+      return;
+    }
+    const wide = window.matchMedia("(min-width: 60rem)");
+    const close = () => {
+      setExpanded(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        close();
+        toggleRef.current?.focus({ preventScroll: true });
+      }
+    };
+    const onFocusOut = ({ relatedTarget }: FocusEvent) => {
+      if (relatedTarget instanceof Node && !dashboard.contains(relatedTarget)) {
+        close();
+      }
+    };
+    dashboard.addEventListener("keydown", onKeyDown);
+    dashboard.addEventListener("focusout", onFocusOut);
+    wide.addEventListener("change", close);
+    return () => {
+      dashboard.removeEventListener("keydown", onKeyDown);
+      dashboard.removeEventListener("focusout", onFocusOut);
+      wide.removeEventListener("change", close);
+    };
+  }, [expanded]);
   const recent = view.stats.flatMap((stat, index) => {
     const badges = deltas[index] ?? [];
     return isListed(stat) && badges.length > 0
@@ -381,7 +443,7 @@ function StatPanel({
       class={expanded ? "dashboard expanded" : "dashboard"}
       aria-labelledby="stats-title"
       lang={view.locale}
-      // The dashboard scrolls on its own when taller than the screen: it
+      // Beside the play area it scrolls on its own when too tall: it
       // takes the focus so that the keyboard can scroll it too.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
@@ -390,7 +452,7 @@ function StatPanel({
         {t.stats}
       </h3>
       {/* The phone bar, hidden by the style sheet beside the play area. */}
-      <div class="stat-bar" lang={lang}>
+      <div ref={statBarRef} class="stat-bar" lang={lang}>
         <p class="turn">
           <span aria-hidden="true">
             {t.turnShort(state.step, view.max_steps)}
@@ -429,6 +491,7 @@ function StatPanel({
           </ul>
         )}
         <button
+          ref={toggleRef}
           type="button"
           class="stat-toggle"
           aria-expanded={expanded}
@@ -441,7 +504,7 @@ function StatPanel({
         </button>
       </div>
       {headline.length > 0 && (
-        // Outside the panel: on a phone it stays under the bar, closed or
+        // Outside the panel: on a phone it stays in the bar, closed or
         // open. Not a live region: the log announces the step that changed
         // it.
         <section class="headline" aria-labelledby="headline-title">
@@ -473,7 +536,31 @@ function StatPanel({
           </ul>
         </section>
       )}
-      <div id="stats-panel" class="stats-panel">
+      <div
+        id="stats-panel"
+        class="stats-panel"
+        // Open on a phone, the panel scrolls on its own: it takes the focus
+        // so that the keyboard can scroll it too.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={expanded ? 0 : undefined}
+        role={expanded ? "group" : undefined}
+        aria-label={expanded ? t.allStats : undefined}
+      >
+        {/* Phone only: there the bar has room for the headline labels, not
+            for their descriptions. The style sheet shows the labels here
+            when the bar does not make them clear. */}
+        {headline.length > 0 && (
+          <div class="headline-details">
+            {headline.map((status) => (
+              <p key={status.id}>
+                <strong>{status.label}</strong>
+                {status.description !== undefined && (
+                  <span class="description">{status.description}</span>
+                )}
+              </p>
+            ))}
+          </div>
+        )}
         <Portrait view={view} state={state} />
         <dl class="stats">
           {view.stats.map((stat, index) => {

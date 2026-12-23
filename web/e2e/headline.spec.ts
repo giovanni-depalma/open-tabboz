@@ -119,7 +119,7 @@ test("on a phone the rank stays under the bar, its description in the panel", as
   await expect(game).toContainText("turno 1 di");
 
   const headline = game.getByRole("region", { name: "A che punto sei" });
-  const description = headline.locator(".description");
+  const description = game.locator(".headline-details .description");
   const toggle = game.getByRole("button", { name: "Tutte" });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(headline).toBeVisible();
@@ -129,6 +129,7 @@ test("on a phone the rank stays under the bar, its description in the panel", as
 
   await toggle.click();
   await expect(description).toBeVisible();
+  await expect(headline.locator(".description")).toBeHidden();
   await expectNoViolations(page);
 });
 
