@@ -15,6 +15,7 @@ import {
   endingEvents,
   endingQuip,
   headlineStatuses,
+  itemPicture,
   isListed,
   latestFiring,
   type LogEntry,
@@ -368,6 +369,10 @@ function StatPanel({
   const owned = view.items.filter(
     (item, index) => item.observable && (state.items[index] ?? 0) > 0,
   );
+  // An item with a picture of its own gets an entry; the others, such as the
+  // ones drawn on the portrait, are only named.
+  const pictured = owned.filter((item) => itemPicture(item) !== undefined);
+  const named = owned.filter((item) => itemPicture(item) === undefined);
   const active = activeStatuses(view, state.statuses);
   const headline = headlineStatuses(view, state.statuses);
   return (
@@ -526,10 +531,28 @@ function StatPanel({
           })}
         </dl>
         {owned.length > 0 && (
-          <p>
-            <span lang={lang}>{t.owned}</span>
-            {owned.map((item) => item.label).join(", ")}
-          </p>
+          <div class="owned">
+            <p>
+              <span id="owned-title" lang={lang}>
+                {t.owned}
+              </span>
+              {named.map((item) => item.label).join(", ")}
+            </p>
+            {pictured.length > 0 && (
+              <ul aria-labelledby="owned-title">
+                {pictured.map((item) => (
+                  <li key={item.id}>
+                    <ScenarioImage
+                      view={view}
+                      image={itemPicture(item)}
+                      kind="item"
+                    />
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
         {active.length > 0 && (
           <div class="statuses">
@@ -859,6 +882,11 @@ function Group({ view, group, eventTexts, pictures }: GroupProps) {
   const told = group.kind !== "event" || eventTexts;
   return (
     <section class={`cause cause-${group.kind}${routine}`}>
+      {pictures && (
+        // Beside the title, so that a purchase does not push the actions
+        // off the screen: the item is among the owned ones too.
+        <ScenarioImage view={view} image={group.itemImage} kind="acquired" />
+      )}
       <h4>
         {group.title}
         {group.name !== undefined && (

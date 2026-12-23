@@ -209,12 +209,57 @@ test("a game shows the pictures of what happens", async ({ page }) => {
   await expectNoViolations(page);
 });
 
+test("owned items show their pictures, unless on the portrait", async ({
+  page,
+}) => {
+  const game = await startGame(page);
+  const owned = game.locator(".owned");
+  await expect(owned).toHaveCount(0);
+
+  await take(game, 0, ["Buy the balloon"]);
+  const entry = owned.getByRole("listitem");
+  await expect(entry).toHaveCount(1);
+  await expect(entry).toHaveText("Balloon");
+  await expect(
+    entry.getByRole("img", { name: "A purple balloon." }),
+  ).toBeVisible();
+  await expect(owned.locator("p")).toHaveText("In your pockets:");
+  // The step that bought it shows it too: small and beside the title, so
+  // that a purchase does not push the actions off the screen.
+  const latest = game.locator(".latest");
+  expect(await alts(latest)).toEqual(["A purple balloon."]);
+  await expectPlainImages(page);
+  await expectNoViolations(page);
+  const picture = await latest.getByRole("img").boundingBox();
+  const title = await latest.locator(".cause-action h4").boundingBox();
+  expect(picture).not.toBeNull();
+  expect(title).not.toBeNull();
+  if (picture !== null && title !== null) {
+    expect(picture.width).toBeLessThan(100);
+    expect(picture.y).toBeLessThan(title.y + title.height);
+    expect(title.y).toBeLessThan(picture.y + picture.height);
+  }
+
+  // The hat is drawn on the portrait: here it is only named.
+  await take(game, 1, ["Buy the hat"]);
+  await expect(owned.locator("p")).toHaveText("In your pockets: Hat");
+  await expect(entry).toHaveCount(1);
+  await expect(owned.getByRole("img")).toHaveCount(1);
+  await expect(latest.getByRole("img")).toHaveCount(0);
+  await expect(game.locator(".portrait").getByRole("img")).toHaveCount(2);
+  await expectPlainImages(page);
+  await expectNoViolations(page);
+});
+
 test("a missing file leaves the game playable", async ({ page }) => {
   const missing: string[] = [];
-  await page.route(/\/(flash|base|cover)-[^/]*\.svg$/, async (route) => {
-    missing.push(route.request().url());
-    await route.fulfill({ status: 404, body: "" });
-  });
+  await page.route(
+    /\/(flash|base|cover|balloon)-[^/]*\.svg$/,
+    async (route) => {
+      missing.push(route.request().url());
+      await route.fulfill({ status: 404, body: "" });
+    },
+  );
   await choose(page);
   const form = page.locator("form");
   await expect(form).toContainText("Dress up and pose");
@@ -230,22 +275,32 @@ test("a missing file leaves the game playable", async ({ page }) => {
   // The other layers are still drawn, and the game goes on.
   await take(game, 1, ["Buy the hat"]);
   await expect(game.locator(".portrait").getByRole("img")).toHaveCount(2);
+  // An owned item without its picture is still named.
+  await take(game, 2, ["Buy the balloon"]);
+  const owned = game.locator(".owned");
+  await expect(owned.getByRole("listitem")).toHaveText("Balloon");
+  await expect(owned.getByRole("img")).toHaveCount(0);
   // The default scenario's cover, shown before picture_day is chosen, has the
   // same file name: check that each missing file was asked for, not how many
   // requests matched.
-  const kinds = missing.map((url) => /\/(flash|base|cover)-/.exec(url)?.[1]);
-  expect(new Set(kinds)).toEqual(new Set(["flash", "base", "cover"]));
+  const kinds = missing.map(
+    (url) => /\/(flash|base|cover|balloon)-/.exec(url)?.[1],
+  );
+  expect(new Set(kinds)).toEqual(
+    new Set(["flash", "base", "cover", "balloon"]),
+  );
 });
 
 test("on a phone the pictures fit the screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   const game = await startGame(page);
-  await take(game, 0, ["Buy the hat", "Pose"]);
+  await take(game, 0, ["Buy the hat", "Buy the balloon", "Pose"]);
   // The portrait is in the panel, one tap away from the bar.
   const portrait = game.locator(".portrait");
   await expect(portrait).toBeHidden();
   await game.getByRole("button", { name: "All", exact: true }).click();
   await expect(portrait).toBeVisible();
+  await expect(game.locator(".owned").getByRole("img")).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );

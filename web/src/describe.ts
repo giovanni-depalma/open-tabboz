@@ -9,6 +9,7 @@
 import type {
   Blocker,
   ImageView,
+  ItemView,
   ScenarioView,
   StatChange,
   Status,
@@ -65,6 +66,11 @@ export interface ChangeGroup {
    * its own; `undefined` when the scenario gives none, and for other causes.
    */
   readonly image: ImageView | undefined;
+  /**
+   * The picture of the item the action acquired, when the group has no
+   * `image` (see `itemPicture`).
+   */
+  readonly itemImage: ImageView | undefined;
   /** Scenario texts (outcome, event), in the order they happened. */
   readonly texts: readonly string[];
   /** The changes to listed stats, in the engine's order. */
@@ -526,6 +532,22 @@ function milestoneSplit(
 }
 
 /**
+ * The picture that shows an item on its own, beside its name.
+ *
+ * An image that names a layer is a transparent overlay already drawn on the
+ * portrait, so it is not shown again; an item that is not observable is not
+ * told to the player, so neither is its picture.
+ *
+ * @param item - The item; `undefined` gives no picture.
+ * @returns The image to show, if any.
+ */
+export function itemPicture(item: ItemView | undefined): ImageView | undefined {
+  return item?.observable === true && item.image?.layer === undefined
+    ? item.image
+    : undefined;
+}
+
+/**
  * Builds the log entry of one step.
  *
  * The changes are grouped by cause in the engine's order: a new group
@@ -593,6 +615,8 @@ export function describeStep(
     texts: actionOutcome?.text === undefined ? [] : [actionOutcome.text],
     changes: [],
   };
+  const acquired =
+    result.acquired === undefined ? undefined : view.items[result.acquired];
   let actionPlaced = false;
   const placeAction = () => {
     if (!actionPlaced) {
@@ -668,6 +692,10 @@ export function describeStep(
               ...heading(which, action, view, t),
               event: which.kind === "event" ? which.index : undefined,
               image,
+              itemImage:
+                which.kind === "action" && image === undefined
+                  ? itemPicture(acquired)
+                  : undefined,
               texts,
               changes,
             },

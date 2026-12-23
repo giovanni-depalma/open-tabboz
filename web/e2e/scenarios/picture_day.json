@@ -118,6 +118,11 @@
       "acquires": "hat"
     },
     {
+      "id": "buy_balloon",
+      "label": "Buy the balloon",
+      "acquires": "balloon"
+    },
+    {
       "id": "say_cheese",
       "label": "Say cheese",
       "answers": "question",
@@ -160,6 +165,17 @@
       },
       "price": {
         "coins": 3
+      }
+    },
+    {
+      "id": "balloon",
+      "label": "Balloon",
+      "image": {
+        "src": "items/balloon.svg",
+        "alt": "A purple balloon."
+      },
+      "price": {
+        "coins": 1
       }
     }
   ],
