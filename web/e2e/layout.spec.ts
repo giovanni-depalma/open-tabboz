@@ -182,14 +182,15 @@ test.describe("on a phone", () => {
       .analyze();
     expect(violations.map(({ id }) => id)).toEqual([]);
 
-    // "All" opens the full panel in place, which scrolls inside itself.
+    // "All" opens the full panel below the bar, inside the screen.
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const panelId = await toggle.getAttribute("aria-controls");
     expect(panelId).not.toBeNull();
-    await expect(page.locator(`[id="${String(panelId)}"]`)).toBeVisible();
+    const panel = page.locator(`[id="${String(panelId)}"]`);
+    await expect(panel).toBeVisible();
     await expect(dashboard.getByRole("meter").first()).toBeVisible();
-    const fits = await dashboard.evaluate(
+    const fits = await panel.evaluate(
       (element) => element.getBoundingClientRect().bottom <= window.innerHeight,
     );
     expect(fits).toBe(true);

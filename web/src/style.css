@@ -1354,11 +1354,14 @@ summary {
   }
 
   .dashboard.expanded .stats-panel {
+    --panel-top: var(--bar-height, 0px);
+    /* The rest of the screen, less a gap that shows the game behind. */
     --panel-height: calc(
-      100vh - env(safe-area-inset-top, 0px) - var(--bar-height, 0px) - 2rem
+      100vh - env(safe-area-inset-top, 0px) - var(--panel-top) - 12px
     );
     position: absolute;
-    top: 100%;
+    /* Offsets start inside the top border; the bottom one is covered. */
+    top: calc(var(--panel-top) - 6px);
     /* Over the side borders of the bar, to continue them. */
     left: -3px;
     right: -3px;
@@ -1378,8 +1381,34 @@ summary {
   @supports (height: 100dvh) {
     .dashboard.expanded .stats-panel {
       --panel-height: calc(
-        100dvh - env(safe-area-inset-top, 0px) - var(--bar-height, 0px) - 2rem
+        100dvh - env(safe-area-inset-top, 0px) - var(--panel-top) - 12px
       );
+    }
+  }
+
+  /* The label is in the bar, just above: repeated only to tell several
+     apart. */
+  .headline-details p:only-child strong {
+    display: none;
+  }
+
+  .headline-details .description {
+    display: block;
+  }
+
+  /* On a short screen, or with large text, the bar would leave no room for
+     the stats: the panel covers the headline statuses and names them. */
+  @media (max-height: 30rem) {
+    .dashboard.expanded .headline {
+      visibility: hidden;
+    }
+
+    .dashboard.expanded .stats-panel {
+      --panel-top: calc(var(--bar-line-height, 0px) + 9px);
+    }
+
+    .headline-details p:only-child strong {
+      display: inline;
     }
   }
 
@@ -1399,7 +1428,7 @@ summary {
    the descriptions are with the headline labels. */
 @media (min-width: 60rem) {
   .stat-bar,
-  .headline-description {
+  .headline-details {
     display: none;
   }
 }

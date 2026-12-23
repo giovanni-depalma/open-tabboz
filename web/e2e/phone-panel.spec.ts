@@ -1,23 +1,23 @@
 import AxeBuilder from "@axe-core/playwright";
 import { devices, expect, type Page, test } from "@playwright/test";
 
-/** Drags a finger up by `distance` pixels, from near the bottom edge. */
-async function swipeUp(page: Page, distance: number) {
+/** Drags a finger by `distance` pixels: up if positive, down if negative. */
+async function swipe(page: Page, distance: number) {
   const size = page.viewportSize();
   if (size === null) {
     throw new Error("the page has no viewport");
   }
   const session = await page.context().newCDPSession(page);
   const x = size.width / 2;
-  const start = size.height * 0.8;
+  const start = size.height * (distance > 0 ? 0.8 : 0.4);
   const touch = (type: string, y?: number) =>
     session.send("Input.dispatchTouchEvent", {
       type: type as "touchStart",
       touchPoints: y === undefined ? [] : [{ x, y }],
     });
   await touch("touchStart", start);
-  for (let moved = 0; moved <= distance; moved += 20) {
-    await touch("touchMove", start - moved);
+  for (let moved = 0; moved <= 1; moved += 0.05) {
+    await touch("touchMove", start - distance * moved);
   }
   await touch("touchEnd");
   await session.detach();
@@ -86,13 +86,21 @@ for (const name of ["iPhone SE", "Pixel 7"] as const) {
           );
         expect(await left()).toBeGreaterThan(0);
         await expect(async () => {
-          await swipeUp(page, viewport.height / 2);
+          await swipe(page, viewport.height / 2);
           expect(await left()).toBeLessThanOrEqual(1);
         }).toPass();
         // ...and further ones do not move the page behind them.
-        await swipeUp(page, viewport.height / 2);
-        await swipeUp(page, viewport.height / 2);
+        await swipe(page, viewport.height / 2);
+        await swipe(page, viewport.height / 2);
         await expect(toggle).toBeInViewport({ ratio: 1 });
+        expect(await scrollY(page)).toBe(before);
+        // The same the other way, past the first stat.
+        await expect(async () => {
+          await swipe(page, -viewport.height / 2);
+          expect(await panel.evaluate((element) => element.scrollTop)).toBe(0);
+        }).toPass();
+        await swipe(page, -viewport.height / 2);
+        await swipe(page, -viewport.height / 2);
         expect(await scrollY(page)).toBe(before);
 
         // One tap closes it, with the page where it was.
@@ -122,6 +130,66 @@ for (const name of ["iPhone SE", "Pixel 7"] as const) {
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
       expect(violations.map(({ id }) => id)).toEqual([]);
+
+      // Escape closes it, back on the button.
+      const toggle = page.locator(".stat-toggle");
+      await page.keyboard.press("Escape");
+      await expect(panel).toBeHidden();
+      await expect(toggle).toBeFocused();
+      // Leaving it closes it too: it would cover what has the focus.
+      await page.keyboard.press("Enter");
+      await expect(panel).toBeVisible();
+      await page.locator(".actions .card button").first().focus();
+      await expect(panel).toBeHidden();
     });
+  });
+}
+
+for (const screen of [
+  { name: "a phone on its side", width: 667, height: 331, text: 16 },
+  {
+    name: "a phone on its side, large text",
+    width: 667,
+    height: 375,
+    text: 32,
+  },
+  { name: "a desktop at 400% zoom", width: 320, height: 256, text: 16 },
+]) {
+  test(`the open stats panel has room for the stats on ${screen.name}`, async ({
+    page,
+  }) => {
+    // The text size of the browser settings, which media queries follow too.
+    const session = await page.context().newCDPSession(page);
+    await session.send("Page.enable");
+    await session.send("Page.setFontSizes", {
+      fontSizes: { standard: screen.text },
+    });
+    await page.setViewportSize(screen);
+    await page.goto("/");
+    await page.getByLabel("Scenario").selectOption("outrage_bubble");
+    await page.getByLabel("Seed").fill("1997");
+    await page.getByRole("button", { name: "Nuova partita" }).click();
+    await page.locator(".actions .card button").first().click();
+    await expect(page.locator(".game")).toContainText("turno 1 di");
+    await page
+      .locator(".actions")
+      .first()
+      .evaluate((element) => {
+        element.scrollIntoView();
+      });
+
+    const before = await scrollY(page);
+    await page.locator(".stat-toggle").click();
+    const panel = page.locator("#stats-panel");
+    await expect(panel).toBeVisible();
+    expect(await scrollY(page)).toBe(before);
+    const box = await panel.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(screen.height / 2);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+      screen.height,
+    );
+    // The rank, which the panel covers on so short a screen, is in it.
+    await expect(panel).toContainText("Grado 0");
+    await expect(panel.getByText("Grado 0")).toBeVisible();
   });
 }

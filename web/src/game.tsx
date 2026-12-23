@@ -343,6 +343,8 @@ function StatPanel({
   // outcome of a step scrolls into view below it, and the open panel fills
   // the rest of the screen (see the style sheet).
   const dashboardRef = useRef<HTMLElement>(null);
+  const statBarRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const dashboard = dashboardRef.current;
     const game = dashboard?.closest<HTMLElement>(".game");
@@ -359,6 +361,15 @@ function StatPanel({
         "--bar-height",
         `${String(dashboard.offsetHeight)}px`,
       );
+      // Its first line alone, with the toggle: on a short screen the open
+      // panel covers the rest.
+      const line = statBarRef.current;
+      if (line !== null) {
+        game.style.setProperty(
+          "--bar-line-height",
+          `${String(line.offsetTop + line.offsetHeight)}px`,
+        );
+      }
     });
     observer.observe(dashboard);
     return () => {
@@ -378,6 +389,38 @@ function StatPanel({
     ) {
       dashboard.scrollIntoView({ block: "start" });
     }
+  }, [expanded]);
+  // The open panel covers the game: close it on Escape, when the keyboard
+  // moves on to something behind it, and when the screen turns wide, where
+  // the whole panel is always shown.
+  useEffect(() => {
+    const dashboard = dashboardRef.current;
+    if (!expanded || dashboard === null) {
+      return;
+    }
+    const wide = window.matchMedia("(min-width: 60rem)");
+    const close = () => {
+      setExpanded(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        close();
+        toggleRef.current?.focus({ preventScroll: true });
+      }
+    };
+    const onFocusOut = ({ relatedTarget }: FocusEvent) => {
+      if (relatedTarget instanceof Node && !dashboard.contains(relatedTarget)) {
+        close();
+      }
+    };
+    dashboard.addEventListener("keydown", onKeyDown);
+    dashboard.addEventListener("focusout", onFocusOut);
+    wide.addEventListener("change", close);
+    return () => {
+      dashboard.removeEventListener("keydown", onKeyDown);
+      dashboard.removeEventListener("focusout", onFocusOut);
+      wide.removeEventListener("change", close);
+    };
   }, [expanded]);
   const recent = view.stats.flatMap((stat, index) => {
     const badges = deltas[index] ?? [];
@@ -409,7 +452,7 @@ function StatPanel({
         {t.stats}
       </h3>
       {/* The phone bar, hidden by the style sheet beside the play area. */}
-      <div class="stat-bar" lang={lang}>
+      <div ref={statBarRef} class="stat-bar" lang={lang}>
         <p class="turn">
           <span aria-hidden="true">
             {t.turnShort(state.step, view.max_steps)}
@@ -448,6 +491,7 @@ function StatPanel({
           </ul>
         )}
         <button
+          ref={toggleRef}
           type="button"
           class="stat-toggle"
           aria-expanded={expanded}
@@ -495,22 +539,27 @@ function StatPanel({
       <div
         id="stats-panel"
         class="stats-panel"
-        role="group"
-        aria-labelledby="stats-title"
         // Open on a phone, the panel scrolls on its own: it takes the focus
         // so that the keyboard can scroll it too.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={expanded ? 0 : undefined}
+        role={expanded ? "group" : undefined}
+        aria-label={expanded ? t.allStats : undefined}
       >
         {/* Phone only: there the bar has room for the headline labels, not
-            for their descriptions. */}
-        {headline.map(
-          (status) =>
-            status.description !== undefined && (
-              <p key={status.id} class="headline-description">
-                {status.description}
+            for their descriptions. The style sheet shows the labels here
+            when the bar does not make them clear. */}
+        {headline.length > 0 && (
+          <div class="headline-details">
+            {headline.map((status) => (
+              <p key={status.id}>
+                <strong>{status.label}</strong>
+                {status.description !== undefined && (
+                  <span class="description">{status.description}</span>
+                )}
               </p>
-            ),
+            ))}
+          </div>
         )}
         <Portrait view={view} state={state} />
         <dl class="stats">
