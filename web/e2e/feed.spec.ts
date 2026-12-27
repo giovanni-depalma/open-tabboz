@@ -186,7 +186,7 @@ test("a post explains its blocked reactions", async ({ page }) => {
 });
 
 test("an open encounter shows its answers above the feed", async ({ page }) => {
-  await startGame(page, "outrage_bubble", "376");
+  await startGame(page, "outrage_bubble", "32");
   const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
   const encounter = game.locator(".encounter");
   const label =
@@ -197,7 +197,7 @@ test("an open encounter shows its answers above the feed", async ({ page }) => {
     .map((action) => action.label);
   expect(answers).toHaveLength(3);
 
-  // Seed 376 opens bike_lane_overnight on step 2, whatever reaction to a
+  // Seed 32 opens bike_lane_overnight on step 2, whatever reaction to a
   // post is taken on each turn.
   for (let step = 0; step < 2; step += 1) {
     await expect(game).toContainText(`turno ${String(step)} di`);

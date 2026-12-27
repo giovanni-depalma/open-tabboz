@@ -193,7 +193,7 @@
       "id": "pending",
       "label": "Incontro in corso",
       "min": 0,
-      "max": 19,
+      "max": 22,
       "initial": 0,
       "observable": false
     },
@@ -242,6 +242,30 @@
       "label": "Eco",
       "min": 0,
       "max": 3,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "flu_in_town",
+      "label": "Influenza in paese",
+      "min": 0,
+      "max": 1,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "flu_at_home",
+      "label": "Influenza in famiglia",
+      "min": 0,
+      "max": 1,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "flu_rumours",
+      "label": "Bufale sull'influenza",
+      "min": 0,
+      "max": 1,
       "initial": 0,
       "observable": false
     }
@@ -506,7 +530,7 @@
     {
       "id": "bankruptcy_warning",
       "label": "Pignoramento in vista — paga il bollo finché puoi",
-      "description": "Hai la cartella del bollo da pagare e sull'ArgentoCard restano 300 euro o meno. Se il saldo arriva a zero con la cartella ancora aperta, scatta il pignoramento e la partita finisce. Pagare il bollo arretrato costa 120 euro e chiude la cartella; televendite, collette e multe svuotano il conto. L'avviso si spegne quando paghi o risali almeno a 500 euro."
+      "description": "Hai la cartella del bollo da pagare e sull'ArgentoCard restano 400 euro o meno. Se il saldo arriva a zero con la cartella ancora aperta, scatta il pignoramento e la partita finisce. Pagare il bollo arretrato costa 120 euro e chiude la cartella; televendite, collette e multe svuotano il conto. L'avviso si spegne quando paghi o risali almeno a 500 euro."
     },
     {
       "id": "meme_warning",
@@ -2660,6 +2684,394 @@
             }
           ],
           "add": -2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "flu_article",
+      "label": "Mondo Curioso: «Influenza: che cosa sappiamo davvero»",
+      "text": "Quattro righe chiare, tre fonti e una dottoressa. Sotto, novecento commenti di esperti laureati stamattina.",
+      "image": {
+        "src": "cards/flu_article.svg",
+        "alt": "La rivista Mondo Curioso: «INFLUENZA: CHE COSA SAPPIAMO DAVVERO», quattro righe e un virus con le ventose. Sotto, 900 commenti: «MIO CUGINO!!!», «IO SO», «SVEGLIA». Uno solo chiede: «Avete letto?»"
+      },
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        },
+        {
+          "conditions": [
+            {
+              "stat": "flu_in_town",
+              "op": "==",
+              "value": 1
+            },
+            {
+              "stat": "outrage_profile",
+              "op": "<=",
+              "value": 33
+            }
+          ],
+          "add": 6
+        }
+      ]
+    },
+    {
+      "id": "forty_second_video",
+      "label": "Video: «QUELLO CHE I MEDICI NON TI DICONO»",
+      "text": "Quaranta secondi, musica da film di paura e una freccia rossa che non indica niente. Ultima schermata: «INFORMATEVI!»",
+      "image": {
+        "src": "cards/forty_second_video.svg",
+        "alt": "Un video di quaranta secondi: su sfondo nero un punto interrogativo, una sagoma in camice con gli occhi coperti e una freccia rossa che indica il vuoto. «QUELLO CHE NON TI DICONO»."
+      },
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "flat_earth_trip",
+      "label": "Piattisti di Borgo Ringhiera: «Gita al bordo della Terra, ultimi posti»",
+      "text": "Pullman, pranzo al sacco e foto ricordo. Litigano sull'orario di rientro: uno ha un cugino in Australia, e lì è già domani.",
+      "image": {
+        "src": "cards/flat_earth_trip.svg",
+        "alt": "Il volantino «GITA AL BORDO!»: un pullman blu in viaggio su una Terra piatta come una pizza, con l'acqua che cade di sotto e il cartello «ATTENTI AL GRADINO». Pranzo al sacco."
+      },
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "moon_flag",
+      "label": "Ivano_Patriota58: «SULLA LUNA LA BANDIERA SVENTOLA!!!»",
+      "text": "«Senza vento! SVEGLIA!!!» Lo scrive uno che l'estate scorsa ha perso due ombrelloni.",
+      "image": {
+        "src": "cards/moon_flag.svg",
+        "alt": "Il post di Ivano_Patriota58: «LA BANDIERA SVENTOLA!!!». Un astronauta saluta accanto alla bandiera, cerchiata di rosso con la scritta «VENTO???». Dietro, piccola e azzurra, la Terra. È tonda."
+      },
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ad_informed_water",
+      "label": "Sponsorizzato · Sorgente Quantica: l'acqua «informata»",
+      "text": "«Ricorda le montagne da cui viene.» Ventiquattro euro la bottiglia. Non ricorda, però, di fare lo scontrino.",
+      "image": {
+        "src": "cards/ad_informed_water.svg",
+        "alt": "Una bottiglia d'acqua con gli occhiali e il tocco da laureata, tra raggi viola e atomi dorati. «ACQUA INFORMATA», 24 €. In piccolo: «ingredienti: acqua»."
+      },
+      "weight": 2,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 20
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ad_detox_guru",
+      "label": "Sponsorizzato · Maestro Elios: «Via le tossine in sette giorni»",
+      "text": "Un frullato verde da trentanove euro. Quali tossine, non lo dice: «Voi lo sapete».",
+      "image": {
+        "src": "cards/ad_detox_guru.svg",
+        "alt": "Il Maestro Elios, tunica arancione e sorriso bianchissimo, regge un frullato verde che brilla. «VIA LE TOSSINE!», 39 €. L'asterisco porta a un altro asterisco."
+      },
+      "weight": 2,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 20
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "ad_think_course",
+      "label": "Corso dal vivo: «RAGIONA CON LA TUA TESTA»",
+      "text": "Duecentonovantanove euro, posti limitati. A pagina due del programma: «ripetere in coro».",
+      "image": {
+        "src": "cards/ad_think_course.svg",
+        "alt": "Il manifesto del corso «RAGIONA CON LA TUA TESTA», 299 €: sul palco un uomo col microfono, in platea due file di teste tutte uguali che dicono insieme «IO PENSO DA SOLO»."
+      },
+      "weight": 2,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 2
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 20
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "planetarium_night",
+      "label": "Planetario di Borgo Ringhiera: «Stasera si guarda Saturno»",
+      "text": "Ingresso libero, un telescopio vero e due volontari con la torcia rossa. Quattro like, nessun commento.",
+      "image": {
+        "src": "cards/planetarium_night.svg",
+        "alt": "Una notte blu piena di stelle: un telescopio puntato su Saturno con i suoi anelli dorati, e due sagome, una grande e una piccola, che guardano in su. «STASERA SATURNO»."
+      },
+      "weight": 6,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": -3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 27
+            }
+          ],
+          "add": -3
         },
         {
           "conditions": [
@@ -6873,6 +7285,782 @@
       "card": "memory_parking"
     },
     {
+      "id": "flu_rage",
+      "label": "Influenza: commentare «IO MI CURO CON LA GRAPPA»",
+      "description": "Così faceva anche tuo nonno, che però chiamava pure il medico. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "flu_article"
+    },
+    {
+      "id": "flu_share",
+      "label": "Influenza: condividere con «MIO CUGINO L'HA FATTO E SI È AMMALATO»",
+      "description": "Tuo cugino si era slogato una caviglia. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma l'articolo diceva tutt'altro, la bufala è la tua: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2,
+        "flu_rumours": 1
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "flu_article",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
+            }
+          ],
+          "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
+          "effects": {
+            "followers": 4
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Due like: tua cognata e un profilo che vende occhiali da sole. Il secondo ti segue per sbaglio, e poi smette.",
+          "effects": {
+            "coronary_resilience": -1,
+            "followers": -1
+          }
+        },
+        {
+          "weight": 45
+        }
+      ]
+    },
+    {
+      "id": "flu_read",
+      "label": "Influenza: leggere tutte e quattro le righe",
+      "description": "Il virus cambia di continuo: per questo il vaccino si aggiorna ogni anno. Se avevi scritto altro, ora correggi il post. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1,
+        "flu_rumours": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "flu_article"
+    },
+    {
+      "id": "flu_scroll",
+      "label": "Influenza: scorrere oltre",
+      "description": "Il commento numero novecentouno lo scriverà qualcun altro. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "flu_article"
+    },
+    {
+      "id": "video_rage",
+      "label": "Video dei medici: commentare «MI SONO INFORMATO»",
+      "description": "Quaranta secondi di studi, trentacinque se salti la sigla. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "forty_second_video"
+    },
+    {
+      "id": "video_share",
+      "label": "Video dei medici: girarlo a tutta la rubrica",
+      "description": "Arriva anche al tuo medico, che è in rubrica. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2,
+        "flu_rumours": 1
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "forty_second_video",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
+            }
+          ],
+          "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
+          "effects": {
+            "followers": 4
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Due like: tua cognata e un profilo che vende occhiali da sole. Il secondo ti segue per sbaglio, e poi smette.",
+          "effects": {
+            "coronary_resilience": -1,
+            "followers": -1
+          }
+        },
+        {
+          "weight": 45
+        }
+      ]
+    },
+    {
+      "id": "video_verify",
+      "label": "Video dei medici: cercare lo studio che cita",
+      "description": "Lo studio esiste: dodici topi, e diceva il contrario. Uno studio solo, comunque, non basta quasi mai: contano le rassegne che ne confrontano tanti. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "forty_second_video"
+    },
+    {
+      "id": "video_scroll",
+      "label": "Video dei medici: scorrere oltre",
+      "description": "La freccia rossa continua a indicare niente. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "forty_second_video"
+    },
+    {
+      "id": "flat_rage",
+      "label": "Gita al bordo: commentare «E SE UNO CADE CHI PAGA?»",
+      "description": "L'organizzazione risponde che l'assicurazione è in regola. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "flat_earth_trip"
+    },
+    {
+      "id": "flat_share",
+      "label": "Gita al bordo: condividere con «IO FACCIO SOLO DOMANDE»",
+      "description": "Le risposte, infatti, non ti interessano. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "flat_earth_trip",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
+            }
+          ],
+          "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
+          "effects": {
+            "followers": 4
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Due like: tua cognata e un profilo che vende occhiali da sole. Il secondo ti segue per sbaglio, e poi smette.",
+          "effects": {
+            "coronary_resilience": -1,
+            "followers": -1
+          }
+        },
+        {
+          "weight": 45
+        }
+      ]
+    },
+    {
+      "id": "flat_verify",
+      "label": "Gita al bordo: cercare le foto di un'eclissi di Luna",
+      "description": "L'ombra della Terra sulla Luna è sempre rotonda. Se n'era accorto già Aristotele, senza pullman. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "flat_earth_trip"
+    },
+    {
+      "id": "flat_scroll",
+      "label": "Gita al bordo: scorrere oltre",
+      "description": "Il pullman parte senza di te. Se va sempre dritto, tornerà dalla parte opposta. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "flat_earth_trip"
+    },
+    {
+      "id": "moon_rage",
+      "label": "Bandiera sulla Luna: commentare «E LE STELLE DOVE SONO???»",
+      "description": "Non si vedono nemmeno dal tuo balcone, col lampione acceso. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "moon_flag"
+    },
+    {
+      "id": "moon_share",
+      "label": "Bandiera sulla Luna: condividere aggiungendo una freccia rossa",
+      "description": "La freccia rossa vale come prova. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "moon_flag",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
+            }
+          ],
+          "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
+          "effects": {
+            "followers": 4
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Due like: tua cognata e un profilo che vende occhiali da sole. Il secondo ti segue per sbaglio, e poi smette.",
+          "effects": {
+            "coronary_resilience": -1,
+            "followers": -1
+          }
+        },
+        {
+          "weight": 45
+        }
+      ]
+    },
+    {
+      "id": "moon_verify",
+      "label": "Bandiera sulla Luna: cercare com'era montata",
+      "description": "Un'asta in cima la teneva aperta: quello che sembra vento sono pieghe. E lassù ci sono ancora gli specchi su cui gli scienziati puntano i laser. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "moon_flag"
+    },
+    {
+      "id": "moon_scroll",
+      "label": "Bandiera sulla Luna: scorrere oltre",
+      "description": "La Luna si allontana da te di quasi quattro centimetri l'anno. La capisci. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "moon_flag"
+    },
+    {
+      "id": "water_buy",
+      "label": "Acqua informata: ordinarne una bottiglia",
+      "description": "Sa di acqua. Marisa la mette nel ferro da stiro, che da allora ne sa quanto prima. Il sangue si scalda, il conto scende.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 24
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "money": -24,
+        "outrage_profile": 1
+      },
+      "card": "ad_informed_water"
+    },
+    {
+      "id": "water_verify",
+      "label": "Acqua informata: leggere l'etichetta",
+      "description": "Ingredienti: acqua. Le sue molecole cambiano disposizione in meno di un miliardesimo di secondo: altro che ricordi. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "ad_informed_water"
+    },
+    {
+      "id": "water_scroll",
+      "label": "Acqua informata: scorrere oltre",
+      "description": "L'acqua del rubinetto non sa niente, ed è gratis. Quasi. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ad_informed_water"
+    },
+    {
+      "id": "detox_buy",
+      "label": "Maestro Elios: ordinare il frullato",
+      "description": "Sa di prato dopo la partita. Lo finisce la pianta in salotto. Il sangue si scalda, il conto scende.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 39
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "money": -39,
+        "outrage_profile": 1
+      },
+      "card": "ad_detox_guru"
+    },
+    {
+      "id": "detox_verify",
+      "label": "Maestro Elios: chiedere quali tossine",
+      "description": "Nessuna risposta. Intanto i reni filtrano più di cento litri al giorno, gratis e senza frullato. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "ad_detox_guru"
+    },
+    {
+      "id": "detox_scroll",
+      "label": "Maestro Elios: scorrere oltre",
+      "description": "Le tossine restano un mistero, soprattutto per lui. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ad_detox_guru"
+    },
+    {
+      "id": "think_buy",
+      "label": "Ragiona con la tua testa: iscriversi",
+      "description": "In trecento ripetete insieme: «Io penso da solo». Vi riesce al terzo tentativo. Il sangue si scalda e qualcuno ti segue, il conto crolla.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 299
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 5,
+        "money": -299,
+        "followers": 2,
+        "outrage_profile": 1
+      },
+      "card": "ad_think_course"
+    },
+    {
+      "id": "think_verify",
+      "label": "Ragiona con la tua testa: cercare chi è il relatore",
+      "description": "Fino a marzo vendeva materassi su TeleBalcone. Nel programma, la voce «domande dal pubblico» dura zero minuti. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "ad_think_course"
+    },
+    {
+      "id": "think_scroll",
+      "label": "Ragiona con la tua testa: scorrere oltre",
+      "description": "Ci hai ragionato, con la tua testa, e hai risparmiato 299 euro. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "ad_think_course"
+    },
+    {
+      "id": "planetarium_go",
+      "label": "Planetario: portarci Matilde",
+      "description": "Gli anelli sono fatti quasi solo di ghiaccio. Matilde chiede se si possono assaggiare. Il cuore si distende, la famiglia si avvicina e il feed si allarga un poco.",
+      "effects": {
+        "coronary_resilience": 1,
+        "family_ties": 1,
+        "outrage_profile": -1
+      },
+      "card": "planetarium_night"
+    },
+    {
+      "id": "planetarium_polemic",
+      "label": "Planetario: commentare «E IL PARCHEGGIO?»",
+      "description": "Saturno dista più di un miliardo di chilometri, ma il problema è lasciare la macchina. Il sangue si scalda e il feed si stringe un poco.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "street"
+      ],
+      "card": "planetarium_night"
+    },
+    {
       "id": "watch_patriotic_tv",
       "label": "Guardare TeleBalcone sul divano",
       "description": "Il talk show di ieri sera, in replica: urlano tutti, tu annuisci e ti appisoli. Il cuore ringrazia, il fervore tiene.",
@@ -9428,6 +10616,253 @@
         "pending": -19
       },
       "answers": "classmates_chat"
+    },
+    {
+      "id": "explain_medicine",
+      "label": "Spiegarle la medicina con un video di quaranta secondi",
+      "description": "Lo guarda tutto, in silenzio. Poi ti misura la pressione. Il sangue ribolle, la pressione sale davvero, e la figuraccia è servita.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 20
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2,
+        "ridicule": 1,
+        "pending": -20
+      },
+      "tags": [
+        "quarrel"
+      ],
+      "answers": "doctor_canepa"
+    },
+    {
+      "id": "ask_a_real_question",
+      "label": "Farle una domanda e ascoltare la risposta",
+      "description": "Dura quattro minuti. Dice due volte «dipende» e una volta «non lo so»: è quella che ti convince. Se avevi scritto altro, a casa correggi il post. Il cuore si distende, il sangue si calma, scende il rischio di farti sbufalare e il feed si allarga.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 20
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 1,
+        "debunk_risk": -2,
+        "outrage_profile": -2,
+        "pending": -20,
+        "flu_rumours": -1
+      },
+      "answers": "doctor_canepa"
+    },
+    {
+      "id": "ask_how_she_is",
+      "label": "Offrirle un caffè e chiederle come sta",
+      "description": "Due euro e venti in due. Ci pensa su: è la prima volta da ottobre che qualcuno glielo chiede. Il cuore si distende e il feed si allarga un poco.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 20
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "effects": {
+        "coronary_resilience": 2,
+        "money": -2,
+        "outrage_profile": -1,
+        "pending": -20
+      },
+      "answers": "doctor_canepa"
+    },
+    {
+      "id": "agree_with_denis",
+      "label": "Dargli ragione: «A me i conti non tornano»",
+      "description": "Denis ti aggiunge a un gruppo di novemila persone. Nessuna sa spiegarti i fusi orari, ma ti seguono in tante. Sale il rischio di farti sbufalare, e la figuraccia gira in ufficio.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 21
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "followers": 2,
+        "debunk_risk": 1,
+        "ridicule": 1,
+        "outrage_profile": 1,
+        "pending": -21
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "answers": "flat_earther_colleague"
+    },
+    {
+      "id": "watch_ships_with_denis",
+      "label": "Portarlo al mare a guardare le navi col binocolo",
+      "description": "All'orizzonte le navi spariscono dal basso: prima lo scafo, poi il resto. Denis guarda a lungo, dice «foschia» e divide con te la focaccia. Quindici euro spesi bene: il cuore si distende, il sangue si calma e il feed si allarga.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 21
+        },
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 15
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "coronary_resilience": 3,
+        "money": -15,
+        "outrage_profile": -2,
+        "pending": -21
+      },
+      "answers": "flat_earther_colleague"
+    },
+    {
+      "id": "argue_with_the_globe",
+      "label": "Discutere per un'ora, mappamondo alla mano",
+      "description": "Lui resta calmo, tu no. Il mappamondo cade e perde l'Australia: Denis dice che è un inizio. Il sangue ribolle e la pressione sale.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 21
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2,
+        "pending": -21
+      },
+      "tags": [
+        "quarrel"
+      ],
+      "answers": "flat_earther_colleague"
+    },
+    {
+      "id": "take_soup_to_mother",
+      "label": "Portarle il brodo e restare un'ora",
+      "description": "Il brodo l'hai fatto tu, e si sente: lei lo finisce lo stesso. Il telefono resta in macchina. Il cuore si distende, la famiglia si avvicina e il feed si allarga.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 22
+        }
+      ],
+      "effects": {
+        "coronary_resilience": 2,
+        "family_ties": 2,
+        "outrage_profile": -2,
+        "pending": -22
+      },
+      "answers": "flu_in_the_family"
+    },
+    {
+      "id": "share_the_shifts",
+      "label": "Dividere i turni con Paola",
+      "description": "Lei la mattina, tu il pomeriggio: è il primo accordo in famiglia dal 2016. La famiglia si avvicina e il sangue si calma.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 22
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "family_ties": 2,
+        "pending": -22
+      },
+      "answers": "flu_in_the_family"
+    },
+    {
+      "id": "post_just_a_cold",
+      "label": "Postare «È SOLO UN RAFFREDDORE!!!»",
+      "description": "Tua madre lo legge dal letto, col termometro in bocca. Il sangue ribolle e arrivano follower, ma la famiglia si raffredda e sale il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 22
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "followers": 2,
+        "family_ties": -2,
+        "debunk_risk": 2,
+        "outrage_profile": 2,
+        "pending": -22,
+        "rage_count": 1,
+        "flu_rumours": 1
+      },
+      "tags": [
+        "online",
+        "outrage",
+        "fake"
+      ],
+      "answers": "flu_in_the_family"
+    },
+    {
+      "id": "take_back_the_flu_post",
+      "label": "Scrivere «mi sono sbagliato» sotto il tuo post",
+      "description": "Tre parole, minuscole. Qualche follower se ne va; Paola mette un cuore, a te stavolta. La famiglia si avvicina, il sangue si calma, scende il rischio di farti sbufalare e il feed si allarga.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 22
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "flu_rumours",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -4,
+        "followers": -1,
+        "family_ties": 3,
+        "debunk_risk": -3,
+        "outrage_profile": -3,
+        "pending": -22,
+        "flu_rumours": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "answers": "flu_in_the_family"
     }
   ],
   "items": [
@@ -9942,6 +11377,54 @@
             }
           ],
           "text": "Nella chat dei coscritti il «😂» di Franco aspetta ancora una tua risposta: finché non gliela dai, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 20
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "La dottoressa Canepa aspetta ancora di sapere che cosa vuoi dirle: finché non rispondi, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 21
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Denis della contabilità aspetta ancora la tua opinione sulla forma della Terra: finché non rispondi, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 22
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Tua madre è a letto con l'influenza e aspetta ancora di sapere se passi: finché non rispondi, commenti e condivisioni restano in sospeso."
         }
       ]
     },
@@ -10467,6 +11950,11 @@
           "stat": "family_ties",
           "op": ">=",
           "value": 1
+        },
+        {
+          "stat": "flu_at_home",
+          "op": "==",
+          "value": 0
         }
       ],
       "cooldown": 24,
@@ -10788,6 +12276,190 @@
       ]
     },
     {
+      "id": "flu_in_the_family",
+      "label": "L'influenza in famiglia",
+      "image": {
+        "src": "events/flu_in_the_family.svg",
+        "alt": "Tua madre a letto col termometro, la borsa del ghiaccio in testa e la coperta a fiori. Sul comodino una tazza vuota e il telefono, aperto su Urlami. «ETCIÙ!»"
+      },
+      "probability": 0.3,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "flu_in_town",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "flu_at_home",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "once": true,
+      "effects": {
+        "pending": 22,
+        "flu_at_home": 1
+      },
+      "apply_statuses": [
+        "on_hold"
+      ],
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "flu_rumours",
+                  "op": "==",
+                  "value": 0
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Tua madre ha l'influenza. «Dal medico non ci sono andata: avevo letto il tuo post», ti dice al telefono. Non è un rimprovero, ed è peggio.",
+          "effects": {
+            "coronary_resilience": -2,
+            "family_ties": -1
+          }
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "flu_rumours",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Tua madre ha l'influenza. La dottoressa Canepa è già passata, e tornerà. Paola chiede nel gruppo chi le fa compagnia."
+        }
+      ]
+    },
+    {
+      "id": "flu_passes",
+      "label": "L'influenza passa",
+      "probability": 0.3,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "flu_at_home",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "once": true,
+      "effects": {
+        "flu_in_town": -1,
+        "flu_at_home": -1
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "flu_rumours",
+                  "op": "==",
+                  "value": 0
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Tua madre è di nuovo ai fornelli. In ambulatorio, però, la dottoressa Canepa ha appeso il tuo post con le correzioni in rosso, come un compito in classe.",
+          "image": {
+            "src": "events/flu_passes_corrected.svg",
+            "alt": "La bacheca dell'ambulatorio: il cartello «GUARITI!», un cuore col cerotto e, accanto, il tuo post stampato, con le correzioni in rosso e un bel 4."
+          },
+          "effects": {
+            "debunk_risk": 1,
+            "ridicule": 1
+          }
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "flu_rumours",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Tua madre è di nuovo ai fornelli. La dottoressa Canepa ti ferma al bar: «Quest'anno, alla fine, mi ha dato una mano. Grazie.» È il complimento più strano che tu abbia mai ricevuto.",
+          "image": {
+            "src": "events/flu_passes_thanks.svg",
+            "alt": "Al bancone del bar la dottoressa Canepa, senza più occhiaie, alza la tazzina verso di te. «GRAZIE!», con un cuore."
+          },
+          "effects": {
+            "coronary_resilience": 2,
+            "family_ties": 1
+          }
+        }
+      ]
+    },
+    {
       "id": "radio_listener",
       "label": "L'ascoltatore di Radio Ringhiera",
       "image": {
@@ -11008,6 +12680,60 @@
         {
           "weight": 1,
           "text": "Nella chat della classe dell'81 qualcuno ha messo il tuo video del balcone con la musica del circo. Diciannove faccine che ridono, una è di tuo cognato."
+        }
+      ]
+    },
+    {
+      "id": "doctor_canepa",
+      "label": "La dottoressa Canepa",
+      "image": {
+        "src": "events/doctor_canepa.svg",
+        "alt": "La dottoressa Canepa, occhiaie, camice e terzo caffè, davanti a una sala d'attesa piena. Dai telefoni dei pazienti escono fumetti: «HO LETTO CHE…», «MIO CUGINO…», «SU URLAMI…»."
+      },
+      "deck": "encounters",
+      "weight": 18,
+      "cooldown": 24,
+      "effects": {
+        "pending": 20
+      },
+      "apply_statuses": [
+        "on_hold"
+      ],
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Passi a ritirare una ricetta per tua madre. La dottoressa Canepa ha le occhiaie, millecinquecento pazienti e adesso te. «Mi dica», sospira. «Ma mi dica che non l'ha letto su Urlami.»"
+        },
+        {
+          "weight": 1,
+          "text": "La dottoressa Canepa beve il terzo caffè in piedi al bancone. «Stamattina in nove mi hanno spiegato il mio lavoro», dice. Poi ti guarda: teme di essere arrivata a dieci."
+        }
+      ]
+    },
+    {
+      "id": "flat_earther_colleague",
+      "label": "Il collega terrapiattista",
+      "image": {
+        "src": "events/flat_earther_colleague.svg",
+        "alt": "Una videochiamata di lavoro: Denis della contabilità, cuffie e sorriso, con una Terra piatta come sfondo. Nella chat ha scritto: «Ma tu l'hai mai vista, la curva?»"
+      },
+      "deck": "encounters",
+      "weight": 18,
+      "cooldown": 24,
+      "effects": {
+        "pending": 21
+      },
+      "apply_statuses": [
+        "on_hold"
+      ],
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "In videochiamata Denis della contabilità, trentadue anni e simpaticissimo, ha per sfondo una Terra piatta. «È solo una domanda», dice. E aspetta la tua opinione."
+        },
+        {
+          "weight": 1,
+          "text": "Denis della contabilità ti scrive in chat: «Ma tu l'hai mai vista, la curva?» Allega la foto di un parcheggio. In piano, in effetti."
         }
       ]
     },
@@ -11874,6 +13600,28 @@
       ]
     },
     {
+      "id": "flu_arrives",
+      "label": "L'influenza in paese",
+      "text": "L'influenza arriva a Borgo Ringhiera: mezza classe di Matilde è a casa, l'altra mezza tossisce. In farmacia c'è la fila, su Urlami ci sono già quaranta cure.",
+      "image": {
+        "src": "events/flu_arrives.svg",
+        "alt": "La farmacia con la croce verde e una fila che gira l'angolo, tutti con la sciarpa e il fazzoletto. Sopra, il cartello di Urlami: «40 CURE IN 4 MINUTI». «ETCIÙ!»"
+      },
+      "deck": "street_surprises",
+      "weight": 30,
+      "conditions": [
+        {
+          "stat": "turns",
+          "op": ">=",
+          "value": 24
+        }
+      ],
+      "once": true,
+      "effects": {
+        "flu_in_town": 1
+      }
+    },
+    {
       "id": "car_seizure",
       "label": "Il pignoramento",
       "image": {
@@ -12728,7 +14476,7 @@
     {
       "id": "bankruptcy_warning_starts",
       "label": "Il saldo in rosso",
-      "text": "Allo sportello l'impiegata ti mostra il saldo girando lo schermo, come si fa con le brutte notizie. Avviso: con la cartella del bollo ancora aperta e 300 euro o meno sul conto, a zero scatta il pignoramento. Il bollo arretrato costa 120 euro: pagalo finché li hai.",
+      "text": "Allo sportello l'impiegata ti mostra il saldo girando lo schermo, come si fa con le brutte notizie. Avviso: con la cartella del bollo ancora aperta e 400 euro o meno sul conto, a zero scatta il pignoramento. Il bollo arretrato costa 120 euro: pagalo finché li hai.",
       "probability": 1,
       "conditions": [
         {
@@ -12739,7 +14487,7 @@
         {
           "stat": "money",
           "op": "<=",
-          "value": 300
+          "value": 400
         },
         {
           "status": "bankruptcy_warning",
