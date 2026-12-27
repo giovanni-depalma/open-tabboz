@@ -193,7 +193,7 @@
       "id": "pending",
       "label": "Incontro in corso",
       "min": 0,
-      "max": 22,
+      "max": 24,
       "initial": 0,
       "observable": false
     },
@@ -541,6 +541,11 @@
       "id": "broke_warning",
       "label": "Conto quasi vuoto — una cartella adesso e rischi il pignoramento",
       "description": "Sull'ArgentoCard restano 50 euro o meno. Se in queste condizioni arriva la cartella del bollo, basta una multa o una spesa per portarti a zero e il pignoramento scatta subito: la partita finisce. Aspetta lo stipendio del lunedì, o vendi l'auto, prima di spendere ancora. L'avviso si spegne quando risali almeno a 100 euro."
+    },
+    {
+      "id": "bingo_card",
+      "label": "Il bingo dello zio",
+      "description": "Giada ha una cartella con cinque tue frasi. Ogni volta che ne scrivi una su Urlami segna la casella, e alla quinta è bingo."
     }
   ],
   "feed": {
@@ -3073,6 +3078,206 @@
           ],
           "add": -3
         },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "seasons_post",
+      "label": "Loredana: «Stamattina il cappotto, adesso le maniche corte»",
+      "text": "Due foto sul balcone, a tre ore di distanza. Quaranta commenti: trentanove sono uguali, uno chiede dov'è la giacca.",
+      "weight": 15,
+      "conditions": [
+        {
+          "status": "bingo_card",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "bingo_seasons",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "street_games_post",
+      "label": "Scuola Rodari: «Riapriamo il cortile ai giochi, servono firme»",
+      "text": "Un pallone, due porte disegnate col gesso e un modulo da firmare. Hanno firmato in sei, hanno commentato in duecento.",
+      "weight": 15,
+      "conditions": [
+        {
+          "status": "bingo_card",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "bingo_street_games",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "lazy_youth_post",
+      "label": "Pizzeria Il Forno Fuso: «Cercasi fattorino, gavetta e tanta passione»",
+      "text": "Sei sere su sette, motorino proprio, paga «da vedere insieme». Nei commenti i ragazzi chiedono di vederla.",
+      "weight": 15,
+      "conditions": [
+        {
+          "status": "bingo_card",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "bingo_lazy_youth",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "all_fields_post",
+      "label": "Sei di Borgo Ringhiera se…: il quartiere nel 1961",
+      "text": "Un prato, due mucche e un cartello: «Prossima edificazione». Oggi, al posto del cartello, c'è il tuo portone.",
+      "weight": 15,
+      "conditions": [
+        {
+          "status": "bingo_card",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "bingo_all_fields",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "better_worse_post",
+      "label": "Bar Sport da Tullio: il listino del 1985",
+      "text": "L'ha ritrovato dietro il frigo. Tutti ricordano quanto costava il caffè, nessuno quanto si guadagnava.",
+      "weight": 15,
+      "conditions": [
+        {
+          "status": "bingo_card",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "bingo_better_worse",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "weight_modifiers": [
         {
           "conditions": [
             {
@@ -8061,6 +8266,208 @@
       "card": "planetarium_night"
     },
     {
+      "id": "seasons_phrase",
+      "label": "Loredana: commentare «NON CI SONO PIÙ LE MEZZE STAGIONI»",
+      "description": "Con il tuo fanno quaranta uguali. Il sangue si scalda, qualcuno ti nota e Giada segna una casella.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "followers": 1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "item_effects": {
+        "bingo_seasons": 1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "seasons_post"
+    },
+    {
+      "id": "seasons_kind",
+      "label": "Loredana: mettere un cuore e basta",
+      "description": "Hai scritto la frase, poi l'hai cancellata. Loredana ricambia con un gattino. Il cuore si distende e il feed si allarga un poco.",
+      "effects": {
+        "coronary_resilience": 1,
+        "outrage_profile": -1
+      },
+      "card": "seasons_post"
+    },
+    {
+      "id": "street_games_phrase",
+      "label": "Cortile: commentare «AI MIEI TEMPI SI GIOCAVA PER STRADA»",
+      "description": "«Allora posso scendere?» chiede Matilde. «No, passano le macchine.» Il sangue si scalda, qualcuno ti nota e Giada segna una casella.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "followers": 1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "item_effects": {
+        "bingo_street_games": 1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "street_games_post"
+    },
+    {
+      "id": "street_games_kind",
+      "label": "Cortile: firmare il modulo",
+      "description": "Sei il settimo. Matilde lo racconta a tutta la classe come se l'avessi costruito tu, il cortile. Il cuore si distende, la famiglia si avvicina e il feed si allarga un poco.",
+      "effects": {
+        "coronary_resilience": 1,
+        "family_ties": 1,
+        "outrage_profile": -1
+      },
+      "card": "street_games_post"
+    },
+    {
+      "id": "lazy_youth_phrase",
+      "label": "Fattorino: commentare «I GIOVANI NON HANNO VOGLIA DI LAVORARE»",
+      "description": "Tu l'ultima riunione l'hai seguita dal divano, in muto. Il sangue si scalda, qualcuno ti nota e Giada segna una casella.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "followers": 1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "item_effects": {
+        "bingo_lazy_youth": 1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "lazy_youth_post"
+    },
+    {
+      "id": "lazy_youth_kind",
+      "label": "Fattorino: chiedere quanto pagano",
+      "description": "La pizzeria risponde «ne parliamo di persona», e poi non ne parla. Undici ragazzi ti mettono un cuore. Il cuore si distende e il feed si allarga un poco.",
+      "effects": {
+        "coronary_resilience": 1,
+        "outrage_profile": -1
+      },
+      "card": "lazy_youth_post"
+    },
+    {
+      "id": "all_fields_phrase",
+      "label": "Foto del 1961: commentare «UNA VOLTA QUI ERA TUTTA CAMPAGNA»",
+      "description": "Lo scrivi dal quarto piano, esattamente sopra le mucche. Il sangue si scalda, qualcuno ti nota e Giada segna una casella.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "followers": 1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "item_effects": {
+        "bingo_all_fields": 1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "all_fields_post"
+    },
+    {
+      "id": "all_fields_kind",
+      "label": "Foto del 1961: mostrarla a Matilde",
+      "description": "Vuole sapere come si chiamavano le mucche. Dopo lunga discussione: Carla e Bruna. Il cuore si distende, la famiglia si avvicina e il feed si allarga un poco.",
+      "effects": {
+        "coronary_resilience": 1,
+        "family_ties": 1,
+        "outrage_profile": -1
+      },
+      "card": "all_fields_post"
+    },
+    {
+      "id": "better_worse_phrase",
+      "label": "Listino del 1985: commentare «SI STAVA MEGLIO QUANDO SI STAVA PEGGIO»",
+      "description": "Nell'85 avevi quattro anni. Tullio ti chiede meglio di che, e ci stai ancora pensando. Il sangue si scalda, qualcuno ti nota e Giada segna una casella.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "followers": 1,
+        "outrage_profile": 1,
+        "rage_count": 1
+      },
+      "item_effects": {
+        "bingo_better_worse": 1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "better_worse_post"
+    },
+    {
+      "id": "better_worse_kind",
+      "label": "Listino del 1985: chiedergli di appenderlo al bar",
+      "description": "Lo appende accanto a quello nuovo. Per una sera, al bancone, si parla solo di gelati. Il cuore si distende e il feed si allarga un poco.",
+      "effects": {
+        "coronary_resilience": 1,
+        "outrage_profile": -1
+      },
+      "card": "better_worse_post"
+    },
+    {
       "id": "watch_patriotic_tv",
       "label": "Guardare TeleBalcone sul divano",
       "description": "Il talk show di ieri sera, in replica: urlano tutti, tu annuisci e ti appisoli. Il cuore ringrazia, il fervore tiene.",
@@ -10863,6 +11270,136 @@
         "online"
       ],
       "answers": "flu_in_the_family"
+    },
+    {
+      "id": "deny_the_phrases",
+      "label": "Protestare: «IO QUESTE COSE NON LE HO MAI DETTE!!!»",
+      "description": "Paola annuisce e scrive qualcosa a matita, sul bordo. Il sangue ribolle e la pressione sale.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 23
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 3,
+        "coronary_resilience": -2,
+        "pending": -23
+      },
+      "tags": [
+        "quarrel"
+      ],
+      "answers": "uncle_bingo"
+    },
+    {
+      "id": "ask_for_a_card",
+      "label": "Chiedere una cartella anche per te",
+      "description": "Giada te la passa, plastificata: ne avevano già una col tuo nome. Il sangue si calma, la famiglia si avvicina e il feed si allarga un poco.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 23
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "family_ties": 2,
+        "outrage_profile": -1,
+        "pending": -23
+      },
+      "answers": "uncle_bingo"
+    },
+    {
+      "id": "seize_the_card",
+      "label": "Sequestrare la cartella e piegarla in quattro",
+      "description": "Ne hanno altre sei, una per invitato. Il sangue si scalda e la famiglia si raffredda.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 23
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "family_ties": -2,
+        "pending": -23
+      },
+      "answers": "uncle_bingo"
+    },
+    {
+      "id": "take_a_bow",
+      "label": "Alzarti, fare l'inchino e chiedere il premio",
+      "description": "Il premio è l'ultima fetta di crostata, tenuta da parte per te. Ridete tutti, e tu per primo. Il cuore si distende, il sangue si calma, la famiglia si avvicina, il feed si allarga e la figuraccia sbiadisce.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 24
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -3,
+        "coronary_resilience": 3,
+        "family_ties": 2,
+        "ridicule": -1,
+        "outrage_profile": -2,
+        "pending": -24
+      },
+      "answers": "uncle_bingo_win"
+    },
+    {
+      "id": "not_a_hotel",
+      "label": "Rispondere «QUESTA CASA NON È UN ALBERGO!!!»",
+      "description": "Silenzio. Poi Giada: «Questa ci mancava», e la scrive sulla cartella nuova. Il sangue ribolle, la pressione sale e la figuraccia si allarga.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 24
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "ridicule": 1,
+        "pending": -24
+      },
+      "tags": [
+        "quarrel"
+      ],
+      "answers": "uncle_bingo_win"
+    },
+    {
+      "id": "post_the_bingo",
+      "label": "Postare la cartella: «ECCO COME TRATTANO CHI LAVORA»",
+      "description": "In duemila chiedono dove si compra. Il sangue si scalda e arrivano follower, ma la famiglia si raffredda.",
+      "requires": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 24
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 3,
+        "family_ties": -2,
+        "outrage_profile": 2,
+        "pending": -24
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "answers": "uncle_bingo_win"
     }
   ],
   "items": [
@@ -10968,6 +11505,31 @@
       "passive_effects": {
         "patriotic_fervor": 1
       }
+    },
+    {
+      "id": "bingo_seasons",
+      "label": "Bingo: «le mezze stagioni»",
+      "description": "Casella segnata sulla cartella di Giada. A cinque è bingo."
+    },
+    {
+      "id": "bingo_street_games",
+      "label": "Bingo: «ai miei tempi»",
+      "description": "Casella segnata sulla cartella di Giada. A cinque è bingo."
+    },
+    {
+      "id": "bingo_lazy_youth",
+      "label": "Bingo: «i giovani d'oggi»",
+      "description": "Casella segnata sulla cartella di Giada. A cinque è bingo."
+    },
+    {
+      "id": "bingo_all_fields",
+      "label": "Bingo: «tutta campagna»",
+      "description": "Casella segnata sulla cartella di Giada. A cinque è bingo."
+    },
+    {
+      "id": "bingo_better_worse",
+      "label": "Bingo: «si stava meglio»",
+      "description": "Casella segnata sulla cartella di Giada. A cinque è bingo."
     }
   ],
   "decks": [
@@ -11425,6 +11987,38 @@
             }
           ],
           "text": "Tua madre è a letto con l'influenza e aspetta ancora di sapere se passi: finché non rispondi, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 23
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "La cartella del bingo con le tue frasi è ancora sul tavolo, e tutti aspettano di vedere come la prendi: finché non rispondi, commenti e condivisioni restano in sospeso."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "pending",
+                  "op": "!=",
+                  "value": 24
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "La famiglia ha fatto bingo con le tue frasi e aspetta ancora la tua reazione: finché non rispondi, commenti e condivisioni restano in sospeso."
         }
       ]
     },
@@ -12456,6 +13050,174 @@
             "coronary_resilience": 2,
             "family_ties": 1
           }
+        }
+      ]
+    },
+    {
+      "id": "uncle_bingo",
+      "label": "Il bingo dello zio",
+      "text": "Pranzo della domenica. Sotto il tovagliolo di Giada spunta una cartella: cinque caselle, cinque frasi tue. Una sesta, «Io non sono razzista, ma…», è cancellata a penna. «Quella no, zio», dice Giada. «Quella non fa ridere.»",
+      "image": {
+        "src": "events/uncle_bingo.svg",
+        "alt": "Giada, con gli occhiali e un sorriso, mostra la cartella «IL BINGO DELLO ZIO»: mezze stagioni, ai miei tempi, i giovani d'oggi, tutta campagna, si stava meglio. La sesta casella è cancellata in rosso."
+      },
+      "probability": 0.35,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "weekday",
+          "op": "==",
+          "value": 6
+        },
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "family_ties",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "once": true,
+      "effects": {
+        "pending": 23
+      },
+      "apply_statuses": [
+        "on_hold",
+        "bingo_card"
+      ]
+    },
+    {
+      "id": "uncle_bingo_win",
+      "label": "BINGO!",
+      "text": "Quinta casella.",
+      "image": {
+        "src": "events/uncle_bingo_win.svg",
+        "alt": "«BINGO!» tra coriandoli e stelle filanti: Paola, Giada e Matilde esultano con le braccia alzate. Davanti a loro la cartella, con cinque caselle su cinque segnate."
+      },
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "pending",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "bingo_card",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "bingo_seasons",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "bingo_street_games",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "bingo_lazy_youth",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "bingo_all_fields",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "item": "bingo_better_worse",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "coronary_resilience",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 269
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "once": true,
+      "effects": {
+        "pending": 24
+      },
+      "item_effects": {
+        "bingo_seasons": -1,
+        "bingo_street_games": -1,
+        "bingo_lazy_youth": -1,
+        "bingo_all_fields": -1,
+        "bingo_better_worse": -1
+      },
+      "apply_statuses": [
+        "on_hold"
+      ],
+      "clear_statuses": [
+        "bingo_card"
+      ],
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "family_ties",
+                  "op": "==",
+                  "value": 0
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Nel gruppo di famiglia scrivono tutti insieme «BINGO!!!», Paola manda un vocale di soli applausi e Matilde lo urla dal corridoio. Marisa, seria, ti stringe la mano."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "family_ties",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "In famiglia non ti rispondeva più nessuno, ma per questo fanno un'eccezione: «BINGO!!!», tutti insieme, con Matilde che lo urla dal corridoio."
         }
       ]
     },
