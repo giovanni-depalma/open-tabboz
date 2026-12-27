@@ -106,7 +106,7 @@ async function postLabels(page: Page): Promise<string[]> {
 }
 
 test("the least recently seen posts come first", async ({ page }) => {
-  await startGame(page, "outrage_bubble", "1997");
+  await startGame(page, "outrage_bubble", "1");
   const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
   const posts = game.locator(".post");
 
@@ -133,7 +133,7 @@ test("the least recently seen posts come first", async ({ page }) => {
     await expect(first).toBeVisible();
     await first.click();
   }
-  // With seed 1997 some feeds mix new and repeated posts.
+  // With seed 1 some feeds mix new and repeated posts.
   expect(mixed).toBeGreaterThan(0);
 
   // A resumed game rebuilds the history, so it shows the same order.
@@ -186,7 +186,7 @@ test("a post explains its blocked reactions", async ({ page }) => {
 });
 
 test("an open encounter shows its answers above the feed", async ({ page }) => {
-  await startGame(page, "outrage_bubble", "32");
+  await startGame(page, "outrage_bubble", "388");
   const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
   const encounter = game.locator(".encounter");
   const label =
@@ -197,7 +197,7 @@ test("an open encounter shows its answers above the feed", async ({ page }) => {
     .map((action) => action.label);
   expect(answers).toHaveLength(3);
 
-  // Seed 32 opens bike_lane_overnight on step 2, whatever reaction to a
+  // Seed 388 opens bike_lane_overnight on step 2, whatever reaction to a
   // post is taken on each turn.
   for (let step = 0; step < 2; step += 1) {
     await expect(game).toContainText(`turno ${String(step)} di`);
