@@ -530,7 +530,7 @@
     {
       "id": "bankruptcy_warning",
       "label": "Pignoramento in vista — paga il bollo finché puoi",
-      "description": "Hai la cartella del bollo da pagare e sull'ArgentoCard restano 400 euro o meno. Se il saldo arriva a zero con la cartella ancora aperta, scatta il pignoramento e la partita finisce. Pagare il bollo arretrato costa 120 euro e chiude la cartella; televendite, collette e multe svuotano il conto. L'avviso si spegne quando paghi o risali almeno a 500 euro."
+      "description": "Hai la cartella del bollo da pagare e sull'ArgentoCard restano 400 euro o meno. Se finisci a zero con la cartella ancora aperta, scatta il pignoramento e la partita finisce. Pagare il bollo arretrato costa 120 euro e chiude la cartella; televendite, collette e multe svuotano il conto. L'avviso si spegne quando paghi o risali almeno a 500 euro."
     },
     {
       "id": "meme_warning",
@@ -540,12 +540,18 @@
     {
       "id": "broke_warning",
       "label": "Conto quasi vuoto — una cartella adesso e rischi il pignoramento",
-      "description": "Sull'ArgentoCard restano 50 euro o meno. Se in queste condizioni arriva la cartella del bollo, basta una multa o una spesa per portarti a zero e il pignoramento scatta subito: la partita finisce. Aspetta lo stipendio del lunedì, o vendi l'auto, prima di spendere ancora. L'avviso si spegne quando risali almeno a 100 euro."
+      "description": "Sull'ArgentoCard restano 50 euro o meno. Se in queste condizioni arriva la cartella del bollo, basta una multa o una spesa per portarti a zero: se ci resti, scatta il pignoramento e la partita finisce. Aspetta lo stipendio del lunedì, o vendi l'auto, prima di spendere ancora. L'avviso si spegne quando risali almeno a 100 euro."
     },
     {
       "id": "bingo_card",
       "label": "Il bingo dello zio",
       "description": "Giada ha una cartella con cinque tue frasi. Ogni volta che ne scrivi una su Urlami segna la casella, e alla quinta è bingo."
+    },
+    {
+      "id": "empty_account",
+      "label": "Conto a zero — tre turni per evitare il pignoramento",
+      "description": "Sull'ArgentoCard non c'è più niente e la cartella del bollo è ancora aperta. Quando questo avviso scade, se il saldo è ancora a zero, scatta il pignoramento e la partita finisce. Vendi l'auto, se ne hai una, o aspetta lo stipendio del lunedì; poi paga il bollo appena hai 120 euro.",
+      "duration": 3
     }
   ],
   "feed": {
@@ -15787,32 +15793,6 @@
       ]
     },
     {
-      "id": "bankruptcy_warning_starts",
-      "label": "Il saldo in rosso",
-      "text": "Allo sportello l'impiegata ti mostra il saldo girando lo schermo, come si fa con le brutte notizie. Avviso: con la cartella del bollo ancora aperta e 400 euro o meno sul conto, a zero scatta il pignoramento. Il bollo arretrato costa 120 euro: pagalo finché li hai.",
-      "probability": 1,
-      "conditions": [
-        {
-          "stat": "tax_notice",
-          "op": "==",
-          "value": 1
-        },
-        {
-          "stat": "money",
-          "op": "<=",
-          "value": 400
-        },
-        {
-          "status": "bankruptcy_warning",
-          "op": "==",
-          "value": 0
-        }
-      ],
-      "apply_statuses": [
-        "bankruptcy_warning"
-      ]
-    },
-    {
       "id": "bankruptcy_warning_ends",
       "label": "Il conto respira",
       "text": "L'app dell'ArgentoCard smette di mostrarti il saldo in rosso. Lo guardi due volte, per sicurezza.",
@@ -16002,11 +15982,88 @@
           "stat": "ending_code",
           "op": "==",
           "value": 0
+        },
+        {
+          "status": "bankruptcy_warning",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "status": "empty_account",
+          "op": "==",
+          "value": 0
         }
       ],
       "effects": {
         "ending_code": 4
       }
+    },
+    {
+      "id": "bankruptcy_warning_starts",
+      "label": "Il saldo in rosso",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "money",
+          "op": "<=",
+          "value": 400
+        },
+        {
+          "status": "bankruptcy_warning",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "bankruptcy_warning"
+      ],
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "money",
+                  "op": "==",
+                  "value": 0
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Allo sportello l'impiegata ti mostra il saldo girando lo schermo, come si fa con le brutte notizie. Avviso: con la cartella del bollo ancora aperta e 400 euro o meno sul conto, a zero scatta il pignoramento. Il bollo arretrato costa 120 euro: pagalo finché li hai."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "money",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Allo sportello l'impiegata gira lo schermo e non dice niente: zero euro. Avviso: la cartella del bollo è ancora aperta. Hai tre turni per rimettere qualcosa sul conto, poi scatta il pignoramento. Vendi l'auto, se ne hai una, o incrocia le dita per lo stipendio del lunedì.",
+          "apply_statuses": [
+            "empty_account"
+          ]
+        }
+      ]
     },
     {
       "id": "isolation",
