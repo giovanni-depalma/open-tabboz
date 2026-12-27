@@ -106,7 +106,7 @@ async function postLabels(page: Page): Promise<string[]> {
 }
 
 test("the least recently seen posts come first", async ({ page }) => {
-  await startGame(page, "outrage_bubble", "1");
+  await startGame(page, "outrage_bubble", "3");
   const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
   const posts = game.locator(".post");
 
@@ -133,7 +133,7 @@ test("the least recently seen posts come first", async ({ page }) => {
     await expect(first).toBeVisible();
     await first.click();
   }
-  // With seed 1 some feeds mix new and repeated posts.
+  // With seed 3 some feeds mix new and repeated posts.
   expect(mixed).toBeGreaterThan(0);
 
   // A resumed game rebuilds the history, so it shows the same order.
