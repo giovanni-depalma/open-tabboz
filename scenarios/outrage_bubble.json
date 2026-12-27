@@ -9427,6 +9427,11 @@
           "status": "on_hold",
           "op": "==",
           "value": 0
+        },
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 0
         }
       ],
       "acquires": "methane_hatchback",
@@ -9446,6 +9451,11 @@
           "item": "methane_hatchback",
           "op": ">=",
           "value": 1
+        },
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 0
         }
       ],
       "acquires": "turbodiesel_wagon",
@@ -9465,6 +9475,11 @@
           "item": "turbodiesel_wagon",
           "op": ">=",
           "value": 1
+        },
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 0
         }
       ],
       "acquires": "chrome_suv",
@@ -14183,11 +14198,11 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "Nella cassetta della posta: il bollo mai pagato della vecchia station rottamata nel 2009, con sedici anni di interessi. Paga, o prima o poi ti pignorano."
+          "text": "Nella cassetta della posta: il bollo mai pagato della vecchia station rottamata nel 2009, con sedici anni di interessi. Paga, o prima o poi ti pignorano. E finché non saldi, nessun concessionario ti vende un'auto."
         },
         {
           "weight": 1,
-          "text": "Raccomandata verde: il bollo del 2007 di un'auto venduta a un cugino nel 2006. Il cugino non risponde. Paga, o prima o poi ti pignorano."
+          "text": "Raccomandata verde: il bollo del 2007 di un'auto venduta a un cugino nel 2006. Il cugino non risponde. Paga, o prima o poi ti pignorano. E finché non saldi, nessun concessionario ti vende un'auto."
         }
       ]
     },
