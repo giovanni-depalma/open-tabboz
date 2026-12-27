@@ -2,7 +2,7 @@
   "schema_version": "5",
   "id": "outrage_bubble",
   "name": "La bolla dell'indignazione",
-  "description": "Novanta giorni da impiegato in smart working, in prima linea su Urlami, tra tappi attaccati, monopattini e direttive europee. Reagisci ai post che l'algoritmo sceglie per te e scala la bolla fino alla candidatura, prima che cedano il cuore, il portafoglio, la famiglia o la dignità. Più ti indigni, più il feed si stringe. Le tendenze del giorno partono dal secondo giorno. Ogni nome, marchio e prodotto è inventato. L'obiettivo: duecentomila follower e la candidatura, un grado alla volta; ogni promozione ti dice cosa serve per la successiva.",
+  "description": "Novanta giorni da impiegato, in prima linea su Urlami, tra tappi attaccati, monopattini e direttive europee. Reagisci ai post che l'algoritmo sceglie per te e scala la bolla fino alla candidatura, prima che cedano il cuore, il portafoglio, la famiglia o la dignità. Più ti indigni, più il feed si stringe. Le tendenze del giorno partono dal secondo giorno. Ogni nome, marchio e prodotto è inventato. L'obiettivo: duecentomila follower e la candidatura, un grado alla volta; ogni promozione ti dice cosa serve per la successiva.",
   "image": {
     "src": "cover.svg",
     "alt": "Un quarantacinquenne col pizzetto e il gilet imbottito, chiuso in una bolla di sapone iridescente, urla contro il telefono tra faccine arrabbiate e un «99+» rosso. Accanto, in due bolle più piccole, una trentenne e un pensionato urlano uguale. Sopra, in word-art arcobaleno: «La bolla dell'indignazione». Condividi se sei d'accordo."
@@ -8481,7 +8481,7 @@
     {
       "id": "lazy_youth_phrase",
       "label": "Fattorino: commentare «I GIOVANI NON HANNO VOGLIA DI LAVORARE»",
-      "description": "Tu l'ultima riunione l'hai seguita dal divano, in muto. Il sangue si scalda, qualcuno ti nota e Giada segna una casella.",
+      "description": "Tu l'ultima riunione l'hai passata a scegliere le emoji. Il sangue si scalda, qualcuno ti nota e Giada segna una casella.",
       "requires": [
         {
           "status": "on_hold",
@@ -9494,7 +9494,7 @@
         },
         {
           "weight": 1,
-          "text": "Sulla panchina incontri Ugo, un collega, in smart working anche lui. Parla solo dei figli e del suo orto. Per un'ora non pensi a niente.",
+          "text": "Sulla panchina incontri Ugo, un collega che lavora da casa: l'ora che passava in tangenziale adesso la passa qui, coi figli. Ti parla di loro e del suo orto. Per un'ora non pensi a niente.",
           "effects": {
             "coronary_resilience": 1,
             "outrage_profile": -1
@@ -11168,7 +11168,7 @@
     {
       "id": "supervise_the_site",
       "label": "Dirigere i lavori da dietro la transenna",
-      "description": "Mani dietro la schiena, un consiglio ogni dieci minuti, nessuno chiesto. Al lavoro risulti «in riunione». È la mattina più serena del mese: il cuore si distende e il sangue si calma.",
+      "description": "Mani dietro la schiena, un consiglio ogni dieci minuti, nessuno chiesto. Hai preso mezza giornata di permesso, per «motivi personali». È la mattina più serena del mese: il cuore si distende e il sangue si calma.",
       "requires": [
         {
           "stat": "pending",
@@ -13934,7 +13934,7 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "Squilla il fisso: «Buonasera, Istituto Opinio Borgo, ha cinque minuti per un breve sondaggio?» Hai una riunione tra cinque minuti, ma per un'opinione il tempo si trova."
+          "text": "Squilla il fisso: «Buonasera, Istituto Opinio Borgo, ha cinque minuti per un breve sondaggio?» Hai la pasta sul fuoco, ma per un'opinione il tempo si trova."
         },
         {
           "weight": 1,
@@ -14048,7 +14048,7 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "In videochiamata Denis della contabilità, trentadue anni e simpaticissimo, ha per sfondo una Terra piatta. «È solo una domanda», dice. E aspetta la tua opinione."
+          "text": "In videochiamata dall'altra sede, Denis della contabilità, trentadue anni e simpaticissimo, ha per sfondo una Terra piatta. «È solo una domanda», dice. E aspetta la tua opinione."
         },
         {
           "weight": 1,
