@@ -14,7 +14,7 @@ test.describe("on a desktop screen", () => {
   test("keeps the stats, the latest step, and the actions in view", async ({
     page,
   }) => {
-    await startGame(page, "outrage_bubble", "1997");
+    await startGame(page, "outrage_bubble", "1");
     const game = page.getByRole("region", {
       name: "La bolla dell'indignazione",
     });

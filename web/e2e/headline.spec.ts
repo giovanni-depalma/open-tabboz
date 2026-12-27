@@ -144,7 +144,7 @@ test("on a phone the outcome of a step stays below the tallest bar", async ({
   const actions = game.locator(".actions .card");
   await actions.last().scrollIntoViewIfNeeded();
   await actions.last().getByRole("button").click();
-  await expect(game).toContainText("turno 84 di");
+  await expect(game).toContainText("turno 85 di");
 
   const dashboard = game.getByRole("region", { name: "Come ti va la vita" });
   await expect(

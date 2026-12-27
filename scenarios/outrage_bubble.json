@@ -530,7 +530,7 @@
     {
       "id": "bankruptcy_warning",
       "label": "Pignoramento in vista — paga il bollo finché puoi",
-      "description": "Hai la cartella del bollo da pagare e sull'ArgentoCard restano 300 euro o meno. Se il saldo arriva a zero con la cartella ancora aperta, scatta il pignoramento e la partita finisce. Pagare il bollo arretrato costa 120 euro e chiude la cartella; televendite, collette e multe svuotano il conto. L'avviso si spegne quando paghi o risali almeno a 500 euro."
+      "description": "Hai la cartella del bollo da pagare e sull'ArgentoCard restano 400 euro o meno. Se il saldo arriva a zero con la cartella ancora aperta, scatta il pignoramento e la partita finisce. Pagare il bollo arretrato costa 120 euro e chiude la cartella; televendite, collette e multe svuotano il conto. L'avviso si spegne quando paghi o risali almeno a 500 euro."
     },
     {
       "id": "meme_warning",
@@ -2844,7 +2844,7 @@
       "text": "«Senza vento! SVEGLIA!!!» Lo scrive uno che l'estate scorsa ha perso due ombrelloni.",
       "image": {
         "src": "cards/moon_flag.svg",
-        "alt": "Il post di Ivano_Patriota58: «SULLA LUNA LA BANDIERA SVENTOLA!!!». Un astronauta saluta accanto alla bandiera, cerchiata di rosso con la scritta «VENTO???». Dietro, piccola e azzurra, la Terra. È tonda."
+        "alt": "Il post di Ivano_Patriota58: «LA BANDIERA SVENTOLA!!!». Un astronauta saluta accanto alla bandiera, cerchiata di rosso con la scritta «VENTO???». Dietro, piccola e azzurra, la Terra. È tonda."
       },
       "weight": 5,
       "weight_modifiers": [
@@ -2990,7 +2990,7 @@
       "text": "Duecentonovantanove euro, posti limitati. A pagina due del programma: «ripetere in coro».",
       "image": {
         "src": "cards/ad_think_course.svg",
-        "alt": "Il manifesto del corso «RAGIONA CON LA TUA TESTA», 299 €: sul palco un uomo col microfono, in platea una fila di teste tutte uguali che dicono insieme «IO PENSO DA SOLO»."
+        "alt": "Il manifesto del corso «RAGIONA CON LA TUA TESTA», 299 €: sul palco un uomo col microfono, in platea due file di teste tutte uguali che dicono insieme «IO PENSO DA SOLO»."
       },
       "weight": 2,
       "conditions": [
@@ -7389,7 +7389,7 @@
     {
       "id": "flu_read",
       "label": "Influenza: leggere tutte e quattro le righe",
-      "description": "Il virus cambia di continuo: per questo il vaccino si aggiorna ogni anno. Ci hai messo meno che a leggere i commenti. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "description": "Il virus cambia di continuo: per questo il vaccino si aggiorna ogni anno. Se avevi scritto altro, ora correggi il post. Il sangue si calma e scende il rischio di farti sbufalare.",
       "requires": [
         {
           "status": "on_hold",
@@ -7689,7 +7689,7 @@
     {
       "id": "flat_scroll",
       "label": "Gita al bordo: scorrere oltre",
-      "description": "Il pullman parte senza di te. Tornerà dalla stessa parte. Il sangue si raffredda un poco.",
+      "description": "Il pullman parte senza di te. Se va sempre dritto, tornerà dalla parte opposta. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -8024,7 +8024,7 @@
     {
       "id": "planetarium_go",
       "label": "Planetario: portarci Matilde",
-      "description": "Gli anelli sono quasi tutti di ghiaccio. Matilde chiede se si possono assaggiare. Il cuore si distende, la famiglia si avvicina e il feed si allarga un poco.",
+      "description": "Gli anelli sono fatti quasi solo di ghiaccio. Matilde chiede se si possono assaggiare. Il cuore si distende, la famiglia si avvicina e il feed si allarga un poco.",
       "effects": {
         "coronary_resilience": 1,
         "family_ties": 1,
@@ -10642,7 +10642,7 @@
     {
       "id": "ask_a_real_question",
       "label": "Farle una domanda e ascoltare la risposta",
-      "description": "Dura quattro minuti. Dice due volte «dipende» e una volta «non lo so»: è quella che ti convince. Il cuore si distende, il sangue si calma, scende il rischio di farti sbufalare e il feed si allarga.",
+      "description": "Dura quattro minuti. Dice due volte «dipende» e una volta «non lo so»: è quella che ti convince. Se avevi scritto altro, a casa correggi il post. Il cuore si distende, il sangue si calma, scende il rischio di farti sbufalare e il feed si allarga.",
       "requires": [
         {
           "stat": "pending",
@@ -10799,7 +10799,7 @@
     {
       "id": "post_just_a_cold",
       "label": "Postare «È SOLO UN RAFFREDDORE!!!»",
-      "description": "Tua madre lo legge dal letto, col termometro in bocca. Arrivano follower, ma la famiglia si raffredda e sale il rischio di farti sbufalare.",
+      "description": "Tua madre lo legge dal letto, col termometro in bocca. Il sangue ribolle e arrivano follower, ma la famiglia si raffredda e sale il rischio di farti sbufalare.",
       "requires": [
         {
           "stat": "pending",
@@ -10832,7 +10832,7 @@
     {
       "id": "take_back_the_flu_post",
       "label": "Scrivere «mi sono sbagliato» sotto il tuo post",
-      "description": "Quattro parole, minuscole. Qualche follower se ne va; Paola mette un cuore, a te stavolta. La famiglia si avvicina, il sangue si calma e scende il rischio di farti sbufalare.",
+      "description": "Tre parole, minuscole. Qualche follower se ne va; Paola mette un cuore, a te stavolta. La famiglia si avvicina, il sangue si calma, scende il rischio di farti sbufalare e il feed si allarga.",
       "requires": [
         {
           "stat": "pending",
@@ -11950,6 +11950,11 @@
           "stat": "family_ties",
           "op": ">=",
           "value": 1
+        },
+        {
+          "stat": "flu_at_home",
+          "op": "==",
+          "value": 0
         }
       ],
       "cooldown": 24,
@@ -12374,8 +12379,8 @@
         },
         {
           "stat": "pending",
-          "op": "!=",
-          "value": 22
+          "op": "==",
+          "value": 0
         },
         {
           "stat": "flu_at_home",
@@ -12442,7 +12447,7 @@
               "add": -1
             }
           ],
-          "text": "Tua madre è di nuovo ai fornelli. La dottoressa Canepa ti ferma al bar: «Quest'anno non mi ha dato lavoro in più. Grazie.» È il complimento più strano che tu abbia mai ricevuto.",
+          "text": "Tua madre è di nuovo ai fornelli. La dottoressa Canepa ti ferma al bar: «Quest'anno, alla fine, mi ha dato una mano. Grazie.» È il complimento più strano che tu abbia mai ricevuto.",
           "image": {
             "src": "events/flu_passes_thanks.svg",
             "alt": "Al bancone del bar la dottoressa Canepa, senza più occhiaie, alza la tazzina verso di te. «GRAZIE!», con un cuore."
@@ -12697,7 +12702,7 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "In ambulatorio la dottoressa Canepa ha le occhiaie, millecinquecento pazienti e te. «Mi dica», sospira. «Ma mi dica che non l'ha letto su Urlami.»"
+          "text": "Passi a ritirare una ricetta per tua madre. La dottoressa Canepa ha le occhiaie, millecinquecento pazienti e adesso te. «Mi dica», sospira. «Ma mi dica che non l'ha letto su Urlami.»"
         },
         {
           "weight": 1,
@@ -14471,7 +14476,7 @@
     {
       "id": "bankruptcy_warning_starts",
       "label": "Il saldo in rosso",
-      "text": "Allo sportello l'impiegata ti mostra il saldo girando lo schermo, come si fa con le brutte notizie. Avviso: con la cartella del bollo ancora aperta e 300 euro o meno sul conto, a zero scatta il pignoramento. Il bollo arretrato costa 120 euro: pagalo finché li hai.",
+      "text": "Allo sportello l'impiegata ti mostra il saldo girando lo schermo, come si fa con le brutte notizie. Avviso: con la cartella del bollo ancora aperta e 400 euro o meno sul conto, a zero scatta il pignoramento. Il bollo arretrato costa 120 euro: pagalo finché li hai.",
       "probability": 1,
       "conditions": [
         {
@@ -14482,7 +14487,7 @@
         {
           "stat": "money",
           "op": "<=",
-          "value": 300
+          "value": 400
         },
         {
           "status": "bankruptcy_warning",
