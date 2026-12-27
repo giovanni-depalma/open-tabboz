@@ -3289,6 +3289,132 @@
           "add": -1000
         }
       ]
+    },
+    {
+      "id": "photo_notice",
+      "label": "Loredana: «NON AUTORIZZO URLAMI A USARE LE MIE FOTO!!!»",
+      "text": "«Ai sensi dell'articolo 308 ter del Trattato di Rimini.» Lo copiano in trecento. Il trattato lo cerca solo uno, e non lo trova.",
+      "image": {
+        "src": "cards/photo_notice.svg",
+        "alt": "Il post di Loredana su un foglio con due timbri: «NON AUTORIZZO!!!», articolo 308 ter del Trattato di Rimini. Sotto, il pulsante «COPIA E INCOLLA». La foto da proteggere è un gattino."
+      },
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "fake_birthday",
+      "label": "Cuori di Nonno: «Oggi compio 103 anni e nessuno mi ha fatto gli auguri»",
+      "text": "La torta ha 41 candeline e lui ha tre mani. Ottomila commenti: «Auguri!!!».",
+      "image": {
+        "src": "cards/fake_birthday.svg",
+        "alt": "Un vecchietto sorridente, con tre mani, dietro una torta piena di candeline. «103 ANNI E NESSUN AUGURIO». Sotto: 8.000 commenti, «Auguri!!!»."
+      },
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
+    },
+    {
+      "id": "may_snow",
+      "label": "Ivano_Patriota58: «NEVE A MAGGIO, ALTRO CHE RISCALDAMENTO!!!»",
+      "text": "La foto è del 2019, scattata a duemilaquattrocento metri. La ripubblica ogni volta che si mette una maglia.",
+      "image": {
+        "src": "cards/may_snow.svg",
+        "alt": "Il post di Ivano_Patriota58: «NEVE A MAGGIO!!!». Un pupazzo di neve con gli occhiali da sole accanto al cartello «2400 m». In un angolo la data: 2019."
+      },
+      "weight": 5,
+      "weight_modifiers": [
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 7
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 14
+            }
+          ],
+          "add": 3
+        },
+        {
+          "conditions": [
+            {
+              "stat": "outrage_profile",
+              "op": ">=",
+              "value": 34
+            }
+          ],
+          "add": -1000
+        }
+      ]
     }
   ],
   "actions": [
@@ -8468,6 +8594,416 @@
       "card": "better_worse_post"
     },
     {
+      "id": "notice_rage",
+      "label": "Non autorizzo: commentare «IO LI HO GIÀ DIFFIDATI TUTTI»",
+      "description": "Urlami, il Comune e l'amministratore di condominio. Non ha risposto nessuno, e tu lo prendi per un sì. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "photo_notice"
+    },
+    {
+      "id": "notice_share",
+      "label": "Non autorizzo: copiare e incollare sul tuo profilo",
+      "description": "Hai incollato anche la firma: a non autorizzare le tue foto, adesso, è Loredana. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "photo_notice",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
+            }
+          ],
+          "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
+          "effects": {
+            "followers": 4
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Due like: tua cognata e un profilo che vende occhiali da sole. Il secondo ti segue per sbaglio, e poi smette.",
+          "effects": {
+            "coronary_resilience": -1,
+            "followers": -1
+          }
+        },
+        {
+          "weight": 45
+        }
+      ]
+    },
+    {
+      "id": "notice_verify",
+      "label": "Non autorizzo: leggere, stavolta, le condizioni d'uso",
+      "description": "Le hai accettate iscrivendoti, in due secondi. Un post non le cambia, nemmeno in maiuscolo; quello che si può scegliere sta nelle impostazioni. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "photo_notice"
+    },
+    {
+      "id": "notice_scroll",
+      "label": "Non autorizzo: scorrere oltre",
+      "description": "Le tue foto sono trenta parcheggi e un tramonto. Correrai il rischio. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "photo_notice"
+    },
+    {
+      "id": "birthday_rage",
+      "label": "Nonno di 103 anni: commentare «E I NIPOTI? VERGOGNA!!!»",
+      "description": "I nipoti non rispondono: non esistono nemmeno loro. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "fake_birthday"
+    },
+    {
+      "id": "birthday_share",
+      "label": "Nonno di 103 anni: condividere con «UN LIKE = UN AUGURIO»",
+      "description": "La settimana dopo la pagina cambia nome e vende materassi. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "fake_birthday",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
+            }
+          ],
+          "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
+          "effects": {
+            "followers": 4
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Due like: tua cognata e un profilo che vende occhiali da sole. Il secondo ti segue per sbaglio, e poi smette.",
+          "effects": {
+            "coronary_resilience": -1,
+            "followers": -1
+          }
+        },
+        {
+          "weight": 45
+        }
+      ]
+    },
+    {
+      "id": "birthday_verify",
+      "label": "Nonno di 103 anni: contargli le mani",
+      "description": "Tre. La foto l'ha fatta un computer, e martedì scorso ne compiva 103 un altro. Gli auguri erano veri, il nonno no: pagine così raccolgono clic e follower, e poi ci piazzano pubblicità e truffe. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "fake_birthday"
+    },
+    {
+      "id": "birthday_call",
+      "label": "Nonno di 103 anni: telefonare a tua madre",
+      "description": "Non è il suo compleanno. Le fa piacere lo stesso, e ti tiene al telefono quaranta minuti. Il cuore si distende, la famiglia si avvicina e il feed si allarga un poco.",
+      "effects": {
+        "coronary_resilience": 1,
+        "family_ties": 1,
+        "outrage_profile": -1
+      },
+      "card": "fake_birthday"
+    },
+    {
+      "id": "snow_rage",
+      "label": "Neve a maggio: commentare «E IO HO RIMESSO IL PIGIAMA FELPATO»",
+      "description": "Alleghi la foto del pigiama. Non l'aveva chiesta nessuno. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 4,
+        "coronary_resilience": -2,
+        "followers": 1,
+        "outrage_profile": 2,
+        "rage_count": 1
+      },
+      "tags": [
+        "online",
+        "outrage"
+      ],
+      "card": "may_snow"
+    },
+    {
+      "id": "snow_share",
+      "label": "Neve a maggio: condividere con «GLI SCIENZIATI NON HANNO LA FINESTRA?»",
+      "description": "Tu sì: dà sul cortile, e non nevica. Il post gira: il sangue si scalda, arrivano follower e qualche segnalazione. Può fare il botto o finire con due like. Ma è una bufala: in famiglia qualcuno storce il naso e sale il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": 2,
+        "followers": 2,
+        "family_ties": -1,
+        "debunk_risk": 2,
+        "spam_reports": 1,
+        "outrage_profile": 2
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "may_snow",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "patriotic_fervor",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            },
+            {
+              "conditions": [
+                {
+                  "status": "shadowban",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -5
+            }
+          ],
+          "text": "Il post rimbalza in mille chat di condominio e torna anche a te, inoltrato da tuo cognato con scritto «DA LEGGERE!!!».",
+          "effects": {
+            "followers": 4
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Due like: tua cognata e un profilo che vende occhiali da sole. Il secondo ti segue per sbaglio, e poi smette.",
+          "effects": {
+            "coronary_resilience": -1,
+            "followers": -1
+          }
+        },
+        {
+          "weight": 45
+        }
+      ]
+    },
+    {
+      "id": "snow_verify",
+      "label": "Neve a maggio: cercare la differenza tra meteo e clima",
+      "description": "A quell'altezza, a maggio, la neve è normale: è meteo. Il clima è la media di trent'anni, e quella sale. Confonderli è come vincere una partita e proclamarsi campioni d'Italia. Il sangue si calma e scende il rischio di farti sbufalare.",
+      "requires": [
+        {
+          "status": "on_hold",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "status": "suspended",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "effects": {
+        "patriotic_fervor": -2,
+        "debunk_risk": -2,
+        "outrage_profile": -1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "may_snow"
+    },
+    {
+      "id": "snow_scroll",
+      "label": "Neve a maggio: scorrere oltre",
+      "description": "Alla prossima maglia di Ivano rivedrai la foto. Il sangue si raffredda un poco.",
+      "effects": {
+        "patriotic_fervor": -1
+      },
+      "card": "may_snow"
+    },
+    {
       "id": "watch_patriotic_tv",
       "label": "Guardare TeleBalcone sul divano",
       "description": "Il talk show di ieri sera, in replica: urlano tutti, tu annuisci e ti appisoli. Il cuore ringrazia, il fervore tiene.",
@@ -9427,6 +9963,11 @@
           "status": "on_hold",
           "op": "==",
           "value": 0
+        },
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 0
         }
       ],
       "acquires": "methane_hatchback",
@@ -9446,6 +9987,11 @@
           "item": "methane_hatchback",
           "op": ">=",
           "value": 1
+        },
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 0
         }
       ],
       "acquires": "turbodiesel_wagon",
@@ -9465,6 +10011,11 @@
           "item": "turbodiesel_wagon",
           "op": ">=",
           "value": 1
+        },
+        {
+          "stat": "tax_notice",
+          "op": "==",
+          "value": 0
         }
       ],
       "acquires": "chrome_suv",
@@ -14183,11 +14734,11 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "Nella cassetta della posta: il bollo mai pagato della vecchia station rottamata nel 2009, con sedici anni di interessi. Paga, o prima o poi ti pignorano."
+          "text": "Nella cassetta della posta: il bollo mai pagato della vecchia station rottamata nel 2009, con sedici anni di interessi. Paga, o prima o poi ti pignorano. E finché non saldi, nessun concessionario ti vende un'auto."
         },
         {
           "weight": 1,
-          "text": "Raccomandata verde: il bollo del 2007 di un'auto venduta a un cugino nel 2006. Il cugino non risponde. Paga, o prima o poi ti pignorano."
+          "text": "Raccomandata verde: il bollo del 2007 di un'auto venduta a un cugino nel 2006. Il cugino non risponde. Paga, o prima o poi ti pignorano. E finché non saldi, nessun concessionario ti vende un'auto."
         }
       ]
     },
