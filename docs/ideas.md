@@ -56,7 +56,7 @@ A 17-year-old in the provinces today, the Gen Z counterpart of
 
 - The scooter becomes the **microcar**: very high status, 45 km/h on the ring
   road, and an event where cyclists in lycra overtake you (the same cyclists
-  annoy the grandfather in `outrage_bubble`).
+  annoy the protagonist of `outrage_bubble`).
 - Phone credit becomes **battery and data**: the battery drains every turn,
   no battery means no stories, and a power bank is an item.
 - Pocket money arrives through an app. **Grandma's Sunday lunch** is the
@@ -108,13 +108,13 @@ Content examples:
   by yourself: an ending by loneliness.
 - **Shadowban.** Overdoing spam or fake news applies a 3-step status that
   scales the positive deltas of online actions to `0%`. The countermeasure is buying a
-  fake account for 50 € of pension, which clears the status but resets
+  fake account for 50 € of salary, which clears the status but resets
   followers to 0.
 - **Trend of the day.** An event at the start of each day applies a 1-day
   status. Monday: an EU directive on boiler colours doubles the followers
   from anti-Brussels actions. Wednesday: a regional train strike, so the SUV
   costs no sanity (negative sanity deltas scaled to `0%`). Friday: a hacker attack on the
-  pension servers delays the pension by 2 turns (a countdown), so you bet
+  payroll servers delays the salary by 2 turns (a countdown), so you bet
   at the bar to get by.
 - **Passive perks.** "YouTube PhD" (level 1): your comments with grainy video
   links can't be removed. "Quantum parker" (level 2): the parking-fine event
@@ -132,7 +132,7 @@ returns.
 
 - **End-of-game "Wrapped".** A yearly-recap style summary computed from the
   trajectory ("You shared 47 fake news. You are in the top 3% of the most
-  outraged pensioners."). It can be a shareable card in the web game.
+  outraged users."). It can be a shareable card in the web game.
 - **Daily challenge.** The same seed for everyone each day. A run is shared
   as its action list, and anyone can verify the score by replaying it,
   because trajectories are deterministic.
@@ -154,15 +154,15 @@ ADR, before any issue.
 - **Native dialogues and ending texts.** Today they're simulated with stats
   and events (narrative ending pattern).
 - **Hot-seat two-player mode.** Sunday lunch as a turn-based debate on one
-  screen: the grandfather's cards against the grandchild's ("Ok boomer").
+  screen: the uncle's cards against the niece's ("Ok boomer").
   Deterministic as two interleaved action sequences, but it needs a
   multi-agent step.
 - **Inheritance between runs.** The ending of a Tabboz 2026 run becomes the
-  initial state of a boomer run fifty years later ("You became the outraged
-  grandfather. What an arc."). It needs a contract for passing state between
-  scenarios.
+  initial state of an `outrage_bubble` run almost thirty years later ("You
+  became the outraged dad. What an arc."). It needs a contract for passing
+  state between scenarios.
 - **"Generations" anthology.** 1997 (tabboz), 2026 (Gen Z), and
-  `outrage_bubble` (boomer) as one universe with shared characters and
+  `outrage_bubble` (45 years old) as one universe with shared characters and
   crossover events. Mostly content, but cross-scenario references need
   design.
 - **The recommender is a real AI.** Train an agent that chooses which cards

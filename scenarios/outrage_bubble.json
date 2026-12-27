@@ -2,15 +2,15 @@
   "schema_version": "5",
   "id": "outrage_bubble",
   "name": "La bolla dell'indignazione",
-  "description": "Novanta giorni da pensionato in prima linea su Urlami, tra tappi attaccati, monopattini e direttive europee. Reagisci ai post che l'algoritmo sceglie per te e scala la bolla fino alla candidatura, prima che cedano il cuore, il portafoglio, la famiglia o la dignità. Più ti indigni, più il feed si stringe. Le tendenze del giorno partono dal secondo giorno. Ogni nome, marchio e prodotto è inventato. L'obiettivo: duecentomila follower e la candidatura, un grado alla volta; ogni promozione ti dice cosa serve per la successiva.",
+  "description": "Novanta giorni da impiegato in smart working, in prima linea su Urlami, tra tappi attaccati, monopattini e direttive europee. Reagisci ai post che l'algoritmo sceglie per te e scala la bolla fino alla candidatura, prima che cedano il cuore, il portafoglio, la famiglia o la dignità. Più ti indigni, più il feed si stringe. Le tendenze del giorno partono dal secondo giorno. Ogni nome, marchio e prodotto è inventato. L'obiettivo: duecentomila follower e la candidatura, un grado alla volta; ogni promozione ti dice cosa serve per la successiva.",
   "image": {
     "src": "cover.svg",
-    "alt": "Un pensionato chiuso in una bolla di sapone iridescente urla contro il telefono, tra faccine arrabbiate e un «99+» rosso. Sopra, in word-art arcobaleno: «La bolla dell'indignazione». Condividi se sei d'accordo."
+    "alt": "Un quarantacinquenne col pizzetto e il gilet imbottito, chiuso in una bolla di sapone iridescente, urla contro il telefono tra faccine arrabbiate e un «99+» rosso. Accanto, in due bolle più piccole, una trentenne e un pensionato urlano uguale. Sopra, in word-art arcobaleno: «La bolla dell'indignazione». Condividi se sei d'accordo."
   },
   "portrait": {
     "base": {
       "src": "portrait/base.svg",
-      "alt": "Tu, nella foto profilo: camicia bianca, calzini bianchi corti sotto le scarpe della festa, pollice alzato e un riflesso di sole che fa tanto professionista."
+      "alt": "Tu, nella foto profilo: pizzetto curato, gilet imbottito anche ad agosto, sneakers bianche, pollice alzato e un riflesso di sole che fa tanto professionista."
     },
     "layers": [
       "torso",
@@ -501,7 +501,7 @@
     {
       "id": "family_blocked",
       "label": "Bloccato da tutta la famiglia — una sospensione e resti solo",
-      "description": "I legami familiari sono a zero: Paola, Marisa e i nipoti non ti rispondono più. Se Urlami ti sospende adesso, resti solo e la partita finisce: tieni basso il rischio sbufalamento e cerca un gesto che ti faccia sbloccare. L'avviso si spegne quando i legami tornano almeno a 1."
+      "description": "I legami familiari sono a zero: Marisa, Matilde e Paola non ti rispondono più. Se Urlami ti sospende adesso, resti solo e la partita finisce: tieni basso il rischio sbufalamento e cerca un gesto che ti faccia sbloccare. L'avviso si spegne quando i legami tornano almeno a 1."
     },
     {
       "id": "bankruptcy_warning",
@@ -516,7 +516,7 @@
     {
       "id": "broke_warning",
       "label": "Conto quasi vuoto — una cartella adesso e rischi il pignoramento",
-      "description": "Sull'ArgentoCard restano 50 euro o meno. Se in queste condizioni arriva la cartella del bollo, basta una multa o una spesa per portarti a zero e il pignoramento scatta subito: la partita finisce. Aspetta la pensione del lunedì, o vendi l'auto, prima di spendere ancora. L'avviso si spegne quando risali almeno a 100 euro."
+      "description": "Sull'ArgentoCard restano 50 euro o meno. Se in queste condizioni arriva la cartella del bollo, basta una multa o una spesa per portarti a zero e il pignoramento scatta subito: la partita finisce. Aspetta lo stipendio del lunedì, o vendi l'auto, prima di spendere ancora. L'avviso si spegne quando risali almeno a 100 euro."
     }
   ],
   "feed": {
@@ -571,7 +571,7 @@
       "text": "«Mi sono rovesciato la gassosa sulla camicia buona. GRAZIE EUROPA.» Trecentododici faccine arrabbiate.",
       "image": {
         "src": "cards/tethered_caps_post.svg",
-        "alt": "Il post di Gianfranco nel gruppo «Coscritti del '58»: «Mi sono rovesciato la gassosa sulla camicia buona. GRAZIE EUROPA.», con la foto della bottiglia col tappo attaccato, il timbro VERGOGNA e il pulsante «FAI GIRARE»."
+        "alt": "Il post di Gianfranco nel gruppo «Coscritti dell'81»: «Mi sono rovesciato la gassosa sulla camicia buona. GRAZIE EUROPA.», con la foto della bottiglia col tappo attaccato, il timbro VERGOGNA e il pulsante «FAI GIRARE»."
       },
       "weight": 5,
       "weight_modifiers": [
@@ -1453,7 +1453,7 @@
     {
       "id": "ad_gold_coin",
       "label": "Sponsorizzato · Moneta commemorativa «Tricolore Eterno», placcata oro*",
-      "text": "«Un investimento sicuro, da lasciare ai nipoti!» *Placcatura di spessore simbolico.",
+      "text": "«Un investimento sicuro, da lasciare ai figli!» *Placcatura di spessore simbolico.",
       "weight": 2,
       "weight_modifiers": [
         {
@@ -1916,8 +1916,8 @@
     },
     {
       "id": "granddaughter_recital",
-      "label": "Paola (tua figlia): il saggio di Matilde",
-      "text": "La nipotina vestita da girasole. Sotto, Paola ha scritto: «Papà, questa guardala e basta».",
+      "label": "Marisa (tua moglie): il saggio di Matilde",
+      "text": "Vostra figlia vestita da girasole. Sotto, Marisa ha scritto: «Questa guardala e basta».",
       "image": {
         "src": "cards/granddaughter_recital.svg",
         "alt": "Sul palco tra le tende rosse, Matilde vestita da girasole sorride. «GUARDALA E BASTA»."
@@ -1959,10 +1959,10 @@
     {
       "id": "niece_graduation",
       "label": "Giada (tua nipote): «110 e lode in Scienze Ambientali»",
-      "text": "Titolo della tesi: «L'impronta idrica degli insaccati». La dedica è «al nonno, che mi ha ispirata».",
+      "text": "Titolo della tesi: «L'impronta idrica degli insaccati». La dedica è «allo zio, che mi ha ispirata».",
       "image": {
         "src": "cards/niece_graduation.svg",
-        "alt": "Una corona d'alloro col tocco nero di laurea e la scritta «110 E LODE». Accanto, un salame e una goccia d'acqua, e la dedica «al nonno, che mi ha ispirata»."
+        "alt": "Una corona d'alloro col tocco nero di laurea e la scritta «110 E LODE». Accanto, un salame e una goccia d'acqua, e la dedica «allo zio, che mi ha ispirata»."
       },
       "weight": 6,
       "weight_modifiers": [
@@ -2084,7 +2084,7 @@
     },
     {
       "id": "fact_checker_column",
-      "label": "Fonti alla Mano: «Il caso del pensionato di Borgo Ringhiera»",
+      "label": "Fonti alla Mano: «Il caso dell'impiegato di Borgo Ringhiera»",
       "text": "Una rubrica di verifica analizza tre tuoi post, con le frecce rosse e i cerchietti.",
       "image": {
         "src": "cards/fact_checker_column.svg",
@@ -2924,7 +2924,7 @@
     },
     {
       "id": "ragu_rage",
-      "label": "Ragù: commentare «IL MIO SOBBOLLE DAL 1987»",
+      "label": "Ragù: commentare «QUELLO DI MIA MADRE SOBBOLLE DAL 1987»",
       "description": "Lo scrivi col mestolo ancora in mano. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
@@ -3548,7 +3548,7 @@
     {
       "id": "pump_scroll",
       "label": "Pompa di calore: scorrere oltre",
-      "description": "Il sondaggio vota senza di te: alla tua età l'unica pompa che ti interessa è quella che controlla il cardiologo. Il sangue si raffredda un poco.",
+      "description": "Il sondaggio vota senza di te: con la vita che fai, l'unica pompa che ti interessa è quella che controlla il cardiologo. Il sangue si raffredda un poco.",
       "effects": {
         "patriotic_fervor": -1
       },
@@ -4488,8 +4488,8 @@
     },
     {
       "id": "trio_rage",
-      "label": "In tre sul monopattino: commentare «E SE ERA MIO NIPOTE?»",
-      "description": "Tua nipote ha ventitré anni e va a piedi, ma non importa. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "label": "In tre sul monopattino: commentare «E SE C'ERA MIA FIGLIA?»",
+      "description": "Tua figlia ha otto anni ed era a scuola, ma non importa. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "status": "on_hold",
@@ -4597,7 +4597,7 @@
     },
     {
       "id": "canteen_rage",
-      "label": "Mensa: commentare «MIO NIPOTE CRESCE A COTOLETTE»",
+      "label": "Mensa: commentare «MIA FIGLIA CRESCE A COTOLETTE»",
       "description": "Matilde, in realtà, va matta per la pasta e ceci. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
@@ -4874,7 +4874,7 @@
     {
       "id": "laser_rage",
       "label": "Metro laser: commentare «LA MISURA SI È SEMPRE FATTA COL PIEDE»",
-      "description": "Il tuo piede, possibilmente: quarantatré, scarpa ortopedica. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
+      "description": "Il tuo piede, possibilmente: quarantatré, calzino di spugna. Il sangue ribolle e qualcuno ti nota, ma la pressione sale.",
       "requires": [
         {
           "status": "on_hold",
@@ -5255,8 +5255,8 @@
     },
     {
       "id": "coin_buy",
-      "label": "Moneta commemorativa: comprarne una per nipote",
-      "description": "I nipoti ringraziano. Uno chiede se si può scambiare con una ricarica.",
+      "label": "Moneta commemorativa: comprarne una per Matilde",
+      "description": "Matilde ringrazia. Poi chiede se si può scambiare con un gelato.",
       "requires": [
         {
           "status": "on_hold",
@@ -5380,7 +5380,7 @@
     },
     {
       "id": "kittens_polemic",
-      "label": "Gattini: commentare «E I PENSIONATI CHI LI ADOTTA?»",
+      "label": "Gattini: commentare «E A NOI CHI CI ADOTTA?»",
       "description": "I gattini non c'entrano, ma ormai è scritto. Il sangue si scalda e in famiglia qualcuno sospira.",
       "requires": [
         {
@@ -5813,7 +5813,7 @@
     {
       "id": "recital_polemic",
       "label": "Saggio di Matilde: commentare che ai tuoi tempi si cantava l'inno",
-      "description": "Matilde legge i commenti. Il sangue si scalda, la famiglia si raffredda.",
+      "description": "Matilde legge i commenti dal telefono di Marisa. Il sangue si scalda, la famiglia si raffredda.",
       "requires": [
         {
           "status": "on_hold",
@@ -6609,7 +6609,7 @@
     {
       "id": "journalist_interview",
       "label": "Corriere: rilasciare l'intervista",
-      "description": "Titolo: «Il pensionato che fa tremare la circoscrizione». Nel testo, tra virgolette, tutte le tue virgolette.",
+      "description": "Titolo: «L'impiegato che fa tremare la circoscrizione». Nel testo, tra virgolette, tutte le tue virgolette.",
       "requires": [
         {
           "status": "on_hold",
@@ -7272,7 +7272,7 @@
     {
       "id": "call_daughter",
       "label": "Telefonare a Paola",
-      "description": "Le chiedi di Matilde, lei ti chiede se hai preso le pastiglie. Per dieci minuti nessuno nomina Bruxelles.",
+      "description": "Tua sorella ti racconta di Giada, poi ti chiede se hai misurato la pressione. Per dieci minuti nessuno nomina Bruxelles.",
       "requires": [
         {
           "status": "on_hold",
@@ -7299,7 +7299,7 @@
       "outcomes": [
         {
           "weight": 2,
-          "text": "Matilde prende il telefono e ti canta tutta la canzone del saggio, comprese le pause. Applaudi in cucina, da solo.",
+          "text": "Paola attacca la sigla del cartone che guardavate da piccoli, comprese le pause. La cantate tutta, tu in cucina, da solo.",
           "effects": {
             "coronary_resilience": 1
           }
@@ -7313,7 +7313,7 @@
         },
         {
           "weight": 1,
-          "text": "Parlate del tempo per venti minuti: pioggia, umido, la nebbia del '77. È la conversazione più bella della settimana.",
+          "text": "Parlate del tempo per venti minuti: pioggia, umido, la nevicata dell'85. È la conversazione più bella della settimana.",
           "effects": {
             "family_ties": 1
           }
@@ -7357,7 +7357,7 @@
         },
         {
           "weight": 1,
-          "text": "Sulla panchina incontri Ugo, ex collega delle Poste. Parla solo dei nipoti e del suo orto. Per un'ora non pensi a niente.",
+          "text": "Sulla panchina incontri Ugo, un collega, in smart working anche lui. Parla solo dei figli e del suo orto. Per un'ora non pensi a niente.",
           "effects": {
             "coronary_resilience": 1,
             "outrage_profile": -1
@@ -7716,7 +7716,7 @@
     {
       "id": "pick_up_matilde",
       "label": "Prendere Matilde a scuola",
-      "description": "Davanti al cancello, in mezzo alle mamme, con il cappello buono. Matilde corre verso di te e ti racconta tutto, due volte. Il cuore si distende, il sangue si calma, la famiglia si avvicina e il feed si allarga.",
+      "description": "Davanti al cancello, in mezzo agli altri genitori, con il gilet buono. Matilde corre verso di te e ti racconta tutto, due volte. Il cuore si distende, il sangue si calma, la famiglia si avvicina e il feed si allarga.",
       "requires": [
         {
           "status": "on_hold",
@@ -8067,7 +8067,7 @@
     {
       "id": "milk_and_steak_speech",
       "label": "Il discorso «sei cresciuta a latte e bistecche»",
-      "description": "Venti minuti di arringa sul salame e sui nonni contadini. Applaude solo lo zio. Giada se ne va prima del dolce.",
+      "description": "Venti minuti di arringa sul salame e sui nonni contadini. Applaude solo tuo suocero. Giada se ne va prima del dolce.",
       "requires": [
         {
           "stat": "pending",
@@ -8129,7 +8129,7 @@
     {
       "id": "sign_heat_pump_loan",
       "label": "Firmare il finanziamento della pompa di calore",
-      "description": "Centoventi rate. Tuo figlio è contento, tu non dormi per una settimana.",
+      "description": "Centoventi rate. Marisa è contenta, tu non dormi per una settimana.",
       "requires": [
         {
           "stat": "pending",
@@ -8306,7 +8306,7 @@
     {
       "id": "park_on_the_lane",
       "label": "Parcheggiarci sopra, per principio",
-      "description": "Di traverso, con le quattro frecce e un biglietto sul cruscotto: «RESIDENTE DAL 1974».",
+      "description": "Di traverso, con le quattro frecce e un biglietto sul cruscotto: «RESIDENTE DAL 1981».",
       "requires": [
         {
           "stat": "pending",
@@ -8571,7 +8571,7 @@
     {
       "id": "take_the_bus",
       "label": "Lasciare l'auto e prendere l'autobus",
-      "description": "Timbri il biglietto al contrario. Un ragazzo ti cede il posto, e questo è l'affronto peggiore.",
+      "description": "Timbri il biglietto al contrario. Un ragazzo ti dà del lei e ti cede il posto: è l'affronto peggiore.",
       "requires": [
         {
           "stat": "pending",
@@ -8590,7 +8590,7 @@
     {
       "id": "wire_the_money",
       "label": "Fare subito il bonifico",
-      "description": "«Ai nipoti non si dice di no.» Il numero sparisce dopo dieci minuti, i quattrocento euro anche.",
+      "description": "«A una figlia non si dice di no.» Il numero sparisce dopo dieci minuti, i quattrocento euro anche.",
       "requires": [
         {
           "stat": "pending",
@@ -8613,8 +8613,8 @@
     },
     {
       "id": "check_with_daughter",
-      "label": "Telefonare a Paola per controllare",
-      "description": "Paola ride per un minuto intero, poi ti ringrazia di aver chiamato. È la telefonata migliore del mese.",
+      "label": "Telefonare a Marisa per controllare",
+      "description": "Marisa ride per un minuto intero, poi ti ringrazia di aver chiamato. È la telefonata migliore del mese.",
       "requires": [
         {
           "stat": "pending",
@@ -8950,7 +8950,7 @@
     {
       "id": "spid_queue",
       "label": "Fare la fila allo sportello con la cartellina",
-      "description": "Numero 147, stanno servendo il 32. Ti porti la cartellina coi documenti dal 1974. Il sangue si scalda e la pressione sale.",
+      "description": "Numero 147, stanno servendo il 32. Ti porti la cartellina coi documenti dal 2001. Il sangue si scalda e la pressione sale.",
       "requires": [
         {
           "stat": "pending",
@@ -8984,7 +8984,7 @@
     },
     {
       "id": "spid_rant",
-      "label": "Postare «LA PENSIONE È MIA, NON DEL COMPUTER!!!»",
+      "label": "Postare «LA BUSTA PAGA È MIA, NON DEL COMPUTER!!!»",
       "description": "Con la foto della password sotto la tastiera, per dimostrare che sei in regola. Il sangue ribolle, qualcuno ti nota, la pressione sale e sale il rischio di farti sbufalare: la password ora la sanno tutti.",
       "requires": [
         {
@@ -9016,7 +9016,7 @@
     {
       "id": "supervise_the_site",
       "label": "Dirigere i lavori da dietro la transenna",
-      "description": "Mani dietro la schiena, un consiglio ogni dieci minuti, nessuno chiesto. È la mattina più serena del mese: il cuore si distende e il sangue si calma.",
+      "description": "Mani dietro la schiena, un consiglio ogni dieci minuti, nessuno chiesto. Al lavoro risulti «in riunione». È la mattina più serena del mese: il cuore si distende e il sangue si calma.",
       "requires": [
         {
           "stat": "pending",
@@ -9215,7 +9215,7 @@
     {
       "id": "answer_for_an_hour",
       "label": "Rispondere per un'ora, anche alle domande non fatte",
-      "description": "Mobilità, Europa, il prezzo del caffè, il '68. Alla fine ti chiedono l'età e ti mettono nella fascia «oltre 65 anni». Ti offendi. Il sangue ribolle, la pressione sale e Marisa, dall'altra stanza, sospira.",
+      "description": "Mobilità, Europa, il prezzo del caffè, gli anni Novanta. Alla fine ti chiedono l'età e ti mettono nella fascia «45 e oltre». Ti offendi. Il sangue ribolle, la pressione sale e Marisa, dall'altra stanza, sospira.",
       "requires": [
         {
           "stat": "pending",
@@ -9311,7 +9311,7 @@
     },
     {
       "id": "tear_the_prescription",
-      "label": "Strappare la ricetta: «LA BICI L'HO FATTA NEL '68»",
+      "label": "Strappare la ricetta: «L'ULTIMA BICI L'HO PRESA NEL '95»",
       "description": "In quattro pezzi, davanti al medico, che ne stampa un'altra. Il sangue ribolle e la pressione sale, che è il motivo della ricetta.",
       "requires": [
         {
@@ -9369,8 +9369,8 @@
     },
     {
       "id": "old_trip_photo",
-      "label": "Rispondere con la foto di Franco alla gita del '74",
-      "description": "Franco, diciott'anni, pantaloni a zampa e un cappello da cowboy, sul pullman per Assisi. Il sangue si scalda e la chat esplode.",
+      "label": "Rispondere con la foto di Franco alla gita del '99",
+      "description": "Franco, diciott'anni, pantaloni larghissimi e capelli ossigenati, sul pullman per Praga. Il sangue si scalda e la chat esplode.",
       "requires": [
         {
           "stat": "pending",
@@ -9397,7 +9397,7 @@
         },
         {
           "weight": 1,
-          "text": "Franco risponde con la tua, stessa gita: sei quello col cappello da cowboy accanto a lui. Era lo stesso cappello.",
+          "text": "Franco risponde con la tua, stessa gita: sei quello coi capelli ossigenati accanto a lui. Era la stessa boccetta.",
           "effects": {
             "ridicule": 1
           }
@@ -9765,7 +9765,7 @@
               "add": -1
             }
           ],
-          "text": "Il finto nipote aspetta ancora i suoi 400 euro: finché non gli rispondi, commenti e condivisioni restano in sospeso."
+          "text": "La finta figlia aspetta ancora i suoi 400 euro: finché non le rispondi, commenti e condivisioni restano in sospeso."
         },
         {
           "weight": 1,
@@ -10163,10 +10163,10 @@
     },
     {
       "id": "pension_day",
-      "label": "Arriva la pensione",
+      "label": "Arriva lo stipendio",
       "image": {
         "src": "events/pension_day.svg",
-        "alt": "Una ArgentoCard d'argento e, accanto, la pensione divisa in quattro monete da un quarto, una per ogni lunedì. Sotto, un contatore: −1 follower. «PENSIONE A RATE»"
+        "alt": "Una ArgentoCard d'argento e, accanto, lo stipendio diviso in quattro monete da un quarto, una per ogni lunedì. Sotto, un contatore: −1 follower. «STIPENDIO A RATE»"
       },
       "probability": 1,
       "conditions": [
@@ -10193,15 +10193,15 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "La pensione atterra sull'ArgentoCard, a rate: da quest'anno l'ente la versa ogni lunedì, «per aiutarti a gestire il budget». Qualche follower, intanto, ti ha silenziato per sempre."
+          "text": "Lo stipendio atterra sull'ArgentoCard, a rate: da quest'anno l'azienda lo versa ogni lunedì, «per aiutarti a gestire il budget». Qualche follower, intanto, ti ha silenziato per sempre."
         },
         {
           "weight": 1,
-          "text": "Lunedì, accredito settimanale della pensione. L'ente lo chiama «sperimentazione di credito responsabile»; tu lo chiami furto a rate. Nel frattempo un follower ti ha silenziato senza dirtelo."
+          "text": "Lunedì, accredito settimanale dello stipendio. L'azienda lo chiama «welfare a rilascio graduale»; tu lo chiami furto a rate. Nel frattempo un follower ti ha silenziato senza dirtelo."
         },
         {
           "weight": 1,
-          "text": "La pensione della settimana arriva puntuale, con un SMS dell'ente: «Ricorda: il bollo auto non si paga da solo». Intanto qualcuno ha smesso di seguirti, in silenzio."
+          "text": "Lo stipendio della settimana arriva puntuale, con un messaggio dell'ufficio paghe: «Ricorda: il bollo auto non si paga da solo». Intanto qualcuno ha smesso di seguirti, in silenzio."
         }
       ]
     },
@@ -10487,7 +10487,7 @@
         },
         {
           "weight": 1,
-          "text": "Giada mostra a tavola un grafico sulle emissioni degli allevamenti. Tua figlia annuisce. Il cognato si nasconde dietro la bottiglia."
+          "text": "Giada mostra a tavola un grafico sulle emissioni degli allevamenti. Tua sorella annuisce. Il cognato si nasconde dietro la bottiglia."
         }
       ]
     },
@@ -10602,7 +10602,7 @@
         },
         {
           "weight": 1,
-          "text": "Dove parcheggiavi da trent'anni ora c'è un cordolo giallo e un cartello: «Ciclabile, fase sperimentale». Sperimentale per chi, ti chiedi."
+          "text": "Dove parcheggiavi da vent'anni ora c'è un cordolo giallo e un cartello: «Ciclabile, fase sperimentale». Sperimentale per chi, ti chiedi."
         }
       ]
     },
@@ -10646,7 +10646,7 @@
     },
     {
       "id": "fake_grandchild_scam",
-      "label": "Il finto nipote",
+      "label": "La finta figlia",
       "deck": "encounters",
       "weight": 15,
       "conditions": [
@@ -10666,11 +10666,11 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "Messaggio da un numero sconosciuto: «Ciao nonno, ho cambiato telefono, mi servono 400 euro per il dentista. Non dirlo alla mamma.» Matilde ha otto anni."
+          "text": "Messaggio da un numero sconosciuto: «Ciao papà, ho cambiato telefono, mi servono 400 euro per il dentista. Non dirlo alla mamma.» Matilde ha otto anni."
         },
         {
           "weight": 1,
-          "text": "WhatsApp, foto profilo di un fiore: «Nonno sono io, il telefono si è rotto. Mi fai una ricarica di 400 euro? Ti spiego dopo, baci.» Matilde ha otto anni e ti chiama ancora «nonnino»."
+          "text": "WhatsApp, foto profilo di un fiore: «Papà sono io, il telefono si è rotto. Mi fai una ricarica di 400 euro? Ti spiego dopo, baci.» Matilde ha otto anni, e un telefono non ce l'ha."
         }
       ]
     },
@@ -10706,7 +10706,7 @@
       "label": "Giada controlla le fonti",
       "image": {
         "src": "events/niece_fact_check.svg",
-        "alt": "Sotto la tua «NOTIZIA BOMBA!!!» arriva Giada, con gli occhiali e la mano che saluta: «Nonno, dai.», e il link a Fonti alla Mano col timbro rosso FALSO."
+        "alt": "Sotto la tua «NOTIZIA BOMBA!!!» arriva Giada, con gli occhiali e la mano che saluta: «Zio, dai.», e il link a Fonti alla Mano col timbro rosso FALSO."
       },
       "deck": "encounters",
       "weight": 50,
@@ -10736,21 +10736,21 @@
         },
         {
           "weight": 1,
-          "text": "Giada commenta il tuo post con lo screenshot della smentita ufficiale e due parole: «Nonno, dai.»"
+          "text": "Giada commenta il tuo post con lo screenshot della smentita ufficiale e due parole: «Zio, dai.»"
         },
         {
           "weight": 1,
-          "text": "Nel gruppo di famiglia Giada inoltra il tuo post con un link di verifica. Tua figlia mette un cuore. Al link, non a te."
+          "text": "Nel gruppo di famiglia Giada inoltra il tuo post con un link di verifica. Tua sorella mette un cuore. Al link, non a te."
         }
       ]
     },
     {
       "id": "niece_returns",
       "label": "Giada torna con un altro profilo",
-      "text": "Richiesta di amicizia da «giada_quella_vera_2». Primo messaggio: «Nonno, la fonte era sempre quella».",
+      "text": "Richiesta di amicizia da «giada_quella_vera_2». Primo messaggio: «Zio, la fonte era sempre quella».",
       "image": {
         "src": "events/niece_returns.svg",
-        "alt": "Su Urlami, una nuova richiesta di amicizia da giada_quella_vera_2: «Nonno, la fonte era sempre quella». I pulsanti Accetta e Rifiuta. «ANCORA LEI!»"
+        "alt": "Su Urlami, una nuova richiesta di amicizia da giada_quella_vera_2: «Zio, la fonte era sempre quella». I pulsanti Accetta e Rifiuta. «ANCORA LEI!»"
       },
       "probability": 1,
       "conditions": [
@@ -10874,7 +10874,7 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "Per vedere il cedolino della pensione il sito dell'ente chiede l'identità digitale. Tu hai una password: «Patria1958», scritta a penna sotto la tastiera."
+          "text": "Per vedere la busta paga il portale dell'azienda chiede l'identità digitale. Tu hai una password: «Patria1981», scritta a penna sotto la tastiera."
         },
         {
           "weight": 1,
@@ -10943,7 +10943,7 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "Squilla il fisso: «Buonasera, Istituto Opinio Borgo, ha cinque minuti per un breve sondaggio?» Hai tutto il pomeriggio."
+          "text": "Squilla il fisso: «Buonasera, Istituto Opinio Borgo, ha cinque minuti per un breve sondaggio?» Hai una riunione tra cinque minuti, ma per un'opinione il tempo si trova."
         },
         {
           "weight": 1,
@@ -11003,11 +11003,11 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "Nel gruppo «Coscritti del '58 💪» Franco posta la rubrica che smonta il tuo ultimo post. Scrive solo «😂». L'hanno letto in ventitré."
+          "text": "Nel gruppo «Coscritti dell'81 💪» Franco posta la rubrica che smonta il tuo ultimo post. Scrive solo «😂». L'hanno letto in ventitré."
         },
         {
           "weight": 1,
-          "text": "Nella chat della classe del '58 qualcuno ha messo il tuo video del balcone con la musica del circo. Diciannove faccine che ridono, una è di tuo cognato."
+          "text": "Nella chat della classe dell'81 qualcuno ha messo il tuo video del balcone con la musica del circo. Diciannove faccine che ridono, una è di tuo cognato."
         }
       ]
     },
@@ -11134,7 +11134,7 @@
         },
         {
           "weight": 1,
-          "text": "Al semaforo una cargo bike si ferma accanto a te. Il papà pedala in giacca e cravatta, e in ufficio arriva prima di te."
+          "text": "Al semaforo una cargo bike si ferma accanto a te. Il papà pedala in giacca e cravatta, e arriva in ufficio prima che tu trovi parcheggio."
         }
       ]
     },
@@ -11201,7 +11201,7 @@
         },
         {
           "weight": 1,
-          "text": "Il parcheggio del mercato ora si paga solo con la carta registrata nell'app. L'app vuole lo SPID. Lo SPID vuole tua figlia."
+          "text": "Il parcheggio del mercato ora si paga solo con la carta registrata nell'app. L'app vuole lo SPID. Lo SPID vuole il numero di telefono che avevi nel 2011."
         }
       ]
     },
@@ -11556,7 +11556,7 @@
       "label": "Il disegno di Matilde",
       "image": {
         "src": "events/matilde_drawing.svg",
-        "alt": "Un disegno a pastello di Matilde su un foglio a righe: il nonno sul balcone di una casa rossa, il sole giallo, un cuore e la scritta «NONNO». Nelle mani non ha nessun telefono."
+        "alt": "Un disegno a pastello di Matilde su un foglio a righe: tu sul balcone di una casa rossa, il sole giallo, un cuore e la scritta «PAPÀ». Nelle mani non ha nessun telefono."
       },
       "deck": "street_surprises",
       "weight": 20,
@@ -11576,11 +11576,11 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "Matilde ti manda un disegno: tu, il balcone e il sole. Ti ha disegnato senza telefono."
+          "text": "Matilde ti lascia un disegno sulla tastiera: tu, il balcone e il sole. Ti ha disegnato senza telefono."
         },
         {
           "weight": 1,
-          "text": "Matilde ti chiama in video per mostrarti il dente caduto. Per dieci minuti dimentichi di avere un telefono in mano."
+          "text": "Matilde entra di corsa a mostrarti il dente caduto. Per dieci minuti dimentichi di avere un telefono in mano."
         }
       ]
     },
@@ -11596,11 +11596,11 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "L'ente pensioni ti accredita 140 euro di conguaglio. Nella causale c'è scritto «errore nostro»: la stampi e la incornici."
+          "text": "L'ufficio paghe ti accredita 140 euro di conguaglio. Nella causale c'è scritto «errore nostro»: la stampi e la incornici."
         },
         {
           "weight": 1,
-          "text": "Una lettera dell'ente pensioni: centoquaranta euro di arretrati per un ricalcolo del 2011. Per un giorno, l'ente ti sembra quasi simpatico."
+          "text": "Una mail dell'ufficio paghe: centoquaranta euro di arretrati per un ricalcolo del 2011. Per un giorno, l'azienda ti sembra quasi simpatica."
         }
       ]
     },
@@ -11629,7 +11629,7 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "L'algoritmo nota che dichiari dodicimila euro e che tua suocera ha due moto d'acqua. Arriva una sanzione."
+          "text": "L'algoritmo nota che hai uno stipendio da impiegato e che tua suocera ha due moto d'acqua. Arriva una sanzione."
         },
         {
           "weight": 1,
@@ -11815,7 +11815,7 @@
         },
         {
           "weight": 1,
-          "text": "«Contactless?» ti chiede la ragazza del formaggio. Non sai cosa sia, ma rispondi «no, grazie, sono sposato»."
+          "text": "«Contactless?» ti chiede la ragazza del formaggio. «No, grazie, così mi tracciano», rispondi, e intanto posti il formaggio con la posizione."
         }
       ]
     },
@@ -12102,7 +12102,7 @@
         },
         {
           "weight": 1,
-          "text": "Una pagina di meme mette il tuo «VERGOGNATEVI!!!» su una base techno. La ballano anche al matrimonio di tua nipote."
+          "text": "Una pagina di meme mette il tuo «VERGOGNATEVI!!!» su una base techno. La ballano anche al matrimonio di tua cugina."
         }
       ]
     },
@@ -12211,7 +12211,7 @@
       "label": "Lo sticker con la tua faccia",
       "image": {
         "src": "events/sticker_face.svg",
-        "alt": "La chat «Sei di Borgo Ringhiera se…»: Don Lino avvisa che la messa è spostata alle 11, poi lo sticker della tua faccia urlante, «VERGOGNA», inoltrato molte volte. Sotto, Paola: «Papà sei tu!» con un cuore."
+        "alt": "La chat «Sei di Borgo Ringhiera se…»: Don Lino avvisa che la messa è spostata alle 11, poi lo sticker della tua faccia urlante, «VERGOGNA», inoltrato molte volte. Sotto, Paola: «Ma sei tu!» con un cuore."
       },
       "deck": "fame",
       "weight": 8,
@@ -12508,7 +12508,7 @@
     {
       "id": "granddaughter_way_out",
       "label": "Un messaggio di Giada",
-      "text": "Giada ti scrive in privato, senza link: «Nonno, a pranzo si stava bene quando parlavi d'altro. Se un giorno ti stanchi di urlare, la sedia accanto alla mia è sempre libera.»",
+      "text": "Giada ti scrive in privato, senza link: «Zio, a pranzo si stava bene quando parlavi d'altro. Se un giorno ti stanchi di urlare, la sedia accanto alla mia è sempre libera.»",
       "image": {
         "src": "events/granddaughter_way_out.svg",
         "alt": "Il pranzo in famiglia: Giada a tavola e, accanto a lei, una sedia vuota con un cuore. In alto il suo messaggio privato: «la sedia accanto alla mia è sempre libera»."
@@ -13165,10 +13165,10 @@
               "add": -1
             }
           ],
-          "text": "Nonno a tempo pieno. Dopo tre mesi il telefono squilla ancora, ma è Paola che chiede se passi a prendere Matilde. Su Urlami qualcuno protesta che non urli abbastanza. A tavola non protesta nessuno: hai il posto fisso, vicino al sale.",
+          "text": "Papà a tempo pieno. Dopo tre mesi il telefono squilla ancora, ma è Marisa che chiede se passi a prendere Matilde. Su Urlami qualcuno protesta che non urli abbastanza. A tavola non protesta nessuno: hai il posto fisso, vicino al sale.",
           "image": {
             "src": "endings/full_time_grandfather.svg",
-            "alt": "Davanti alla scuola primaria tieni per mano Matilde e le porti lo zaino rosa. In word-art dorata: «Nonno in servizio», e sotto: «tutti i giorni alle 16:30»."
+            "alt": "Davanti alla scuola primaria tieni per mano Matilde e le porti lo zaino rosa. In word-art dorata: «Papà in servizio», e sotto: «tutti i giorni alle 16:30»."
           }
         },
         {
