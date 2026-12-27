@@ -108,13 +108,13 @@ Content examples:
   by yourself: an ending by loneliness.
 - **Shadowban.** Overdoing spam or fake news applies a 3-step status that
   scales the positive deltas of online actions to `0%`. The countermeasure is buying a
-  fake account for 50 € of pension, which clears the status but resets
+  fake account for 50 € of salary, which clears the status but resets
   followers to 0.
 - **Trend of the day.** An event at the start of each day applies a 1-day
   status. Monday: an EU directive on boiler colours doubles the followers
   from anti-Brussels actions. Wednesday: a regional train strike, so the SUV
   costs no sanity (negative sanity deltas scaled to `0%`). Friday: a hacker attack on the
-  pension servers delays the pension by 2 turns (a countdown), so you bet
+  payroll servers delays the salary by 2 turns (a countdown), so you bet
   at the bar to get by.
 - **Passive perks.** "YouTube PhD" (level 1): your comments with grainy video
   links can't be removed. "Quantum parker" (level 2): the parking-fine event
@@ -132,7 +132,7 @@ returns.
 
 - **End-of-game "Wrapped".** A yearly-recap style summary computed from the
   trajectory ("You shared 47 fake news. You are in the top 3% of the most
-  outraged pensioners."). It can be a shareable card in the web game.
+  outraged users."). It can be a shareable card in the web game.
 - **Daily challenge.** The same seed for everyone each day. A run is shared
   as its action list, and anyone can verify the score by replaying it,
   because trajectories are deterministic.
@@ -154,7 +154,7 @@ ADR, before any issue.
 - **Native dialogues and ending texts.** Today they're simulated with stats
   and events (narrative ending pattern).
 - **Hot-seat two-player mode.** Sunday lunch as a turn-based debate on one
-  screen: the grandfather's cards against the grandchild's ("Ok boomer").
+  screen: the uncle's cards against the niece's ("Ok boomer").
   Deterministic as two interleaved action sequences, but it needs a
   multi-agent step.
 - **Inheritance between runs.** The ending of a Tabboz 2026 run becomes the

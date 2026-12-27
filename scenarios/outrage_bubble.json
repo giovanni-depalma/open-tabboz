@@ -5813,7 +5813,7 @@
     {
       "id": "recital_polemic",
       "label": "Saggio di Matilde: commentare che ai tuoi tempi si cantava l'inno",
-      "description": "Matilde legge i commenti. Il sangue si scalda, la famiglia si raffredda.",
+      "description": "Matilde legge i commenti dal telefono di Marisa. Il sangue si scalda, la famiglia si raffredda.",
       "requires": [
         {
           "status": "on_hold",
@@ -9016,7 +9016,7 @@
     {
       "id": "supervise_the_site",
       "label": "Dirigere i lavori da dietro la transenna",
-      "description": "Mani dietro la schiena, un consiglio ogni dieci minuti, nessuno chiesto. È la mattina più serena del mese: il cuore si distende e il sangue si calma.",
+      "description": "Mani dietro la schiena, un consiglio ogni dieci minuti, nessuno chiesto. Al lavoro risulti «in riunione». È la mattina più serena del mese: il cuore si distende e il sangue si calma.",
       "requires": [
         {
           "stat": "pending",
@@ -10943,7 +10943,7 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "Squilla il fisso: «Buonasera, Istituto Opinio Borgo, ha cinque minuti per un breve sondaggio?» Hai tutto il pomeriggio."
+          "text": "Squilla il fisso: «Buonasera, Istituto Opinio Borgo, ha cinque minuti per un breve sondaggio?» Hai una riunione tra cinque minuti, ma per un'opinione il tempo si trova."
         },
         {
           "weight": 1,
@@ -11134,7 +11134,7 @@
         },
         {
           "weight": 1,
-          "text": "Al semaforo una cargo bike si ferma accanto a te. Il papà pedala in giacca e cravatta, e in ufficio arriva prima di te."
+          "text": "Al semaforo una cargo bike si ferma accanto a te. Il papà pedala in giacca e cravatta, e arriva in ufficio prima che tu trovi parcheggio."
         }
       ]
     },
@@ -11600,7 +11600,7 @@
         },
         {
           "weight": 1,
-          "text": "Una mail dell'ufficio paghe: centoquaranta euro di arretrati per un ricalcolo del 2011. Per un giorno, l'azienda ti sembra quasi simpatico."
+          "text": "Una mail dell'ufficio paghe: centoquaranta euro di arretrati per un ricalcolo del 2011. Per un giorno, l'azienda ti sembra quasi simpatica."
         }
       ]
     },
@@ -11629,7 +11629,7 @@
       "outcomes": [
         {
           "weight": 1,
-          "text": "L'algoritmo nota che dichiari dodicimila euro e che tua suocera ha due moto d'acqua. Arriva una sanzione."
+          "text": "L'algoritmo nota che hai uno stipendio da impiegato e che tua suocera ha due moto d'acqua. Arriva una sanzione."
         },
         {
           "weight": 1,
