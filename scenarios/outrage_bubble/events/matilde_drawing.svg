@@ -7,10 +7,10 @@
 <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#e8323c" stroke-width="3"><path d="M40 150 L40 70 L140 70 L140 150"/><path d="M34 70 L90 34 L146 70"/></g>
 <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#2a6ad0" stroke-width="3"><path d="M50 110 L130 110 M50 110 L50 140 M130 110 L130 140 M50 140 L130 140"/><path d="M60 110 L60 140"/><path d="M70 110 L70 140"/><path d="M80 110 L80 140"/><path d="M90 110 L90 140"/><path d="M100 110 L100 140"/><path d="M110 110 L110 140"/><path d="M120 110 L120 140"/></g>
 <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#3a2a1f" stroke-width="2.6"><circle cx="90" cy="84" r="10" fill="#ffd2b0"/><path d="M90 94 L90 112 M90 100 L74 88 M90 100 L106 88"/><path d="M84 82 L86 82 M94 82 L96 82 M85 88 Q90 92 95 88"/></g>
-<g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#9a9a9a" stroke-width="3"><path d="M80 78 Q90 70 100 78"/></g>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#6a4a2f" stroke-width="3"><path d="M80 78 Q90 70 100 78"/></g>
 <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1f9a3a" stroke-width="3"><path d="M20 168 Q60 158 100 168 Q140 158 180 168 Q200 162 222 168"/><path d="M160 166 L158 156 M160 166 L163 157"/><path d="M176 166 L174 156 M176 166 L179 157"/><path d="M196 166 L194 156 M196 166 L199 157"/></g>
 <g fill="#ff4f8a" stroke="#c4205a" stroke-width="1.5"><path d="M170 100 Q160 88 170 82 Q176 78 180 86 Q184 78 190 82 Q200 88 190 100 L180 112 Z"/></g>
-<text x="150" y="140" font-family="'Comic Sans MS', cursive, sans-serif" font-size="20" font-weight="bold" fill="#7a3ac0" textLength="64" lengthAdjust="spacingAndGlyphs" transform="rotate(-6 150 140)">NONNO</text>
+<text x="150" y="140" font-family="'Comic Sans MS', cursive, sans-serif" font-size="20" font-weight="bold" fill="#7a3ac0" textLength="64" lengthAdjust="spacingAndGlyphs" transform="rotate(-6 150 140)">PAPÀ</text>
 <text x="44" y="28" font-family="'Comic Sans MS', cursive, sans-serif" font-size="9" fill="#2a6ad0">di Matilde</text></g>
 <rect x="100" y="2" width="40" height="14" fill="#f4e8a0" fill-opacity="0.8" transform="rotate(-6 120 9)"/>
 </svg>

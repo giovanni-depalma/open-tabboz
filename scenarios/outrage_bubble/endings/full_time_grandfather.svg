@@ -7,13 +7,13 @@
 <rect y="150" width="240" height="30" fill="#8fce6a"/><path d="M0 164 Q120 154 240 164 L240 180 L0 180 Z" fill="#cfc8b8"/>
 <g filter="url(#sh)">
 <g stroke="#5b3a29" stroke-width="2" stroke-linejoin="round">
-<path d="M56 172 L58 146 L84 146 L86 172 L74 172 L71 154 L68 172 Z" fill="#6b5a45"/>
-<path d="M50 150 Q50 118 71 114 Q92 118 92 150 Z" fill="#7a9a5a"/>
-<path d="M88 126 L104 146" fill="none" stroke="#5b3a29" stroke-width="11" stroke-linecap="round"/><path d="M88 126 L104 146" fill="none" stroke="#7a9a5a" stroke-width="7.5" stroke-linecap="round"/>
-<path d="M54 126 Q38 134 42 146" fill="none" stroke="#5b3a29" stroke-width="11" stroke-linecap="round"/><path d="M54 126 Q38 134 42 146" fill="none" stroke="#7a9a5a" stroke-width="7.5" stroke-linecap="round"/>
+<path d="M56 172 L58 146 L84 146 L86 172 L74 172 L71 154 L68 172 Z" fill="#3f6492"/>
+<path d="M50 150 Q50 118 71 114 Q92 118 92 150 Z" fill="#2b4368"/>
+<path d="M88 126 L104 146" fill="none" stroke="#5b3a29" stroke-width="11" stroke-linecap="round"/><path d="M88 126 L104 146" fill="none" stroke="#c9e0f5" stroke-width="7.5" stroke-linecap="round"/>
+<path d="M54 126 Q38 134 42 146" fill="none" stroke="#5b3a29" stroke-width="11" stroke-linecap="round"/><path d="M54 126 Q38 134 42 146" fill="none" stroke="#c9e0f5" stroke-width="7.5" stroke-linecap="round"/>
 <rect x="30" y="144" width="22" height="24" rx="6" fill="#e84a9a"/><path d="M36 144 Q41 136 46 144" fill="none"/><rect x="34" y="154" width="14" height="9" rx="2" fill="#ffd400"/>
 </g>
-<g transform="translate(71 96) scale(0.62)" stroke="#5b3a29" stroke-width="2" stroke-linejoin="round"><ellipse cx="0" cy="0" rx="30" ry="34" fill="url(#skin)"/><path d="M-30 -2 Q-32 12 -24 18 M30 -2 Q32 12 24 18" fill="none" stroke="#c8c8c8" stroke-width="6" stroke-linecap="round"/><path d="M-16 -10 Q-10 -14 -4 -10 M4 -10 Q10 -14 16 -10" fill="none" stroke="#9b9b9b" stroke-width="3" stroke-linecap="round"/><circle cx="-10" cy="-2" r="2.6" fill="#3b2a1f" stroke="none"/><circle cx="10" cy="-2" r="2.6" fill="#3b2a1f" stroke="none"/><path d="M0 0 Q-4 10 2 12" fill="none"/><path d="M-16 18 Q-8 12 0 16 Q8 12 16 18 Q8 24 0 20 Q-8 24 -16 18 Z" fill="#b9b9b9"/><path d="M-10 25 Q0 34 10 25" fill="none"/></g>
+<g transform="translate(71 96) scale(0.62)" stroke="#5b3a29" stroke-width="2" stroke-linejoin="round"><ellipse cx="0" cy="0" rx="30" ry="34" fill="url(#skin)"/><path d="M-30 -4 Q-34 2 -30 10 M30 -4 Q34 2 30 10" fill="url(#skin)"/><path d="M-29 5 Q-25 33 0 33.5 Q25 33 29 5 Q26 14 17 14 Q0 9 -17 14 Q-26 14 -29 5 Z" fill="#4a3222" stroke="none" opacity="0.32"/><path d="M-30 0 Q-35 -36 0 -38 Q35 -36 30 0 L26 -6 Q27 -18 18 -22 Q12 -14 0 -24 Q-12 -14 -18 -22 Q-27 -18 -26 -6 Z" fill="#4a3222"/><path d="M-16 -10 Q-10 -14 -4 -10 M4 -10 Q10 -14 16 -10" fill="none" stroke="#4a3222" stroke-width="3.4" stroke-linecap="round"/><circle cx="-10" cy="-2" r="2.6" fill="#3b2a1f" stroke="none"/><circle cx="10" cy="-2" r="2.6" fill="#3b2a1f" stroke="none"/><path d="M0 0 Q-4 10 2 12" fill="none"/><path d="M-13 20 Q-14 13 0 14 Q14 13 13 20 Q14 35 0 35 Q-14 35 -13 20 Z M-9 21 Q0 18 9 21 L9 27 Q0 33 -9 27 Z" fill="#4a3222" fill-rule="evenodd" stroke="none"/><path d="M-10 25 Q0 34 10 25" fill="none"/></g>
 <g stroke="#5b3a29" stroke-width="2" stroke-linejoin="round">
 <path d="M114 172 L115 158 M126 172 L125 158" stroke-width="4" stroke-linecap="round"/>
 <path d="M107 162 L113 140 L127 140 L133 162 Z" fill="#e8323c"/>
@@ -22,7 +22,7 @@
 <path d="M108 128 Q106 113 120 114 Q134 113 132 128 Q126 119 120 121 Q112 119 108 128 Z" fill="#7a4a20"/><path d="M108 124 Q98 124 101 134 M132 124 Q142 122 139 132" fill="none" stroke="#7a4a20" stroke-width="5" stroke-linecap="round"/>
 <circle cx="116" cy="128" r="1.5" fill="#3b2a1f" stroke="none"/><circle cx="124" cy="128" r="1.5" fill="#3b2a1f" stroke="none"/><path d="M115 133 Q120 138 125 133" fill="none"/>
 </g></g>
-<g font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" filter="url(#sh)"><text x="120" y="36" font-size="28" fill="url(#gold)" stroke="#a0003a" stroke-width="2" paint-order="stroke" transform="rotate(-3 120 36)" textLength="196" lengthAdjust="spacingAndGlyphs">Nonno in servizio</text></g>
+<g font-family="Impact, 'Arial Black', sans-serif" text-anchor="middle" filter="url(#sh)"><text x="120" y="36" font-size="28" fill="url(#gold)" stroke="#a0003a" stroke-width="2" paint-order="stroke" transform="rotate(-3 120 36)" textLength="196" lengthAdjust="spacingAndGlyphs">Papà in servizio</text></g>
 <text x="120" y="58" font-family="cursive, sans-serif" font-size="12" font-weight="bold" fill="#fff" stroke="#a0003a" stroke-width="2.5" paint-order="stroke" text-anchor="middle" textLength="150" lengthAdjust="spacingAndGlyphs">tutti i giorni alle 16:30</text>
 <use href="#spark" x="10" y="14" width="12" height="12"/><use href="#spark" x="216" y="40" width="10" height="10"/><use href="#spark" x="18" y="62" width="8" height="8"/>
 </svg>
