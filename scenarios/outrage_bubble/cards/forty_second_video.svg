@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+<defs><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#3a0020" flood-opacity="0.7"/></filter><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffef5a"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs>
+<rect width="240" height="180" fill="#140a1e"/>
+<path d="M0 0 H240 V180 H0 Z M20 90 Q120 10 220 90 Q120 170 20 90 Z" fill="#000" fill-rule="evenodd" opacity="0.55"/>
+<g transform="translate(76 92)" stroke="#5b3a29" stroke-width="2" stroke-linejoin="round"><path d="M-42 60 Q-40 26 -14 24 L14 24 Q40 26 42 60 Z" fill="#fff"/><path d="M-10 24 L0 40 L10 24" fill="#9fd0e8"/><ellipse rx="22" ry="26" fill="#e0b48c"/><path d="M-22 -6 Q-24 -30 0 -30 Q24 -30 22 -6 Q10 -18 -22 -6 Z" fill="#6a6a74"/><rect x="-24" y="-8" width="48" height="11" fill="#000" stroke="none"/><path d="M-7 14 H7" /></g>
+<text x="172" y="112" font-family="Impact, 'Arial Black', sans-serif" font-size="92" fill="#e8323c" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="middle" filter="url(#sh)">?</text>
+<g filter="url(#sh)"><path d="M196 34 L222 52 L212 54 Q220 84 204 104 Q208 78 202 57 L193 60 Z" fill="#f00" stroke="#fff" stroke-width="1.5" transform="rotate(24 206 66)"/></g>
+<text x="120" y="24" font-family="Impact, 'Arial Black', sans-serif" font-size="17" fill="url(#wa)" stroke="#3a0020" stroke-width="2" paint-order="stroke" text-anchor="middle" textLength="216" lengthAdjust="spacingAndGlyphs" transform="rotate(-2 120 24)" filter="url(#sh)">QUELLO CHE NON TI DICONO</text>
+<rect y="156" width="240" height="24" fill="#000"/><path d="M10 162 L20 168 L10 174 Z" fill="#fff"/><rect x="28" y="166" width="160" height="4" rx="2" fill="#555"/><rect x="28" y="166" width="150" height="4" rx="2" fill="#e8323c"/><circle cx="178" cy="168" r="4" fill="#e8323c"/><text x="196" y="171" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" fill="#fff">0:40</text>
+</svg>
