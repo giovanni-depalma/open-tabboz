@@ -56,7 +56,7 @@ A 17-year-old in the provinces today, the Gen Z counterpart of
 
 - The scooter becomes the **microcar**: very high status, 45 km/h on the ring
   road, and an event where cyclists in lycra overtake you (the same cyclists
-  annoy the grandfather in `outrage_bubble`).
+  annoy the protagonist of `outrage_bubble`).
 - Phone credit becomes **battery and data**: the battery drains every turn,
   no battery means no stories, and a power bank is an item.
 - Pocket money arrives through an app. **Grandma's Sunday lunch** is the
@@ -158,11 +158,11 @@ ADR, before any issue.
   Deterministic as two interleaved action sequences, but it needs a
   multi-agent step.
 - **Inheritance between runs.** The ending of a Tabboz 2026 run becomes the
-  initial state of a boomer run fifty years later ("You became the outraged
-  grandfather. What an arc."). It needs a contract for passing state between
-  scenarios.
+  initial state of an `outrage_bubble` run almost thirty years later ("You
+  became the outraged dad. What an arc."). It needs a contract for passing
+  state between scenarios.
 - **"Generations" anthology.** 1997 (tabboz), 2026 (Gen Z), and
-  `outrage_bubble` (boomer) as one universe with shared characters and
+  `outrage_bubble` (45 years old) as one universe with shared characters and
   crossover events. Mostly content, but cross-scenario references need
   design.
 - **The recommender is a real AI.** Train an agent that chooses which cards

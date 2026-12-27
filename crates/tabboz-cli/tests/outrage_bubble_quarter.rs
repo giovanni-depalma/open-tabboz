@@ -12,7 +12,7 @@ use tabboz_core::{GameState, Rng, Scenario, SimulationEngine, Status};
 
 /// The outcomes of `time_up`, in declaration order: how each text starts.
 const ENDINGS: [&str; 6] = [
-    "Nonno a tempo pieno.",
+    "Papà a tempo pieno.",
     "Candidato mancato.",
     "Celebrità di quartiere.",
     "Al verde ma fiero.",
