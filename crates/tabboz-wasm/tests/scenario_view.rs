@@ -35,6 +35,10 @@ const SHIPPED: &[(&str, &str)] = &[
         include_str!("../../../scenarios/outrage_bubble.json"),
     ),
     (
+        "private_street.json",
+        include_str!("../../../scenarios/private_street.json"),
+    ),
+    (
         "small_town_1997.json",
         include_str!("../../../scenarios/small_town_1997.json"),
     ),

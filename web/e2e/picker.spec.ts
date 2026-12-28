@@ -7,6 +7,11 @@ import { fillSeed, newGame, resumeGame, scenarioCard } from "./start";
 const SCENARIOS = [
   { id: "outrage_bubble", name: "La bolla dell'indignazione", cover: true },
   { id: "picture_day", name: "Picture day", cover: true },
+  {
+    id: "private_street",
+    name: "Vengo dalla strada (privata)",
+    cover: false,
+  },
   { id: "small_town_1997", name: "La leggenda del muretto", cover: true },
   { id: "tabboz_1997", name: "Tre mesi da tabbozzo", cover: false },
 ] as const;
@@ -67,12 +72,15 @@ test("the arrow keys choose a scenario and its language", async ({ page }) => {
   await expect(scenarioCard(page, "picture_day")).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.keyboard.press("ArrowDown");
+  await expect(scenarioCard(page, "private_street")).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("lang", "it");
+  await page.keyboard.press("ArrowDown");
   await expect(scenarioCard(page, "small_town_1997")).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("lang", "it");
 });
 
 test("only the selected card has its whole description", async ({ page }) => {
-  const [bubble, , town] = SCENARIOS;
+  const [bubble, , , town] = SCENARIOS;
   expect(await shortened(page, bubble.name)).toBe(false);
   expect(await shortened(page, town.name)).toBe(true);
 
