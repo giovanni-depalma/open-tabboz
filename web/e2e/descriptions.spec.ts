@@ -2,12 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 import { resumeRecord } from "./records";
+import { newGame, resumeGame } from "./start";
 
 async function startGame(page: Page, scenario: string, seed: string) {
   await page.goto("/");
-  await page.getByLabel("Scenario").selectOption(scenario);
-  await page.getByLabel("Seed").fill(seed);
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, scenario, seed);
 }
 
 async function expectNoViolations(page: Page) {
@@ -54,10 +53,7 @@ test("the toggle shows and hides the descriptions and is remembered", async ({
   await expect(game).toContainText("turno 1 di");
   await expect(description).toBeVisible();
   await page.reload();
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await page
-    .getByRole("button", { name: "Riprendi la partita salvata" })
-    .click();
+  await resumeGame(page, "tabboz_1997");
   await expect(toggle).toBeChecked();
   await expect(description).toBeVisible();
 

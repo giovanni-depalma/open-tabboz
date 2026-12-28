@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+import { newGame } from "./start";
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await page.getByLabel("Seed").fill("1997");
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, "tabboz_1997", "1997");
 });
 
 test("plays tabboz_1997 to the end with the keyboard", async ({ page }) => {
@@ -111,9 +111,8 @@ test("groups a turn's changes by cause", async ({ page }) => {
 test("an event of the turn stands out from the action and the turn", async ({
   page,
 }) => {
-  await page.getByLabel("Scenario").selectOption("outrage_bubble");
-  await page.getByLabel("Seed").fill("1997");
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await page.getByText("Ricomincia o cambia scenario").click();
+  await newGame(page, "outrage_bubble", "1997");
   const game = page.getByRole("region", { name: "La bolla dell'indignazione" });
   const latest = game.locator(".latest");
   const event = latest.locator(".cause-event").first();

@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 
 import type { Page } from "@playwright/test";
 
+import { resumeGame } from "./start";
+
 /**
  * Resumes a recorded game, through the saved-game flow.
  *
@@ -39,8 +41,5 @@ export async function resumeRecord(
     [`open-tabboz:game:${scenario}`, record] as const,
   );
   await page.reload();
-  await page.getByLabel("Scenario").selectOption(scenario);
-  await page
-    .getByRole("button", { name: "Riprendi la partita salvata" })
-    .click();
+  await resumeGame(page, scenario);
 }

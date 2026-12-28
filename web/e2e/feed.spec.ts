@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { newGame, resumeGame } from "./start";
+
 interface Scenario {
   readonly cards: readonly { readonly id: string; readonly label: string }[];
   readonly actions: readonly {
@@ -29,9 +31,7 @@ const cardOf = new Map(
 
 async function startGame(page: Page, scenario: string, seed: string) {
   await page.goto("/");
-  await page.getByLabel("Scenario").selectOption(scenario);
-  await page.getByLabel("Seed").fill(seed);
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, scenario, seed);
 }
 
 test("each post carries its own reactions", async ({ page }) => {
@@ -140,10 +140,7 @@ test("the least recently seen posts come first", async ({ page }) => {
   await expect(game).toContainText("turno 8 di");
   const before = await postLabels(page);
   await page.reload();
-  await page.getByLabel("Scenario").selectOption("outrage_bubble");
-  await page
-    .getByRole("button", { name: "Riprendi la partita salvata" })
-    .click();
+  await resumeGame(page, "outrage_bubble");
   await expect(game).toContainText("turno 8 di");
   expect(await postLabels(page)).toEqual(before);
 });

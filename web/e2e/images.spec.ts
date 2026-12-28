@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { fillSeed, scenarioCard } from "./start";
+
 /**
  * Plays the fixture scenario `scenarios/picture_day.json`. On seed 1 the
  * first pose has a picture of its own outcome, and the event it causes does
@@ -10,7 +12,7 @@ const SEED = "1";
 
 async function choose(page: Page) {
   await page.goto("/");
-  await page.getByLabel("Scenario").selectOption("picture_day");
+  await scenarioCard(page, "picture_day").check();
 }
 
 async function startGame(page: Page): Promise<Locator> {
@@ -19,7 +21,7 @@ async function startGame(page: Page): Promise<Locator> {
 }
 
 async function start(page: Page): Promise<Locator> {
-  await page.getByLabel("Seed").fill(SEED);
+  await fillSeed(page, SEED);
   await page.getByRole("button", { name: "New game" }).click();
   return page.getByRole("region", { name: "Picture day" });
 }
@@ -41,9 +43,9 @@ function alts(part: Locator): Promise<string[]> {
     );
 }
 
-/** Checks that every image on the page is loaded and shown as it is. */
-async function expectPlainImages(page: Page) {
-  const images = page.locator("main img");
+/** Checks that every image in a part of the page is loaded and shown as it is. */
+async function expectPlainImages(part: Locator) {
+  const images = part.locator("img");
   expect(await images.count()).toBeGreaterThan(0);
   for (const image of await images.all()) {
     await expect(image).toHaveCSS("filter", "none");
@@ -65,23 +67,20 @@ test.use({ reducedMotion: "reduce" });
 
 test("the picker shows the cover next to the description", async ({ page }) => {
   await choose(page);
-  const form = page.locator("form");
+  const card = page.locator(".scenario-card", { hasText: "Picture day" });
   await expect(
-    form.getByRole("img", { name: "A big camera on a pale wall." }),
+    card.getByRole("img", { name: "A big camera on a pale wall." }),
   ).toBeVisible();
-  await expect(form).toContainText("Dress up and pose");
-  await expectPlainImages(page);
+  await expect(card).toContainText("Dress up and pose");
+  await expectPlainImages(card);
   await expectNoViolations(page);
 
-  // A scenario without a cover shows its description only.
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await expect(form.getByRole("img")).toHaveCount(0);
-  await expect(form.locator(".blurb p")).toBeVisible();
-
-  // The game screen has the description: the picker does not repeat it.
-  await page.getByLabel("Scenario").selectOption("picture_day");
-  await start(page);
-  await expect(form.locator(".blurb")).toHaveCount(0);
+  // A scenario without a cover shows its name and description only.
+  const bare = page.locator(".scenario-card", {
+    hasText: "Tre mesi da tabbozzo",
+  });
+  await expect(bare.getByRole("img")).toHaveCount(0);
+  await expect(bare.locator(".scenario-description")).toBeVisible();
 });
 
 test("a new picture never shows the old one while it loads", async ({
@@ -178,7 +177,7 @@ test("a game shows the pictures of what happens", async ({ page }) => {
   await expect(
     game.locator(".headline").getByRole("img", { name: "A pink star." }),
   ).toBeVisible();
-  await expectPlainImages(page);
+  await expectPlainImages(page.locator(".game"));
   await expectNoViolations(page);
 
   await take(game, 1, ["Pose"]);
@@ -205,7 +204,7 @@ test("a game shows the pictures of what happens", async ({ page }) => {
   ).toBeVisible();
   // The end screen tells the event: its picture is not shown twice.
   await expect(latest.locator(".cause-event").getByRole("img")).toHaveCount(0);
-  await expectPlainImages(page);
+  await expectPlainImages(page.locator(".game"));
   await expectNoViolations(page);
 });
 
@@ -228,7 +227,7 @@ test("owned items show their pictures, unless on the portrait", async ({
   // that a purchase does not push the actions off the screen.
   const latest = game.locator(".latest");
   expect(await alts(latest)).toEqual(["A purple balloon."]);
-  await expectPlainImages(page);
+  await expectPlainImages(page.locator(".game"));
   await expectNoViolations(page);
   const picture = await latest.getByRole("img").boundingBox();
   const title = await latest.locator(".cause-action h4").boundingBox();
@@ -247,7 +246,7 @@ test("owned items show their pictures, unless on the portrait", async ({
   await expect(owned.getByRole("img")).toHaveCount(1);
   await expect(latest.getByRole("img")).toHaveCount(0);
   await expect(game.locator(".portrait").getByRole("img")).toHaveCount(2);
-  await expectPlainImages(page);
+  await expectPlainImages(page.locator(".game"));
   await expectNoViolations(page);
 });
 
@@ -261,9 +260,9 @@ test("a missing file leaves the game playable", async ({ page }) => {
     },
   );
   await choose(page);
-  const form = page.locator("form");
-  await expect(form).toContainText("Dress up and pose");
-  await expect(form.getByRole("img")).toHaveCount(0);
+  const card = page.locator(".scenario-card", { hasText: "Picture day" });
+  await expect(card).toContainText("Dress up and pose");
+  await expect(card.getByRole("img")).toHaveCount(0);
   const game = await start(page);
   await expect(game.locator(".portrait").getByRole("img")).toHaveCount(0);
 

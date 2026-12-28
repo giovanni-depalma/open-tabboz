@@ -27,8 +27,14 @@ export interface Messages {
   readonly engineFailed: (reason: string) => string;
   /** A bundled scenario file was rejected, with the reason. */
   readonly scenarioRejected: (file: string, reason: string) => string;
-  /** The label of the scenario picker. */
+  /** The legend of the scenario cards. */
   readonly scenario: string;
+  /** The mark on the card of a scenario with a saved game. */
+  readonly savedGame: string;
+  /** The disclosure with the seed field. */
+  readonly advanced: string;
+  /** The disclosure that holds the picker while a game is on screen. */
+  readonly changeGame: string;
   /** The label of the seed field. */
   readonly seed: string;
   /** The button that draws a random seed. */
@@ -163,7 +169,10 @@ const en: Messages = {
   engineFailed: (reason) => `The engine failed to load: ${reason}`,
   scenarioRejected: (file, reason) =>
     `Scenario ${file} did not load: ${reason}`,
-  scenario: "Scenario",
+  scenario: "Choose a scenario",
+  savedGame: "Saved game",
+  advanced: "Advanced options",
+  changeGame: "Start over or change scenario",
   seed: "Seed",
   randomSeed: "Let fate decide",
   newGame: "New game",
@@ -251,7 +260,10 @@ const it: Messages = {
   engineFailed: (reason) => `Il motore non si è caricato: ${reason}`,
   scenarioRejected: (file, reason) =>
     `Lo scenario ${file} non si è caricato: ${reason}`,
-  scenario: "Scenario",
+  scenario: "Scegli uno scenario",
+  savedGame: "Partita salvata",
+  advanced: "Opzioni avanzate",
+  changeGame: "Ricomincia o cambia scenario",
   seed: "Seed",
   randomSeed: "Lascia fare al caso",
   newGame: "Nuova partita",

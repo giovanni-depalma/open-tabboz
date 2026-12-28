@@ -15,7 +15,7 @@ import {
 import type { FeedSlots } from "./feed";
 import { GameScreen } from "./game";
 import { chooseLanguage, type Messages, messages } from "./i18n";
-import { ScenarioImage } from "./picture";
+import { ScenarioCards } from "./picker";
 import { scenarioFiles } from "./scenarios";
 import { MAX_SEED, parseSeed, randomSeed } from "./seed";
 import {
@@ -182,16 +182,10 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
   const [game, setGame] = useState<Game | null>(null);
   const [storage] = useState(browserStorage);
 
-  // What the selected scenario is about, unless its game is on screen: the
-  // game screen has the description.
-  const chosen =
-    game?.scenario.view.id === selected
-      ? undefined
-      : scenarios.find(({ view }) => view.id === selected)?.view;
-
-  // Offer the saved game of the selected scenario unless it is the one shown.
-  const saved =
-    game?.scenario.view.id === selected ? null : readGame(storage, selected);
+  // The saved game of a scenario to offer, unless it is the one on screen.
+  const savedGame = (id: string) =>
+    game?.scenario.view.id === id ? null : readGame(storage, id);
+  const saved = savedGame(selected);
 
   const start = (event: Event) => {
     event.preventDefault();
@@ -262,37 +256,17 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
     }
   };
 
-  return (
-    <>
-      {rejected.map(({ file, error }) => (
-        <p key={file} role="alert">
-          {t.scenarioRejected(file, describeError(error))}
-        </p>
-      ))}
-      <form onSubmit={start}>
-        <label>
-          {t.scenario}
-          <select
-            value={selected}
-            onChange={(event) => {
-              select(event.currentTarget.value);
-            }}
-          >
-            {scenarios.map(({ view }) => (
-              <option key={view.id} value={view.id} lang={view.locale}>
-                {view.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {chosen !== undefined && (
-          <div class="blurb">
-            <ScenarioImage view={chosen} image={chosen.image} kind="cover" />
-            {chosen.description !== undefined && (
-              <p lang={chosen.locale}>{chosen.description}</p>
-            )}
-          </div>
-        )}
+  const form = (
+    <form onSubmit={start}>
+      <ScenarioCards
+        scenarios={scenarios}
+        selected={selected}
+        select={select}
+        hasSaved={(id) => savedGame(id) !== null}
+        t={t}
+      />
+      <details class="advanced">
+        <summary>{t.advanced}</summary>
         <div class="seed-row">
           <label>
             {t.seed}
@@ -313,16 +287,35 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
             {t.randomSeed}
           </button>
         </div>
-        {problem !== null && <p role="alert">{problem}</p>}
-        <button type="submit" disabled={scenarios.length === 0}>
-          {t.newGame}
+      </details>
+      {problem !== null && <p role="alert">{problem}</p>}
+      <button type="submit" disabled={scenarios.length === 0}>
+        {t.newGame}
+      </button>
+      {saved !== null && (
+        <button type="button" onClick={resume}>
+          {t.resume}
         </button>
-        {saved !== null && (
-          <button type="button" onClick={resume}>
-            {t.resume}
-          </button>
-        )}
-      </form>
+      )}
+    </form>
+  );
+
+  return (
+    <>
+      {rejected.map(({ file, error }) => (
+        <p key={file} role="alert">
+          {t.scenarioRejected(file, describeError(error))}
+        </p>
+      ))}
+      {game === null ? (
+        form
+      ) : (
+        // The key folds the picker again for every new game.
+        <details key={game.id} class="picker">
+          <summary>{t.changeGame}</summary>
+          {form}
+        </details>
+      )}
       {game !== null && (
         <GameScreen
           key={game.id}

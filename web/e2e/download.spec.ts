@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { type Download, expect, type Page, test } from "@playwright/test";
 
+import { newGame, resumeGame } from "./start";
+
 const KEY = "open-tabboz:game:tabboz_1997";
 
 function game(page: Page) {
@@ -35,9 +37,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.clear();
   });
   await page.reload();
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await page.getByLabel("Seed").fill("1997");
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, "tabboz_1997", "1997");
 });
 
 test("downloads the record of a finished game", async ({ page }) => {
@@ -90,10 +90,7 @@ test("downloads the record of a resumed game", async ({ page }) => {
   await expect(game(page)).toContainText("turno 1 di 89");
 
   await page.reload();
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await page
-    .getByRole("button", { name: "Riprendi la partita salvata" })
-    .click();
+  await resumeGame(page, "tabboz_1997");
   await expect(game(page)).toContainText("Seed 1997 · turno 1 di 89");
 
   const { file, text } = await download(page);

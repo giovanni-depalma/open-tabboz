@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { newGame, resumeGame } from "./start";
+
 /** The WCAG 2.1 A and AA rules, contrast included. */
 const WCAG_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -83,17 +85,12 @@ async function resumeEnding(page: Page, file: string, scenario: string) {
     [`open-tabboz:game:${scenario}`, record] as const,
   );
   await page.reload();
-  await page.getByLabel("Scenario").selectOption(scenario);
-  await page
-    .getByRole("button", { name: "Riprendi la partita salvata" })
-    .click();
+  await resumeGame(page, scenario);
 }
 
 async function startGame(page: Page) {
   await page.goto("/");
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await page.getByLabel("Seed").fill("1997");
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, "tabboz_1997", "1997");
   return page.getByRole("region", { name: "Tre mesi da tabbozzo" });
 }
 
@@ -102,7 +99,7 @@ test.describe("with reduced motion", () => {
 
   test("the picker passes the WCAG AA checks", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByLabel("Scenario")).toBeVisible();
+    await expect(page.getByRole("radio").first()).toBeVisible();
     await expectAccessible(page);
   });
 
@@ -119,9 +116,7 @@ test.describe("with reduced motion", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByLabel("Scenario").selectOption("outrage_bubble");
-    await page.getByLabel("Seed").fill("1997");
-    await page.getByRole("button", { name: "Nuova partita" }).click();
+    await newGame(page, "outrage_bubble", "1997");
     const game = page.getByRole("region", {
       name: "La bolla dell'indignazione",
     });
@@ -146,9 +141,7 @@ test.describe("with reduced motion", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByLabel("Scenario").selectOption("outrage_bubble");
-    await page.getByLabel("Seed").fill("388");
-    await page.getByRole("button", { name: "Nuova partita" }).click();
+    await newGame(page, "outrage_bubble", "388");
     const game = page.getByRole("region", {
       name: "La bolla dell'indignazione",
     });

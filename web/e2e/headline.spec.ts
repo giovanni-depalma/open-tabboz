@@ -2,14 +2,13 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 import { resumeRecord } from "./records";
+import { newGame } from "./start";
 
 const BUBBLE = "La bolla dell'indignazione";
 
 async function startGame(page: Page, scenario: string, seed: string) {
   await page.goto("/");
-  await page.getByLabel("Scenario").selectOption(scenario);
-  await page.getByLabel("Seed").fill(seed);
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, scenario, seed);
 }
 
 async function expectNoViolations(page: Page) {
