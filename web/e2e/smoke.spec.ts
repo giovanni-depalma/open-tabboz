@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
+import { fillSeed, newGame } from "./start";
+
 test("starts tabboz_1997 with seed 1997 and links to the source", async ({
   page,
 }) => {
   await page.goto("/");
 
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await page.getByLabel("Seed").fill("1997");
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, "tabboz_1997", "1997");
 
   const game = page.getByRole("region", { name: "Tre mesi da tabbozzo" });
   await expect(game).toBeVisible();
@@ -26,7 +26,7 @@ test("starts tabboz_1997 with seed 1997 and links to the source", async ({
 test("rejects a seed outside the u64 range", async ({ page }) => {
   await page.goto("/");
 
-  await page.getByLabel("Seed").fill("18446744073709551616");
+  await fillSeed(page, "18446744073709551616");
   await page.getByRole("button", { name: "Nuova partita" }).click();
 
   await expect(page.getByRole("alert")).toContainText(

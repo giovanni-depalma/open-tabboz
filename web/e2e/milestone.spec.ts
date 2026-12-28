@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 import { resumeRecord } from "./records";
+import { newGame } from "./start";
 
 const BUBBLE = "La bolla dell'indignazione";
 
@@ -76,9 +77,7 @@ test("the first rank, given at step 1, is a milestone too", async ({
 }) => {
   // It states the first goal of the game.
   await page.goto("/");
-  await page.getByLabel("Scenario").selectOption("outrage_bubble");
-  await page.getByLabel("Seed").fill("1997");
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, "outrage_bubble", "1997");
   const game = page.getByRole("region", { name: BUBBLE });
   await game.locator(".choices .card button").first().click();
   await expect(game).toContainText("turno 1 di");
@@ -89,9 +88,7 @@ test("a scenario without headline statuses logs no milestone", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await page.getByLabel("Seed").fill("1997");
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, "tabboz_1997", "1997");
   const game = page.getByRole("region", { name: "Tre mesi da tabbozzo" });
   for (let step = 1; step <= 3; step += 1) {
     await game.getByRole("button", { name: "Studiare" }).click();

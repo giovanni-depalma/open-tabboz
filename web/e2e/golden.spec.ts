@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { scenarioCard } from "./start";
+
 /** The golden trajectory the web game must reproduce (AGENTS.md §6). */
 const CASE = "tabboz_1997_study_failure";
 
@@ -104,19 +106,19 @@ test("replays the golden trajectory with the keyboard only", async ({
   await page.reload();
 
   // The new-game form, filled and submitted from the keyboard.
-  const picker = page.getByLabel("Scenario");
-  await tabTo(page, picker);
-  // Step through the options with the arrow keys until the scenario is
-  // chosen; the list is short, so 20 presses each way cover it.
-  for (const key of ["ArrowUp", "ArrowDown"]) {
-    for (let presses = 0; presses < 20; presses += 1) {
-      if ((await picker.inputValue()) === scenario.id) {
-        break;
-      }
-      await page.keyboard.press(key);
+  await tabTo(page, page.locator('input[name="scenario"]:checked'));
+  // The arrow keys go round the cards until the scenario is chosen; the
+  // list is short, so 20 presses cover it.
+  const card = scenarioCard(page, scenario.id);
+  for (let presses = 0; presses < 20; presses += 1) {
+    if (await card.isChecked()) {
+      break;
     }
+    await page.keyboard.press("ArrowDown");
   }
-  await expect(picker).toHaveValue(scenario.id);
+  await expect(card).toBeChecked();
+  await tabTo(page, page.locator("form summary"));
+  await page.keyboard.press("Enter");
   await tabTo(page, page.getByLabel("Seed"));
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type(golden.seed);

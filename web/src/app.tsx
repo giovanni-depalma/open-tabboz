@@ -15,7 +15,7 @@ import {
 import type { FeedSlots } from "./feed";
 import { GameScreen } from "./game";
 import { chooseLanguage, type Messages, messages } from "./i18n";
-import { ScenarioImage } from "./picture";
+import { ScenarioCards } from "./picker";
 import { scenarioFiles } from "./scenarios";
 import { MAX_SEED, parseSeed, randomSeed } from "./seed";
 import {
@@ -178,37 +178,40 @@ interface LauncherProps {
 
 function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
   const [seedText, setSeedText] = useState(randomSeed);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [advanced, setAdvanced] = useState(false);
+  // An object, so that the same text twice in a row still renders: a failed
+  // resume also deletes the saved game, which the cards and buttons show.
+  const [problem, setProblem] = useState<{ readonly text: string } | null>(
+    null,
+  );
   const [game, setGame] = useState<Game | null>(null);
   const [storage] = useState(browserStorage);
 
-  // What the selected scenario is about, unless its game is on screen: the
-  // game screen has the description.
-  const chosen =
-    game?.scenario.view.id === selected
-      ? undefined
-      : scenarios.find(({ view }) => view.id === selected)?.view;
-
-  // Offer the saved game of the selected scenario unless it is the one shown.
-  const saved =
-    game?.scenario.view.id === selected ? null : readGame(storage, selected);
+  // The saved game of a scenario to offer, unless it is the one on screen.
+  const savedGame = (id: string) =>
+    game?.scenario.view.id === id ? null : readGame(storage, id);
+  const saved = savedGame(selected);
 
   const start = (event: Event) => {
     event.preventDefault();
     const scenario = scenarios.find(({ view }) => view.id === selected);
     if (scenario === undefined) {
-      setProblem(t.chooseScenario);
+      setProblem({ text: t.chooseScenario });
       return;
     }
     const seed = parseSeed(seedText);
     if (seed === null) {
-      setProblem(t.badSeed(MAX_SEED.toString()));
+      setProblem({ text: t.badSeed(MAX_SEED.toString()) });
+      setAdvanced(true);
       return;
     }
     const result = newGame(scenario.engine, seed);
     if (result.ok) {
       forgetGame(storage, scenario.view.id);
       setProblem(null);
+      // The seed field is folded away: starting over must not silently play
+      // the same game again. The game screen shows the seed it runs on.
+      setSeedText(randomSeed());
       setGame({
         id: (game?.id ?? 0) + 1,
         scenario,
@@ -218,7 +221,7 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
         final: undefined,
       });
     } else {
-      setProblem(describeError(result.error));
+      setProblem({ text: describeError(result.error) });
     }
   };
 
@@ -250,7 +253,7 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
       });
     } else {
       forgetGame(storage, scenario.view.id);
-      setProblem(t.savedDropped(describeError(result.error)));
+      setProblem({ text: t.savedDropped(describeError(result.error)) });
     }
   };
 
@@ -262,37 +265,23 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
     }
   };
 
-  return (
-    <>
-      {rejected.map(({ file, error }) => (
-        <p key={file} role="alert">
-          {t.scenarioRejected(file, describeError(error))}
-        </p>
-      ))}
-      <form onSubmit={start}>
-        <label>
-          {t.scenario}
-          <select
-            value={selected}
-            onChange={(event) => {
-              select(event.currentTarget.value);
-            }}
-          >
-            {scenarios.map(({ view }) => (
-              <option key={view.id} value={view.id} lang={view.locale}>
-                {view.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {chosen !== undefined && (
-          <div class="blurb">
-            <ScenarioImage view={chosen} image={chosen.image} kind="cover" />
-            {chosen.description !== undefined && (
-              <p lang={chosen.locale}>{chosen.description}</p>
-            )}
-          </div>
-        )}
+  const form = (
+    <form onSubmit={start}>
+      <ScenarioCards
+        scenarios={scenarios}
+        selected={selected}
+        select={select}
+        hasSaved={(id) => savedGame(id) !== null}
+        t={t}
+      />
+      <details
+        class="advanced"
+        open={advanced}
+        onToggle={(event) => {
+          setAdvanced(event.currentTarget.open);
+        }}
+      >
+        <summary>{t.advanced}</summary>
         <div class="seed-row">
           <label>
             {t.seed}
@@ -313,16 +302,35 @@ function Launcher({ scenarios, rejected, selected, select, t }: LauncherProps) {
             {t.randomSeed}
           </button>
         </div>
-        {problem !== null && <p role="alert">{problem}</p>}
-        <button type="submit" disabled={scenarios.length === 0}>
-          {t.newGame}
+      </details>
+      {problem !== null && <p role="alert">{problem.text}</p>}
+      <button type="submit" disabled={scenarios.length === 0}>
+        {t.newGame}
+      </button>
+      {saved !== null && (
+        <button type="button" onClick={resume}>
+          {t.resume}
         </button>
-        {saved !== null && (
-          <button type="button" onClick={resume}>
-            {t.resume}
-          </button>
-        )}
-      </form>
+      )}
+    </form>
+  );
+
+  return (
+    <>
+      {rejected.map(({ file, error }) => (
+        <p key={file} role="alert">
+          {t.scenarioRejected(file, describeError(error))}
+        </p>
+      ))}
+      {game === null ? (
+        form
+      ) : (
+        // The key folds the picker again for every new game.
+        <details key={game.id} class="picker">
+          <summary>{t.changeGame}</summary>
+          {form}
+        </details>
+      )}
       {game !== null && (
         <GameScreen
           key={game.id}

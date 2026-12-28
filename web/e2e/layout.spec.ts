@@ -1,11 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { newGame } from "./start";
+
 async function startGame(page: Page, scenario: string, seed: string) {
   await page.goto("/");
-  await page.getByLabel("Scenario").selectOption(scenario);
-  await page.getByLabel("Seed").fill(seed);
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, scenario, seed);
 }
 
 test.describe("on a desktop screen", () => {

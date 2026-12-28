@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { devices, expect, type Page, test } from "@playwright/test";
 
+import { fillSeed, newGame, scenarioCard } from "./start";
+
 /** Drags a finger by `distance` pixels: up if positive, down if negative. */
 async function swipe(page: Page, distance: number) {
   const size = page.viewportSize();
@@ -42,8 +44,8 @@ for (const name of ["iPhone SE", "Pixel 7"] as const) {
       test(`scrolls alone, from the ${place} of the game`, async ({ page }) => {
         await page.goto("/");
         // The scenario with the most to show in the panel.
-        await page.getByLabel("Scenario").selectOption("small_town_1997");
-        await page.getByLabel("Seed").fill("1997");
+        await scenarioCard(page, "small_town_1997").tap();
+        await fillSeed(page, "1997");
         await page.getByRole("button", { name: "Nuova partita" }).tap();
         const game = page.locator(".game");
         await game.locator(".actions .card button").first().tap();
@@ -112,7 +114,7 @@ for (const name of ["iPhone SE", "Pixel 7"] as const) {
 
     test("scrolls with the keyboard", async ({ page }) => {
       await page.goto("/");
-      await page.getByLabel("Scenario").selectOption("small_town_1997");
+      await scenarioCard(page, "small_town_1997").tap();
       await page.getByRole("button", { name: "Nuova partita" }).tap();
       await page.locator(".stat-toggle").focus();
       await page.keyboard.press("Enter");
@@ -166,9 +168,7 @@ for (const screen of [
     });
     await page.setViewportSize(screen);
     await page.goto("/");
-    await page.getByLabel("Scenario").selectOption("outrage_bubble");
-    await page.getByLabel("Seed").fill("1997");
-    await page.getByRole("button", { name: "Nuova partita" }).click();
+    await newGame(page, "outrage_bubble", "1997");
     await page.locator(".actions .card button").first().click();
     await expect(page.locator(".game")).toContainText("turno 1 di");
     await page

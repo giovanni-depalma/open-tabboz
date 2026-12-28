@@ -1,5 +1,7 @@
 import { expect, type Locator, test } from "@playwright/test";
 
+import { newGame } from "./start";
+
 /** The value the dashboard shows for the stat labelled `label`. */
 function shown(game: Locator, label: string): Locator {
   return game
@@ -10,9 +12,7 @@ function shown(game: Locator, label: string): Locator {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Scenario").selectOption("outrage_bubble");
-  await page.getByLabel("Seed").fill("1997");
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, "outrage_bubble", "1997");
 });
 
 test("shows the names the scenario gives to stat values", async ({ page }) => {

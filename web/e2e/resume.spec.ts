@@ -1,11 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { newGame, resumeGame } from "./start";
+
 const KEY = "open-tabboz:game:tabboz_1997";
 
 async function startGame(page: Page) {
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await page.getByLabel("Seed").fill("1997");
-  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await newGame(page, "tabboz_1997", "1997");
 }
 
 function game(page: Page) {
@@ -47,10 +47,7 @@ test("resumes a game after a reload", async ({ page }) => {
 
   await page.reload();
   await expect(game(page)).toHaveCount(0);
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await page
-    .getByRole("button", { name: "Riprendi la partita salvata" })
-    .click();
+  await resumeGame(page, "tabboz_1997");
 
   await expect(game(page)).toContainText("Seed 1997 · turno 3 di 89");
   expect(await meters(page)).toEqual(before);
@@ -73,6 +70,8 @@ test("resumes a game after a reload", async ({ page }) => {
 test("a new game deletes the saved one", async ({ page }) => {
   await startGame(page);
   await playTurns(page);
+  // The form is folded away above the game.
+  await page.getByText("Ricomincia o cambia scenario").click();
   await page.getByRole("button", { name: "Nuova partita" }).click();
   await expect(game(page)).toContainText("turno 0 di 89");
   expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(
@@ -92,10 +91,7 @@ test("drops a tampered saved game and says why", async ({ page }) => {
   }, KEY);
 
   await page.reload();
-  await page.getByLabel("Scenario").selectOption("tabboz_1997");
-  await page
-    .getByRole("button", { name: "Riprendi la partita salvata" })
-    .click();
+  await resumeGame(page, "tabboz_1997");
 
   await expect(page.getByRole("alert")).toContainText(
     "Non è stato possibile riprendere la partita salvata, che è stata " +
