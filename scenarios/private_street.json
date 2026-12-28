@@ -7,7 +7,7 @@
   "max_steps": 120,
   "stats": [
     {
-      "id": "street",
+      "id": "street_cred",
       "label": "Strada",
       "min": 0,
       "max": 100,
@@ -63,7 +63,7 @@
       "initial": 0
     },
     {
-      "id": "track",
+      "id": "track_kind",
       "label": "Pezzo in lavorazione",
       "min": 0,
       "max": 3,
@@ -89,7 +89,7 @@
     },
     {
       "id": "quality",
-      "label": "Qualità del pezzo",
+      "label": "Idee e qualità del pezzo",
       "min": 0,
       "max": 10,
       "initial": 0
@@ -167,7 +167,7 @@
         },
         {
           "value": 5,
-          "label": "lunedì, studio"
+          "label": "domenica sera"
         }
       ]
     },
@@ -175,14 +175,14 @@
       "id": "week",
       "label": "Settimana (di 24)",
       "min": 1,
-      "max": 25,
+      "max": 24,
       "initial": 1
     },
     {
       "id": "release",
       "label": "Uscita in corso",
       "min": 0,
-      "max": 3,
+      "max": 4,
       "initial": 0,
       "observable": false
     },
@@ -252,12 +252,12 @@
     {
       "id": "suspicion_warning",
       "label": "Ti stanno scoprendo",
-      "description": "A 100 sospetti sei smascherato. Ripulisci il profilo, passa dal signor Gino o di' una verità."
+      "description": "A 100 sospetti sei smascherato. Ripulisci il profilo, passa dal signor Gino o tieni un profilo basso."
     },
     {
       "id": "cringe_warning",
       "label": "Un passo dal meme",
-      "description": "A 10 di cringe non sei più un artista, sei un adesivo. Ogni lunedì ne perdi uno: tieni un profilo basso."
+      "description": "A 10 di cringe non sei più un artista, sei un adesivo. Ogni lunedì ne perdi uno: evita tormentoni e balletti."
     },
     {
       "id": "patience_warning",
@@ -302,8 +302,8 @@
     },
     {
       "id": "beat_spritz",
-      "label": "La base estiva a gennaio",
-      "text": "Nino ha una base con le trombette e il mare in sottofondo. «È presto», dice, «ma l'estate è uno stato mentale e fiscale».",
+      "label": "La base dell'estate",
+      "text": "Nino ha una base con le trombette e il mare in sottofondo. «L'estate», dice, «è uno stato mentale e fiscale».",
       "weight": 10,
       "conditions": [
         {
@@ -329,7 +329,7 @@
     {
       "id": "beat_piano",
       "label": "Il pianoforte della nonna",
-      "text": "Il gran coda della nonna Ottavia, accordato due volte l'anno e mai suonato da nessuno. Nino lo vuole campionare tutto.",
+      "text": "Il gran coda della nonna Ottavia, accordato due volte l'anno. Lo suoni solo tu, di nascosto, quando non c'è nessuno. Nino lo vuole campionare tutto.",
       "weight": 10,
       "conditions": [
         {
@@ -511,7 +511,7 @@
     {
       "id": "video_props",
       "label": "Si gira il video della banda",
-      "text": "La banda sono otto compagni di Economia in passamontagna di lana merino. Le pistole sono ad acqua, il malloppo è una borsa del tennis.",
+      "text": "La banda sono otto amici che studiano Economia, in passamontagna di lana merino. Le pistole sono ad acqua, il malloppo è una borsa del tennis.",
       "weight": 10,
       "conditions": [
         {
@@ -623,11 +623,10 @@
     {
       "id": "fridge_cell",
       "label": "Frigo: scrivere «Fa freddo in cella»",
-      "description": "Pezzo di strada. La cella è quella frigorifera, ma nel testo non lo dici. Sostituisce il pezzo in lavorazione.",
+      "description": "Pezzo di strada. La cella è quella frigorifera, ma nel testo non lo dici. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "bars": 1,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio",
@@ -661,7 +660,7 @@
           ],
           "text": "«Fa freddo in cella / nessuno mi porta la mortadella». Nino si toglie le cuffie e ti guarda con rispetto.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 6
           }
         },
@@ -669,7 +668,7 @@
           "weight": 4,
           "text": "La strofa regge. Il ritornello è il compressore del frigo che riparte.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 4
           }
         },
@@ -699,7 +698,7 @@
           ],
           "text": "Hai fatto rimare «cella» con «cella». Quattro volte.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 2
           }
         }
@@ -708,11 +707,10 @@
     {
       "id": "fridge_dinner",
       "label": "Frigo: scrivere «Pieno il frigo, vuota la cucina»",
-      "description": "Pezzo sincero: a cena non c'è mai nessuno. Fa male e fa crescere le barre. Sostituisce il pezzo in lavorazione.",
+      "description": "Pezzo sincero: a cena non c'è mai nessuno. Fa male e fa crescere le barre. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Ogni verità è anche un indizio: quando esce, i sospetti salgono.",
       "effects": {
         "bars": 2,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio",
@@ -746,7 +744,7 @@
           ],
           "text": "Lo scrivi in venti minuti. Nino abbassa le luci e dice che deve chiamare sua madre.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 6
           }
         },
@@ -754,7 +752,7 @@
           "weight": 4,
           "text": "Due versi belli, il resto è una lista della spesa. Però commovente.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 4
           }
         },
@@ -784,7 +782,7 @@
           ],
           "text": "Troppo vero per te: a metà strofa ci metti una pistola, poi la cancelli.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 2
           }
         }
@@ -793,11 +791,10 @@
     {
       "id": "elevator_nothing",
       "label": "Ascensore: scrivere «Sono salito dal niente»",
-      "description": "Pezzo di strada. Il niente è il piano terra. Sostituisce il pezzo in lavorazione.",
+      "description": "Pezzo di strada. Il niente è il piano terra. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "bars": 1,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio",
@@ -831,7 +828,7 @@
           ],
           "text": "«Partito da zero, ora guardo dall'alto». Tecnicamente è un verbale di condominio.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 6
           }
         },
@@ -839,7 +836,7 @@
           "weight": 4,
           "text": "Il testo sale, la metrica resta bloccata al secondo.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 4
           }
         },
@@ -869,7 +866,7 @@
           ],
           "text": "In registrazione si sente la voce che dice «chiusura porte».",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 2
           }
         }
@@ -878,11 +875,10 @@
     {
       "id": "elevator_service",
       "label": "Ascensore: scrivere «Ascensore di servizio»",
-      "description": "Pezzo sincero su chi in casa tua entra dall'altra porta: Carmen, la tata che ti ha cresciuto. Sostituisce il pezzo in lavorazione.",
+      "description": "Pezzo sincero su chi in casa tua entra dall'altra porta: Carmen, la tata che ti ha cresciuto. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Ogni verità è anche un indizio: quando esce, i sospetti salgono.",
       "effects": {
         "bars": 2,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio",
@@ -916,7 +912,7 @@
           ],
           "text": "Lo fai sentire a Carmen. Lei dice che stoni, poi si soffia il naso per dieci minuti.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 6
           }
         },
@@ -924,7 +920,7 @@
           "weight": 4,
           "text": "C'è un'idea, manca il coraggio. Nino dice di tenerla.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 4
           }
         },
@@ -954,7 +950,7 @@
           ],
           "text": "Suona come le scuse di uno che ha rotto un vaso.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 2
           }
         }
@@ -963,11 +959,10 @@
     {
       "id": "elevator_floor",
       "label": "Ascensore: scrivere «Piano piano (quinto piano)»",
-      "description": "Tormentone. Si balla premendo pulsanti immaginari. Sostituisce il pezzo in lavorazione.",
+      "description": "Tormentone. Si balla premendo pulsanti immaginari. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "hype": 3,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio"
@@ -1000,7 +995,7 @@
           ],
           "text": "Il «ding» entra in testa e non esce più. Nino ha già chiesto di toglierlo dai crediti.",
           "effects": {
-            "track": 3,
+            "track_kind": 3,
             "quality": 6
           }
         },
@@ -1008,7 +1003,7 @@
           "weight": 4,
           "text": "Funziona, purtroppo.",
           "effects": {
-            "track": 3,
+            "track_kind": 3,
             "quality": 4
           }
         },
@@ -1038,7 +1033,7 @@
           ],
           "text": "Il ballo prevede di stare fermi e guardare in alto.",
           "effects": {
-            "track": 3,
+            "track_kind": 3,
             "quality": 2
           }
         }
@@ -1047,11 +1042,10 @@
     {
       "id": "spritz_anthem",
       "label": "Estiva: scrivere «Tuta e spritz»",
-      "description": "Tormentone puro. Ascolti facili, dignità in saldo. Sostituisce il pezzo in lavorazione.",
+      "description": "Tormentone puro. Ascolti facili, dignità in saldo. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "hype": 4,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio"
@@ -1084,7 +1078,7 @@
           ],
           "text": "Tre parole, dodici ripetizioni. È un crimine perfetto.",
           "effects": {
-            "track": 3,
+            "track_kind": 3,
             "quality": 6
           }
         },
@@ -1092,7 +1086,7 @@
           "weight": 4,
           "text": "La cantano già i vicini, per protesta.",
           "effects": {
-            "track": 3,
+            "track_kind": 3,
             "quality": 4
           }
         },
@@ -1122,7 +1116,7 @@
           ],
           "text": "Ti sei dimenticato di scrivere le strofe. Nessuno se ne accorge.",
           "effects": {
-            "track": 3,
+            "track_kind": 3,
             "quality": 2
           }
         }
@@ -1131,11 +1125,10 @@
     {
       "id": "spritz_terrace",
       "label": "Estiva: scrivere «Terrazzo popolare»",
-      "description": "Pezzo di strada. Il terrazzo c'è, popolare è l'opinione di chi non ci abita. Sostituisce il pezzo in lavorazione.",
+      "description": "Pezzo di strada. Il terrazzo c'è, popolare è l'opinione di chi non ci abita. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "bars": 1,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio",
@@ -1169,7 +1162,7 @@
           ],
           "text": "«Dal terrazzo vedo tutto il quartiere». Vero: anche il Duomo.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 6
           }
         },
@@ -1177,7 +1170,7 @@
           "weight": 4,
           "text": "Le trombette coprono i versi peggiori.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 4
           }
         },
@@ -1207,7 +1200,7 @@
           ],
           "text": "Si sente l'irrigatore delle ortensie.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 2
           }
         }
@@ -1216,11 +1209,10 @@
     {
       "id": "deed_signed",
       "label": "Rogito: scrivere «Letto, confermato e sottoscritto»",
-      "description": "Pezzo sincero su tuo padre, che ti parla solo per atti pubblici. Sostituisce il pezzo in lavorazione.",
+      "description": "Pezzo sincero su tuo padre, che ti parla solo per atti pubblici. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Ogni verità è anche un indizio: quando esce, i sospetti salgono.",
       "effects": {
         "bars": 2,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio",
@@ -1254,7 +1246,7 @@
           ],
           "text": "«Firma qui, qui e qui / un abbraccio no, non è previsto». Silenzio in studio.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 6
           }
         },
@@ -1262,7 +1254,7 @@
           "weight": 4,
           "text": "Il ritornello è un articolo del codice civile. Ma ha del ritmo.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 4
           }
         },
@@ -1292,7 +1284,7 @@
           ],
           "text": "Hai scritto tre strofe e una clausola penale.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 2
           }
         }
@@ -1301,11 +1293,10 @@
     {
       "id": "deed_wanted",
       "label": "Rogito: scrivere «La legge mi cerca»",
-      "description": "Pezzo di strada. La legge è papà, che ti cerca per il pranzo. Sostituisce il pezzo in lavorazione.",
+      "description": "Pezzo di strada. La legge è papà, che ti cerca per il pranzo. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "bars": 1,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio",
@@ -1339,7 +1330,7 @@
           ],
           "text": "La voce di papà che dice «comparire innanzi a me» fa paura davvero.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 6
           }
         },
@@ -1347,7 +1338,7 @@
           "weight": 4,
           "text": "Credibile, se non riconosci la parola «particella».",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 4
           }
         },
@@ -1377,7 +1368,7 @@
           ],
           "text": "A metà pezzo il notaio chiede se vuoi il risotto.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 2
           }
         }
@@ -1386,11 +1377,10 @@
     {
       "id": "deed_remix",
       "label": "Rogito: fare «Subalterno (club mix)»",
-      "description": "Tormentone catastale. Nessuno sa cosa voglia dire, tutti lo urlano. Sostituisce il pezzo in lavorazione.",
+      "description": "Tormentone catastale. Nessuno sa cosa voglia dire, tutti lo urlano. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "hype": 4,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio"
@@ -1423,7 +1413,7 @@
           ],
           "text": "«Foglio! Mappale! Su-bal-ter-no!» È già un coro da stadio.",
           "effects": {
-            "track": 3,
+            "track_kind": 3,
             "quality": 6
           }
         },
@@ -1431,7 +1421,7 @@
           "weight": 4,
           "text": "Lo ballano solo i geometri, ma sono tantissimi.",
           "effects": {
-            "track": 3,
+            "track_kind": 3,
             "quality": 4
           }
         },
@@ -1461,7 +1451,7 @@
           ],
           "text": "Suona come una visura con la cassa dritta.",
           "effects": {
-            "track": 3,
+            "track_kind": 3,
             "quality": 2
           }
         }
@@ -1470,11 +1460,10 @@
     {
       "id": "piano_nonna",
       "label": "Pianoforte: scrivere «Lezioni di piano»",
-      "description": "Pezzo sincero: undici anni di solfeggio, nascosti ai fan come un precedente penale. Sostituisce il pezzo in lavorazione.",
+      "description": "Pezzo sincero: undici anni di solfeggio, nascosti ai fan come un precedente penale. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Ogni verità è anche un indizio: quando esce, i sospetti salgono.",
       "effects": {
         "bars": 3,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio",
@@ -1508,7 +1497,7 @@
           ],
           "text": "Suoni tu, dal vivo, una presa sola. Nino spegne il telefono: non l'aveva mai fatto.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 6
           }
         },
@@ -1516,7 +1505,7 @@
           "weight": 4,
           "text": "Le dita ricordano, le rime meno.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 4
           }
         },
@@ -1546,7 +1535,7 @@
           ],
           "text": "Ti blocchi alla stessa battuta di quando avevi nove anni.",
           "effects": {
-            "track": 2,
+            "track_kind": 2,
             "quality": 2
           }
         }
@@ -1555,11 +1544,10 @@
     {
       "id": "piano_stolen",
       "label": "Pianoforte: scrivere «Piano rubato»",
-      "description": "Pezzo di strada. Racconti di averlo portato via di notte, a mano, da solo. Pesa quattro quintali. Sostituisce il pezzo in lavorazione.",
+      "description": "Pezzo di strada. Racconti di averlo portato via di notte, a mano, da solo. Pesa quattro quintali. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "bars": 1,
-        "track": -3,
-        "quality": -10
+        "track_kind": -3
       },
       "tags": [
         "studio",
@@ -1593,7 +1581,7 @@
           ],
           "text": "«Rubavo tasti, prima i bianchi e poi i neri». Assurdo, quindi credibile.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 6
           }
         },
@@ -1601,7 +1589,7 @@
           "weight": 4,
           "text": "Regge, finché qualcuno non chiede delle scale.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 4
           }
         },
@@ -1631,7 +1619,7 @@
           ],
           "text": "La nonna, dal salotto, chiede se vuoi una tisana. Resta nel disco.",
           "effects": {
-            "track": 1,
+            "track_kind": 1,
             "quality": 2
           }
         }
@@ -1640,7 +1628,7 @@
     {
       "id": "polish_track",
       "label": "Rifinire il pezzo in lavorazione",
-      "description": "Un'altra giornata di prese, cori e «rifalla». Il pezzo migliora, tu impari qualcosa.",
+      "description": "Un'altra giornata di prese, cori e «rifalla». Il pezzo migliora, tu impari qualcosa. Venti euro di panini.",
       "requires": [
         {
           "stat": "slot",
@@ -1648,7 +1636,7 @@
           "value": 0
         },
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": ">=",
           "value": 1
         },
@@ -1734,7 +1722,7 @@
       "label": "Zona: rispondere «Quarto Cerchio, palazzina B»",
       "description": "Non ci sei mai stato, ma suona bene. Strada su, sospetti anche.",
       "effects": {
-        "street": 6,
+        "street_cred": 6,
         "hype": 3,
         "suspicion": 5
       },
@@ -1762,7 +1750,7 @@
       "label": "Zona: rispondere «La strada non ha CAP»",
       "description": "Una frase che non dice niente, in caratteri gotici.",
       "effects": {
-        "street": 2,
+        "street_cred": 2,
         "hype": 3
       },
       "tags": [
@@ -1788,7 +1776,7 @@
       "label": "Zona: rispondere «Centro. Ma centro-centro»",
       "description": "La verità, per una volta. I sospetti calano, la strada pure.",
       "effects": {
-        "street": -4,
+        "street_cred": -4,
         "bars": 1,
         "suspicion": -8
       },
@@ -1827,7 +1815,7 @@
           "weight": 3,
           "text": "Il pubblico è diviso: metà ride, metà prenota la pulizia dei denti.",
           "effects": {
-            "street": 2
+            "street_cred": 2
           }
         },
         {
@@ -1856,7 +1844,7 @@
           ],
           "text": "Lo demolisci con una rima su «apparecchio». In ascensore non ti saluta più.",
           "effects": {
-            "street": 6,
+            "street_cred": 6,
             "streams": 8
           }
         },
@@ -1920,9 +1908,9 @@
     {
       "id": "diss_ignore",
       "label": "Dissing: ignorarlo con classe",
-      "description": "Un puntino di sospensione nelle storie e basta.",
+      "description": "Tre puntini di sospensione nelle storie e basta.",
       "effects": {
-        "street": -1,
+        "street_cred": -1,
         "hype": 2
       },
       "tags": [
@@ -1935,7 +1923,7 @@
       "label": "Sponsor: accettare e bere in diretta",
       "description": "Soldi subito, in cambio di una smorfia che resterà online per sempre.",
       "effects": {
-        "street": -2,
+        "street_cred": -2,
         "hype": 4,
         "money": 160,
         "cringe": 2
@@ -1964,7 +1952,7 @@
       "label": "Sponsor: rifiutare «per coerenza»",
       "description": "La coerenza è un lusso, e tu i lussi puoi permetterteli.",
       "effects": {
-        "street": 4,
+        "street_cred": 4,
         "hype": 1
       },
       "tags": [
@@ -1977,7 +1965,7 @@
       "label": "Foto: gridare al fotomontaggio",
       "description": "«Oggi con l'intelligenza artificiale fanno di tutto». Difende la strada, ma qualcuno ingrandisce.",
       "effects": {
-        "street": 2,
+        "street_cred": 2,
         "suspicion": 5
       },
       "tags": [
@@ -2021,7 +2009,7 @@
     },
     {
       "id": "ski_laugh",
-      "label": "Foto: ripubblicarla con «sciavo le guardie»",
+      "label": "Foto: ripubblicarla con «Seminavo le guardie, in slalom»",
       "description": "Buttarla sul ridere. Toglie sospetti, aggiunge cringe.",
       "effects": {
         "hype": 5,
@@ -2066,7 +2054,7 @@
       "label": "Balletto: «I duri non ballano»",
       "description": "Poi ti eserciti di nascosto davanti allo specchio.",
       "effects": {
-        "street": 3,
+        "street_cred": 3,
         "hype": -1
       },
       "tags": [
@@ -2153,7 +2141,7 @@
       "label": "Blog: rispondere «parla la musica»",
       "description": "La musica, interpellata, prende tempo.",
       "effects": {
-        "street": 2,
+        "street_cred": 2,
         "suspicion": 2
       },
       "tags": [
@@ -2172,7 +2160,7 @@
           "value": 1
         },
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": ">=",
           "value": 1
         }
@@ -2320,7 +2308,7 @@
         }
       ],
       "effects": {
-        "street": 4,
+        "street_cred": 4,
         "bars": 2,
         "money": 80
       },
@@ -2344,7 +2332,7 @@
           "weight": 1,
           "text": "Ti riconoscono con lo zaino: «Allora è vero che è uno di noi». Ti senti malissimo.",
           "effects": {
-            "street": 4
+            "street_cred": 4
           }
         }
       ]
@@ -2388,7 +2376,7 @@
       "description": "Pubblichi e mandi una mail molto educata. Hype in più per il lancio.",
       "requires": [
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": ">=",
           "value": 1
         }
@@ -2404,11 +2392,10 @@
     },
     {
       "id": "playlist_coffee",
-      "label": "Playlist: offrire un caffè al Curatore",
-      "description": "Niente uscita oggi, ma un contatto in più. L'hype sale con calma.",
+      "label": "Playlist: prendere un caffè col Curatore",
+      "description": "Niente uscita oggi, ma un contatto in più: paga lui, con la carta di qualcun altro. L'hype sale con calma.",
       "effects": {
-        "hype": 9,
-        "money": -10
+        "hype": 9
       },
       "tags": [
         "online"
@@ -2434,13 +2421,13 @@
       "description": "Chi fa più ascolti si tiene il cortile. Hype alto, strada in palio.",
       "requires": [
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": ">=",
           "value": 1
         }
       ],
       "effects": {
-        "street": 2,
+        "street_cred": 2,
         "hype": 12,
         "release": 1
       },
@@ -2468,7 +2455,7 @@
       "description": "Un pubblico che non può scappare.",
       "requires": [
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": ">=",
           "value": 1
         }
@@ -2487,7 +2474,7 @@
       "label": "Sciopero: attraversare la città a piedi, in diretta",
       "description": "Undici chilometri di stories. La strada, stavolta, la fai davvero.",
       "effects": {
-        "street": 5,
+        "street_cred": 5,
         "hype": 3
       },
       "tags": [
@@ -2518,7 +2505,7 @@
     {
       "id": "raw_voice",
       "label": "Voce: registrare lo stesso, nudo e crudo",
-      "description": "Senza trucco. Le barre migliorano e il pezzo, se c'è, guadagna qualcosa.",
+      "description": "Senza trucco. Le barre migliorano, e un'idea resta per il pezzo.",
       "effects": {
         "bars": 4,
         "quality": 1
@@ -2535,7 +2522,7 @@
       "description": "Il pezzo esce così, stonature comprese. I sospetti calano: chi finge non stona.",
       "requires": [
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": ">=",
           "value": 1
         }
@@ -2543,7 +2530,7 @@
       "effects": {
         "hype": 3,
         "suspicion": -4,
-        "release": 1
+        "release": 4
       },
       "tags": [
         "drop",
@@ -2584,7 +2571,7 @@
           ],
           "text": "Esaurite in un'ora: le gambe vanno fortissimo.",
           "effects": {
-            "street": 2,
+            "street_cred": 2,
             "money": 110
           }
         },
@@ -2603,7 +2590,7 @@
       "label": "Magliette: regalarle ai ragazzi del campetto",
       "description": "Diventano le divise della squadra. Perdono quattro a zero, ma con stile.",
       "effects": {
-        "street": 5,
+        "street_cred": 5,
         "hype": 3
       },
       "tags": [
@@ -2622,7 +2609,7 @@
           "value": 2
         },
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": ">=",
           "value": 1
         }
@@ -2645,7 +2632,7 @@
           "value": 2
         },
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": ">=",
           "value": 1
         },
@@ -2676,7 +2663,7 @@
           "value": 2
         },
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": ">=",
           "value": 1
         },
@@ -2707,7 +2694,7 @@
           "value": 2
         },
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": "==",
           "value": 0
         }
@@ -2726,7 +2713,7 @@
         },
         {
           "weight": 1,
-          "text": "Qualcuno si ricorda della clessidra della settimana scorsa.",
+          "text": "È la stessa clessidra di Yung Cadrega. Con la stessa sabbia.",
           "effects": {
             "cringe": 1
           }
@@ -2766,7 +2753,7 @@
       "label": "Villa: rifiutare, «non è il mio mondo»",
       "description": "È letteralmente il tuo mondo. Hai anche il costume lì.",
       "effects": {
-        "street": 3,
+        "street_cred": 3,
         "father_patience": -1
       },
       "tags": [
@@ -2804,7 +2791,7 @@
       "label": "Jam: prendere il microfono",
       "description": "Qui le catene non contano: contano le barre.",
       "effects": {
-        "street": 3
+        "street_cred": 3
       },
       "tags": [
         "night"
@@ -2837,7 +2824,7 @@
           ],
           "text": "Silenzio, poi un «oh» lungo. Samu ti batte il pugno. Quello vero.",
           "effects": {
-            "street": 8,
+            "street_cred": 8,
             "bars": 2,
             "streams": 6
           }
@@ -2879,7 +2866,7 @@
       "label": "Jam: scusarsi, «ho un impegno in zona»",
       "description": "In zona divano. Samu risponde «tranquillo» e lo pensa davvero.",
       "effects": {
-        "street": -1,
+        "street_cred": -1,
         "hype": 2
       },
       "tags": [
@@ -2893,7 +2880,7 @@
       "label": "Video: girarlo serissimi",
       "description": "Strada e hype. Basta che nessuno legga le etichette.",
       "effects": {
-        "street": 7,
+        "street_cred": 7,
         "hype": 7,
         "suspicion": 5
       },
@@ -2926,9 +2913,9 @@
     {
       "id": "props_blooper",
       "label": "Video: tenere solo gli errori",
-      "description": "Otto minuti di gente che inciampa. Fa ridere e non mente nessuno.",
+      "description": "Otto minuti di gente che inciampa. Fa ridere e non mente a nessuno.",
       "effects": {
-        "street": -2,
+        "street_cred": -2,
         "hype": 9,
         "suspicion": -4
       },
@@ -2956,7 +2943,7 @@
       "label": "Purgatorio: fare due ore di fila",
       "description": "Al freddo, con gli altri. Nessuno ti crede, ma ti offrono metà panino.",
       "effects": {
-        "street": 5,
+        "street_cred": 5,
         "hype": 1
       },
       "tags": [
@@ -2982,7 +2969,7 @@
       "label": "Pacco: raccontarlo nelle storie come un colpo grosso",
       "description": "Erano due chili di caffè decaffeinato dello zio di Nino. Nessuno deve saperlo.",
       "effects": {
-        "street": 6,
+        "street_cred": 6,
         "hype": 4,
         "suspicion": 4
       },
@@ -3009,7 +2996,7 @@
     {
       "id": "package_brew",
       "label": "Pacco: offrire il caffè a tutto lo studio",
-      "description": "Decaffeinato, quindi restate svegli solo per la musica. Il pezzo in lavorazione ci guadagna.",
+      "description": "Decaffeinato, quindi restate svegli solo per la musica. Ne escono idee per il prossimo pezzo.",
       "effects": {
         "bars": 2,
         "quality": 2
@@ -3042,7 +3029,7 @@
         }
       ],
       "effects": {
-        "street": 5,
+        "street_cred": 5,
         "streams": 8,
         "money": 110,
         "father_patience": -1
@@ -3071,7 +3058,7 @@
           ],
           "text": "Salta la base. Vai avanti da solo, e la sala con te.",
           "effects": {
-            "street": 5,
+            "street_cred": 5,
             "streams": 15
           }
         },
@@ -3099,7 +3086,7 @@
     {
       "id": "mom_suv_ride",
       "label": "Girare la periferia col SUV della mamma",
-      "description": "Finestrini giù, musica su, seggiolino del cuginetto dietro. Strada facile, sospetti facili.",
+      "description": "Finestrini giù, musica su, seggiolino della cuginetta dietro. Strada facile, sospetti facili, quindici euro di benzina.",
       "requires": [
         {
           "stat": "slot",
@@ -3113,7 +3100,7 @@
         }
       ],
       "effects": {
-        "street": 7,
+        "street_cred": 7,
         "hype": 4,
         "money": -15,
         "suspicion": 5
@@ -3139,7 +3126,7 @@
     {
       "id": "write_all_night",
       "label": "Restare a casa a scrivere",
-      "description": "Niente storie, niente foto. Le barre crescono e il pezzo in lavorazione migliora.",
+      "description": "Niente storie, niente foto. Le barre crescono e metti da parte idee per il prossimo pezzo.",
       "requires": [
         {
           "stat": "slot",
@@ -3169,7 +3156,7 @@
     {
       "id": "confess_live",
       "label": "Concerto in vestaglia: dire tutta la verità",
-      "description": "Sul palco con la vestaglia di papà, le tracce di «Figlio di Notaio» e nessuna bugia. Chiude la partita. Dalla settimana 18, con il Disco di Latta, 8 tracce sincere e 70 barre: finché nessuno crede alla bugia, la verità non fa notizia.",
+      "description": "Sul palco con la vestaglia di papà, le tracce di «Figlio di Notaio» e nessuna bugia. Chiude la partita. Dalla settimana 18, con il Disco di Latta, 9 tracce sincere e 75 barre: finché nessuno crede alla bugia, la verità non fa notizia.",
       "requires": [
         {
           "stat": "slot",
@@ -3189,12 +3176,12 @@
         {
           "stat": "album",
           "op": ">=",
-          "value": 8
+          "value": 9
         },
         {
           "stat": "bars",
           "op": ">=",
-          "value": 70
+          "value": 75
         }
       ],
       "effects": {
@@ -3304,7 +3291,7 @@
     {
       "id": "loan_hug",
       "label": "Nonna: rifiutare e farle sentire il pezzo",
-      "description": "Dice che non si capiscono le parole. Poi le ripete tutte a memoria.",
+      "description": "Dice che non si capiscono le parole. Poi ti dà un'idea migliore delle tue.",
       "effects": {
         "bars": 2,
         "father_patience": 2,
@@ -3321,7 +3308,7 @@
       "label": "Zio: «È una metafora, zio»",
       "description": "Parlavi del tiramisù. Lo zio scrive «tiramisù» e sottolinea due volte.",
       "effects": {
-        "street": -1,
+        "street_cred": -1,
         "father_patience": 2,
         "suspicion": -5
       },
@@ -3336,7 +3323,7 @@
       "label": "Zio: «Mi avvalgo della facoltà di non rispondere»",
       "description": "La tavola ammutolisce. Un cugino filma: strada e hype.",
       "effects": {
-        "street": 6,
+        "street_cred": 6,
         "hype": 6,
         "father_patience": -3
       },
@@ -3380,7 +3367,7 @@
       "label": "Tennis: «La terra rossa non mi rappresenta»",
       "description": "Lo dici in tuta bianca, per abitudine.",
       "effects": {
-        "street": 4,
+        "street_cred": 4,
         "father_patience": -2
       },
       "tags": [
@@ -3502,7 +3489,7 @@
     {
       "id": "skip_lunch",
       "label": "Saltare il pranzo e dormire fino alle quattro",
-      "description": "Molto trap. Il posto vuoto a tavola, però, fa rumore.",
+      "description": "Molto trap. Un'idea la sogni. Il posto vuoto a tavola, però, fa rumore.",
       "requires": [
         {
           "stat": "slot",
@@ -3511,7 +3498,7 @@
         }
       ],
       "effects": {
-        "street": 3,
+        "street_cred": 3,
         "hype": 4,
         "father_patience": -3,
         "quality": 1
@@ -3605,7 +3592,7 @@
           "value": 1
         },
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": "==",
           "value": 1
         }
@@ -3700,6 +3687,11 @@
                   "item": "autotune",
                   "op": ">=",
                   "value": 1
+                },
+                {
+                  "stat": "release",
+                  "op": "<=",
+                  "value": 3
                 }
               ],
               "add": 2
@@ -3727,7 +3719,7 @@
           ],
           "text": "È una hit. La urlano dai motorini, dai balconi e, purtroppo, dal tuo circolo del tennis. Tutti vogliono sapere se è una storia vera.",
           "effects": {
-            "street": 10,
+            "street_cred": 10,
             "hype": 15,
             "streams": 70,
             "money": 150,
@@ -3770,7 +3762,7 @@
           ],
           "text": "Va bene. La strada approva, o almeno la via.",
           "effects": {
-            "street": 7,
+            "street_cred": 7,
             "hype": 5,
             "streams": 30,
             "money": 60,
@@ -3814,8 +3806,18 @@
               "conditions": [
                 {
                   "stat": "release",
-                  "op": ">=",
+                  "op": "==",
                   "value": 2
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 3
                 }
               ],
               "add": -1
@@ -3823,7 +3825,7 @@
           ],
           "text": "Lo ascoltano in ottomila. Seimila sono Nino con telefoni diversi.",
           "effects": {
-            "street": 2,
+            "street_cred": 2,
             "hype": -3,
             "streams": 8,
             "money": 10,
@@ -3856,7 +3858,7 @@
           ],
           "text": "Al minuto uno e dodici si sente la domestica che dice «signorino, il brunch». È l'unica parte che ascoltano.",
           "effects": {
-            "street": -5,
+            "street_cred": -5,
             "hype": 10,
             "streams": 20,
             "suspicion": 5,
@@ -3876,14 +3878,15 @@
           "value": 1
         },
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": "==",
           "value": 2
         }
       ],
       "effects": {
-        "street": -2,
-        "suspicion": -3,
+        "street_cred": -4,
+        "father_patience": -1,
+        "suspicion": 6,
         "album": 1
       },
       "outcomes": [
@@ -3976,6 +3979,11 @@
                   "item": "autotune",
                   "op": ">=",
                   "value": 1
+                },
+                {
+                  "stat": "release",
+                  "op": "<=",
+                  "value": 3
                 }
               ],
               "add": 2
@@ -4088,8 +4096,18 @@
               "conditions": [
                 {
                   "stat": "release",
-                  "op": ">=",
+                  "op": "==",
                   "value": 2
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 3
                 }
               ],
               "add": -1
@@ -4146,7 +4164,7 @@
           "value": 1
         },
         {
-          "stat": "track",
+          "stat": "track_kind",
           "op": "==",
           "value": 3
         }
@@ -4244,6 +4262,11 @@
                   "item": "autotune",
                   "op": ">=",
                   "value": 1
+                },
+                {
+                  "stat": "release",
+                  "op": "<=",
+                  "value": 3
                 }
               ],
               "add": 2
@@ -4271,7 +4294,7 @@
           ],
           "text": "Tormentone nazionale. Lo mettono ai matrimoni, ai saggi di danza e all'ipermercato, reparto surgelati.",
           "effects": {
-            "street": -3,
+            "street_cred": -3,
             "hype": 20,
             "streams": 90,
             "money": 200
@@ -4313,7 +4336,7 @@
           ],
           "text": "Lo odiano tutti, quindi lo sanno tutti a memoria.",
           "effects": {
-            "street": -2,
+            "street_cred": -2,
             "hype": 8,
             "streams": 42,
             "money": 90
@@ -4356,8 +4379,18 @@
               "conditions": [
                 {
                   "stat": "release",
-                  "op": ">=",
+                  "op": "==",
                   "value": 2
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 3
                 }
               ],
               "add": -1
@@ -4365,7 +4398,7 @@
           ],
           "text": "Doveva essere un tormentone. È stato un tormento, e breve.",
           "effects": {
-            "street": -2,
+            "street_cred": -2,
             "hype": -4,
             "streams": 6,
             "money": 10
@@ -4397,7 +4430,7 @@
           ],
           "text": "Diventa la musica di sottofondo dei video di gatti che cadono. I gatti hanno più follower di te.",
           "effects": {
-            "street": -5,
+            "street_cred": -5,
             "hype": 12,
             "streams": 40,
             "money": 60,
@@ -4418,9 +4451,9 @@
         }
       ],
       "effects": {
-        "track": -3,
+        "track_kind": -3,
         "quality": -10,
-        "release": -3
+        "release": -4
       }
     },
     {
@@ -4432,10 +4465,15 @@
           "stat": "slot",
           "op": ">=",
           "value": 5
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
         }
       ],
       "effects": {
-        "street": -5,
+        "street_cred": -5,
         "bars": -2,
         "father_patience": -2,
         "cringe": -1,
@@ -4695,7 +4733,7 @@
         }
       ],
       "effects": {
-        "street": -2,
+        "street_cred": -2,
         "suspicion": 4
       },
       "outcomes": [
@@ -4716,7 +4754,7 @@
     {
       "id": "promotion_1",
       "label": "Fenomeno del cortile condominiale",
-      "text": "Il custode della scala C ti chiede un autografo «per il nipote». Nel cortile, quando passi, abbassano la voce. Sei il Fenomeno del cortile condominiale.",
+      "text": "L'inquilino della scala C ti chiede un autografo «per il nipote». Nel cortile, quando passi, abbassano la voce. Sei il Fenomeno del cortile condominiale.",
       "probability": 1,
       "conditions": [
         {
@@ -4735,7 +4773,7 @@
           "value": 50
         },
         {
-          "stat": "street",
+          "stat": "street_cred",
           "op": ">=",
           "value": 25
         }
@@ -4772,7 +4810,7 @@
           "value": 200
         },
         {
-          "stat": "street",
+          "stat": "street_cred",
           "op": ">=",
           "value": 40
         }
@@ -4809,7 +4847,7 @@
           "value": 430
         },
         {
-          "stat": "street",
+          "stat": "street_cred",
           "op": ">=",
           "value": 50
         }
@@ -4846,7 +4884,7 @@
           "value": 750
         },
         {
-          "stat": "street",
+          "stat": "street_cred",
           "op": ">=",
           "value": 65
         }
@@ -4968,7 +5006,7 @@
     {
       "id": "notarys_son",
       "label": "Figlio di Notaio",
-      "text": "Vestaglia di papà, un pianoforte, nessuna base. «Mi chiamo Ludovico Maria e non vengo dalla strada: vengo da una strada privata». Silenzio. Poi canti otto canzoni vere, e alla terza piange anche il buttafuori. «Figlio di Notaio» è il disco dell'anno. Samu apre il tour, a cachet pieno. In ultima fila il notaio Brambati applaude piano, a tempo, e domani autenticherà la tua firma sul contratto.",
+      "text": "Vestaglia di papà, un pianoforte, nessuna base. «Mi chiamo Ludovico Maria e non vengo dalla strada: vengo da una strada privata». Silenzio. Poi canti nove canzoni vere, e alla terza piange anche il buttafuori. «Figlio di Notaio» è il disco dell'anno. Samu apre il tour, a cachet pieno. In ultima fila il notaio Brambati applaude piano, a tempo, e domani autenticherà la tua firma sul contratto.",
       "probability": 1,
       "conditions": [
         {
@@ -4984,7 +5022,7 @@
     {
       "id": "king_of_milan",
       "label": "Il Re di Milano (Area C)",
-      "text": "Settimana ventiquattro, il PalaNebbia pieno. Sali sul palco con la catena, il fumo, la faccia di chi ne ha viste tante. Dodicimila persone cantano di una cella che era un frigorifero. Nessuno ha mai scoperto niente. Papà rimanda Giurisprudenza «di un anno». Alle due rientri dalla porta di servizio. Il signor Gino ti tiene l'ascensore: «Bella serata, maestà?».",
+      "text": "Settimana ventiquattro, il PalaNebbia pieno. Sali sul palco con il cappuccio, il fumo, la faccia di chi ne ha viste tante. Dodicimila persone cantano di una cella che era un frigorifero. Nessuno ha mai scoperto niente. Papà rimanda Giurisprudenza «di un anno». Alle due rientri dalla porta di servizio. Il signor Gino ti tiene l'ascensore: «Bella serata, maestà?».",
       "probability": 1,
       "conditions": [
         {
@@ -5003,7 +5041,7 @@
           "value": 4
         },
         {
-          "stat": "street",
+          "stat": "street_cred",
           "op": ">=",
           "value": 50
         }
@@ -5130,6 +5168,11 @@
           "value": 0
         },
         {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
           "stat": "suspicion",
           "op": ">=",
           "value": 75
@@ -5150,6 +5193,16 @@
       "text": "La terza puntata non esce: «mancano riscontri». Il signor Gino ti strizza l'occhio dalla guardiola.",
       "probability": 1,
       "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
         {
           "stat": "suspicion",
           "op": "<=",
@@ -5177,6 +5230,11 @@
           "value": 0
         },
         {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
           "stat": "cringe",
           "op": ">=",
           "value": 7
@@ -5197,6 +5255,16 @@
       "text": "Ora girano quelli con un assessore che cade dal monopattino. Puoi respirare.",
       "probability": 1,
       "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
         {
           "stat": "cringe",
           "op": "<=",
@@ -5224,6 +5292,11 @@
           "value": 0
         },
         {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
           "stat": "father_patience",
           "op": "<=",
           "value": 4
@@ -5244,6 +5317,16 @@
       "text": "A tavola il notaio canticchia. È un tuo ritornello, o forse l'inno. Comunque canticchia.",
       "probability": 1,
       "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
         {
           "stat": "father_patience",
           "op": ">=",
@@ -5271,6 +5354,11 @@
           "value": 0
         },
         {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
           "stat": "arrears",
           "op": ">=",
           "value": 2
@@ -5291,6 +5379,16 @@
       "text": "Hai recuperato un affitto. Nino passa una mano di bianco sul muro e torna a chiamarti «fratello».",
       "probability": 1,
       "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
         {
           "stat": "arrears",
           "op": "<=",
@@ -5330,7 +5428,7 @@
   },
   "reward": {
     "stat_weights": {
-      "street": 0.02,
+      "street_cred": 0.02,
       "bars": 0.02,
       "streams": 0.02,
       "album": 0.5,
