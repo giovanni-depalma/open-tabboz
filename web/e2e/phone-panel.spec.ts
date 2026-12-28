@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { devices, expect, type Page, test } from "@playwright/test";
 
-import { newGame } from "./start";
+import { fillSeed, newGame, scenarioCard } from "./start";
 
 /** Drags a finger by `distance` pixels: up if positive, down if negative. */
 async function swipe(page: Page, distance: number) {
@@ -44,7 +44,9 @@ for (const name of ["iPhone SE", "Pixel 7"] as const) {
       test(`scrolls alone, from the ${place} of the game`, async ({ page }) => {
         await page.goto("/");
         // The scenario with the most to show in the panel.
-        await newGame(page, "small_town_1997", "1997");
+        await scenarioCard(page, "small_town_1997").tap();
+        await fillSeed(page, "1997");
+        await page.getByRole("button", { name: "Nuova partita" }).tap();
         const game = page.locator(".game");
         await game.locator(".actions .card button").first().tap();
         await expect(game).toContainText("turno 1 di");
@@ -112,7 +114,8 @@ for (const name of ["iPhone SE", "Pixel 7"] as const) {
 
     test("scrolls with the keyboard", async ({ page }) => {
       await page.goto("/");
-      await newGame(page, "small_town_1997");
+      await scenarioCard(page, "small_town_1997").tap();
+      await page.getByRole("button", { name: "Nuova partita" }).tap();
       await page.locator(".stat-toggle").focus();
       await page.keyboard.press("Enter");
       const panel = page.locator("#stats-panel");

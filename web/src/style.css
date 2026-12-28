@@ -196,7 +196,6 @@ input {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  line-clamp: 3;
 }
 
 /* Side by side, the card selected at the start hides no other card. */

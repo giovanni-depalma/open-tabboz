@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { newGame, scenarioCard } from "./start";
+import { fillSeed, newGame, resumeGame, scenarioCard } from "./start";
 
 /** The scenarios the e2e build bundles (`src/scenarios.ts`), in order. */
 const SCENARIOS = [
@@ -105,6 +105,45 @@ test("the seed is in a closed disclosure", async ({ page }) => {
   await page.getByText("Opzioni avanzate").click();
   await expect(page.getByLabel("Seed")).toBeVisible();
   await expect(page.getByLabel("Seed")).toHaveValue(/^\d+$/);
+});
+
+test("starting over draws a new seed", async ({ page }) => {
+  const seed = async () =>
+    /Seed (\d+)/.exec(await page.locator(".game").innerText())?.[1];
+  await newGame(page, "outrage_bubble");
+  const first = await seed();
+  expect(first).toBeDefined();
+  await page.getByText("Ricomincia o cambia scenario").click();
+  await newGame(page, "outrage_bubble");
+  await expect.poll(seed).not.toBe(first);
+});
+
+test("a bad seed opens its field again", async ({ page }) => {
+  await fillSeed(page, "abc");
+  await page.getByText("Opzioni avanzate").click();
+  await expect(page.getByLabel("Seed")).toBeHidden();
+  await page.getByRole("button", { name: "Nuova partita" }).click();
+  await expect(page.getByRole("alert")).toContainText("Il seed deve essere");
+  await expect(page.getByLabel("Seed")).toBeVisible();
+});
+
+test("a dropped saved game loses its mark, even twice in a row", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    for (const id of ["small_town_1997", "tabboz_1997"]) {
+      localStorage.setItem(`open-tabboz:game:${id}`, "{bad");
+    }
+  });
+  await page.reload();
+  const marks = page.getByText(SAVED, { exact: true });
+  await expect(marks).toHaveCount(2);
+  await resumeGame(page, "small_town_1997");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(marks).toHaveCount(1);
+  // The same error text again.
+  await resumeGame(page, "tabboz_1997");
+  await expect(marks).toHaveCount(0);
 });
 
 test("the picker folds to one line while a game is on screen", async ({
