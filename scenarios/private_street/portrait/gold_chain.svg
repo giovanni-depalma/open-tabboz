@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 280" width="210" height="280">
-<defs><filter id="cut" x="-25%" y="-40%" width="150%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="b"/><feDropShadow in="b" dx="2" dy="3" stdDeviation="0" flood-color="#16101f" flood-opacity="0.35" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4" cy="4" r="1.8" fill="None"/></pattern></defs>
+<defs><filter id="cut" x="-25%" y="-40%" width="150%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="b"/><feDropShadow in="b" dx="2" dy="3" stdDeviation="0" flood-color="#16101f" flood-opacity="0.35" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <rect x="0" y="0" width="210" height="280" fill="none"/>
 
 <path d="M84 110 Q105 160 126 110" fill="none" stroke="#16101f" stroke-width="8"/>
@@ -7,5 +7,5 @@
 <circle cx="105" cy="142" r="13" fill="#d9a441" stroke="#16101f" stroke-width="2.5"/>
 <text x="105" y="147.5" font-family="Impact, 'Arial Black', sans-serif" font-weight="bold" font-size="14" fill="#16101f" text-anchor="middle" textLength="15" lengthAdjust="spacingAndGlyphs">KC</text>
 <path d="M95 134 l-3 -5 M116 133 l4 -5" fill="none" stroke="#ffffff" stroke-width="2"/>
-<path d="M83 108 q4 6 7 14 q-7 -3 -9 -12 Z" fill="#4fae6a" stroke="#16101f" stroke-width="1"/>
+<path d="M91 108 Q105 116 119 108 L118 113 Q105 121 92 113 Z" fill="#7fcf96" stroke="#16101f" stroke-width="0"/>
 </svg>

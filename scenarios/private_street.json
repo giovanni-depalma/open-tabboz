@@ -417,7 +417,7 @@
       "description": "Con bagno privato e cabina armadio insonorizzata. Per salire: 50mila ascolti e 25 di strada.",
       "image": {
         "src": "ranks/rank_0.svg",
-        "alt": "Un letto con la testiera dorata e una nota musicale che dorme sul cuscino."
+        "alt": "Un letto con la testiera dorata e una nota musicale che dorme in fondo al letto."
       },
       "headline": true
     },
@@ -634,7 +634,7 @@
       "text": "Un giro di archi preso dall'ascensore del tuo palazzo, quello con la panchetta in velluto. Al terzo piano fa «ding» in la minore.",
       "image": {
         "src": "cards/beat_elevator.svg",
-        "alt": "Dentro un ascensore dorato fermo al quinto piano, cuffie rosa e occhi chiusi: la base è salita con te."
+        "alt": "Tu in un ascensore dorato fermo al quinto piano, cuffie rosa e occhi chiusi: la base è salita con te."
       },
       "weight": 10,
       "conditions": [
@@ -833,7 +833,7 @@
       "text": "Il compleanno di Benedetta: quartetto d'archi, tartine, un pontile. Cercano «qualcuno di autentico» che canti due pezzi.",
       "image": {
         "src": "cards/lake_party.svg",
-        "alt": "Una villa sul lago con dieci finestre, un vassoio di tartine e, in un angolo, tu che fai la faccia da periferia."
+        "alt": "Una villa sul lago con quattro finestre, un vassoio di tartine e, in un angolo, tu che fai la faccia da periferia."
       },
       "weight": 10,
       "conditions": [
@@ -1103,6 +1103,10 @@
       "id": "samu_cold",
       "label": "Samu, dall'altra parte della strada",
       "text": "Fermata del tram, Quarto Cerchio. Samu ti ha visto, ha guardato l'orologio e ha attraversato. Il tram passa tra quattro minuti.",
+      "image": {
+        "src": "cards/samu_cold.svg",
+        "alt": "Tu da una parte della strada, Samu dall'altra. Il cartello del tram dice quattro minuti, cioè pochissimi."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1136,6 +1140,10 @@
       "id": "samu_knows",
       "label": "Samu sa",
       "text": "Lo hanno chiamato quelli di «Rime Sospette». Vogliono sapere da lui, che è di zona, se Kid Catasto è mai stato di zona. Samu ti ha scritto: «Passo io da te. Portineria, giusto?»",
+      "image": {
+        "src": "cards/samu_knows.svg",
+        "alt": "Samu e tu sul terrazzo, una balaustra di marmo e una tazzina in mezzo. Sopra, la domanda di tutti: «Rime Sospette?»"
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1213,6 +1221,10 @@
       "id": "rival_exposed",
       "label": "Stanno per scoprire Yung Cadrega",
       "text": "«Rime Sospette» ha la foto del suo primo apparecchio, con il cognome sull'astuccio. L'hanno mandata a te: senza una conferma, per ora, non la pubblicano.",
+      "image": {
+        "src": "cards/rival_exposed.svg",
+        "alt": "Una foto di classe: Pierfilippo, 2015, apparecchio ai denti e gran sorriso. Accanto l'astuccio con il cognome e una scritta: «Confermi?»"
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1300,6 +1312,10 @@
       "id": "classmate_favour",
       "label": "Pier Edoardo chiede un favore",
       "text": "Pier Edoardo, ex compagno del liceo privato: «Ho ancora duecento foto tue, sai? Ma siamo amici. Mi metti in lista al Purgatorio? Me, mia sorella e la sua squadra di padel».",
+      "image": {
+        "src": "cards/classmate_favour.svg",
+        "alt": "Un mucchio di foto con te sulla neve in cima, una racchetta da padel e un cartello: «200 foto». È un favore, dice."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1323,6 +1339,10 @@
       "id": "classmate_mc",
       "label": "Pier Edoardo ora è «MC Skipass»",
       "text": "Vuole una strofa sul tuo prossimo pezzo. Te la canta al telefono: fa rimare «seggiovia» con «seggiovia». In sottofondo si sente il campanello della servitù.",
+      "image": {
+        "src": "cards/classmate_mc.svg",
+        "alt": "Pier Edoardo in seggiovia, maschera da sci e microfono. Un fumetto dice «seggiovia», l'altro pure."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1456,7 +1476,7 @@
       "text": "Dallo studio di papà arriva un flauto, piano, pieno di errori. Si ferma quando scricchiola il parquet.",
       "image": {
         "src": "cards/flute_night.svg",
-        "alt": "Di notte, in felpa del pigiama, seduto accanto a una porta socchiusa. Dalla luce escono tre note."
+        "alt": "Tu, di notte, con la felpa del pigiama, seduto accanto a una porta socchiusa. Dalla luce escono tre note."
       },
       "weight": 80,
       "conditions": [
@@ -1481,6 +1501,10 @@
       "id": "flute_invite",
       "label": "Un posto in studio per il notaio",
       "text": "In studio serve un flauto. Un flauto vero. Nino dice che ne conosce uno, tu dici che ne conosci uno migliore.",
+      "image": {
+        "src": "cards/flute_invite.svg",
+        "alt": "Il notaio Brambati in studio di registrazione, cravatta, leggio e flauto. Occhi chiusi. La luce rossa dice «on air»."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -8224,7 +8248,7 @@
       "label": "Esce il pezzo di strada",
       "image": {
         "src": "events/release_street.svg",
-        "alt": "Un vinile tra due casse enormi. L'etichetta dice «Storia vera», con l'asterisco. In piccolo: «di un altro»."
+        "alt": "Un vinile tra due casse enormi. L'adesivo dice «Storia vera», con l'asterisco. In piccolo: «di un altro»."
       },
       "probability": 1,
       "conditions": [
@@ -8514,7 +8538,7 @@
       "label": "Esce il pezzo sincero",
       "image": {
         "src": "events/release_honest.svg",
-        "alt": "Alla finestra, occhi chiusi, felpa viola e un mezzo sorriso. Fuori non è strada, è solo il cielo."
+        "alt": "Tu alla finestra, occhi chiusi, felpa viola e un mezzo sorriso. Fuori non è strada, è solo il cielo."
       },
       "probability": 1,
       "conditions": [
@@ -9628,7 +9652,7 @@
       "text": "In diretta su Scrolla un ragazzino chiede: «Ma tu non abiti sopra mio zio il cardiologo?». Poi arrivano le foto, le pagelle, il video del saggio di violoncello. A mezzanotte «Kid Catasto» è una voce enciclopedica, sezione «Truffe». Il signor Gino, intervistato, dice che sei sempre stato un bravo signorino.",
       "image": {
         "src": "endings/unmasked.svg",
-        "alt": "Occhi sbarrati, bocca aperta, telefoni puntati da ogni lato. In alto una foto di scuola: «Pony, seconda elementare»."
+        "alt": "Tu, occhi sbarrati e bocca aperta, telefoni puntati da ogni lato. In alto una foto di scuola: «Pony, seconda elementare»."
       },
       "probability": 1,
       "conditions": [
@@ -9976,7 +10000,7 @@
       "label": "È arrivato giugno",
       "image": {
         "src": "endings/time_up.svg",
-        "alt": "Sotto il frontone di Giurisprudenza, il cappuccio ancora su e il codice civile sottobraccio."
+        "alt": "Tu sotto il frontone di Giurisprudenza, il cappuccio ancora su e il codice civile sottobraccio."
       },
       "probability": 1,
       "conditions": [
@@ -10429,7 +10453,7 @@
       "text": "Comincia il Festival della Canzone Educata. Per sette giorni l'Italia intera ha un'opinione sulle scale di scena. Online si vola.",
       "image": {
         "src": "events/festival_week_starts.svg",
-        "alt": "Una scalinata color crema, i fiori ai lati e un microfono in cima. Dieci gradini per una canzone molto educata."
+        "alt": "Una scalinata color crema, i fiori ai lati e un microfono in cima. Cinque gradini per una canzone molto educata."
       },
       "probability": 1,
       "conditions": [
