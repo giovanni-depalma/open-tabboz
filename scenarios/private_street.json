@@ -3,6 +3,21 @@
   "id": "private_street",
   "name": "Vengo dalla strada (privata)",
   "description": "Sei Ludovico Maria, diciannove anni, figlio di un notaio, attico in centro con portineria. In arte: Kid Catasto, voce della strada. Hai 24 settimane per diventare Re di Milano (Area C), poi papà ti iscrive a Giurisprudenza. Il lunedì scrivi un pezzo, il mercoledì lo pompi sui social, il venerdì esce, il sabato è notte e la domenica c'è il pranzo. Ogni bugia ti dà strada e sospetti: reggi la parte fino in fondo, oppure trova il coraggio di raccontare chi sei. Ogni nome, marchio e locale è inventato.",
+  "image": {
+    "src": "cover.svg",
+    "alt": "Copertina da disco: Kid Catasto, cappuccio nero, cerotto finto e catena, davanti al portone di Via Privata dei Tigli 4. Il gradino è di marmo. Il titolo dice «Vengo dalla strada», e più piccolo, tra parentesi, «privata»."
+  },
+  "portrait": {
+    "base": {
+      "src": "portrait/base.svg",
+      "alt": "Tu, in posa: cappuccio su, mani lungo i fianchi, scarpe bianchissime. Dalla felpa spunta il dolcevita color crema. Il pavimento è lucidato a cera."
+    },
+    "layers": [
+      "torso",
+      "neck",
+      "hand"
+    ]
+  },
   "locale": "it",
   "max_steps": 120,
   "stats": [
@@ -400,30 +415,50 @@
       "id": "rank_0",
       "label": "Rapper in cameretta (40 mq)",
       "description": "Con bagno privato e cabina armadio insonorizzata. Per salire: 50mila ascolti e 25 di strada.",
+      "image": {
+        "src": "ranks/rank_0.svg",
+        "alt": "Un letto con la testiera dorata e una nota musicale che dorme in fondo al letto."
+      },
       "headline": true
     },
     {
       "id": "rank_1",
       "label": "Fenomeno del cortile condominiale",
       "description": "Ti ascoltano tutte e tre le scale, anche la C. Per salire: 200mila ascolti e 40 di strada.",
+      "image": {
+        "src": "ranks/rank_1.svg",
+        "alt": "Due palazzine e, in mezzo al cortile, un'esplosione rosa: il fenomeno sei tu, l'eco fa il resto."
+      },
       "headline": true
     },
     {
       "id": "rank_2",
       "label": "Emergente con tata al seguito",
       "description": "Carmen ti aspetta fuori dai locali con il cappotto. Per salire: 430mila ascolti e 50 di strada.",
+      "image": {
+        "src": "ranks/rank_2.svg",
+        "alt": "Un cappottino color crema con la sciarpa rosa già annodata. Dalla tata."
+      },
       "headline": true
     },
     {
       "id": "rank_3",
       "label": "Disco di Latta",
       "description": "Il premio è vero, il metallo anche. Per salire: 850mila ascolti e 65 di strada.",
+      "image": {
+        "src": "ranks/rank_3.svg",
+        "alt": "Un disco d'argento che, guardandolo bene, è il coperchio dei pelati."
+      },
       "headline": true
     },
     {
       "id": "rank_4",
       "label": "Re di Milano (Area C)",
       "description": "Il tuo regno finisce dove comincia il parcheggio gratuito. Arriva alla settimana 24 con almeno 50 di strada, senza farti scoprire.",
+      "image": {
+        "src": "ranks/rank_4.svg",
+        "alt": "Una corona verde acido con una «C» in mezzo: vale solo dentro la cerchia dei bastioni."
+      },
       "headline": true
     },
     {
@@ -580,6 +615,10 @@
       "id": "beat_fridge",
       "label": "La base del frigo",
       "text": "Nino Reverbero, il tuo produttore, ha campionato il frigorifero americano di casa tua. Il tonfo dei cubetti di ghiaccio è la cassa più cattiva di Milano.",
+      "image": {
+        "src": "cards/beat_fridge.svg",
+        "alt": "Un frigorifero bianco che vibra e un microfono che lo ascolta. Titolo provvisorio: «Fa freddo in cella»."
+      },
       "weight": 10,
       "conditions": [
         {
@@ -593,6 +632,10 @@
       "id": "beat_elevator",
       "label": "La base dell'ascensore",
       "text": "Un giro di archi preso dall'ascensore del tuo palazzo, quello con la panchetta in velluto. Al terzo piano fa «ding» in la minore.",
+      "image": {
+        "src": "cards/beat_elevator.svg",
+        "alt": "Tu in un ascensore dorato fermo al quinto piano, cuffie rosa e occhi chiusi: la base è salita con te."
+      },
       "weight": 10,
       "conditions": [
         {
@@ -788,6 +831,10 @@
       "id": "lake_party",
       "label": "Festa in villa sul lago",
       "text": "Il compleanno di Benedetta: quartetto d'archi, tartine, un pontile. Cercano «qualcuno di autentico» che canti due pezzi.",
+      "image": {
+        "src": "cards/lake_party.svg",
+        "alt": "Una villa sul lago con quattro finestre, un vassoio di tartine e, in un angolo, tu che fai la faccia da periferia."
+      },
       "weight": 10,
       "conditions": [
         {
@@ -801,6 +848,10 @@
       "id": "samu_jam",
       "label": "Samu ti invita alla jam",
       "text": "Samu è cresciuto al Quarto Cerchio e rappa meglio di chiunque tu conosca. Di giorno monta infissi. «Vieni in oratorio, si rima e basta. Portati da bere».",
+      "image": {
+        "src": "cards/samu_jam.svg",
+        "alt": "Sotto il tetto dell'oratorio Samu rappa al microfono. Dal pubblico, un «oh» sincero."
+      },
       "weight": 10,
       "conditions": [
         {
@@ -929,6 +980,10 @@
       "id": "samu_demo",
       "label": "Samu: «Ti faccio sentire una cosa»",
       "text": "Samu di giorno monta infissi e di notte rappa meglio di te. Fuori dall'oratorio, sul furgone, ti passa le cuffie. Sono otto pezzi registrati in cantina. Al quinto smetti di fare finta di annuire.",
+      "image": {
+        "src": "cards/samu_demo.svg",
+        "alt": "Il furgone bianco degli infissi e un paio di cuffie da cui esce una nota."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -952,6 +1007,10 @@
       "id": "samu_dinner",
       "label": "Cena alla palazzina B",
       "text": "Samu ti invita a casa, Quarto Cerchio, terzo piano senza ascensore. Sua madre, la signora Delia, insegna matematica e cucina per otto. Siete in quattro.",
+      "image": {
+        "src": "cards/samu_dinner.svg",
+        "alt": "Una teglia di lasagne fumante sulla tovaglia a righe rosse. Accanto, un telefono a faccia in giù: il posto giusto."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -975,6 +1034,10 @@
       "id": "samu_verse_found",
       "label": "«Questo verso è mio»",
       "text": "Samu ti aspetta davanti allo studio, ancora in tuta da lavoro. Nino, per sbaglio, gli ha fatto sentire la bozza con il suo verso dentro. È calmo. È peggio.",
+      "image": {
+        "src": "cards/samu_verse_found.svg",
+        "alt": "Samu in tuta da lavoro davanti alla saracinesca dello studio. Dice solo: «È mio»."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1003,6 +1066,10 @@
       "id": "samu_feature",
       "label": "Samu ha un ritornello per due",
       "text": "«Ho scritto una cosa. La strofa due è tua, se te la meriti». Il pezzo si chiama «Stesso tram»: parla di due che lo prendono in direzioni opposte.",
+      "image": {
+        "src": "cards/samu_feature.svg",
+        "alt": "Un tram arancione con la scritta «Stesso tram»: a un finestrino canta Samu, all'altro tu."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1036,6 +1103,10 @@
       "id": "samu_cold",
       "label": "Samu, dall'altra parte della strada",
       "text": "Fermata del tram, Quarto Cerchio. Samu ti ha visto, ha guardato l'orologio e ha attraversato. Il tram passa tra quattro minuti.",
+      "image": {
+        "src": "cards/samu_cold.svg",
+        "alt": "Tu da una parte della strada, Samu dall'altra. Il cartello del tram dice quattro minuti, cioè pochissimi."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1069,6 +1140,10 @@
       "id": "samu_knows",
       "label": "Samu sa",
       "text": "Lo hanno chiamato quelli di «Rime Sospette». Vogliono sapere da lui, che è di zona, se Kid Catasto è mai stato di zona. Samu ti ha scritto: «Passo io da te. Portineria, giusto?»",
+      "image": {
+        "src": "cards/samu_knows.svg",
+        "alt": "Samu e tu sul terrazzo, una balaustra di marmo e una tazzina in mezzo. Sopra, la domanda di tutti: «Rime Sospette?»"
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1092,6 +1167,10 @@
       "id": "rival_elevator",
       "label": "Bloccati in ascensore con Yung Cadrega",
       "text": "Tra il secondo e il terzo piano. Lui ha la spesa biologica, tu il borsone della scherma. Il tecnico arriva tra quaranta minuti.",
+      "image": {
+        "src": "cards/rival_elevator.svg",
+        "alt": "Tu e Yung Cadrega fianco a fianco in un ascensore dorato, fermo al piano due e mezzo. Nessuno guarda nessuno."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1115,6 +1194,10 @@
       "id": "rival_staged_fight",
       "label": "Una rissa, ma con la coreografia",
       "text": "Yung Cadrega propone uno scontro finto in cortile, oggi alle sei. Coreografia di sua sorella, che studia danza. «Tu cadi a sinistra. Occhio all'ortensia».",
+      "image": {
+        "src": "cards/rival_staged_fight.svg",
+        "alt": "Tu e Yung Cadrega a denti stretti, un «paf» rosa in mezzo e, sotto, un'ortensia da non toccare. È il terzo ciak."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1138,6 +1221,10 @@
       "id": "rival_exposed",
       "label": "Stanno per scoprire Yung Cadrega",
       "text": "«Rime Sospette» ha la foto del suo primo apparecchio, con il cognome sull'astuccio. L'hanno mandata a te: senza una conferma, per ora, non la pubblicano.",
+      "image": {
+        "src": "cards/rival_exposed.svg",
+        "alt": "Una foto di classe: Pierfilippo, 2015, apparecchio ai denti e gran sorriso. Accanto l'astuccio con il cognome e una scritta: «Confermi?»"
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1161,6 +1248,10 @@
       "id": "rival_revenge",
       "label": "Yung Cadrega ha un video",
       "text": "Sei tu, undici anni, concorso ippico di Primavera. Salti l'ostacolo e saluti la giuria con la mano. Lui l'ha tenuto da parte per mesi. «Ti do un paio di mercoledì», scrive, «poi lo guardano tutti».",
+      "image": {
+        "src": "cards/rival_revenge.svg",
+        "alt": "In un video un bambino con il casco salta l'ostacolo a cavallo. Primo premio. Mancano i pollici in su, per ora."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1189,6 +1280,10 @@
       "id": "rival_joint_tape",
       "label": "Un disco a quattro mani, dal terzo e dal quinto",
       "text": "«Tanto prima o poi ci beccano», dice Yung Cadrega. «Meglio in due». Propone un pezzo insieme: «Scala nobile».",
+      "image": {
+        "src": "cards/rival_joint_tape.svg",
+        "alt": "Una musicassetta verde acido, «Scala nobile»: una bobina è il quinto piano, l'altra il terzo. Sotto, la guida rossa delle scale."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1217,6 +1312,10 @@
       "id": "classmate_favour",
       "label": "Pier Edoardo chiede un favore",
       "text": "Pier Edoardo, ex compagno del liceo privato: «Ho ancora duecento foto tue, sai? Ma siamo amici. Mi metti in lista al Purgatorio? Me, mia sorella e la sua squadra di padel».",
+      "image": {
+        "src": "cards/classmate_favour.svg",
+        "alt": "Un mucchio di foto con te sulla neve in cima, una racchetta da padel e un cartello: «200 foto». È un favore, dice."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1240,6 +1339,10 @@
       "id": "classmate_mc",
       "label": "Pier Edoardo ora è «MC Skipass»",
       "text": "Vuole una strofa sul tuo prossimo pezzo. Te la canta al telefono: fa rimare «seggiovia» con «seggiovia». In sottofondo si sente il campanello della servitù.",
+      "image": {
+        "src": "cards/classmate_mc.svg",
+        "alt": "Pier Edoardo in seggiovia, maschera da sci e microfono. Un fumetto dice «seggiovia», l'altro pure."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1263,6 +1366,10 @@
       "id": "classmate_book",
       "label": "Il libro fotografico",
       "text": "Pier Edoardo ha impaginato tutto: copertina rigida, titolo «Ludo prima di Kid». Tiratura: una copia. «L'ho fatto per il tuo compleanno. Però un editore me lo compra».",
+      "image": {
+        "src": "cards/classmate_book.svg",
+        "alt": "Un album fotografico aperto: tu in gita, tu sugli sci. Il titolo in oro: «Ludo prima di Kid»."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1286,6 +1393,10 @@
       "id": "doorman_daughter",
       "label": "Si sposa la figlia del signor Gino",
       "text": "«Signorino, tra poco si sposa la mia Katia, e la banda ci ha dato buca. Lei che canta… canterebbe?». Trentadue anni di portineria, e non ti ha mai chiesto niente.",
+      "image": {
+        "src": "cards/doorman_daughter.svg",
+        "alt": "Una torta nuziale a tre piani, un microfono pronto e la scritta «Viva Katia»."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1309,6 +1420,10 @@
       "id": "doorman_offer",
       "label": "Un giornalista in guardiola",
       "text": "Il signor Gino ti ferma sulle scale. «È venuto uno di quel blog. Tremila euro per dire a che piano abita Kid Catasto. Gli ho detto che ci pensavo». Ti guarda. «Ci sto pensando».",
+      "image": {
+        "src": "cards/doorman_offer.svg",
+        "alt": "Il signor Gino in guardiola, berretto e baffi, impassibile. Fuori, una busta con i soldi e un cartello: 3000 euro."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1332,6 +1447,10 @@
       "id": "flute_attic",
       "label": "Un astuccio in soffitta",
       "text": "Cercavi il microfono vecchio e hai trovato un flauto traverso. Sull'astuccio: «Guidobaldo Brambati, terzo anno, Conservatorio». E poi niente, solo atti.",
+      "image": {
+        "src": "cards/flute_attic.svg",
+        "alt": "In soffitta, dentro un astuccio bordeaux, un flauto d'argento con le chiavi dorate. La targhetta dice «G. Brambati»."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1355,6 +1474,10 @@
       "id": "flute_night",
       "label": "Alle due di notte, qualcuno suona",
       "text": "Dallo studio di papà arriva un flauto, piano, pieno di errori. Si ferma quando scricchiola il parquet.",
+      "image": {
+        "src": "cards/flute_night.svg",
+        "alt": "Tu, di notte, con la felpa del pigiama, seduto accanto a una porta socchiusa. Dalla luce escono tre note."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1378,6 +1501,10 @@
       "id": "flute_invite",
       "label": "Un posto in studio per il notaio",
       "text": "In studio serve un flauto. Un flauto vero. Nino dice che ne conosce uno, tu dici che ne conosci uno migliore.",
+      "image": {
+        "src": "cards/flute_invite.svg",
+        "alt": "Il notaio Brambati in studio di registrazione, cravatta, leggio e flauto. Occhi chiusi. La luce rossa dice «on air»."
+      },
       "weight": 80,
       "conditions": [
         {
@@ -1466,6 +1593,10 @@
       "id": "nonna_profile",
       "label": "La nonna si è iscritta a Scrolla",
       "text": "Nome utente: «nonnaottavia_originale». Ha già seguito te, il parroco e un domatore di foche.",
+      "image": {
+        "src": "cards/nonna_profile.svg",
+        "alt": "La nonna Ottavia sullo schermo del telefono, chignon, perle, occhi chiusi e profilo verificato."
+      },
       "weight": 10,
       "conditions": [
         {
@@ -1624,6 +1755,10 @@
       "id": "notary_gala",
       "label": "Il gala dei notai",
       "text": "Trecento notai, smoking, karaoke dopo il sorbetto. Papà ha già scritto il tuo nome sulla lista. Il nome intero.",
+      "image": {
+        "src": "cards/notary_gala.svg",
+        "alt": "Due notai in cravatta dorata cantano allo stesso microfono. Sullo schermo del karaoke: «E poi visto e approvato»."
+      },
       "weight": 10,
       "conditions": [
         {
@@ -1637,6 +1772,10 @@
       "id": "sandwich_van",
       "label": "Il furgone dei panini delle tre",
       "text": "Tassisti, infermiere, un fornaio che inizia e un barista che finisce. L'unico posto della città dove nessuno finge.",
+      "image": {
+        "src": "cards/sandwich_van.svg",
+        "alt": "Il furgone dei panini sotto le stelle, con la tenda a righe rosa. Sono le tre, ed è l'unica luce accesa."
+      },
       "weight": 10,
       "conditions": [
         {
@@ -7978,6 +8117,10 @@
       "id": "autotune",
       "label": "Autotune «Voce d'Angelo Pro»",
       "description": "Intona tutto, anche i citofoni. Ogni uscita ha più probabilità di diventare una hit.",
+      "image": {
+        "src": "items/autotune.svg",
+        "alt": "Un apparecchio rosa pieno di manopole, con l'aureola. L'onda sullo schermo comincia storta e finisce drittissima."
+      },
       "price": {
         "money": 200
       }
@@ -7986,6 +8129,11 @@
       "id": "gold_chain",
       "label": "Catena placcata",
       "description": "Lascia il collo verde, ma nelle foto è perfetta: +1 hype a ogni turno.",
+      "image": {
+        "src": "portrait/gold_chain.svg",
+        "alt": "Una catena dorata con il medaglione «KC». Dove tocca il collo, il collo è diventato verde.",
+        "layer": "neck"
+      },
       "price": {
         "money": 120
       },
@@ -7997,6 +8145,10 @@
       "id": "fake_flat",
       "label": "Monolocale di copertura",
       "description": "Al Quarto Cerchio, con vista sulla tua coscienza: a ogni turno 8 € in meno e 1 sospetto in meno. Se finisci i soldi, lo perdi.",
+      "image": {
+        "src": "items/fake_flat.svg",
+        "alt": "Un palazzone con una sola finestra accesa e una sagoma che ci abita per finta. Il cartello dice «Affittasi, a turni»."
+      },
       "price": {
         "money": 300
       },
@@ -8009,6 +8161,11 @@
       "id": "tracksuit",
       "label": "Tuta «già vissuta»",
       "description": "Strappata a mano da artigiani veneti. Finché la possiedi, ogni lunedì +2 di strada.",
+      "image": {
+        "src": "portrait/tracksuit.svg",
+        "alt": "Una tuta verde strappata ad arte: un buco sul fianco, due macchie disegnate a mano e il cartellino da 160 euro ancora attaccato.",
+        "layer": "torso"
+      },
       "price": {
         "money": 160
       }
@@ -8017,6 +8174,11 @@
       "id": "notebook",
       "label": "Il taccuino di nonna Ottavia",
       "description": "Pelle vera, metà ricette e metà fogli bianchi. Finché lo possiedi, ogni lunedì +1 barra e +1 idea.",
+      "image": {
+        "src": "portrait/notebook.svg",
+        "alt": "Un taccuino di pelle con la matita infilata di traverso. Le prime pagine sono ossibuchi.",
+        "layer": "hand"
+      },
       "price": {
         "money": 90
       }
@@ -8071,6 +8233,10 @@
       "id": "welcome",
       "label": "Benvenuto in strada (privata)",
       "text": "Gennaio, Via Privata dei Tigli 4, ultimo piano. Il notaio Brambati ti ha dato tempo fino a giugno: «Ventiquattro settimane, Ludovico Maria. Poi Giurisprudenza». Tu ti alzi il cappuccio. Da oggi, per la strada, sei Kid Catasto. La strada è pedonale e ha il custode.",
+      "image": {
+        "src": "events/welcome.svg",
+        "alt": "Il portone di casa, con i gradini di marmo e la targa «Notaio Brambati, ultimo piano». Davanti, tu, con la faccia di chi non abita lì."
+      },
       "probability": 1,
       "once": true,
       "apply_statuses": [
@@ -8080,6 +8246,10 @@
     {
       "id": "release_street",
       "label": "Esce il pezzo di strada",
+      "image": {
+        "src": "events/release_street.svg",
+        "alt": "Un vinile tra due casse enormi. L'adesivo dice «Storia vera», con l'asterisco. In piccolo: «di un altro»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -8366,6 +8536,10 @@
     {
       "id": "release_honest",
       "label": "Esce il pezzo sincero",
+      "image": {
+        "src": "events/release_honest.svg",
+        "alt": "Tu alla finestra, occhi chiusi, felpa viola e un mezzo sorriso. Fuori non è strada, è solo il cielo."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -8652,6 +8826,10 @@
     {
       "id": "release_novelty",
       "label": "Esce il tormentone",
+      "image": {
+        "src": "events/release_novelty.svg",
+        "alt": "Un cono gelato con gli occhi spalancati canta «la la la». Non si può fermare."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -9472,6 +9650,10 @@
       "id": "unmasked",
       "label": "Smascherato in diretta",
       "text": "In diretta su Scrolla un ragazzino chiede: «Ma tu non abiti sopra mio zio il cardiologo?». Poi arrivano le foto, le pagelle, il video del saggio di violoncello. A mezzanotte «Kid Catasto» è una voce enciclopedica, sezione «Truffe». Il signor Gino, intervistato, dice che sei sempre stato un bravo signorino.",
+      "image": {
+        "src": "endings/unmasked.svg",
+        "alt": "Tu, occhi sbarrati e bocca aperta, telefoni puntati da ogni lato. In alto una foto di scuola: «Pony, seconda elementare»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -9498,6 +9680,10 @@
       "id": "human_meme",
       "label": "Sei un adesivo",
       "text": "La tua faccia è ovunque: sui gruppi delle famiglie, sulle torte, sul retro dei furgoni. Nessuno ricorda una canzone, tutti ricordano la smorfia. Un'azienda di sanitari ti offre un contratto. È l'offerta migliore che hai.",
+      "image": {
+        "src": "endings/human_meme.svg",
+        "alt": "La tua faccia in sei adesivi diversi, tutti brutti. Quello grande dice: «Io quando è lunedì»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -9524,6 +9710,10 @@
       "id": "studio_locked",
       "label": "Serratura nuova",
       "text": "Tre affitti arretrati. Lo studio ha cambiato serratura e Nino Reverbero ha cambiato artista: ora produce Yung Cadrega. Suoni al citofono del box auto. Dall'altra parte qualcuno campiona il tuo «per favore».",
+      "image": {
+        "src": "endings/studio_locked.svg",
+        "alt": "La saracinesca del box con un lucchetto dorato, tre tacche barrate e un biglietto: «per favore»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -9550,6 +9740,10 @@
       "id": "law_firm",
       "label": "Praticante notaio",
       "text": "Il notaio non urla: ti porge una cravatta. Lunedì alle otto sei nel suo studio, scrivania in fondo, vicino alla fotocopiatrice. Sul tesserino c'è scritto «Dott. Brambati L. M. (in attesa)». La fotocopiatrice, a ben sentire, va a settanta battiti al minuto.",
+      "image": {
+        "src": "endings/law_firm.svg",
+        "alt": "Kid Catasto in giacca, cravatta e cappuccio, con il tesserino. La fotocopiatrice accanto a lui, però, va a tempo."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -9575,6 +9769,10 @@
     {
       "id": "notarys_son",
       "label": "Figlio di Notaio",
+      "image": {
+        "src": "endings/notarys_son.svg",
+        "alt": "Ludovico a testa scoperta, in vestaglia di seta, canta accanto a un pianoforte a coda. Senza cappuccio ha un'altra faccia: la sua."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -9696,6 +9894,10 @@
     {
       "id": "king_of_milan",
       "label": "Il Re di Milano (Area C)",
+      "image": {
+        "src": "endings/king_of_milan.svg",
+        "alt": "Kid Catasto sul palco, con la corona sopra il cappuccio e mille mani alzate. Il palco poggia su un gradino di marmo."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -9796,6 +9998,10 @@
     {
       "id": "time_up",
       "label": "È arrivato giugno",
+      "image": {
+        "src": "endings/time_up.svg",
+        "alt": "Tu sotto il frontone di Giurisprudenza, il cappuccio ancora su e il codice civile sottobraccio."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10245,6 +10451,10 @@
       "id": "festival_week_starts",
       "label": "Settimana del Festival della Canzone Educata",
       "text": "Comincia il Festival della Canzone Educata. Per sette giorni l'Italia intera ha un'opinione sulle scale di scena. Online si vola.",
+      "image": {
+        "src": "events/festival_week_starts.svg",
+        "alt": "Una scalinata color crema, i fiori ai lati e un microfono in cima. Cinque gradini per una canzone molto educata."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10276,6 +10486,10 @@
       "id": "fashion_week_starts",
       "label": "Settimana della Moda",
       "text": "Settimana della Moda. Un buyer di Copenaghen ti ferma: vuole comprare la tuta che hai addosso, «con lo sporco». Di notte tutto brilla di più.",
+      "image": {
+        "src": "events/fashion_week_starts.svg",
+        "alt": "Tu in passerella con la tuta macchiata, quattro fotocamere puntate. Il cartello: «Sporco: originale»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10307,6 +10521,10 @@
       "id": "easter_week_starts",
       "label": "Settimana di Pasqua",
       "text": "Pasqua. Arrivano gli zii di Pavia, l'agnello di pan di Spagna e la domanda «e la fidanzata?». In famiglia tutto vale di più.",
+      "image": {
+        "src": "events/easter_week_starts.svg",
+        "alt": "Un agnello di pan di Spagna su un vassoio, un uovo di Pasqua e un cartello: «E la fidanzata?»."
+      },
       "probability": 1,
       "conditions": [
         {
@@ -10338,6 +10556,10 @@
       "id": "sofa_week_starts",
       "label": "Settimana del Divano",
       "text": "Comincia la Settimana del Divano: installazioni, aperitivi, sgabelli da novemila euro. Chiunque abbia qualcosa da vendere, la vende.",
+      "image": {
+        "src": "events/sofa_week_starts.svg",
+        "alt": "Un divano verde acido da novemila euro, con il cartello «Non sedersi»."
+      },
       "probability": 1,
       "conditions": [
         {
