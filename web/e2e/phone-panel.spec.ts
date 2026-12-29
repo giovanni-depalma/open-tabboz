@@ -144,6 +144,26 @@ for (const name of ["iPhone SE", "Pixel 7"] as const) {
       await page.locator(".actions .card button").first().focus();
       await expect(panel).toBeHidden();
     });
+
+    test("closes if the focus leaves as soon as it opens", async ({ page }) => {
+      await page.goto("/");
+      await scenarioCard(page, "small_town_1997").tap();
+      await page.getByRole("button", { name: "Nuova partita" }).tap();
+      const toggle = page.locator(".stat-toggle");
+      await toggle.focus();
+      // Moves the focus right after the render that opens the panel, before
+      // the browser paints it.
+      await toggle.evaluate((button) => {
+        new MutationObserver((_, observer) => {
+          observer.disconnect();
+          document.querySelector<HTMLElement>(".actions .card button")?.focus();
+        }).observe(button, { attributeFilter: ["aria-expanded"] });
+      });
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".actions .card button").first()).toBeFocused();
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(page.locator("#stats-panel")).toBeHidden();
+    });
   });
 }
 

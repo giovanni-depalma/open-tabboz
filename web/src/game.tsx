@@ -392,8 +392,9 @@ function StatPanel({
   }, [expanded]);
   // The open panel covers the game: close it on Escape, when the keyboard
   // moves on to something behind it, and when the screen turns wide, where
-  // the whole panel is always shown.
-  useEffect(() => {
+  // the whole panel is always shown. A layout effect: a plain one starts to
+  // listen after the paint, and misses a focus that moves on at once.
+  useLayoutEffect(() => {
     const dashboard = dashboardRef.current;
     if (!expanded || dashboard === null) {
       return;
