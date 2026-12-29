@@ -4,6 +4,7 @@
 //! of the game ends it without starting a week that does not exist. The story
 //! arcs (issue #304) play each chapter once, in order, on one branch. Special
 //! weeks last exactly their five turns, and every event is seen (issue #305).
+//! The two milestones come once, on their Monday (issue #309).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -619,4 +620,29 @@ fn private_street_shows_every_event() {
         .filter(|id| !shown.contains(*id))
         .collect();
     assert_eq!(missing, [""; 0]);
+}
+
+#[test]
+fn private_street_marks_half_time_and_the_last_month_once() {
+    let (json, scenario) = load();
+    let mut marked = BTreeMap::new();
+    for seed in 0..ROLLOUTS / 4 {
+        let steps = careful_game(&json, &scenario, seed, |_| {}, |_| {});
+        for (milestone, week) in [("half_time", 12), ("last_month", 20)] {
+            // The Monday of a week begins at the end of the Sunday before.
+            let monday = (week - 1) * CARDS.len();
+            let turns: Vec<usize> = (1..)
+                .zip(&steps)
+                .filter(|(_, events)| events.iter().any(|event| event == milestone))
+                .map(|(turn, _)| turn)
+                .collect();
+            if steps.len() > monday {
+                assert_eq!(turns, [monday], "seed {seed}: {milestone}");
+                *marked.entry(milestone).or_insert(0) += 1;
+            } else {
+                assert!(turns.len() <= 1, "seed {seed}: {milestone}");
+            }
+        }
+    }
+    assert_eq!(marked.len(), 2, "only {marked:?} were reached");
 }

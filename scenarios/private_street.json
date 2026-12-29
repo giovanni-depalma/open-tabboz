@@ -2,7 +2,7 @@
   "schema_version": "5",
   "id": "private_street",
   "name": "Vengo dalla strada (privata)",
-  "description": "Sei Ludovico Maria, diciannove anni, figlio di un notaio, attico in centro con portineria. In arte: Kid Catasto, voce della strada. Hai 24 settimane per diventare Re di Milano (Area C), poi papà ti iscrive a Giurisprudenza. Il lunedì scrivi un pezzo, il mercoledì lo pompi sui social, il venerdì esce, il sabato è notte e la domenica c'è il pranzo. Ogni bugia ti dà strada e sospetti: reggi la parte fino in fondo, oppure trova il coraggio di raccontare chi sei. Ogni nome, marchio e locale è inventato.",
+  "description": "Sei Ludovico Maria, figlio di notaio, attico in centro. In arte Kid Catasto, voce della strada. Hai 24 settimane per diventare Re di Milano (Area C), poi papà ti iscrive a Giurisprudenza. Ogni bugia ti dà strada e sospetti: reggi la parte fino in fondo, oppure trova il coraggio di dire chi sei. Nomi, marchi e locali sono inventati.",
   "image": {
     "src": "cover.svg",
     "alt": "Copertina da disco: Kid Catasto, cappuccio nero, cerotto finto e catena, davanti al portone di Via Privata dei Tigli 4. Il gradino è di marmo. Il titolo dice «Vengo dalla strada», e più piccolo, tra parentesi, «privata»."
@@ -444,7 +444,7 @@
     {
       "id": "rank_3",
       "label": "Disco di Latta",
-      "description": "Il premio è vero, il metallo anche. Per salire: 850mila ascolti e 65 di strada.",
+      "description": "Il premio è vero, il metallo anche. Per salire: 800mila ascolti e 65 di strada.",
       "image": {
         "src": "ranks/rank_3.svg",
         "alt": "Un disco d'argento che, guardandolo bene, è il coperchio dei pelati."
@@ -8393,6 +8393,134 @@
           }
         },
         {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 4
+                }
+              ],
+              "add": 1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 6
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 8
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 55
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 75
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 40
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 65
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "item": "autotune",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "stat": "release",
+                  "op": "<=",
+                  "value": 3
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 2
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 3
+                }
+              ],
+              "add": 5
+            }
+          ],
+          "text": "È una hit. Un tassista la mette a tutto volume e ti chiede se la conosci. Dici di no, per il personaggio.",
+          "effects": {
+            "street_cred": 10,
+            "hype": 15,
+            "streams": 70,
+            "money": 150,
+            "suspicion": 8
+          }
+        },
+        {
           "weight": 4,
           "weight_modifiers": [
             {
@@ -8427,6 +8555,49 @@
             }
           ],
           "text": "Va bene. La strada approva, o almeno la via.",
+          "effects": {
+            "street_cred": 7,
+            "hype": 5,
+            "streams": 30,
+            "money": 60,
+            "suspicion": 5
+          }
+        },
+        {
+          "weight": 4,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 4
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 25
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            }
+          ],
+          "text": "Funziona. Al Quarto Cerchio dicono «non male», che da quelle parti è una standing ovation.",
           "effects": {
             "street_cred": 7,
             "hype": 5,
@@ -8499,6 +8670,69 @@
           }
         },
         {
+          "weight": 8,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 4
+                }
+              ],
+              "add": -2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 7
+                }
+              ],
+              "add": -2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 40
+                }
+              ],
+              "add": -2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 2
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 3
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Esce, si guarda intorno, torna a casa. I commenti sono quattro: tre sono di Carmen.",
+          "effects": {
+            "street_cred": 2,
+            "hype": -3,
+            "streams": 8,
+            "money": 10,
+            "suspicion": 2
+          }
+        },
+        {
           "weight": 2,
           "weight_modifiers": [
             {
@@ -8523,6 +8757,39 @@
             }
           ],
           "text": "Al minuto uno e dodici si sente la domestica che dice «signorino, il brunch». È l'unica parte che ascoltano.",
+          "effects": {
+            "street_cred": -5,
+            "hype": 10,
+            "streams": 20,
+            "suspicion": 5,
+            "cringe": 3
+          }
+        },
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "cringe",
+                  "op": ">=",
+                  "value": 5
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 5
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Nel secondo ritornello si sente il signor Gino che saluta il postino. Diventa la suoneria di mezza Milano.",
           "effects": {
             "street_cred": -5,
             "hype": 10,
@@ -8688,6 +8955,133 @@
           }
         },
         {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 4
+                }
+              ],
+              "add": 1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 6
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 8
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 55
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 75
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 40
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 65
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "item": "autotune",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "stat": "release",
+                  "op": "<=",
+                  "value": 3
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 2
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 3
+                }
+              ],
+              "add": 5
+            }
+          ],
+          "text": "È una hit senza una bugia dentro. Un'insegnante la fa ascoltare in classe, poi resta zitta anche lei.",
+          "effects": {
+            "hype": 12,
+            "bars": 1,
+            "streams": 55,
+            "money": 120
+          }
+        },
+        {
           "weight": 4,
           "weight_modifiers": [
             {
@@ -8722,6 +9116,48 @@
             }
           ],
           "text": "Niente fuochi d'artificio, ma chi lo ascolta lo riascolta.",
+          "effects": {
+            "hype": 3,
+            "bars": 1,
+            "streams": 25,
+            "money": 45
+          }
+        },
+        {
+          "weight": 4,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 4
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 25
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            }
+          ],
+          "text": "Cresce piano, di passaparola. Il signor Gino la canta scopando le scale, e non sa che sei tu. O forse sì.",
           "effects": {
             "hype": 3,
             "bars": 1,
@@ -8791,6 +9227,67 @@
           }
         },
         {
+          "weight": 8,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 4
+                }
+              ],
+              "add": -2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 7
+                }
+              ],
+              "add": -2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 40
+                }
+              ],
+              "add": -2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 2
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 3
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "La ascoltano in pochi, tutti fino alla fine. Un messaggio dice solo: «Anche a casa mia». Lo tieni.",
+          "effects": {
+            "streams": 7,
+            "money": 10,
+            "father_patience": 1
+          }
+        },
+        {
           "weight": 2,
           "weight_modifiers": [
             {
@@ -8820,6 +9317,37 @@
             "streams": 14,
             "cringe": 1
           }
+        },
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "cringe",
+                  "op": ">=",
+                  "value": 5
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 5
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Ti chiamano «il rapper del brunch». Però citano il testo giusto, parola per parola.",
+          "effects": {
+            "hype": 6,
+            "streams": 14,
+            "cringe": 1
+          }
         }
       ]
     },
@@ -8844,7 +9372,7 @@
         }
       ],
       "effects": {
-        "cringe": 2
+        "cringe": 3
       },
       "outcomes": [
         {
@@ -8975,6 +9503,133 @@
           }
         },
         {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 4
+                }
+              ],
+              "add": 1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 6
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 8
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 55
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 75
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 40
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 65
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "item": "autotune",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "stat": "release",
+                  "op": "<=",
+                  "value": 3
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 2
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 3
+                }
+              ],
+              "add": 5
+            }
+          ],
+          "text": "Primo in classifica. La cantano gli asili, le crociere e un coro alpino, che però ci crede.",
+          "effects": {
+            "street_cred": -3,
+            "hype": 20,
+            "streams": 90,
+            "money": 200
+          }
+        },
+        {
           "weight": 4,
           "weight_modifiers": [
             {
@@ -9009,6 +9664,48 @@
             }
           ],
           "text": "Lo odiano tutti, quindi lo sanno tutti a memoria.",
+          "effects": {
+            "street_cred": -2,
+            "hype": 8,
+            "streams": 42,
+            "money": 90
+          }
+        },
+        {
+          "weight": 4,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 4
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 25
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            }
+          ],
+          "text": "È ovunque, come il glitter. Nessuno ammette di averla messa.",
           "effects": {
             "street_cred": -2,
             "hype": 8,
@@ -9079,6 +9776,68 @@
           }
         },
         {
+          "weight": 8,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 4
+                }
+              ],
+              "add": -2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 7
+                }
+              ],
+              "add": -2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "hype",
+                  "op": ">=",
+                  "value": 40
+                }
+              ],
+              "add": -2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 2
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "release",
+                  "op": "==",
+                  "value": 3
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il balletto l'hanno fatto in undici. Nove erano la stessa scuola di danza, e volevano essere pagati.",
+          "effects": {
+            "street_cred": -2,
+            "hype": -4,
+            "streams": 6,
+            "money": 10
+          }
+        },
+        {
           "weight": 3,
           "weight_modifiers": [
             {
@@ -9103,6 +9862,39 @@
             }
           ],
           "text": "Diventa la musica di sottofondo dei video di gatti che cadono. I gatti hanno più follower di te.",
+          "effects": {
+            "street_cred": -5,
+            "hype": 12,
+            "streams": 40,
+            "money": 60,
+            "cringe": 2
+          }
+        },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "cringe",
+                  "op": ">=",
+                  "value": 5
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "quality",
+                  "op": ">=",
+                  "value": 5
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Finisce in un video di gente che scivola sul ghiaccio. Cadono tutti a tempo: è la cosa più riuscita del pezzo.",
           "effects": {
             "street_cred": -5,
             "hype": 12,
@@ -9196,6 +9988,22 @@
         {
           "weight": 1,
           "text": "Settanta euro e un promemoria: «Test di ammissione: 24 giugno»."
+        },
+        {
+          "weight": 1,
+          "text": "Settanta euro. Papà ha aggiunto un allegato: il calendario delle lezioni, a colori."
+        },
+        {
+          "weight": 1,
+          "text": "Bonifico ricevuto. Per un attimo il telefono mostra «Papà ❤️» davanti a Nino. Dici che è un codice."
+        },
+        {
+          "weight": 1,
+          "text": "Arriva la paghetta. La spendi già con gli occhi."
+        },
+        {
+          "weight": 1,
+          "text": "Settanta euro e una domanda: «Li usi per la musica?». Rispondi con un pollice. Vale come atto pubblico."
         }
       ]
     },
@@ -9308,6 +10116,22 @@
         {
           "weight": 1,
           "text": "Cento euro di studio. Dentro ora c'è anche una pianta: «per l'acustica»."
+        },
+        {
+          "weight": 1,
+          "text": "Cento euro. Nino li conta controluce, «per abitudine». L'abitudine l'ha presa da un film."
+        },
+        {
+          "weight": 1,
+          "text": "Paghi lo studio. Il vicino di box chiede se potete provare più piano: ha i pomodori."
+        },
+        {
+          "weight": 1,
+          "text": "Cento euro di affitto. La luce viola ora lampeggia, e Nino giura che è voluto."
+        },
+        {
+          "weight": 1,
+          "text": "Paghi. In cambio hai le chiavi, il codice e metà dello scooter del cugino, da spostare ogni volta."
         }
       ]
     },
@@ -9406,6 +10230,192 @@
       }
     },
     {
+      "id": "half_time",
+      "label": "Metà partita",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "week",
+          "op": "==",
+          "value": 12
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        }
+      ],
+      "once": true,
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": ">=",
+                  "value": 2
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Settimana dodici. Il notaio ha cerchiato il 24 giugno sul calendario della cucina, in rosso. Per ora la strada più lunga che hai fatto è quella dal garage: serve pubblicare di più, e meglio."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": "<=",
+                  "value": 1
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": ">=",
+                  "value": 3
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Settimana dodici, metà partita. Ti riconoscono in centro, ma la corona sta a 800mila ascolti. Sul calendario della cucina il 24 giugno è cerchiato in rosso. Accanto, a matita, il notaio ha scritto: «?»."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": "<=",
+                  "value": 2
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Settimana dodici, e hai già un Disco di Latta. Il notaio lo ha guardato a lungo, poi ha controllato se era iscritto a qualche registro. La corona è vicina. Anche i curiosi."
+        }
+      ]
+    },
+    {
+      "id": "last_month",
+      "label": "Ultimo mese",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "week",
+          "op": "==",
+          "value": 20
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        }
+      ],
+      "once": true,
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": "<=",
+                  "value": 2
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "album",
+                  "op": "<=",
+                  "value": 4
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Settimana venti. Hai due mazzi di chiavi in mano: quello della corona e un quaderno pieno di canzoni vere. Con nove tracce sincere, 75 barre e un Disco di Latta, un sabato sera puoi salire sul palco e dire come ti chiami. Oppure tacere, e regnare."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": "<=",
+                  "value": 2
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "album",
+                  "op": ">=",
+                  "value": 5
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Settimana venti. Il finale è lì: 800mila ascolti, 65 di strada, e poi reggere fino a giugno con almeno 50. Nessuno deve scoprire niente per altre cinque domeniche. Il signor Gino ha già stirato la divisa buona."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": ">=",
+                  "value": 3
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Settimana venti. Il notaio ha comprato lo zaino. È di pelle, con le tue iniziali. Ci starebbe dentro un microfono, volendo: hai ancora cinque settimane per fargli cambiare idea."
+        }
+      ]
+    },
+    {
       "id": "fame_check",
       "label": "Più fama, più curiosi",
       "probability": 1,
@@ -9450,6 +10460,22 @@
         {
           "weight": 1,
           "text": "Qualcuno ha cercato «Kid Catasto» al catasto."
+        },
+        {
+          "weight": 1,
+          "text": "Una pagina di fan ha ricostruito la tua giornata tipo. Manca solo la merenda, ma ci stanno arrivando."
+        },
+        {
+          "weight": 1,
+          "text": "«Kid, fratello, che scuola hai fatto?». Dici «la vita». Chiedono in che sezione."
+        },
+        {
+          "weight": 1,
+          "text": "Un compagno delle medie ti saluta sotto un video. Con il cognome. Con il cognome doppio."
+        },
+        {
+          "weight": 1,
+          "text": "Qualcuno ha notato che nei tuoi video c'è sempre lo stesso vaso. È dinastia, dicono. Non sbagliano."
         }
       ]
     },
@@ -9495,6 +10521,18 @@
         {
           "weight": 1,
           "text": "Un drone fotografa il tuo terrazzo. Le ortensie, almeno, vengono bene."
+        },
+        {
+          "weight": 1,
+          "text": "Un settimanale vuole «una giornata nel tuo quartiere». Quale quartiere, non lo hanno ancora chiesto."
+        },
+        {
+          "weight": 1,
+          "text": "Un podcast dedica quaranta minuti al tuo accento. Conclusione: «Milano, ma con il riscaldamento»."
+        },
+        {
+          "weight": 1,
+          "text": "Un giornalista ha telefonato al circolo del tennis. Ti hanno descritto come «un bel rovescio»."
         }
       ]
     },
@@ -9628,7 +10666,7 @@
         {
           "stat": "streams",
           "op": ">=",
-          "value": 850
+          "value": 800
         },
         {
           "stat": "street_cred",
