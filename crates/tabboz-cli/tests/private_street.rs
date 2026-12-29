@@ -2,7 +2,8 @@
 //! ending comes while its warning is active since an earlier step, the feed
 //! deals to each day of the week only the cards of that day, and the last turn
 //! of the game ends it without starting a week that does not exist. The story
-//! arcs (issue #304) play each chapter once, in order, on one branch.
+//! arcs (issue #304) play each chapter once, in order, on one branch. Special
+//! weeks last exactly their five turns, and every event is seen (issue #305).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -45,6 +46,11 @@ const CARDS: [&[&str]; 5] = [
         "beat_spritz",
         "beat_deed",
         "beat_piano",
+        "beat_voicemail",
+        "beat_printer",
+        "ghost_writer",
+        "school_diary",
+        "beat_courtyard",
     ],
     &[
         "zone_question",
@@ -60,6 +66,12 @@ const CARDS: [&[&str]; 5] = [
         "classmate_favour",
         "classmate_mc",
         "classmate_book",
+        "nonna_profile",
+        "conspiracy_thread",
+        "voice_clone",
+        "charity_stream",
+        "name_dispute",
+        "fan_letter",
     ],
     &[
         "playlist_editor",
@@ -68,6 +80,10 @@ const CARDS: [&[&str]; 5] = [
         "plugin_down",
         "merch_drop",
         "rival_staged_fight",
+        "radio_live",
+        "courtyard_blackout",
+        "vinyl_offer",
+        "chart_day",
     ],
     &[
         "lake_party",
@@ -81,6 +97,11 @@ const CARDS: [&[&str]; 5] = [
         "samu_feature",
         "samu_cold",
         "samu_knows",
+        "rap_contest",
+        "notary_gala",
+        "sandwich_van",
+        "taxi_father",
+        "rooftop_shoot",
     ],
     &[
         "law_question",
@@ -93,6 +114,10 @@ const CARDS: [&[&str]; 5] = [
         "flute_attic",
         "flute_night",
         "flute_invite",
+        "book_club",
+        "mock_exam",
+        "first_communion",
+        "carmen_day_off",
     ],
 ];
 
@@ -118,6 +143,14 @@ const ARCS: [&[&[&str]]; 5] = [
     ],
     &[&["doorman_daughter"], &["doorman_offer"]],
     &[&["flute_attic"], &["flute_night"], &["flute_invite"]],
+];
+
+/// The status of each special week, with the week it colours.
+const WEEKS: [(&str, usize); 4] = [
+    ("festival_week", 6),
+    ("fashion_week", 9),
+    ("easter_week", 13),
+    ("sofa_week", 16),
 ];
 
 fn load() -> (Value, Scenario) {
@@ -171,6 +204,35 @@ fn play(
         );
     }
     steps
+}
+
+/// Plays one random game that protects itself from the two most common
+/// failures, or few games last to the late weeks. `on_pick` sees every action.
+fn careful_game(
+    json: &Value,
+    scenario: &Scenario,
+    seed: u64,
+    on_turn: impl FnMut(&SimulationEngine),
+    mut on_pick: impl FnMut(usize),
+) -> Vec<Vec<String>> {
+    let stat = |id: &str| index_of(json, "stats", id);
+    let action = |id: &str| index_of(json, "actions", id);
+    let careful = [
+        (action("family_lunch"), stat("father_patience"), 0..=6),
+        (action("clean_profile"), stat("suspicion"), 60..=100),
+    ];
+    let mut policy = Rng::with_stream(seed, 8);
+    play(scenario, seed, on_turn, |engine, legal| {
+        let stats = engine.state().stats();
+        let safe = careful
+            .iter()
+            .find(|(id, stat, range)| legal.contains(id) && range.contains(&stats[*stat]));
+        let bound = u32::try_from(legal.len()).ok().and_then(NonZeroU32::new)?;
+        let random = legal[policy.next_below(bound) as usize];
+        let pick = safe.map_or(random, |(id, _, _)| *id);
+        on_pick(pick);
+        Some(pick)
+    })
 }
 
 /// The ids of the cards in the feed, which is never short of cards.
@@ -269,6 +331,21 @@ fn private_street_deals_each_day_its_own_cards() {
     assert!(dealt.contains(ANY_DAY), "{ANY_DAY} was never dealt");
 }
 
+/// The seed and the actions of a recorded victory.
+fn read_witness(scenario: &Scenario, name: &str) -> (u64, Vec<usize>) {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../scenarios/witnesses/private_street")
+        .join(format!("{name}.json"));
+    let record: Value =
+        serde_json::from_str(&fs::read_to_string(path).expect("the witness is readable"))
+            .expect("the witness is JSON");
+    let record = GameRecord::from_value(&record).expect("the witness is a record");
+    let actions = record
+        .action_indices(scenario)
+        .expect("the witness fits the scenario");
+    (record.seed, actions)
+}
+
 /// The last turn of the king's victory, with other stats: `family_lunch`.
 fn last_turn(changes: &[(&str, i64)]) -> (Vec<String>, Option<usize>) {
     ending("king_of_milan", "family_lunch", changes)
@@ -279,18 +356,9 @@ fn last_turn(changes: &[(&str, i64)]) -> (Vec<String>, Option<usize>) {
 /// the ending without failure that fired, if any.
 fn ending(witness: &str, action: &str, changes: &[(&str, i64)]) -> (Vec<String>, Option<usize>) {
     let (json, scenario) = load();
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../scenarios/witnesses/private_street")
-        .join(format!("{witness}.json"));
-    let record: Value =
-        serde_json::from_str(&fs::read_to_string(path).expect("the witness is readable"))
-            .expect("the witness is JSON");
-    let record = GameRecord::from_value(&record).expect("the witness is a record");
-    let actions = record
-        .action_indices(&scenario)
-        .expect("the witness fits the scenario");
+    let (seed, actions) = read_witness(&scenario, witness);
     let mut engine = SimulationEngine::new(scenario);
-    engine.reset(record.seed);
+    engine.reset(seed);
     let (_, before) = actions.split_last().expect("the witness has a last turn");
     for action in before {
         engine.step(*action).expect("the witness is legal");
@@ -405,20 +473,12 @@ fn private_street_plays_each_chapter_once_and_in_order() {
         .map(|action| action["card"].as_str())
         .collect();
     let stat = |id: &str| index_of(&json, "stats", id);
-    let action = |id: &str| index_of(&json, "actions", id);
-    let (patience, suspicion) = (stat("father_patience"), stat("suspicion"));
-    let careful = [
-        (action("family_lunch"), patience, 0..=6),
-        (action("clean_profile"), suspicion, 60..=100),
-    ];
     let mut seen: BTreeSet<&str> = BTreeSet::new();
     for seed in 0..ROLLOUTS {
         let mut answered: Vec<&str> = Vec::new();
         let mut branches: Vec<(Vec<&str>, &str)> = Vec::new();
-        let mut policy = Rng::with_stream(seed, 8);
-        // Random play that protects itself, or no game lasts to the late
-        // chapters. The choice is recorded, so it always makes one.
-        play(
+        careful_game(
+            &json,
             &scenario,
             seed,
             |engine| {
@@ -435,17 +495,7 @@ fn private_street_plays_each_chapter_once_and_in_order() {
                     }
                 }
             },
-            |engine, legal| {
-                let stats = engine.state().stats();
-                let safe = careful
-                    .iter()
-                    .find(|(id, stat, range)| legal.contains(id) && range.contains(&stats[*stat]));
-                let bound = u32::try_from(legal.len()).ok().and_then(NonZeroU32::new)?;
-                let random = legal[policy.next_below(bound) as usize];
-                let pick = safe.map_or(random, |(id, _, _)| *id);
-                answered.extend(card_of[pick]);
-                Some(pick)
-            },
+            |pick| answered.extend(card_of[pick]),
         );
         for (cards, expected) in branches {
             assert_eq!(cards, [expected], "seed {seed}: the wrong branch is dealt");
@@ -470,4 +520,103 @@ fn private_street_plays_each_chapter_once_and_in_order() {
     for card in ARCS.concat().concat() {
         assert!(seen.contains(card), "{card} was never played");
     }
+}
+
+#[test]
+fn private_street_keeps_each_special_week_to_its_five_turns() {
+    let (json, scenario) = load();
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    for seed in 0..ROLLOUTS / 4 {
+        let mut turn = 0;
+        careful_game(
+            &json,
+            &scenario,
+            seed,
+            |engine| {
+                let week = turn / CARDS.len() + 1;
+                for (status, its_week) in WEEKS {
+                    let value = engine.state().statuses()[index_of(&json, "statuses", status)];
+                    assert_eq!(
+                        value > 0,
+                        week == its_week,
+                        "seed {seed}, turn {turn} of week {week}: {status} is {value}",
+                    );
+                    if value > 0 {
+                        seen.insert(status);
+                    }
+                }
+                turn += 1;
+            },
+            |_| {},
+        );
+    }
+    assert_eq!(seen.len(), WEEKS.len(), "only {seen:?} were reached");
+}
+
+#[test]
+fn private_street_scales_what_each_perk_and_week_promises() {
+    let (json, scenario) = load();
+    // The change of a stat after one action, with or without the status.
+    let change = |status: Option<&str>, day: i64, action: &str, stat: &str| {
+        let mut engine = SimulationEngine::new(scenario.clone());
+        engine.reset(1);
+        let mut state = serde_json::to_value(engine.state()).expect("a state serializes");
+        for (id, value) in [("slot", day), ("rank", 1), ("hype", 40), ("track_kind", 1)] {
+            state["stats"][index_of(&json, "stats", id)] = Value::from(value);
+        }
+        if let Some(status) = status {
+            state["statuses"][index_of(&json, "statuses", status)] = Value::from(1);
+        }
+        engine
+            .load_state(serde_json::from_value(state).expect("a state deserializes"))
+            .expect("the state is valid");
+        let index = index_of(&json, "stats", stat);
+        let before = engine.state().stats()[index];
+        engine
+            .step(index_of(&json, "actions", action))
+            .expect("the action is legal");
+        engine.state().stats()[index] - before
+    };
+    for (status, day, action, stat, bonus) in [
+        ("perk_liar", 3, "mom_suv_ride", "suspicion", -2),
+        ("perk_writer", 0, "polish_track", "quality", 1),
+        ("perk_son", 4, "family_lunch", "father_patience", 1),
+        ("festival_week", 1, "tease_track", "hype", 4),
+        // With this seed the outcome of the gig pays too, and is scaled too.
+        ("fashion_week", 3, "club_gig", "street_cred", 2),
+        ("easter_week", 4, "family_lunch", "father_patience", 1),
+        ("sofa_week", 1, "delivery_shift", "money", 24),
+    ] {
+        assert_eq!(
+            change(Some(status), day, action, stat) - change(None, day, action, stat),
+            bonus,
+            "{status} on {action}",
+        );
+    }
+}
+
+#[test]
+fn private_street_shows_every_event() {
+    let (json, scenario) = load();
+    let mut shown: BTreeSet<String> = BTreeSet::new();
+    for seed in 0..ROLLOUTS {
+        let steps = careful_game(&json, &scenario, seed, |_| {}, |_| {});
+        shown.extend(steps.into_iter().flatten());
+        shown.extend(random_game(&scenario, seed, |_| {}).into_iter().flatten());
+    }
+    // Random play hardly ever wins: the witnesses do.
+    for name in ["king_of_milan", "notarys_son"] {
+        let (seed, actions) = read_witness(&scenario, name);
+        let mut actions = actions.into_iter();
+        let steps = play(&scenario, seed, |_| {}, |_, _| actions.next());
+        shown.extend(steps.into_iter().flatten());
+    }
+    let missing: Vec<&str> = json["events"]
+        .as_array()
+        .expect("events is an array")
+        .iter()
+        .filter_map(|event| event["id"].as_str())
+        .filter(|id| !shown.contains(*id))
+        .collect();
+    assert_eq!(missing, [""; 0]);
 }
