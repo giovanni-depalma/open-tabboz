@@ -525,6 +525,7 @@ fn private_street_plays_each_chapter_once_and_in_order() {
 #[test]
 fn private_street_keeps_each_special_week_to_its_five_turns() {
     let (json, scenario) = load();
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
     for seed in 0..ROLLOUTS / 4 {
         let mut turn = 0;
         careful_game(
@@ -540,10 +541,56 @@ fn private_street_keeps_each_special_week_to_its_five_turns() {
                         week == its_week,
                         "seed {seed}, turn {turn} of week {week}: {status} is {value}",
                     );
+                    if value > 0 {
+                        seen.insert(status);
+                    }
                 }
                 turn += 1;
             },
             |_| {},
+        );
+    }
+    assert_eq!(seen.len(), WEEKS.len(), "only {seen:?} were reached");
+}
+
+#[test]
+fn private_street_scales_what_each_perk_and_week_promises() {
+    let (json, scenario) = load();
+    // The change of a stat after one action, with or without the status.
+    let change = |status: Option<&str>, day: i64, action: &str, stat: &str| {
+        let mut engine = SimulationEngine::new(scenario.clone());
+        engine.reset(1);
+        let mut state = serde_json::to_value(engine.state()).expect("a state serializes");
+        for (id, value) in [("slot", day), ("rank", 1), ("hype", 40), ("track_kind", 1)] {
+            state["stats"][index_of(&json, "stats", id)] = Value::from(value);
+        }
+        if let Some(status) = status {
+            state["statuses"][index_of(&json, "statuses", status)] = Value::from(1);
+        }
+        engine
+            .load_state(serde_json::from_value(state).expect("a state deserializes"))
+            .expect("the state is valid");
+        let index = index_of(&json, "stats", stat);
+        let before = engine.state().stats()[index];
+        engine
+            .step(index_of(&json, "actions", action))
+            .expect("the action is legal");
+        engine.state().stats()[index] - before
+    };
+    for (status, day, action, stat, bonus) in [
+        ("perk_liar", 3, "mom_suv_ride", "suspicion", -2),
+        ("perk_writer", 0, "polish_track", "quality", 1),
+        ("perk_son", 4, "family_lunch", "father_patience", 1),
+        ("festival_week", 1, "tease_track", "hype", 4),
+        // With this seed the outcome of the gig pays too, and is scaled too.
+        ("fashion_week", 3, "club_gig", "street_cred", 2),
+        ("easter_week", 4, "family_lunch", "father_patience", 1),
+        ("sofa_week", 1, "delivery_shift", "money", 24),
+    ] {
+        assert_eq!(
+            change(Some(status), day, action, stat) - change(None, day, action, stat),
+            bonus,
+            "{status} on {action}",
         );
     }
 }

@@ -466,7 +466,7 @@
     {
       "id": "perk_writer",
       "label": "Penna vera",
-      "description": "Con 50 barre le idee arrivano da sole: dallo studio e dalle azioni «honest» esce un quarto di qualità in più.",
+      "description": "Con 50 barre le idee arrivano da sole: dallo studio e dalle azioni «honest» esce un terzo di qualità in più.",
       "action_scaling": [
         {
           "tags": [
@@ -476,7 +476,7 @@
           "stats": [
             "quality"
           ],
-          "percent": 125,
+          "percent": 134,
           "applies_to": "positive"
         }
       ]
@@ -484,7 +484,7 @@
     {
       "id": "perk_son",
       "label": "Il cocco del notaio",
-      "description": "Dopo cinque pranzi finiti fino al caffè, la pazienza che guadagni in famiglia vale un quarto in più.",
+      "description": "Dopo cinque pranzi finiti fino al caffè, la pazienza che guadagni in famiglia vale un terzo in più.",
       "action_scaling": [
         {
           "tags": [
@@ -493,7 +493,7 @@
           "stats": [
             "father_patience"
           ],
-          "percent": 125,
+          "percent": 134,
           "applies_to": "positive"
         }
       ]
@@ -548,7 +548,7 @@
           "stats": [
             "father_patience"
           ],
-          "percent": 125,
+          "percent": 130,
           "applies_to": "positive"
         }
       ]
@@ -1485,6 +1485,11 @@
           "stat": "slot",
           "op": "==",
           "value": 1
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 1
         }
       ]
     },
@@ -1523,6 +1528,11 @@
         {
           "stat": "slot",
           "op": "==",
+          "value": 1
+        },
+        {
+          "stat": "rank",
+          "op": ">=",
           "value": 1
         }
       ]
@@ -1576,6 +1586,11 @@
           "stat": "slot",
           "op": "==",
           "value": 2
+        },
+        {
+          "stat": "streams",
+          "op": ">=",
+          "value": 1
         }
       ]
     },
@@ -1693,13 +1708,18 @@
           "stat": "slot",
           "op": "==",
           "value": 4
+        },
+        {
+          "stat": "week",
+          "op": ">=",
+          "value": 16
         }
       ]
     },
     {
       "id": "carmen_day_off",
       "label": "La domenica libera di Carmen",
-      "text": "Carmen va a trovare sua sorella, e ti chiede se la accompagni in stazione. In nove anni non le avevi mai chiesto dove andasse la domenica.",
+      "text": "Carmen va a trovare sua sorella, e ti chiede se la accompagni in stazione. In tutti questi anni non le avevi mai chiesto dove andasse la domenica.",
       "weight": 10,
       "conditions": [
         {
@@ -4627,8 +4647,7 @@
         "street_cred": 3,
         "hype": 4,
         "father_patience": -3,
-        "quality": 1,
-        "lies_told": 1
+        "quality": 1
       },
       "tags": [
         "fake"
@@ -6920,9 +6939,10 @@
         },
         {
           "weight": 1,
-          "text": "La multinazionale degli infissi smentisce. E ti offre una finestra.",
+          "text": "Uno riconosce la finestra: è quella del tuo salotto. Si vede il giardiniere.",
           "effects": {
-            "money": 60
+            "suspicion": 13,
+            "cringe": 1
           }
         }
       ]
@@ -7068,9 +7088,9 @@
         },
         {
           "weight": 1,
-          "text": "Samu era in regia. Ha visto il bonifico.",
+          "text": "Il fonico del Quarto Cerchio ha visto il bonifico. Non dice niente, ma ti sistema i bassi.",
           "effects": {
-            "samu": 1
+            "bars": 2
           }
         }
       ]
@@ -7121,7 +7141,7 @@
         },
         {
           "weight": 1,
-          "text": "Canta il ritornello di «Subalterno» e ne corregge la terminologia.",
+          "text": "Canta un tuo ritornello e ne corregge la terminologia.",
           "effects": {
             "streams": 10
           }
@@ -7303,7 +7323,7 @@
           "weight": 1,
           "text": "Yung Cadrega fa la seconda voce, al buio, e nessuno dirà mai che è successo.",
           "effects": {
-            "rival": 1
+            "bars": 2
           }
         }
       ]
@@ -7607,7 +7627,7 @@
         },
         {
           "weight": 1,
-          "text": "Il fornaio ti regala il primo pane della giornata. Ci scrivi una strofa sopra, col sacchetto.",
+          "text": "Il fornaio ti regala il primo pane della giornata. Scrivi una strofa sul sacchetto.",
           "effects": {
             "quality": 2
           }
@@ -7648,9 +7668,10 @@
     {
       "id": "taxi_walk",
       "label": "Taxi: tornare a piedi",
-      "description": "Un'ora e mezza di Milano vuota. A metà strada ti viene un ritornello.",
+      "description": "Un'ora e mezza di Milano vuota. A metà strada ti viene un ritornello. A casa, però, la luce del notaio è accesa.",
       "effects": {
         "street_cred": 4,
+        "father_patience": -2,
         "quality": 2
       },
       "tags": [
@@ -7662,7 +7683,7 @@
     {
       "id": "rooftop_fake",
       "label": "Tetto: coprire i limoni con un telo",
-      "description": "Con il telo e la nebbia sembra un cantiere.",
+      "description": "Con il telo e il buio sembra un cantiere.",
       "effects": {
         "street_cred": 6,
         "hype": 6,
@@ -7670,6 +7691,7 @@
         "lies_told": 1
       },
       "tags": [
+        "night",
         "fake"
       ],
       "card": "rooftop_shoot",
@@ -7698,6 +7720,7 @@
         "quality": 2
       },
       "tags": [
+        "night",
         "honest"
       ],
       "card": "rooftop_shoot"
@@ -7723,7 +7746,7 @@
         },
         {
           "weight": 1,
-          "text": "Votano. Batti un premio Nobel per due punti.",
+          "text": "Votano. Batti il romanzo di febbraio per due punti.",
           "effects": {
             "hype": 5
           }
@@ -7790,8 +7813,7 @@
       "effects": {
         "hype": 2,
         "father_patience": -3,
-        "quality": 2,
-        "lies_told": 1
+        "quality": 2
       },
       "tags": [
         "family",
@@ -7858,8 +7880,9 @@
     {
       "id": "carmen_walk",
       "label": "Carmen: accompagnarla e portarle la valigia",
-      "description": "Quaranta minuti di tram. Ti racconta tutto quello che non sapevi.",
+      "description": "Quaranta minuti di tram. Ti racconta tutto quello che non sapevi, e il telefono resta in tasca.",
       "effects": {
+        "hype": -5,
         "bars": 5,
         "quality": 1
       },
@@ -7904,8 +7927,7 @@
       "description": "Ti lascia comunque il pranzo pronto, con un biglietto.",
       "effects": {
         "street_cred": 1,
-        "father_patience": -1,
-        "lies_told": 1
+        "father_patience": -1
       },
       "tags": [
         "fake"
@@ -7924,6 +7946,9 @@
         }
       ],
       "acquires": "tracksuit",
+      "effects": {
+        "lies_told": 1
+      },
       "tags": [
         "night",
         "cash",
@@ -8357,7 +8382,7 @@
       "effects": {
         "street_cred": -4,
         "father_patience": -1,
-        "suspicion": 8,
+        "suspicion": 7,
         "album": 1
       },
       "outcomes": [
@@ -10125,7 +10150,7 @@
     {
       "id": "perk_liar_starts",
       "label": "Faccia di bronzo",
-      "text": "Dodici bugie di fila e nemmeno un rossore. Ormai menti con la naturalezza di un comunicato stampa: le azioni «fake» alzano meno i sospetti.",
+      "text": "Dodici bugie e nemmeno un rossore. Ormai menti con la naturalezza di un comunicato stampa: le azioni «fake» alzano meno i sospetti.",
       "probability": 1,
       "conditions": [
         {
@@ -10346,6 +10371,13 @@
       "text": "Non si vede a due metri. Nessuno ti fotografa, nessuno ti riconosce. Per un giorno sei credibile.",
       "deck": "city_surprises",
       "weight": 10,
+      "conditions": [
+        {
+          "stat": "week",
+          "op": "<=",
+          "value": 10
+        }
+      ],
       "cooldown": 25,
       "effects": {
         "hype": -2,
@@ -10405,7 +10437,7 @@
     {
       "id": "parking_fine",
       "label": "Multa per divieto di posa",
-      "text": "Stavi fotografandoti seduto su un paracarro. Il vigile scrive proprio così, «posa non autorizzata». Trenta euro.",
+      "text": "Ti stavi fotografando seduto su un paracarro. Il vigile scrive proprio così, «posa non autorizzata». Trenta euro.",
       "deck": "city_surprises",
       "weight": 10,
       "conditions": [
@@ -10536,7 +10568,7 @@
     {
       "id": "mum_laundry",
       "label": "Il bucato",
-      "text": "La mamma ha lavato, stirato e profumato la tuta «vissuta». Ora sa di lavanda e ha la piega.",
+      "text": "La mamma ha lavato, stirato e profumato la felpa «vissuta». Ora sa di lavanda e ha la piega.",
       "deck": "home_surprises",
       "weight": 10,
       "cooldown": 25,
@@ -10576,6 +10608,13 @@
       "text": "Carmen: «Ho sentito la canzone. Hai scritto “c'è” senza accento e “tu” con l'accento. Però bella». Hai corretto tutto.",
       "deck": "home_surprises",
       "weight": 10,
+      "conditions": [
+        {
+          "stat": "streams",
+          "op": ">=",
+          "value": 1
+        }
+      ],
       "cooldown": 25,
       "effects": {
         "bars": 3
@@ -10668,9 +10707,9 @@
             {
               "conditions": [
                 {
-                  "stat": "rival_chapter",
+                  "stat": "rival",
                   "op": ">=",
-                  "value": 1
+                  "value": 2
                 }
               ],
               "add": 2
@@ -10678,7 +10717,7 @@
           ],
           "text": "Gli batti sul termosifone il tempo giusto. Lui segue.",
           "effects": {
-            "rival": 1
+            "bars": 2
           }
         }
       ]
@@ -10720,6 +10759,10 @@
         {
           "weight": 1,
           "text": "Un signore al semaforo ti offre due euro. È la recensione migliore che hai avuto."
+        },
+        {
+          "weight": 1,
+          "text": "Carmen l'ha rammendata di notte, per affetto. La strappi di nuovo, con metodo."
         }
       ]
     },
@@ -10761,6 +10804,10 @@
         {
           "weight": 1,
           "text": "Tra la lista della spesa della nonna e un numero di telefono c'è mezza strofa buona."
+        },
+        {
+          "weight": 1,
+          "text": "Nonna Ottavia ha annotato a margine: «Troppi avverbi». Ha ragione, e sono i tuoi."
         }
       ]
     }
