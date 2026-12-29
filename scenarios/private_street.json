@@ -339,6 +339,22 @@
       "observable": false
     },
     {
+      "id": "lies_told",
+      "label": "Bugie raccontate",
+      "min": 0,
+      "max": 60,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "lunches",
+      "label": "Pranzi finiti",
+      "min": 0,
+      "max": 24,
+      "initial": 0,
+      "observable": false
+    },
+    {
       "id": "release",
       "label": "Uscita in corso",
       "min": 0,
@@ -401,7 +417,7 @@
     {
       "id": "rank_3",
       "label": "Disco di Latta",
-      "description": "Il premio è vero, il metallo anche. Per salire: 750mila ascolti e 65 di strada.",
+      "description": "Il premio è vero, il metallo anche. Per salire: 850mila ascolti e 65 di strada.",
       "headline": true
     },
     {
@@ -429,6 +445,131 @@
       "id": "rent_warning",
       "label": "Nino vuole i soldi",
       "description": "Al terzo affitto arretrato lo studio cambia serratura. Ogni lunedì servono 100 €: con quelli in tasca recuperi un arretrato."
+    },
+    {
+      "id": "perk_liar",
+      "label": "Faccia di bronzo",
+      "description": "Dopo dodici bugie non sudi più: le azioni «fake» alzano i sospetti di un terzo in meno.",
+      "action_scaling": [
+        {
+          "tags": [
+            "fake"
+          ],
+          "stats": [
+            "suspicion"
+          ],
+          "percent": 67,
+          "applies_to": "positive"
+        }
+      ]
+    },
+    {
+      "id": "perk_writer",
+      "label": "Penna vera",
+      "description": "Con 50 barre le idee arrivano da sole: dallo studio e dalle azioni «honest» esce un quarto di qualità in più.",
+      "action_scaling": [
+        {
+          "tags": [
+            "studio",
+            "honest"
+          ],
+          "stats": [
+            "quality"
+          ],
+          "percent": 125,
+          "applies_to": "positive"
+        }
+      ]
+    },
+    {
+      "id": "perk_son",
+      "label": "Il cocco del notaio",
+      "description": "Dopo cinque pranzi finiti fino al caffè, la pazienza che guadagni in famiglia vale un quarto in più.",
+      "action_scaling": [
+        {
+          "tags": [
+            "family"
+          ],
+          "stats": [
+            "father_patience"
+          ],
+          "percent": 125,
+          "applies_to": "positive"
+        }
+      ]
+    },
+    {
+      "id": "festival_week",
+      "label": "Settimana del Festival della Canzone Educata",
+      "description": "Tutti cantano, tutti commentano: le azioni «online» danno il 30% di hype in più.",
+      "duration": 5,
+      "action_scaling": [
+        {
+          "tags": [
+            "online"
+          ],
+          "stats": [
+            "hype"
+          ],
+          "percent": 130,
+          "applies_to": "positive"
+        }
+      ]
+    },
+    {
+      "id": "fashion_week",
+      "label": "Settimana della Moda",
+      "description": "La città è una passerella: di notte strada e hype valgono il 30% in più.",
+      "duration": 5,
+      "action_scaling": [
+        {
+          "tags": [
+            "night"
+          ],
+          "stats": [
+            "hype",
+            "street_cred"
+          ],
+          "percent": 130,
+          "applies_to": "positive"
+        }
+      ]
+    },
+    {
+      "id": "easter_week",
+      "label": "Settimana di Pasqua",
+      "description": "Parenti ovunque: in famiglia la pazienza del notaio sale il 30% in più.",
+      "duration": 5,
+      "action_scaling": [
+        {
+          "tags": [
+            "family"
+          ],
+          "stats": [
+            "father_patience"
+          ],
+          "percent": 125,
+          "applies_to": "positive"
+        }
+      ]
+    },
+    {
+      "id": "sofa_week",
+      "label": "Settimana del Divano",
+      "description": "Milano affitta anche i pianerottoli: le azioni «cash» rendono il 30% in più.",
+      "duration": 5,
+      "action_scaling": [
+        {
+          "tags": [
+            "cash"
+          ],
+          "stats": [
+            "money"
+          ],
+          "percent": 130,
+          "applies_to": "positive"
+        }
+      ]
     }
   ],
   "feed": {
@@ -1255,6 +1396,318 @@
           "value": 16
         }
       ]
+    },
+    {
+      "id": "beat_voicemail",
+      "label": "I vocali di Carmen",
+      "text": "Nino ha ritrovato centododici messaggi vocali di Carmen, la tua tata: «Hai mangiato?», «Copriti», «Chiama tua madre». A tempo, mettono i brividi.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "beat_printer",
+      "label": "La stampante dello studio notarile",
+      "text": "Quaranta fogli al minuto, inceppamento in levare. Nino la chiama «la drum machine dello Stato».",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "ghost_writer",
+      "label": "Un paroliere si offre",
+      "text": "Si fa chiamare «L'Ombra». Scrive per mezza scena, in bagno, durante la pausa in banca. Ha un pezzo pronto: «Marciapiede a vita».",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "school_diary",
+      "label": "Il diario delle medie",
+      "text": "In fondo a un cassetto: adesivi, un quattro in condotta e una poesia intitolata «Papà lavora».",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "beat_courtyard",
+      "label": "I rumori del cortile",
+      "text": "Nino ha lasciato un microfono in cortile tutta la notte: un gatto, due litigi, l'irrigatore, il signor Gino che canta.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "nonna_profile",
+      "label": "La nonna si è iscritta a Scrolla",
+      "text": "Nome utente: «nonnaottavia_originale». Ha già seguito te, il parroco e un domatore di foche.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "conspiracy_thread",
+      "label": "«Kid Catasto non esiste»",
+      "text": "Una discussione di novecento messaggi sostiene che sei un esperimento di una multinazionale di infissi.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "voice_clone",
+      "label": "Un programma canta come te",
+      "text": "Hanno clonato la tua voce. Il clone va a tempo, non si stanca e ha già pubblicato un disco di Natale.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "charity_stream",
+      "label": "Maratona benefica in diretta",
+      "text": "Dodici ore di diretta per rifare il campetto del Quarto Cerchio. Manca un ospite dalle tre alle quattro di notte.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "name_dispute",
+      "label": "Una diffida per il nome d'arte",
+      "text": "Il geometra Catasto Umberto, di Voghera, chiede danni morali: da mesi riceve lettere d'amore e insulti in rima.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "fan_letter",
+      "label": "La lettera di una fan",
+      "text": "Scritta a mano, busta vera. Marta, quindici anni: «Anche io in classe mi invento da dove vengo. Tu come fai a reggere?»",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "radio_live",
+      "label": "In diretta a Radio Cavedio",
+      "text": "Trasmettono da un sottoscala, li ascoltano tutti. «Fai sedici barre a cappella, adesso. Anche subito».",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "courtyard_blackout",
+      "label": "Salta la luce in tutto l'isolato",
+      "text": "Niente rete, niente studio, niente citofoni. I vicini scendono in cortile con le candele e le sedie.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "vinyl_offer",
+      "label": "Tre copie in vinile",
+      "text": "Una stamperia artigianale propone una tiratura di tre dischi. «Così diventa subito introvabile».",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "chart_day",
+      "label": "È uscita la classifica",
+      "text": "La Top Cinquanta di Ondaviva. Al primo posto una canzone su un gelato. Il gelato non esiste.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "rap_contest",
+      "label": "Torneo «Sillabe e Cemento»",
+      "text": "Sedici rapper, un parcheggio coperto, una giuria di tre persone che non ride mai. Si vince un salame e il rispetto.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "notary_gala",
+      "label": "Il gala dei notai",
+      "text": "Trecento notai, smoking, karaoke dopo il sorbetto. Papà ha già scritto il tuo nome sulla lista. Il nome intero.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "sandwich_van",
+      "label": "Il furgone dei panini delle tre",
+      "text": "Tassisti, infermiere, un fornaio che inizia e un barista che finisce. L'unico posto della città dove nessuno finge.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "taxi_father",
+      "label": "Il taxi di papà",
+      "text": "Sono le quattro, i mezzi sono fermi e l'unico taxi libero è prenotato a nome «Studio Brambati».",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "rooftop_shoot",
+      "label": "Foto promozionali sul tetto",
+      "text": "Il fotografo vuole «degrado, ma elegante». Sul tuo tetto c'è una serra di limoni.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "book_club",
+      "label": "Il club del libro della mamma",
+      "text": "Dodici signore, tè verde. Questo mese il libro sono i tuoi testi, stampati e rilegati. La mamma ha sottolineato.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "mock_exam",
+      "label": "La simulazione del test",
+      "text": "Papà ha stampato cento quiz di ammissione a Giurisprudenza e ha messo il cronometro della pasta.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "first_communion",
+      "label": "La comunione del cugino",
+      "text": "Sessanta parenti, un pony, confetti. Lo zio Ermete chiede «una di quelle tue canzoncine».",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "carmen_day_off",
+      "label": "La domenica libera di Carmen",
+      "text": "Carmen va a trovare sua sorella, e ti chiede se la accompagni in stazione. In nove anni non le avevi mai chiesto dove andasse la domenica.",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 4
+        }
+      ]
     }
   ],
   "actions": [
@@ -1264,7 +1717,8 @@
       "description": "Pezzo di strada. La cella è quella frigorifera, ma nel testo non lo dici. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "bars": 1,
-        "track_kind": -3
+        "track_kind": -3,
+        "lies_told": 1
       },
       "tags": [
         "studio",
@@ -1432,7 +1886,8 @@
       "description": "Pezzo di strada. Il niente è il piano terra. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "bars": 1,
-        "track_kind": -3
+        "track_kind": -3,
+        "lies_told": 1
       },
       "tags": [
         "studio",
@@ -1766,7 +2221,8 @@
       "description": "Pezzo di strada. Il terrazzo c'è, popolare è l'opinione di chi non ci abita. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "bars": 1,
-        "track_kind": -3
+        "track_kind": -3,
+        "lies_told": 1
       },
       "tags": [
         "studio",
@@ -1934,7 +2390,8 @@
       "description": "Pezzo di strada. La legge è papà, che ti cerca per il pranzo. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "bars": 1,
-        "track_kind": -3
+        "track_kind": -3,
+        "lies_told": 1
       },
       "tags": [
         "studio",
@@ -2185,7 +2642,8 @@
       "description": "Pezzo di strada. Racconti di averlo portato via di notte, a mano, da solo. Pesa quattro quintali. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
       "effects": {
         "bars": 1,
-        "track_kind": -3
+        "track_kind": -3,
+        "lies_told": 1
       },
       "tags": [
         "studio",
@@ -2362,7 +2820,8 @@
       "effects": {
         "street_cred": 6,
         "hype": 3,
-        "suspicion": 5
+        "suspicion": 5,
+        "lies_told": 1
       },
       "tags": [
         "online",
@@ -2604,7 +3063,8 @@
       "description": "«Oggi con l'intelligenza artificiale fanno di tutto». Difende la strada, ma qualcuno ingrandisce.",
       "effects": {
         "street_cred": 2,
-        "suspicion": 5
+        "suspicion": 5,
+        "lies_told": 1
       },
       "tags": [
         "online",
@@ -2693,7 +3153,8 @@
       "description": "Poi ti eserciti di nascosto davanti allo specchio.",
       "effects": {
         "street_cred": 3,
-        "hype": -1
+        "hype": -1,
+        "lies_told": 1
       },
       "tags": [
         "online",
@@ -2914,7 +3375,8 @@
         "hype": 5,
         "streams": 18,
         "money": -100,
-        "suspicion": 7
+        "suspicion": 7,
+        "lies_told": 1
       },
       "tags": [
         "online",
@@ -3004,6 +3466,9 @@
         }
       ],
       "acquires": "fake_flat",
+      "effects": {
+        "lies_told": 1
+      },
       "tags": [
         "cash",
         "fake"
@@ -3339,7 +3804,8 @@
         }
       ],
       "effects": {
-        "hype": 9
+        "hype": 9,
+        "lies_told": 1
       },
       "tags": [
         "online",
@@ -3393,7 +3859,8 @@
       "description": "È letteralmente il tuo mondo. Hai anche il costume lì.",
       "effects": {
         "street_cred": 3,
-        "father_patience": -1
+        "father_patience": -1,
+        "lies_told": 1
       },
       "tags": [
         "night",
@@ -3506,7 +3973,8 @@
       "description": "In zona divano. Samu risponde «tranquillo» e lo pensa davvero.",
       "effects": {
         "street_cred": -1,
-        "hype": 2
+        "hype": 2,
+        "lies_told": 1
       },
       "tags": [
         "night",
@@ -3521,7 +3989,8 @@
       "effects": {
         "street_cred": 7,
         "hype": 7,
-        "suspicion": 5
+        "suspicion": 5,
+        "lies_told": 1
       },
       "tags": [
         "night",
@@ -3610,7 +4079,8 @@
       "effects": {
         "street_cred": 6,
         "hype": 4,
-        "suspicion": 4
+        "suspicion": 4,
+        "lies_told": 1
       },
       "tags": [
         "night",
@@ -3742,7 +4212,8 @@
         "street_cred": 7,
         "hype": 4,
         "money": -15,
-        "suspicion": 5
+        "suspicion": 5,
+        "lies_told": 1
       },
       "tags": [
         "night",
@@ -3837,7 +4308,8 @@
       "description": "Sulla scrivania hai il codice civile. Regge il monitor.",
       "effects": {
         "father_patience": 3,
-        "suspicion": 2
+        "suspicion": 2,
+        "lies_told": 1
       },
       "tags": [
         "family",
@@ -3976,7 +4448,8 @@
       "effects": {
         "street_cred": 6,
         "hype": 6,
-        "father_patience": -3
+        "father_patience": -3,
+        "lies_told": 1
       },
       "tags": [
         "family",
@@ -4019,7 +4492,8 @@
       "description": "Lo dici in tuta bianca, per abitudine.",
       "effects": {
         "street_cred": 4,
-        "father_patience": -2
+        "father_patience": -2,
+        "lies_told": 1
       },
       "tags": [
         "family",
@@ -4082,7 +4556,8 @@
       ],
       "effects": {
         "money": 30,
-        "father_patience": 4
+        "father_patience": 4,
+        "lunches": 1
       },
       "tags": [
         "family"
@@ -4152,7 +4627,8 @@
         "street_cred": 3,
         "hype": 4,
         "father_patience": -3,
-        "quality": 1
+        "quality": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake"
@@ -4179,7 +4655,8 @@
       "description": "Lei richiama subito per sapere se il telefono è rotto.",
       "effects": {
         "father_patience": -1,
-        "suspicion": -3
+        "suspicion": -3,
+        "lies_told": 1
       },
       "tags": [
         "online",
@@ -4219,7 +4696,8 @@
       "effects": {
         "track_kind": -3,
         "samu_chapter": 1,
-        "stolen_verse": 1
+        "stolen_verse": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -4317,7 +4795,8 @@
         "hype": 8,
         "suspicion": -6,
         "samu": -2,
-        "samu_chapter": 1
+        "samu_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -4406,7 +4885,8 @@
         "street_cred": -4,
         "suspicion": 12,
         "samu": -4,
-        "samu_chapter": 1
+        "samu_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -4505,7 +4985,8 @@
         "money": -300,
         "track_kind": -3,
         "samu": -2,
-        "samu_chapter": 1
+        "samu_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -4565,7 +5046,8 @@
       "effects": {
         "street_cred": 2,
         "hype": 2,
-        "samu_chapter": 1
+        "samu_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -4682,7 +5164,8 @@
         "money": -150,
         "suspicion": -10,
         "samu": -5,
-        "samu_chapter": 1
+        "samu_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -4764,7 +5247,8 @@
         "hype": 14,
         "suspicion": 4,
         "rival": 1,
-        "rival_chapter": 1
+        "rival_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -4863,7 +5347,8 @@
         "hype": 8,
         "suspicion": -14,
         "rival": -4,
-        "rival_chapter": 1
+        "rival_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -4984,7 +5469,8 @@
         "street_cred": 4,
         "suspicion": -24,
         "rival": 1,
-        "rival_chapter": 1
+        "rival_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -5029,7 +5515,8 @@
         "street_cred": 4,
         "suspicion": 8,
         "classmate": -1,
-        "classmate_chapter": 1
+        "classmate_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -5316,7 +5803,8 @@
       "effects": {
         "hype": 2,
         "doorman_loyalty": -1,
-        "doorman_chapter": 1
+        "doorman_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -5513,7 +6001,8 @@
       "effects": {
         "hype": 3,
         "quality": 3,
-        "flute_chapter": 1
+        "flute_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "studio",
@@ -5570,7 +6059,8 @@
         "hype": 6,
         "father_patience": -2,
         "quality": 3,
-        "flute_chapter": 1
+        "flute_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "fake",
@@ -5701,7 +6191,8 @@
       "description": "Suona come un citofono raffreddato.",
       "effects": {
         "quality": 1,
-        "flute_chapter": 1
+        "flute_chapter": 1,
+        "lies_told": 1
       },
       "tags": [
         "studio",
@@ -5709,6 +6200,1752 @@
         "story"
       ],
       "card": "flute_invite"
+    },
+    {
+      "id": "voicemail_honest",
+      "label": "Vocali: scrivere «Hai mangiato?»",
+      "description": "Pezzo sincero: dodici anni di messaggi, e una sola persona che chiamava. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Ogni verità è anche un indizio: quando esce, i sospetti salgono.",
+      "effects": {
+        "bars": 2,
+        "track_kind": -3
+      },
+      "tags": [
+        "studio",
+        "honest"
+      ],
+      "card": "beat_voicemail",
+      "outcomes": [
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 3
+            }
+          ],
+          "text": "Il ritornello è lei che dice «copriti». Nino va a prendersi una giacca.",
+          "effects": {
+            "track_kind": 2,
+            "quality": 6
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Bello, ma Carmen vuole togliere la parte sul minestrone.",
+          "effects": {
+            "track_kind": 2,
+            "quality": 4
+          }
+        },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Hai scritto un pezzo su di te che ascolti un pezzo su di lei.",
+          "effects": {
+            "track_kind": 2,
+            "quality": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "voicemail_novelty",
+      "label": "Vocali: fare «Copriti (che fa freddo)»",
+      "description": "Tormentone invernale, adatto anche a maggio. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
+      "effects": {
+        "hype": 4,
+        "track_kind": -3
+      },
+      "tags": [
+        "studio"
+      ],
+      "card": "beat_voicemail",
+      "outcomes": [
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 3
+            }
+          ],
+          "text": "Lo ballano con la sciarpa. Carmen chiede il venti per cento, giustamente.",
+          "effects": {
+            "track_kind": 3,
+            "quality": 6
+          }
+        },
+        {
+          "weight": 4,
+          "text": "«Copriti, copriti»: lo trasmettono già in farmacia.",
+          "effects": {
+            "track_kind": 3,
+            "quality": 4
+          }
+        },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Sembra una previsione del tempo con la cassa.",
+          "effects": {
+            "track_kind": 3,
+            "quality": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "printer_street",
+      "label": "Stampante: scrivere «Carta bollata»",
+      "description": "Pezzo di strada. «Ho le carte che scottano»: sono appena uscite dal rullo. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
+      "effects": {
+        "bars": 1,
+        "track_kind": -3,
+        "lies_told": 1
+      },
+      "tags": [
+        "studio",
+        "fake"
+      ],
+      "card": "beat_printer",
+      "outcomes": [
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 3
+            }
+          ],
+          "text": "«Firmo a sangue freddo, in triplice copia». Paura vera, in triplice copia.",
+          "effects": {
+            "track_kind": 1,
+            "quality": 6
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Regge fino a «marca da bollo», poi qualcuno potrebbe insospettirsi.",
+          "effects": {
+            "track_kind": 1,
+            "quality": 4
+          }
+        },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Si è inceppata. Anche la strofa.",
+          "effects": {
+            "track_kind": 1,
+            "quality": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "printer_novelty",
+      "label": "Stampante: fare «Fronte-retro»",
+      "description": "Tormentone da ufficio. Il ballo si fa girandosi. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
+      "effects": {
+        "hype": 3,
+        "track_kind": -3
+      },
+      "tags": [
+        "studio"
+      ],
+      "card": "beat_printer",
+      "outcomes": [
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 3
+            }
+          ],
+          "text": "Tutti gli uffici d'Italia la mettono alle cinque e cinquantanove.",
+          "effects": {
+            "track_kind": 3,
+            "quality": 6
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Orecchiabile come un allarme antincendio.",
+          "effects": {
+            "track_kind": 3,
+            "quality": 4
+          }
+        },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Manca il toner, e si sente.",
+          "effects": {
+            "track_kind": 3,
+            "quality": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ghost_buy",
+      "label": "Paroliere: comprare il pezzo già scritto",
+      "description": "Centoquaranta euro. Pezzo di strada, quasi perfetto, e non tuo: qualcuno lo sa. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
+      "requires": [
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 140
+        }
+      ],
+      "effects": {
+        "money": -140,
+        "suspicion": 3,
+        "track_kind": -3,
+        "lies_told": 1
+      },
+      "tags": [
+        "fake",
+        "cash"
+      ],
+      "card": "ghost_writer",
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "È bellissimo. Lo impari a memoria come una poesia di terza elementare.",
+          "effects": {
+            "track_kind": 1,
+            "quality": 8
+          }
+        },
+        {
+          "weight": 1,
+          "text": "L'Ombra ti spiega cosa volevi dire. Prendi appunti.",
+          "effects": {
+            "bars": 1,
+            "track_kind": 1,
+            "quality": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "ghost_learn",
+      "label": "Paroliere: chiedergli come si fa",
+      "description": "Un'ora di trucchi del mestiere, tra un bonifico e l'altro.",
+      "effects": {
+        "bars": 5
+      },
+      "tags": [
+        "honest"
+      ],
+      "card": "ghost_writer"
+    },
+    {
+      "id": "diary_honest",
+      "label": "Diario: musicare «Papà lavora»",
+      "description": "Pezzo sincero. Le parole ci sono già, scritte storte da un undicenne. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Ogni verità è anche un indizio: quando esce, i sospetti salgono.",
+      "effects": {
+        "bars": 2,
+        "track_kind": -3
+      },
+      "tags": [
+        "studio",
+        "honest"
+      ],
+      "card": "school_diary",
+      "outcomes": [
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 3
+            }
+          ],
+          "text": "Non cambi una virgola. Il te undicenne scriveva meglio, senza autotune.",
+          "effects": {
+            "track_kind": 2,
+            "quality": 6
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Togli solo la rima con «gelato». Peccato, era la migliore.",
+          "effects": {
+            "track_kind": 2,
+            "quality": 4
+          }
+        },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Ci aggiungi un ritornello. Il te undicenne ti guarda male.",
+          "effects": {
+            "track_kind": 2,
+            "quality": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "diary_close",
+      "label": "Diario: chiuderlo e cambiare argomento",
+      "description": "Però una frase ti resta in testa tutta la settimana.",
+      "effects": {
+        "bars": 1,
+        "quality": 2
+      },
+      "tags": [
+        "studio"
+      ],
+      "card": "school_diary"
+    },
+    {
+      "id": "courtyard_street",
+      "label": "Cortile: scrivere «Notte in cortile»",
+      "description": "Pezzo di strada. I litigi erano per il posto auto. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
+      "effects": {
+        "bars": 1,
+        "track_kind": -3,
+        "lies_told": 1
+      },
+      "tags": [
+        "studio",
+        "fake"
+      ],
+      "card": "beat_courtyard",
+      "outcomes": [
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 3
+            }
+          ],
+          "text": "Il gatto entra esattamente sul ritornello. È il più professionale di tutti.",
+          "effects": {
+            "track_kind": 1,
+            "quality": 6
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Tensione vera, se non si sente la parola «millesimi».",
+          "effects": {
+            "track_kind": 1,
+            "quality": 4
+          }
+        },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Si sente benissimo la parola «millesimi».",
+          "effects": {
+            "track_kind": 1,
+            "quality": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "courtyard_honest",
+      "label": "Cortile: scrivere «Il signor Gino canta»",
+      "description": "Pezzo sincero su chi ti apre il portone da quando sei nato. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Ogni verità è anche un indizio: quando esce, i sospetti salgono.",
+      "effects": {
+        "bars": 2,
+        "track_kind": -3,
+        "doorman_loyalty": 1
+      },
+      "tags": [
+        "studio",
+        "honest"
+      ],
+      "card": "beat_courtyard",
+      "outcomes": [
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 3
+            }
+          ],
+          "text": "Gli fai firmare la liberatoria. Firma, poi canta anche la seconda strofa.",
+          "effects": {
+            "track_kind": 2,
+            "quality": 6
+          }
+        },
+        {
+          "weight": 4,
+          "text": "Lui è intonato, tu quasi.",
+          "effects": {
+            "track_kind": 2,
+            "quality": 4
+          }
+        },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Il signor Gino, sentendolo, dice «molto interessante». Ahi.",
+          "effects": {
+            "track_kind": 2,
+            "quality": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "nonna_duet",
+      "label": "Nonna: fare un video insieme",
+      "description": "Lei detta la ricetta degli ossibuchi, tu fai la base con la bocca.",
+      "effects": {
+        "street_cred": -2,
+        "hype": 11,
+        "suspicion": 4
+      },
+      "tags": [
+        "online",
+        "family",
+        "honest"
+      ],
+      "card": "nonna_profile",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Tre milioni di visualizzazioni. Vuole un agente."
+        },
+        {
+          "weight": 1,
+          "text": "Ti chiama «Ludo» quattordici volte. Ne tagli dodici.",
+          "effects": {
+            "suspicion": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "nonna_mute",
+      "label": "Nonna: silenziarla con affetto",
+      "description": "Continua a commentare. Solo che ora non lo vedi, e gli altri sì.",
+      "effects": {
+        "hype": 1,
+        "suspicion": 2
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "nonna_profile"
+    },
+    {
+      "id": "thread_feed",
+      "label": "Teoria: alimentarla con un indizio falso",
+      "description": "Una foto di una finestra, senza testo. Se cercano la multinazionale non cercano il notaio.",
+      "effects": {
+        "hype": 7,
+        "suspicion": -7,
+        "lies_told": 1
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "conspiracy_thread",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Novecento messaggi diventano novemila. Spuntano le prime magliette."
+        },
+        {
+          "weight": 1,
+          "text": "La multinazionale degli infissi smentisce. E ti offre una finestra.",
+          "effects": {
+            "money": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread_correct",
+      "label": "Teoria: rispondere punto per punto",
+      "description": "Quarantuno risposte. A ogni smentita gli iscritti aumentano.",
+      "effects": {
+        "street_cred": 2,
+        "hype": 5,
+        "suspicion": 5
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "conspiracy_thread"
+    },
+    {
+      "id": "clone_battle",
+      "label": "Clone: sfidarlo in diretta",
+      "description": "Tu contro di te. Le barre decidono.",
+      "effects": {
+        "hype": 9
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "voice_clone",
+      "outcomes": [
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 3
+            }
+          ],
+          "text": "Vinci: lui non sa improvvisare sul rumore della lavatrice.",
+          "effects": {
+            "street_cred": 5,
+            "streams": 10
+          }
+        },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Vince lui. Ti fa anche i complimenti, con la tua voce.",
+          "effects": {
+            "cringe": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "clone_work",
+      "label": "Clone: fargli fare i cori",
+      "description": "Costa zero, arriva puntuale e non mangia i panini. Il pezzo ci guadagna, tu un po' meno.",
+      "effects": {
+        "bars": -1,
+        "quality": 3,
+        "lies_told": 1
+      },
+      "tags": [
+        "studio",
+        "fake"
+      ],
+      "card": "voice_clone"
+    },
+    {
+      "id": "clone_listen",
+      "label": "Clone: ascoltarlo per capire i tuoi difetti",
+      "description": "Fa tutti i tuoi errori, ma meglio.",
+      "effects": {
+        "bars": 4
+      },
+      "tags": [
+        "honest"
+      ],
+      "card": "voice_clone"
+    },
+    {
+      "id": "charity_join",
+      "label": "Maratona: esserci, e donare in silenzio",
+      "description": "Cinquanta euro senza dirlo a nessuno. Lo scoprono comunque.",
+      "requires": [
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 50
+        }
+      ],
+      "effects": {
+        "street_cred": 6,
+        "bars": 1,
+        "money": -50
+      },
+      "tags": [
+        "honest"
+      ],
+      "card": "charity_stream",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Alle tre e venti canti per undici persone. È il tuo concerto migliore."
+        },
+        {
+          "weight": 1,
+          "text": "Samu era in regia. Ha visto il bonifico.",
+          "effects": {
+            "samu": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "charity_banner",
+      "label": "Maratona: mandare un video con il tuo logo grande",
+      "description": "Il logo copre metà del campetto.",
+      "effects": {
+        "hype": 6,
+        "cringe": 1,
+        "lies_told": 1
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "charity_stream"
+    },
+    {
+      "id": "charity_skip",
+      "label": "Maratona: condividere il link e andare a letto",
+      "description": "Il minimo. Però il minimo, a volte, è già qualcosa.",
+      "effects": {
+        "street_cred": 1
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "charity_stream"
+    },
+    {
+      "id": "dispute_meet",
+      "label": "Diffida: invitare il geometra in un video",
+      "description": "Si presenta in giacca, con il metro. È un trionfo.",
+      "effects": {
+        "hype": 10,
+        "suspicion": 3
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "name_dispute",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Misura il palco e trova due centimetri di abuso."
+        },
+        {
+          "weight": 1,
+          "text": "Canta il ritornello di «Subalterno» e ne corregge la terminologia.",
+          "effects": {
+            "streams": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "dispute_father",
+      "label": "Diffida: farla leggere a papà",
+      "description": "Il notaio si diverte come non succedeva da anni. Risponde con sei pagine e un latinismo.",
+      "effects": {
+        "father_patience": 3,
+        "suspicion": 2
+      },
+      "tags": [
+        "family"
+      ],
+      "card": "name_dispute"
+    },
+    {
+      "id": "letter_answer",
+      "label": "Lettera: rispondere a mano, sul serio",
+      "description": "Quattro pagine, tre versioni. Quella che spedisci non contiene nessuna palazzina.",
+      "effects": {
+        "hype": -2,
+        "bars": 4,
+        "quality": 2
+      },
+      "tags": [
+        "honest"
+      ],
+      "card": "fan_letter"
+    },
+    {
+      "id": "letter_post",
+      "label": "Lettera: pubblicarla con il cuore",
+      "description": "Bella figura. Marta, però, non te l'aveva chiesto.",
+      "effects": {
+        "street_cred": 1,
+        "hype": 9,
+        "cringe": 1,
+        "lies_told": 1
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "fan_letter"
+    },
+    {
+      "id": "radio_freestyle",
+      "label": "Radio: farle, senza rete",
+      "description": "Sedici barre, nessuna base. Conta solo il talento.",
+      "effects": {
+        "hype": 4
+      },
+      "card": "radio_live",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": 2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 55
+                }
+              ],
+              "add": 4
+            }
+          ],
+          "text": "Alla dodicesima il conduttore si toglie gli occhiali. Il telefono non smette di squillare.",
+          "effects": {
+            "street_cred": 6,
+            "streams": 22
+          }
+        },
+        {
+          "weight": 3,
+          "text": "Otto buone, quattro discrete, quattro sulla colazione.",
+          "effects": {
+            "streams": 8
+          }
+        },
+        {
+          "weight": 2,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 35
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 55
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Silenzio radiofonico. In radio si nota.",
+          "effects": {
+            "cringe": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio_release",
+      "label": "Radio: far uscire il pezzo in onda",
+      "description": "Il lancio lo fanno loro, urlando.",
+      "requires": [
+        {
+          "stat": "track_kind",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "hype": 10,
+        "release": 1
+      },
+      "tags": [
+        "drop"
+      ],
+      "card": "radio_live"
+    },
+    {
+      "id": "radio_interview",
+      "label": "Radio: buttarla sull'intervista",
+      "description": "Domande facili, risposte vaghe.",
+      "effects": {
+        "hype": 5,
+        "suspicion": 2
+      },
+      "tags": [
+        "online"
+      ],
+      "card": "radio_live"
+    },
+    {
+      "id": "blackout_sing",
+      "label": "Buio: cantare in cortile, a voce nuda",
+      "description": "Trentadue condomini e un cane. Nessuno filma: hanno il telefono scarico.",
+      "effects": {
+        "street_cred": 3,
+        "bars": 4,
+        "suspicion": 2
+      },
+      "tags": [
+        "honest"
+      ],
+      "card": "courtyard_blackout",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "La contessa del secondo piano chiede il bis e una candela."
+        },
+        {
+          "weight": 1,
+          "text": "Yung Cadrega fa la seconda voce, al buio, e nessuno dirà mai che è successo.",
+          "effects": {
+            "rival": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "blackout_release",
+      "label": "Buio: pubblicare appena torna la rete",
+      "description": "Tutto il quartiere riaccende il telefono nello stesso momento.",
+      "requires": [
+        {
+          "stat": "track_kind",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "hype": 9,
+        "release": 1
+      },
+      "tags": [
+        "drop"
+      ],
+      "card": "courtyard_blackout"
+    },
+    {
+      "id": "vinyl_press",
+      "label": "Vinile: stamparne tre e regalarne uno a papà",
+      "description": "Novanta euro. Il notaio ha un giradischi che non accende dal 1991.",
+      "requires": [
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 90
+        }
+      ],
+      "effects": {
+        "hype": 5,
+        "money": -90,
+        "father_patience": 4
+      },
+      "tags": [
+        "family",
+        "cash"
+      ],
+      "card": "vinyl_offer",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Lo ascolta dall'inizio alla fine, in piedi. «Il lato B è più onesto», dice."
+        },
+        {
+          "weight": 1,
+          "text": "Una copia finisce all'asta. La compra la nonna, contro la nonna.",
+          "effects": {
+            "money": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "vinyl_pose",
+      "label": "Vinile: farsi fotografare con una copertina vuota",
+      "description": "Il disco non c'è, la posa sì.",
+      "effects": {
+        "hype": 7,
+        "suspicion": 2,
+        "lies_told": 1
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "vinyl_offer"
+    },
+    {
+      "id": "chart_study",
+      "label": "Classifica: studiare i primi dieci",
+      "description": "Capisci cosa funziona. Un po' ti dispiace.",
+      "effects": {
+        "bars": 2,
+        "quality": 2
+      },
+      "tags": [
+        "studio"
+      ],
+      "card": "chart_day"
+    },
+    {
+      "id": "chart_rage",
+      "label": "Classifica: denunciare «il sistema»",
+      "description": "In diretta, occhiali scuri, dal divano di design.",
+      "effects": {
+        "street_cred": 3,
+        "hype": 7,
+        "lies_told": 1
+      },
+      "tags": [
+        "online",
+        "fake"
+      ],
+      "card": "chart_day",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "«Il sistema» risponde con una faccina."
+        },
+        {
+          "weight": 1,
+          "text": "Qualcuno riconosce il divano. Costa come un'utilitaria.",
+          "effects": {
+            "suspicion": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart_release",
+      "label": "Classifica: uscire adesso, contro il gelato",
+      "description": "Coraggio o incoscienza.",
+      "requires": [
+        {
+          "stat": "track_kind",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "effects": {
+        "street_cred": 2,
+        "hype": 6,
+        "release": 1
+      },
+      "tags": [
+        "drop"
+      ],
+      "card": "chart_day"
+    },
+    {
+      "id": "contest_enter",
+      "label": "Torneo: iscriversi",
+      "description": "Eliminazione diretta. Le barre fanno tutto.",
+      "effects": {
+        "hype": 3
+      },
+      "tags": [
+        "night"
+      ],
+      "card": "rap_contest",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 40
+                }
+              ],
+              "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": 4
+            }
+          ],
+          "text": "Finale. Perdi di un punto contro una che fa la panettiera. Il salame lo dividete.",
+          "effects": {
+            "street_cred": 9,
+            "bars": 3,
+            "streams": 10
+          }
+        },
+        {
+          "weight": 3,
+          "text": "Fuori ai quarti, a testa alta. Uno della giuria ha quasi annuito.",
+          "effects": {
+            "street_cred": 4,
+            "bars": 2
+          }
+        },
+        {
+          "weight": 3,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 40
+                }
+              ],
+              "add": -2
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "bars",
+                  "op": ">=",
+                  "value": 60
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Fuori al primo turno contro un tredicenne. Ti dà due consigli, giusti.",
+          "effects": {
+            "bars": 3,
+            "cringe": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "contest_watch",
+      "label": "Torneo: guardarlo dalla rampa",
+      "description": "Con il quaderno sulle ginocchia.",
+      "effects": {
+        "bars": 4
+      },
+      "tags": [
+        "night",
+        "honest"
+      ],
+      "card": "rap_contest"
+    },
+    {
+      "id": "gala_sing",
+      "label": "Gala: cantare al karaoke dei notai",
+      "description": "Un classico degli anni Sessanta, senza autotune. Papà si commuove, tu speri che nessuno filmi.",
+      "effects": {
+        "father_patience": 6,
+        "suspicion": 5
+      },
+      "tags": [
+        "night",
+        "family",
+        "honest"
+      ],
+      "card": "notary_gala",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Trecento notai battono le mani sull'uno e sul tre."
+        },
+        {
+          "weight": 1,
+          "text": "Un notaio di Lodi filma tutto. In verticale, con il dito davanti: ti salva il dito.",
+          "effects": {
+            "suspicion": -2
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Il presidente dell'Ordine ti chiede un autografo «per conoscenza».",
+          "effects": {
+            "money": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "gala_escape",
+      "label": "Gala: scappare dopo l'antipasto",
+      "description": "Dalla finestra del guardaroba, con il cappotto di un altro.",
+      "effects": {
+        "street_cred": 4,
+        "hype": 3,
+        "father_patience": -3,
+        "lies_told": 1
+      },
+      "tags": [
+        "night",
+        "fake"
+      ],
+      "card": "notary_gala"
+    },
+    {
+      "id": "van_talk",
+      "label": "Furgone: restare a chiacchierare",
+      "description": "Ognuno ha una storia. Nessuna fa rima, tutte suonano.",
+      "effects": {
+        "bars": 4,
+        "quality": 1
+      },
+      "tags": [
+        "night",
+        "honest"
+      ],
+      "card": "sandwich_van",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "L'infermiera dice che ti ascolta suo figlio. «Digli di abbassare», aggiunge."
+        },
+        {
+          "weight": 1,
+          "text": "Il fornaio ti regala il primo pane della giornata. Ci scrivi una strofa sopra, col sacchetto.",
+          "effects": {
+            "quality": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "van_shoot",
+      "label": "Furgone: farci un servizio fotografico",
+      "description": "Luci al neon, sguardo duro, maionese. Molto strada.",
+      "effects": {
+        "street_cred": 6,
+        "hype": 5,
+        "suspicion": 3,
+        "lies_told": 1
+      },
+      "tags": [
+        "night",
+        "fake",
+        "online"
+      ],
+      "card": "sandwich_van"
+    },
+    {
+      "id": "taxi_take",
+      "label": "Taxi: salire e farsi lasciare due vie prima",
+      "description": "Rientri al caldo. L'autista ti chiama «dottore» davanti a tutti.",
+      "effects": {
+        "hype": 3,
+        "father_patience": 1,
+        "suspicion": 5
+      },
+      "tags": [
+        "night"
+      ],
+      "card": "taxi_father"
+    },
+    {
+      "id": "taxi_walk",
+      "label": "Taxi: tornare a piedi",
+      "description": "Un'ora e mezza di Milano vuota. A metà strada ti viene un ritornello.",
+      "effects": {
+        "street_cred": 4,
+        "quality": 2
+      },
+      "tags": [
+        "night",
+        "honest"
+      ],
+      "card": "taxi_father"
+    },
+    {
+      "id": "rooftop_fake",
+      "label": "Tetto: coprire i limoni con un telo",
+      "description": "Con il telo e la nebbia sembra un cantiere.",
+      "effects": {
+        "street_cred": 6,
+        "hype": 6,
+        "suspicion": 3,
+        "lies_told": 1
+      },
+      "tags": [
+        "fake"
+      ],
+      "card": "rooftop_shoot",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Un limone spunta nella foto numero sette. Diventa un simbolo, nessuno sa di cosa."
+        },
+        {
+          "weight": 1,
+          "text": "Il giardiniere passa a chiedere se ha finito, il signorino.",
+          "effects": {
+            "suspicion": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "rooftop_lemons",
+      "label": "Tetto: farsi fotografare tra i limoni",
+      "description": "Ridi, per sbaglio, in tutte le foto. Sono bellissime.",
+      "effects": {
+        "street_cred": -2,
+        "hype": 5,
+        "suspicion": 4,
+        "quality": 2
+      },
+      "tags": [
+        "honest"
+      ],
+      "card": "rooftop_shoot"
+    },
+    {
+      "id": "club_explain",
+      "label": "Club: spiegare i testi, verso per verso",
+      "description": "Fanno domande migliori di qualsiasi giornalista.",
+      "effects": {
+        "bars": 4,
+        "father_patience": 1,
+        "suspicion": 3
+      },
+      "tags": [
+        "family",
+        "honest"
+      ],
+      "card": "book_club",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "La signora Bice nota che usi «strada» come altri usano «ehm». È vero."
+        },
+        {
+          "weight": 1,
+          "text": "Votano. Batti un premio Nobel per due punti.",
+          "effects": {
+            "hype": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "club_mystery",
+      "label": "Club: «L'arte non si spiega»",
+      "description": "Applausi. Poi una chiede se hai mangiato abbastanza.",
+      "effects": {
+        "hype": 1,
+        "father_patience": 2
+      },
+      "tags": [
+        "family"
+      ],
+      "card": "book_club"
+    },
+    {
+      "id": "exam_try",
+      "label": "Test: farlo davvero",
+      "description": "Due ore. Comunque vada, il notaio apprezza.",
+      "effects": {
+        "father_patience": 4
+      },
+      "tags": [
+        "family",
+        "honest"
+      ],
+      "card": "mock_exam",
+      "outcomes": [
+        {
+          "weight": 2,
+          "text": "Quarantadue su cento. «Si parte da qui», dice, quasi felice."
+        },
+        {
+          "weight": 1,
+          "text": "Novantuno su cento. Lo nascondi subito, terrorizzato. Lui l'ha già visto.",
+          "effects": {
+            "street_cred": -2,
+            "father_patience": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "exam_rhyme",
+      "label": "Test: rispondere solo in rima",
+      "description": "«La servitù di passaggio / è un diritto, non un omaggio». Corretto, tra l'altro.",
+      "effects": {
+        "bars": 4,
+        "father_patience": -1
+      },
+      "tags": [
+        "family"
+      ],
+      "card": "mock_exam"
+    },
+    {
+      "id": "exam_nap",
+      "label": "Test: addormentarsi sulla domanda tre",
+      "description": "Ti svegli con «usufrutto» stampato sulla guancia.",
+      "effects": {
+        "hype": 2,
+        "father_patience": -3,
+        "quality": 2,
+        "lies_told": 1
+      },
+      "tags": [
+        "family",
+        "fake"
+      ],
+      "card": "mock_exam"
+    },
+    {
+      "id": "communion_clean",
+      "label": "Comunione: cantarne una senza parolacce",
+      "description": "Restano gli articoli e due avverbi. Piace moltissimo.",
+      "effects": {
+        "money": 50,
+        "father_patience": 4,
+        "cringe": 1
+      },
+      "tags": [
+        "family",
+        "cash"
+      ],
+      "card": "first_communion"
+    },
+    {
+      "id": "communion_real",
+      "label": "Comunione: cantarne una vera, sottovoce",
+      "description": "Una nuova, su questa famiglia qui. Per tre minuti smettono di masticare.",
+      "effects": {
+        "bars": 3,
+        "father_patience": 1,
+        "suspicion": 2
+      },
+      "tags": [
+        "family",
+        "honest"
+      ],
+      "card": "first_communion",
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Lo zio Ermete chiude il taccuino. Prima volta."
+        },
+        {
+          "weight": 1,
+          "text": "Il pony, al ritornello, si allontana. Tutti gli altri restano.",
+          "effects": {
+            "quality": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "communion_pony",
+      "label": "Comunione: nascondersi dietro il pony",
+      "description": "Il pony capisce.",
+      "effects": {
+        "hype": 1,
+        "father_patience": -1
+      },
+      "tags": [
+        "family"
+      ],
+      "card": "first_communion"
+    },
+    {
+      "id": "carmen_walk",
+      "label": "Carmen: accompagnarla e portarle la valigia",
+      "description": "Quaranta minuti di tram. Ti racconta tutto quello che non sapevi.",
+      "effects": {
+        "bars": 5,
+        "quality": 1
+      },
+      "tags": [
+        "honest"
+      ],
+      "card": "carmen_day_off",
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "«Tu a sei anni volevi fare il tramviere», dice. Non te lo ricordavi."
+        },
+        {
+          "weight": 1,
+          "text": "Sul binario ti sistema il cappuccio. «Così si vede la faccia». E ha ragione."
+        }
+      ]
+    },
+    {
+      "id": "carmen_money",
+      "label": "Carmen: chiamarle un taxi",
+      "description": "Gentile. Ma lei voleva compagnia, non un taxi. Venti euro.",
+      "requires": [
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 20
+        }
+      ],
+      "effects": {
+        "money": -20,
+        "father_patience": 1
+      },
+      "tags": [
+        "cash"
+      ],
+      "card": "carmen_day_off"
+    },
+    {
+      "id": "carmen_sleep",
+      "label": "Carmen: restare a letto",
+      "description": "Ti lascia comunque il pranzo pronto, con un biglietto.",
+      "effects": {
+        "street_cred": 1,
+        "father_patience": -1,
+        "lies_told": 1
+      },
+      "tags": [
+        "fake"
+      ],
+      "card": "carmen_day_off"
+    },
+    {
+      "id": "buy_tracksuit",
+      "label": "Comprare la tuta «già vissuta»",
+      "description": "Centosessanta euro per gli strappi, la tuta è in omaggio. La strada te la riconosce ogni lunedì.",
+      "requires": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 3
+        }
+      ],
+      "acquires": "tracksuit",
+      "tags": [
+        "night",
+        "cash",
+        "fake"
+      ]
+    },
+    {
+      "id": "buy_notebook",
+      "label": "Comprare il taccuino dalla nonna",
+      "description": "La nonna non regala: «Le cose gratis non si usano». Novanta euro, e ogni lunedì una frase già pronta.",
+      "requires": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 4
+        }
+      ],
+      "acquires": "notebook",
+      "tags": [
+        "family",
+        "cash"
+      ]
     }
   ],
   "items": [
@@ -5742,6 +7979,66 @@
         "money": -8,
         "suspicion": -1
       }
+    },
+    {
+      "id": "tracksuit",
+      "label": "Tuta «già vissuta»",
+      "description": "Strappata a mano da artigiani veneti. Finché la possiedi, ogni lunedì +2 di strada.",
+      "price": {
+        "money": 160
+      }
+    },
+    {
+      "id": "notebook",
+      "label": "Il taccuino di nonna Ottavia",
+      "description": "Pelle vera, metà ricette e metà fogli bianchi. Finché lo possiedi, ogni lunedì +1 barra e +1 idea.",
+      "price": {
+        "money": 90
+      }
+    }
+  ],
+  "decks": [
+    {
+      "id": "city_surprises",
+      "probability": 0.12,
+      "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
+          "stat": "week",
+          "op": ">=",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "home_surprises",
+      "probability": 0.1,
+      "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
+          "stat": "week",
+          "op": ">=",
+          "value": 2
+        }
+      ]
     }
   ],
   "events": [
@@ -6060,7 +8357,7 @@
       "effects": {
         "street_cred": -4,
         "father_patience": -1,
-        "suspicion": 6,
+        "suspicion": 8,
         "album": 1
       },
       "outcomes": [
@@ -7128,7 +9425,7 @@
         {
           "stat": "streams",
           "op": ">=",
-          "value": 750
+          "value": 850
         },
         {
           "stat": "street_cred",
@@ -7823,6 +10120,648 @@
       ],
       "clear_statuses": [
         "rent_warning"
+      ]
+    },
+    {
+      "id": "perk_liar_starts",
+      "label": "Faccia di bronzo",
+      "text": "Dodici bugie di fila e nemmeno un rossore. Ormai menti con la naturalezza di un comunicato stampa: le azioni «fake» alzano meno i sospetti.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
+          "stat": "lies_told",
+          "op": ">=",
+          "value": 12
+        },
+        {
+          "status": "perk_liar",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "perk_liar"
+      ]
+    },
+    {
+      "id": "perk_writer_starts",
+      "label": "Penna vera",
+      "text": "Rileggi il quaderno e, per la prima volta, non cancelli niente. Nino legge, annuisce e spegne l'autotune. Da studio e azioni «honest» arrivano idee migliori.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
+          "stat": "bars",
+          "op": ">=",
+          "value": 50
+        },
+        {
+          "status": "perk_writer",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "once": true,
+      "apply_statuses": [
+        "perk_writer"
+      ]
+    },
+    {
+      "id": "perk_son_starts",
+      "label": "Il cocco del notaio",
+      "text": "Cinque pranzi finiti fino al caffè. Papà ti ha lasciato l'ultimo cannolo senza verbalizzarlo. In famiglia la pazienza ora cresce di più.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
+          "stat": "lunches",
+          "op": ">=",
+          "value": 5
+        },
+        {
+          "status": "perk_son",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "apply_statuses": [
+        "perk_son"
+      ]
+    },
+    {
+      "id": "festival_week_starts",
+      "label": "Settimana del Festival della Canzone Educata",
+      "text": "Comincia il Festival della Canzone Educata. Per sette giorni l'Italia intera ha un'opinione sulle scale di scena. Online si vola.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "week",
+          "op": "==",
+          "value": 6
+        }
+      ],
+      "apply_statuses": [
+        "festival_week"
+      ]
+    },
+    {
+      "id": "fashion_week_starts",
+      "label": "Settimana della Moda",
+      "text": "Settimana della Moda. Un buyer di Copenaghen ti ferma: vuole comprare la tuta che hai addosso, «con lo sporco». Di notte tutto brilla di più.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "week",
+          "op": "==",
+          "value": 9
+        }
+      ],
+      "apply_statuses": [
+        "fashion_week"
+      ]
+    },
+    {
+      "id": "easter_week_starts",
+      "label": "Settimana di Pasqua",
+      "text": "Pasqua. Arrivano gli zii di Pavia, l'agnello di pan di Spagna e la domanda «e la fidanzata?». In famiglia tutto vale di più.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "week",
+          "op": "==",
+          "value": 13
+        }
+      ],
+      "apply_statuses": [
+        "easter_week"
+      ]
+    },
+    {
+      "id": "sofa_week_starts",
+      "label": "Settimana del Divano",
+      "text": "Comincia la Settimana del Divano: installazioni, aperitivi, sgabelli da novemila euro. Chiunque abbia qualcosa da vendere, la vende.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        },
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "week",
+          "op": "==",
+          "value": 16
+        }
+      ],
+      "apply_statuses": [
+        "sofa_week"
+      ]
+    },
+    {
+      "id": "fog_day",
+      "label": "Nebbia fitta",
+      "text": "Non si vede a due metri. Nessuno ti fotografa, nessuno ti riconosce. Per un giorno sei credibile.",
+      "deck": "city_surprises",
+      "weight": 10,
+      "cooldown": 25,
+      "effects": {
+        "hype": -2,
+        "suspicion": -5
+      }
+    },
+    {
+      "id": "scooter_parade",
+      "label": "Il corteo dei motorini",
+      "text": "Sette motorini passano con il tuo pezzo a tutto volume. Sono sette fattorini diversi, con sette cene in ritardo.",
+      "deck": "city_surprises",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "streams",
+          "op": ">=",
+          "value": 50
+        }
+      ],
+      "cooldown": 25,
+      "effects": {
+        "hype": 4,
+        "streams": 8
+      }
+    },
+    {
+      "id": "tram_verse",
+      "label": "Una scritta sul tram",
+      "text": "Qualcuno ha scritto un tuo verso sul finestrino del tram, nel vapore. Alla fermata dopo non c'è più. Era bello lo stesso.",
+      "deck": "city_surprises",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "bars",
+          "op": ">=",
+          "value": 25
+        }
+      ],
+      "cooldown": 25,
+      "effects": {
+        "street_cred": 2,
+        "bars": 2
+      }
+    },
+    {
+      "id": "old_teacher",
+      "label": "La professoressa di latino",
+      "text": "Ti ferma sulle strisce: «Brambati! Ancora con quel cappuccio?». Lo dice in latino. Tre fan prendono nota.",
+      "deck": "city_surprises",
+      "weight": 10,
+      "cooldown": 25,
+      "effects": {
+        "bars": 1,
+        "suspicion": 5
+      }
+    },
+    {
+      "id": "parking_fine",
+      "label": "Multa per divieto di posa",
+      "text": "Stavi fotografandoti seduto su un paracarro. Il vigile scrive proprio così, «posa non autorizzata». Trenta euro.",
+      "deck": "city_surprises",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 30
+        }
+      ],
+      "cooldown": 25,
+      "effects": {
+        "street_cred": 1,
+        "money": -30
+      }
+    },
+    {
+      "id": "fake_kid",
+      "label": "Un altro Kid Catasto",
+      "text": "A Lodi si esibisce un Kid Catasto che non sei tu. Dicono che sia più convincente.",
+      "deck": "city_surprises",
+      "weight": 10,
+      "cooldown": 25,
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Però gli danno del bugiardo al posto tuo.",
+          "effects": {
+            "suspicion": -6
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Ha rubato anche la catena. E la porta meglio.",
+          "effects": {
+            "street_cred": -3,
+            "hype": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "mural",
+      "label": "Un murale con la tua faccia",
+      "text": "Tre metri per quattro, al Quarto Cerchio. Il naso è quello di un altro, ma lo sguardo è il tuo.",
+      "deck": "city_surprises",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "cooldown": 60,
+      "effects": {
+        "street_cred": 4,
+        "hype": 6
+      }
+    },
+    {
+      "id": "gym_playlist",
+      "label": "Sei la colonna sonora del corso di pilates",
+      "text": "Lo scopri dalla mamma. «Ti usiamo per il rilassamento, tesoro».",
+      "deck": "city_surprises",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "streams",
+          "op": ">=",
+          "value": 80
+        }
+      ],
+      "cooldown": 25,
+      "effects": {
+        "street_cred": -3,
+        "streams": 10
+      }
+    },
+    {
+      "id": "lost_wallet",
+      "label": "Il portafoglio ritrovato",
+      "text": "Lo hai perso davanti al «Purgatorio». Lo riporta un signore gentile, con dentro tutto: la carta d'identità, purtroppo, l'ha guardata.",
+      "deck": "city_surprises",
+      "weight": 10,
+      "cooldown": 25,
+      "effects": {
+        "street_cred": -1,
+        "suspicion": 4
+      }
+    },
+    {
+      "id": "tv_quiz",
+      "label": "Sei una domanda da quiz",
+      "text": "«Quale rapper nasconde un segreto?». Il concorrente chiede l'aiuto da casa. A casa c'è tua nonna.",
+      "deck": "city_surprises",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "rank",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "cooldown": 60,
+      "effects": {
+        "hype": 8,
+        "suspicion": 3
+      }
+    },
+    {
+      "id": "doorman_covers",
+      "label": "Il signor Gino ti copre",
+      "text": "Un tizio con la telecamera chiede del rapper. «Rapper? Qui c'è solo un dentista», risponde lui, e chiude il portone.",
+      "deck": "home_surprises",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "doorman_loyalty",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "cooldown": 25,
+      "effects": {
+        "suspicion": -6
+      }
+    },
+    {
+      "id": "mum_laundry",
+      "label": "Il bucato",
+      "text": "La mamma ha lavato, stirato e profumato la tuta «vissuta». Ora sa di lavanda e ha la piega.",
+      "deck": "home_surprises",
+      "weight": 10,
+      "cooldown": 25,
+      "effects": {
+        "street_cred": -3,
+        "father_patience": 1
+      }
+    },
+    {
+      "id": "condo_meeting",
+      "label": "Assemblea di condominio",
+      "text": "Ordine del giorno, punto tre: «rime dopo le ventitré».",
+      "deck": "home_surprises",
+      "weight": 10,
+      "cooldown": 25,
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Il notaio ti difende citando il regolamento del 1964. Ti commuovi, di nascosto.",
+          "effects": {
+            "father_patience": 1
+          }
+        },
+        {
+          "weight": 1,
+          "text": "Passa la mozione: silenzio e venti euro di tappeti insonorizzanti.",
+          "effects": {
+            "money": -20,
+            "father_patience": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fridge_note",
+      "label": "Un biglietto sul frigo",
+      "text": "Carmen: «Ho sentito la canzone. Hai scritto “c'è” senza accento e “tu” con l'accento. Però bella». Hai corretto tutto.",
+      "deck": "home_surprises",
+      "weight": 10,
+      "cooldown": 25,
+      "effects": {
+        "bars": 3
+      }
+    },
+    {
+      "id": "father_hums",
+      "label": "Papà fischietta",
+      "text": "Sta facendo la barba e fischietta un tuo ritornello. Quando entri, passa a Verdi.",
+      "deck": "home_surprises",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "streams",
+          "op": ">=",
+          "value": 50
+        }
+      ],
+      "cooldown": 25,
+      "effects": {
+        "father_patience": 2
+      }
+    },
+    {
+      "id": "robot_vacuum",
+      "label": "L'aspirapolvere in diretta",
+      "text": "Alle tue spalle passa l'aspirapolvere automatico, educatissimo: «Buongiorno, famiglia Brambati».",
+      "deck": "home_surprises",
+      "weight": 10,
+      "cooldown": 25,
+      "effects": {
+        "hype": 3,
+        "suspicion": 5
+      }
+    },
+    {
+      "id": "power_cut",
+      "label": "La lavastoviglie va in risonanza",
+      "text": "Vibra esattamente a centoquaranta battiti al minuto. Corri a registrarla.",
+      "deck": "home_surprises",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "track_kind",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "cooldown": 25,
+      "effects": {
+        "quality": 2
+      }
+    },
+    {
+      "id": "nonna_transfer",
+      "label": "Bonifico della nonna",
+      "text": "Causale: «per il rap, o per il gelato, vedi tu».",
+      "deck": "home_surprises",
+      "weight": 10,
+      "cooldown": 60,
+      "effects": {
+        "money": 50
+      }
+    },
+    {
+      "id": "rival_noise",
+      "label": "Rumori dal terzo piano",
+      "text": "Yung Cadrega sta provando la faccia cattiva allo specchio. Si sente fin qui.",
+      "deck": "home_surprises",
+      "weight": 10,
+      "conditions": [
+        {
+          "stat": "rival_chapter",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "cooldown": 25,
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Provi la tua. Dal cortile vi applaudono entrambi.",
+          "effects": {
+            "hype": 4
+          }
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "rival_chapter",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": 2
+            }
+          ],
+          "text": "Gli batti sul termosifone il tempo giusto. Lui segue.",
+          "effects": {
+            "rival": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "tracksuit_monday",
+      "label": "La tuta fa il suo dovere",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "item": "tracksuit",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        }
+      ],
+      "effects": {
+        "street_cred": 2
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Le macchie sono disegnate a mano. Da lontano, però, sembrano vita."
+        },
+        {
+          "weight": 1,
+          "text": "Un signore al semaforo ti offre due euro. È la recensione migliore che hai avuto."
+        }
+      ]
+    },
+    {
+      "id": "notebook_monday",
+      "label": "Una frase già pronta",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "item": "notebook",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        }
+      ],
+      "effects": {
+        "bars": 1,
+        "quality": 1
+      },
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "Sul taccuino, scritta domenica notte: «Il portone pesa più di me». Si comincia da lì."
+        },
+        {
+          "weight": 1,
+          "text": "Tra la lista della spesa della nonna e un numero di telefono c'è mezza strofa buona."
+        }
       ]
     }
   ],
