@@ -1,7 +1,8 @@
 //! Smoke tests of `scenarios/private_street.json` (issue #302): every failure
 //! ending comes while its warning is active since an earlier step, the feed
 //! deals to each day of the week only the cards of that day, and the last turn
-//! of the game ends it without starting a week that does not exist.
+//! of the game ends it without starting a week that does not exist. The story
+//! arcs (issue #304) play each chapter once, in order, on one branch.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -52,6 +53,13 @@ const CARDS: [&[&str]; 5] = [
         "ski_photo",
         "dance_challenge",
         "rhyme_blog",
+        "rival_elevator",
+        "rival_exposed",
+        "rival_revenge",
+        "rival_joint_tape",
+        "classmate_favour",
+        "classmate_mc",
+        "classmate_book",
     ],
     &[
         "playlist_editor",
@@ -59,6 +67,7 @@ const CARDS: [&[&str]; 5] = [
         "strike_friday",
         "plugin_down",
         "merch_drop",
+        "rival_staged_fight",
     ],
     &[
         "lake_party",
@@ -66,6 +75,12 @@ const CARDS: [&[&str]; 5] = [
         "video_props",
         "club_queue",
         "mystery_package",
+        "samu_demo",
+        "samu_dinner",
+        "samu_verse_found",
+        "samu_feature",
+        "samu_cold",
+        "samu_knows",
     ],
     &[
         "law_question",
@@ -73,7 +88,36 @@ const CARDS: [&[&str]; 5] = [
         "uncle_judge",
         "tennis_double",
         "little_cousin",
+        "doorman_daughter",
+        "doorman_offer",
+        "flute_attic",
+        "flute_night",
+        "flute_invite",
     ],
+];
+
+/// The chapters of each story arc, in order. A chapter with several cards has
+/// as many branches: [`branch`] says which one is dealt.
+const ARCS: [&[&[&str]]; 5] = [
+    &[
+        &["samu_demo"],
+        &["samu_dinner"],
+        &["samu_verse_found", "samu_feature", "samu_cold"],
+        &["samu_knows"],
+    ],
+    &[
+        &["rival_elevator"],
+        &["rival_staged_fight"],
+        &["rival_exposed"],
+        &["rival_revenge", "rival_joint_tape"],
+    ],
+    &[
+        &["classmate_favour"],
+        &["classmate_mc"],
+        &["classmate_book"],
+    ],
+    &[&["doorman_daughter"], &["doorman_offer"]],
+    &[&["flute_attic"], &["flute_night"], &["flute_invite"]],
 ];
 
 fn load() -> (Value, Scenario) {
@@ -90,7 +134,18 @@ fn load() -> (Value, Scenario) {
 fn random_game(
     scenario: &Scenario,
     seed: u64,
+    on_turn: impl FnMut(&SimulationEngine),
+) -> Vec<Vec<String>> {
+    play(scenario, seed, on_turn, |_, _| None)
+}
+
+/// Plays one game: `choose` picks the action among the legal ones, or `None`
+/// for a random one.
+fn play(
+    scenario: &Scenario,
+    seed: u64,
     mut on_turn: impl FnMut(&SimulationEngine),
+    mut choose: impl FnMut(&SimulationEngine, &[usize]) -> Option<usize>,
 ) -> Vec<Vec<String>> {
     let mut engine = SimulationEngine::new(scenario.clone());
     engine.reset(seed);
@@ -104,7 +159,8 @@ fn random_game(
             .ok()
             .and_then(NonZeroU32::new)
             .expect("a running game has a legal action");
-        let pick = legal[policy.next_below(bound) as usize];
+        let random = legal[policy.next_below(bound) as usize];
+        let pick = choose(&engine, &legal).unwrap_or(random);
         let result = engine.step(pick).expect("a legal action steps");
         steps.push(
             result
@@ -115,6 +171,21 @@ fn random_game(
         );
     }
     steps
+}
+
+/// The ids of the cards in the feed, which is never short of cards.
+fn dealt_cards<'json>(json: &'json Value, engine: &SimulationEngine) -> Vec<&'json str> {
+    let slots = engine.state().feed().iter();
+    slots
+        .map(|slot| {
+            let card = usize::try_from(*slot)
+                .ok()
+                .and_then(|slot| slot.checked_sub(1));
+            json["cards"][card.expect("no feed slot is empty")]["id"]
+                .as_str()
+                .expect("a card has an id")
+        })
+        .collect()
 }
 
 /// The position of the entry `id` in the array `list` of the scenario.
@@ -181,14 +252,7 @@ fn private_street_deals_each_day_its_own_cards() {
     for seed in 0..ROLLOUTS {
         let mut turn = 0;
         random_game(&scenario, seed, |engine| {
-            for slot in engine.state().feed() {
-                let card = usize::try_from(*slot)
-                    .ok()
-                    .and_then(|slot| slot.checked_sub(1))
-                    .unwrap_or_else(|| panic!("seed {seed}, turn {turn}: an empty feed slot"));
-                let id = json["cards"][card]["id"]
-                    .as_str()
-                    .expect("a card has an id");
+            for id in dealt_cards(&json, engine) {
                 let day = turn % CARDS.len();
                 assert!(
                     id == ANY_DAY || CARDS[day].contains(&id),
@@ -205,13 +269,19 @@ fn private_street_deals_each_day_its_own_cards() {
     assert!(dealt.contains(ANY_DAY), "{ANY_DAY} was never dealt");
 }
 
-/// Replays the witness of the king's victory up to the last turn, sets the
-/// given stats, takes `family_lunch`, and returns the ids of the events and
-/// the index of the epilogue of `time_up`, if it fired.
+/// The last turn of the king's victory, with other stats: `family_lunch`.
 fn last_turn(changes: &[(&str, i64)]) -> (Vec<String>, Option<usize>) {
+    ending("king_of_milan", "family_lunch", changes)
+}
+
+/// Replays a witness up to its last turn, sets the given stats, takes
+/// `action`, and returns the ids of the events and the index of the text of
+/// the ending without failure that fired, if any.
+fn ending(witness: &str, action: &str, changes: &[(&str, i64)]) -> (Vec<String>, Option<usize>) {
     let (json, scenario) = load();
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../scenarios/witnesses/private_street/king_of_milan.json");
+        .join("../../scenarios/witnesses/private_street")
+        .join(format!("{witness}.json"));
     let record: Value =
         serde_json::from_str(&fs::read_to_string(path).expect("the witness is readable"))
             .expect("the witness is JSON");
@@ -233,18 +303,18 @@ fn last_turn(changes: &[(&str, i64)]) -> (Vec<String>, Option<usize>) {
         .load_state(serde_json::from_value(state).expect("a state deserializes"))
         .expect("the patched state is valid");
     let result = engine
-        .step(index_of(&json, "actions", "family_lunch"))
-        .expect("lunch is always served");
+        .step(index_of(&json, "actions", action))
+        .expect("the last action is legal");
     let events: Vec<String> = result
         .events()
         .iter()
         .map(|event| event.id().as_str().to_owned())
         .collect();
-    let epilogue = events
+    let variant = events
         .iter()
-        .position(|event| event == "time_up")
+        .position(|event| ["king_of_milan", "notarys_son", "time_up"].contains(&event.as_str()))
         .and_then(|position| result.event_outcomes().and_then(|all| all[position]));
-    (events, epilogue)
+    (events, variant)
 }
 
 #[test]
@@ -266,5 +336,138 @@ fn private_street_has_an_epilogue_for_each_rank() {
         ]);
         assert_eq!(events, ["time_up"], "rank {rank}");
         assert_eq!(epilogue, Some(expected), "rank {rank}");
+    }
+}
+
+/// The chapters with more than one branch.
+const BRANCHED: [&[&str]; 2] = [ARCS[0][2], ARCS[1][3]];
+
+/// The card that a branched chapter deals, from the choices made before.
+fn branch(first_card: &str, value: &dyn Fn(&str) -> i64) -> &'static str {
+    match first_card {
+        "samu_verse_found" if value("stolen_verse") == 1 => "samu_verse_found",
+        "samu_verse_found" if value("samu") == 0 => "samu_cold",
+        "samu_verse_found" => "samu_feature",
+        _ if value("rival") <= 1 => "rival_revenge",
+        _ => "rival_joint_tape",
+    }
+}
+
+#[test]
+fn private_street_remembers_the_friends_in_both_victories() {
+    // The concert: with the rival, without Samu, or with neither remark.
+    for rival in 0..=4 {
+        for samu in 0..=5 {
+            let (events, variant) = last_turn(&[
+                ("rank", 4),
+                ("street_cred", 60),
+                ("suspicion", 40),
+                ("rival", rival),
+                ("samu", samu),
+            ]);
+            let expected = match (rival, samu) {
+                (3.., _) => 0,
+                (_, 0) => 1,
+                _ => 2,
+            };
+            assert_eq!(events, ["king_of_milan"], "rival {rival}, samu {samu}");
+            assert_eq!(variant, Some(expected), "rival {rival}, samu {samu}");
+        }
+    }
+    // The confession: the father's flute, then Samu as a friend, lost, or in
+    // between.
+    for flute in 0..=3 {
+        for samu in 0..=5 {
+            let expected = match (flute, samu) {
+                (3, _) => 0,
+                (_, 3..) => 1,
+                (_, 0) => 2,
+                _ => 3,
+            };
+            let (events, variant) = ending(
+                "notarys_son",
+                "confess_live",
+                &[("flute", flute), ("samu", samu)],
+            );
+            assert_eq!(events, ["notarys_son"], "flute {flute}, samu {samu}");
+            assert_eq!(variant, Some(expected), "flute {flute}, samu {samu}");
+        }
+    }
+}
+
+#[test]
+fn private_street_plays_each_chapter_once_and_in_order() {
+    let (json, scenario) = load();
+    let card_of: Vec<Option<&str>> = json["actions"]
+        .as_array()
+        .expect("actions is an array")
+        .iter()
+        .map(|action| action["card"].as_str())
+        .collect();
+    let stat = |id: &str| index_of(&json, "stats", id);
+    let action = |id: &str| index_of(&json, "actions", id);
+    let (patience, suspicion) = (stat("father_patience"), stat("suspicion"));
+    let careful = [
+        (action("family_lunch"), patience, 0..=6),
+        (action("clean_profile"), suspicion, 60..=100),
+    ];
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    for seed in 0..ROLLOUTS {
+        let mut answered: Vec<&str> = Vec::new();
+        let mut branches: Vec<(Vec<&str>, &str)> = Vec::new();
+        let mut policy = Rng::with_stream(seed, 8);
+        // Random play that protects itself, or no game lasts to the late
+        // chapters. The choice is recorded, so it always makes one.
+        play(
+            &scenario,
+            seed,
+            |engine| {
+                let dealt = dealt_cards(&json, engine);
+                let value = |id: &str| engine.state().stats()[stat(id)];
+                for expected in BRANCHED {
+                    let cards: Vec<&str> = dealt
+                        .iter()
+                        .copied()
+                        .filter(|card| expected.contains(card))
+                        .collect();
+                    if !cards.is_empty() {
+                        branches.push((cards, branch(expected[0], &value)));
+                    }
+                }
+            },
+            |engine, legal| {
+                let stats = engine.state().stats();
+                let safe = careful
+                    .iter()
+                    .find(|(id, stat, range)| legal.contains(id) && range.contains(&stats[*stat]));
+                let bound = u32::try_from(legal.len()).ok().and_then(NonZeroU32::new)?;
+                let random = legal[policy.next_below(bound) as usize];
+                let pick = safe.map_or(random, |(id, _, _)| *id);
+                answered.extend(card_of[pick]);
+                Some(pick)
+            },
+        );
+        for (cards, expected) in branches {
+            assert_eq!(cards, [expected], "seed {seed}: the wrong branch is dealt");
+        }
+        for arc in ARCS {
+            let played: Vec<&str> = answered
+                .iter()
+                .copied()
+                .filter(|card| arc.concat().contains(card))
+                .collect();
+            assert!(
+                played.len() <= arc.len()
+                    && played
+                        .iter()
+                        .zip(arc)
+                        .all(|(card, chapter)| chapter.contains(card)),
+                "seed {seed}: the chapters were played as {played:?}",
+            );
+            seen.extend(played);
+        }
+    }
+    for card in ARCS.concat().concat() {
+        assert!(seen.contains(card), "{card} was never played");
     }
 }
