@@ -145,6 +145,26 @@ for (const name of ["iPhone SE", "Pixel 7"] as const) {
       await expect(panel).toBeHidden();
     });
 
+    test("stays put if it opens as soon as the game starts", async ({
+      page,
+    }) => {
+      // The observer has not reported the height of the bar yet.
+      await page.addInitScript(() => {
+        ResizeObserver.prototype.observe = () => undefined;
+      });
+      await page.goto("/");
+      await scenarioCard(page, "small_town_1997").tap();
+      await page.getByRole("button", { name: "Nuova partita" }).tap();
+      await page.locator(".stat-toggle").focus();
+      await page.keyboard.press("Enter");
+      const panel = page.locator("#stats-panel");
+      await expect(panel).toBeVisible();
+      const before = await scrollY(page);
+      await page.keyboard.press("Tab");
+      await expect(panel).toBeFocused();
+      expect(await scrollY(page)).toBe(before);
+    });
+
     test("closes if the focus leaves as soon as it opens", async ({ page }) => {
       await page.goto("/");
       await scenarioCard(page, "small_town_1997").tap();

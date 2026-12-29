@@ -345,18 +345,13 @@ function StatPanel({
   const dashboardRef = useRef<HTMLElement>(null);
   const statBarRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dashboard = dashboardRef.current;
     const game = dashboard?.closest<HTMLElement>(".game");
-    if (
-      dashboard === null ||
-      game === null ||
-      game === undefined ||
-      typeof ResizeObserver === "undefined"
-    ) {
+    if (dashboard === null || game === null || game === undefined) {
       return;
     }
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       game.style.setProperty(
         "--bar-height",
         `${String(dashboard.offsetHeight)}px`,
@@ -370,7 +365,14 @@ function StatPanel({
           `${String(line.offsetTop + line.offsetHeight)}px`,
         );
       }
-    });
+    };
+    // The observer first reports after a while: a panel opened before then
+    // would be out of place.
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver(measure);
     observer.observe(dashboard);
     return () => {
       observer.disconnect();
