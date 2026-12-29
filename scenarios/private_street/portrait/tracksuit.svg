@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 280" width="210" height="280">
+<defs><filter id="cut" x="-25%" y="-40%" width="150%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="b"/><feDropShadow in="b" dx="2" dy="3" stdDeviation="0" flood-color="#16101f" flood-opacity="0.35" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4" cy="4" r="1.8" fill="None"/></pattern></defs>
+<rect x="0" y="0" width="210" height="280" fill="none"/>
+
+<path d="M58 126 Q40 150 44 194 L60 196 L70 156 Z M152 126 Q170 150 166 194 L150 196 L140 156 Z" fill="#6f7f3a" stroke="#16101f" stroke-width="2.5"/>
+<path d="M56 192 Q50 112 82 104 L90 104 Q105 126 120 104 L128 104 Q160 112 154 192 Z" fill="#6f7f3a" stroke="#16101f" stroke-width="2.5"/>
+<path d="M105 118 V192" fill="none" stroke="#ffffff" stroke-width="2"/>
+<path d="M54 130 Q42 152 48 192 M156 130 Q168 152 162 192" fill="none" stroke="#ffffff" stroke-width="4"/>
+<path d="M66 150 L78 146 L74 158 L82 164 L68 166 Z" fill="#f3c6a5" stroke="#16101f" stroke-width="1.8"/>
+<path d="M124 170 Q134 164 142 172 Q138 182 126 180 Z" fill="#8c6a3d" stroke="#16101f" stroke-width="1.4"/>
+<path d="M80 130 q6 -5 10 1 q-4 6 -10 -1 Z" fill="#8c6a3d" stroke="#16101f" stroke-width="1.2"/>
+<g><rect x="150" y="176" width="15" height="18" rx="1" fill="#f3ecdf" stroke="#16101f" stroke-width="1.6"/><text x="157.5" y="188" font-family="Impact, 'Arial Black', sans-serif" font-weight="bold" font-size="6" fill="#16101f" text-anchor="middle" textLength="11" lengthAdjust="spacingAndGlyphs">160 €</text><path d="M152 168 L156 176" fill="none" stroke="#16101f" stroke-width="1.2"/></g>
+</svg>

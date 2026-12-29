@@ -10,7 +10,7 @@ const SCENARIOS = [
   {
     id: "private_street",
     name: "Vengo dalla strada (privata)",
-    cover: false,
+    cover: true,
   },
   { id: "small_town_1997", name: "La leggenda del muretto", cover: true },
   { id: "tabboz_1997", name: "Tre mesi da tabbozzo", cover: false },
