@@ -2211,7 +2211,7 @@
     {
       "id": "elevator_floor",
       "label": "Ascensore: scrivere «Piano piano (quinto piano)»",
-      "description": "Tormentone. Si balla premendo pulsanti immaginari. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
+      "description": "Tormentone. Si balla premendo pulsanti immaginari. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Quando esce, il cringe sale.",
       "effects": {
         "hype": 3,
         "track_kind": -3
@@ -2294,7 +2294,7 @@
     {
       "id": "spritz_anthem",
       "label": "Estiva: scrivere «Tuta e spritz»",
-      "description": "Tormentone puro. Ascolti facili, dignità in saldo. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
+      "description": "Tormentone puro. Ascolti facili, dignità in saldo. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Quando esce, il cringe sale.",
       "effects": {
         "hype": 4,
         "track_kind": -3
@@ -2631,7 +2631,7 @@
     {
       "id": "deed_remix",
       "label": "Rogito: fare «Subalterno (club mix)»",
-      "description": "Tormentone catastale. Nessuno sa cosa voglia dire, tutti lo urlano. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
+      "description": "Tormentone catastale. Nessuno sa cosa voglia dire, tutti lo urlano. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Quando esce, il cringe sale.",
       "effects": {
         "hype": 4,
         "track_kind": -3
@@ -6446,7 +6446,7 @@
     {
       "id": "voicemail_novelty",
       "label": "Vocali: fare «Copriti (che fa freddo)»",
-      "description": "Tormentone invernale, adatto anche a maggio. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
+      "description": "Tormentone invernale, adatto anche a maggio. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Quando esce, il cringe sale.",
       "effects": {
         "hype": 4,
         "track_kind": -3
@@ -6614,7 +6614,7 @@
     {
       "id": "printer_novelty",
       "label": "Stampante: fare «Fronte-retro»",
-      "description": "Tormentone da ufficio. Il ballo si fa girandosi. Sostituisce il pezzo in lavorazione, ma le idee migliori restano.",
+      "description": "Tormentone da ufficio. Il ballo si fa girandosi. Sostituisce il pezzo in lavorazione, ma le idee migliori restano. Quando esce, il cringe sale.",
       "effects": {
         "hype": 3,
         "track_kind": -3
@@ -8756,7 +8756,7 @@
               "add": -1
             }
           ],
-          "text": "Al minuto uno e dodici si sente la domestica che dice «signorino, il brunch». È l'unica parte che ascoltano.",
+          "text": "Al minuto uno e dodici si sente Carmen che dice «signorino, il brunch». È l'unica parte che ascoltano.",
           "effects": {
             "street_cred": -5,
             "hype": 10,
@@ -9157,7 +9157,7 @@
               "add": 2
             }
           ],
-          "text": "Cresce piano, di passaparola. Il signor Gino la canta scopando le scale, e non sa che sei tu. O forse sì.",
+          "text": "Cresce piano, di passaparola. Il signor Gino la canta spazzando le scale, e non sa che sei tu. O forse sì.",
           "effects": {
             "hype": 3,
             "bars": 1,
@@ -9705,7 +9705,7 @@
               "add": 2
             }
           ],
-          "text": "È ovunque, come il glitter. Nessuno ammette di averla messa.",
+          "text": "È ovunque, come il glitter. Nessuno ammette di averlo messo.",
           "effects": {
             "street_cred": -2,
             "hype": 8,
@@ -9829,7 +9829,7 @@
               "add": -1
             }
           ],
-          "text": "Il balletto l'hanno fatto in undici. Nove erano la stessa scuola di danza, e volevano essere pagati.",
+          "text": "Il balletto l'hanno fatto in undici. Nove erano della stessa scuola di danza, e volevano essere pagati.",
           "effects": {
             "street_cred": -2,
             "hype": -4,
@@ -10271,7 +10271,7 @@
               "add": -1
             }
           ],
-          "text": "Settimana dodici. Il notaio ha cerchiato il 24 giugno sul calendario della cucina, in rosso. Per ora la strada più lunga che hai fatto è quella dal garage: serve pubblicare di più, e meglio."
+          "text": "Settimana dodici. Il notaio ha cerchiato il 24 giugno sul calendario della cucina, in rosso. Per ora la strada più lunga che hai fatto è quella dal garage: la corona sta a 800mila ascolti e 65 di strada."
         },
         {
           "weight": 1,
@@ -10313,7 +10313,7 @@
               "add": -1
             }
           ],
-          "text": "Settimana dodici, e hai già un Disco di Latta. Il notaio lo ha guardato a lungo, poi ha controllato se era iscritto a qualche registro. La corona è vicina. Anche i curiosi."
+          "text": "Settimana dodici, e hai già un Disco di Latta. Il notaio lo ha guardato a lungo, poi ha controllato se era iscritto a qualche registro. La corona sta a 800mila ascolti. I curiosi sono più vicini. E con abbastanza canzoni vere ci sarebbe anche un altro finale."
         }
       ]
     },
@@ -10369,7 +10369,7 @@
               "add": -1
             }
           ],
-          "text": "Settimana venti. Hai due mazzi di chiavi in mano: quello della corona e un quaderno pieno di canzoni vere. Con nove tracce sincere, 75 barre e un Disco di Latta, un sabato sera puoi salire sul palco e dire come ti chiami. Oppure tacere, e regnare."
+          "text": "Settimana venti. Hai due chiavi in mano: la corona e un quaderno pieno di canzoni vere. Con nove tracce sincere, 75 barre e un Disco di Latta, un sabato sera puoi salire sul palco e dire come ti chiami. Oppure tacere, e regnare."
         },
         {
           "weight": 1,
@@ -10380,6 +10380,16 @@
                   "stat": "rank",
                   "op": "<=",
                   "value": 2
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
+                  "op": ">=",
+                  "value": 4
                 }
               ],
               "add": -1
@@ -10404,6 +10414,32 @@
               "conditions": [
                 {
                   "stat": "rank",
+                  "op": "<=",
+                  "value": 3
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "album",
+                  "op": ">=",
+                  "value": 5
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Settimana venti. La corona ce l'hai già: ora devi reggere fino a giugno con almeno 50 di strada. Nessuno deve scoprire niente per altre cinque domeniche. Il signor Gino ha già stirato la divisa buona."
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "rank",
                   "op": ">=",
                   "value": 3
                 }
@@ -10411,7 +10447,7 @@
               "add": -1
             }
           ],
-          "text": "Settimana venti. Il notaio ha comprato lo zaino. È di pelle, con le tue iniziali. Ci starebbe dentro un microfono, volendo: hai ancora cinque settimane per fargli cambiare idea."
+          "text": "Settimana venti. Il notaio ha comprato lo zaino. È di pelle, con le tue iniziali. Ci starebbe dentro un microfono, volendo: hai ancora cinque settimane per fargli cambiare idea. La corona, oppure nove canzoni vere e il coraggio di dirlo: in tutti e due i casi serve prima il Disco di Latta."
         }
       ]
     },
@@ -10471,11 +10507,11 @@
         },
         {
           "weight": 1,
-          "text": "Un compagno delle medie ti saluta sotto un video. Con il cognome. Con il cognome doppio."
+          "text": "Un compagno delle medie ti saluta sotto un video. Con il nome. Con il nome doppio."
         },
         {
           "weight": 1,
-          "text": "Qualcuno ha notato che nei tuoi video c'è sempre lo stesso vaso. È dinastia, dicono. Non sbagliano."
+          "text": "Qualcuno ha notato che nei tuoi video c'è sempre lo stesso vaso. È dinastia Ming, dicono. Non sbagliano."
         }
       ]
     },
@@ -11208,7 +11244,7 @@
     {
       "id": "cringe_warning_starts",
       "label": "Ti hanno messo negli adesivi",
-      "text": "La tua faccia è diventata un adesivo da chat. Per ora lo usano solo i cugini. Ancora un paio di figuracce e lo useranno tutti.",
+      "text": "La tua faccia è diventata un adesivo da chat. Per ora lo usano solo i cugini. Per ora.",
       "probability": 1,
       "conditions": [
         {

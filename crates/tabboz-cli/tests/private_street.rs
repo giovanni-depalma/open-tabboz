@@ -646,3 +646,59 @@ fn private_street_marks_half_time_and_the_last_month_once() {
     }
     assert_eq!(marked.len(), 2, "only {marked:?} were reached");
 }
+
+#[test]
+fn private_street_tells_each_milestone_to_the_right_player() {
+    let (json, scenario) = load();
+    // The text of the milestone that opens the week after `week`.
+    let text_of = |milestone: &str, week: i64, rank: i64, album: i64| {
+        let mut engine = SimulationEngine::new(scenario.clone());
+        engine.reset(1);
+        let mut state = serde_json::to_value(engine.state()).expect("a state serializes");
+        for (id, value) in [
+            ("slot", 4),
+            ("week", week),
+            ("rank", rank),
+            ("album", album),
+        ] {
+            state["stats"][index_of(&json, "stats", id)] = Value::from(value);
+        }
+        engine
+            .load_state(serde_json::from_value(state).expect("a state deserializes"))
+            .expect("the state is valid");
+        let result = engine
+            .step(index_of(&json, "actions", "family_lunch"))
+            .expect("lunch is always served");
+        let position = result
+            .events()
+            .iter()
+            .position(|event| event.id().as_str() == milestone)?;
+        result.event_outcomes().and_then(|all| all[position])
+    };
+    for rank in 0..=4 {
+        for album in 0..=12 {
+            let half_time = match rank {
+                0 | 1 => 0,
+                2 => 1,
+                _ => 2,
+            };
+            assert_eq!(
+                text_of("half_time", 11, rank, album),
+                Some(half_time),
+                "half time at rank {rank} with {album} honest tracks",
+            );
+            // Both ways open, the crown to win, the crown to keep, neither.
+            let last_month = match (rank, album) {
+                (..=2, _) => 3,
+                (_, 5..) => 0,
+                (3, _) => 1,
+                _ => 2,
+            };
+            assert_eq!(
+                text_of("last_month", 19, rank, album),
+                Some(last_month),
+                "the last month at rank {rank} with {album} honest tracks",
+            );
+        }
+    }
+}
