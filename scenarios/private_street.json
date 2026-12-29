@@ -241,6 +241,32 @@
       ]
     },
     {
+      "id": "classmate",
+      "label": "Pier Edoardo",
+      "min": 0,
+      "max": 3,
+      "initial": 1,
+      "listed": false,
+      "value_labels": [
+        {
+          "value": 0,
+          "label": "offeso"
+        },
+        {
+          "value": 1,
+          "label": "ex compagno di classe"
+        },
+        {
+          "value": 2,
+          "label": "contento"
+        },
+        {
+          "value": 3,
+          "label": "amico ritrovato"
+        }
+      ]
+    },
+    {
       "id": "doorman_loyalty",
       "label": "Lealtà del signor Gino",
       "min": 0,
@@ -277,6 +303,14 @@
       "label": "Capitolo di Yung Cadrega",
       "min": 0,
       "max": 4,
+      "initial": 0,
+      "observable": false
+    },
+    {
+      "id": "revenge_wait",
+      "label": "Mercoledì di attesa",
+      "min": 0,
+      "max": 3,
       "initial": 0,
       "observable": false
     },
@@ -632,6 +666,11 @@
           "stat": "slot",
           "op": "==",
           "value": 3
+        },
+        {
+          "stat": "samu",
+          "op": ">=",
+          "value": 1
         }
       ]
     },
@@ -748,7 +787,7 @@
     {
       "id": "samu_demo",
       "label": "Samu: «Ti faccio sentire una cosa»",
-      "text": "Fuori dall'oratorio, sul furgone degli infissi, Samu ti passa le cuffie. Sono otto pezzi registrati in cantina. Al quinto smetti di fare finta di annuire.",
+      "text": "Samu di giorno monta infissi e di notte rappa meglio di te. Fuori dall'oratorio, sul furgone, ti passa le cuffie. Sono otto pezzi registrati in cantina. Al quinto smetti di fare finta di annuire.",
       "weight": 80,
       "conditions": [
         {
@@ -794,7 +833,7 @@
     {
       "id": "samu_verse_found",
       "label": "«Questo verso è mio»",
-      "text": "Samu ti aspetta davanti allo studio, ancora in tuta da lavoro. Ha in mano il telefono e, nel telefono, il tuo pezzo. È calmo. È peggio.",
+      "text": "Samu ti aspetta davanti allo studio, ancora in tuta da lavoro. Nino, per sbaglio, gli ha fatto sentire la bozza con il suo verso dentro. È calmo. È peggio.",
       "weight": 80,
       "conditions": [
         {
@@ -842,6 +881,44 @@
         },
         {
           "stat": "stolen_verse",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "samu",
+          "op": ">=",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "samu_cold",
+      "label": "Samu, dall'altra parte della strada",
+      "text": "Fermata del tram, Quarto Cerchio. Samu ti ha visto, ha guardato l'orologio e ha attraversato. Il tram passa tra quattro minuti.",
+      "weight": 80,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 3
+        },
+        {
+          "stat": "samu_chapter",
+          "op": "==",
+          "value": 2
+        },
+        {
+          "stat": "week",
+          "op": ">=",
+          "value": 12
+        },
+        {
+          "stat": "stolen_verse",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "samu",
           "op": "==",
           "value": 0
         }
@@ -896,7 +973,7 @@
     {
       "id": "rival_staged_fight",
       "label": "Una rissa, ma con la coreografia",
-      "text": "Yung Cadrega propone uno scontro finto in cortile, venerdì alle sei. Coreografia di sua sorella, che studia danza. «Tu cadi a sinistra. Occhio all'ortensia».",
+      "text": "Yung Cadrega propone uno scontro finto in cortile, oggi alle sei. Coreografia di sua sorella, che studia danza. «Tu cadi a sinistra. Occhio all'ortensia».",
       "weight": 80,
       "conditions": [
         {
@@ -919,7 +996,7 @@
     {
       "id": "rival_exposed",
       "label": "Stanno per scoprire Yung Cadrega",
-      "text": "«Rime Sospette» ha la foto del suo primo apparecchio, con il cognome sull'astuccio. Esce domani. Tu lo sai oggi, perché l'hanno mandata a te per una conferma.",
+      "text": "«Rime Sospette» ha la foto del suo primo apparecchio, con il cognome sull'astuccio. L'hanno mandata a te: senza una conferma, per ora, non la pubblicano.",
       "weight": 80,
       "conditions": [
         {
@@ -942,7 +1019,7 @@
     {
       "id": "rival_revenge",
       "label": "Yung Cadrega ha un video",
-      "text": "Sei tu, undici anni, concorso ippico di Primavera. Salti l'ostacolo e saluti la giuria con la mano. Lui l'ha tenuto da parte cinque mesi. Lo pubblica stasera.",
+      "text": "Sei tu, undici anni, concorso ippico di Primavera. Salti l'ostacolo e saluti la giuria con la mano. Lui l'ha tenuto da parte per mesi. «Ti do un paio di mercoledì», scrive, «poi lo guardano tutti».",
       "weight": 80,
       "conditions": [
         {
@@ -998,7 +1075,7 @@
     {
       "id": "classmate_favour",
       "label": "Pier Edoardo chiede un favore",
-      "text": "«Ho ancora duecento foto, sai? Ma siamo amici. Mi metti in lista al Purgatorio? Me, mia sorella e la sua squadra di padel».",
+      "text": "Pier Edoardo, ex compagno del liceo privato: «Ho ancora duecento foto tue, sai? Ma siamo amici. Mi metti in lista al Purgatorio? Me, mia sorella e la sua squadra di padel».",
       "weight": 80,
       "conditions": [
         {
@@ -1067,7 +1144,7 @@
     {
       "id": "doorman_daughter",
       "label": "Si sposa la figlia del signor Gino",
-      "text": "«Signorino, sabato si sposa la mia Katia. Alla banda è venuta l'influenza. Lei che canta… canterebbe?». Trentadue anni di portineria, e non ti ha mai chiesto niente.",
+      "text": "«Signorino, tra poco si sposa la mia Katia, e la banda ci ha dato buca. Lei che canta… canterebbe?». Trentadue anni di portineria, e non ti ha mai chiesto niente.",
       "weight": 80,
       "conditions": [
         {
@@ -1113,7 +1190,7 @@
     {
       "id": "flute_attic",
       "label": "Un astuccio in soffitta",
-      "text": "Cercavi il microfono vecchio e hai trovato un flauto traverso. Sull'astuccio: «Guidobaldo Brambati, terzo anno, Conservatorio». Terzo anno. Non ne ha mai parlato.",
+      "text": "Cercavi il microfono vecchio e hai trovato un flauto traverso. Sull'astuccio: «Guidobaldo Brambati, terzo anno, Conservatorio». E poi niente, solo atti.",
       "weight": 80,
       "conditions": [
         {
@@ -1159,7 +1236,7 @@
     {
       "id": "flute_invite",
       "label": "Un posto in studio per il notaio",
-      "text": "In studio serve un flauto. Un flauto vero. Nino dice che ne conosce uno, tu dici che ne conosci uno meglio.",
+      "text": "In studio serve un flauto. Un flauto vero. Nino dice che ne conosce uno, tu dici che ne conosci uno migliore.",
       "weight": 80,
       "conditions": [
         {
@@ -3802,6 +3879,18 @@
         },
         {
           "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "flute",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -1
+            }
+          ],
           "text": "«Anche io suonavo il flauto», dice. Poi cambia discorso, ma l'ha detto.",
           "effects": {
             "father_patience": 3
@@ -4126,7 +4215,7 @@
     {
       "id": "demo_steal",
       "label": "Demo: «prendere in prestito» un verso",
-      "description": "Un verso perfetto, che lui non ha ancora pubblicato. Il tuo prossimo pezzo ne ha bisogno. Lui, prima o poi, ascolterà.",
+      "description": "Un verso perfetto, che lui non ha ancora pubblicato. Sostituisce il pezzo in lavorazione. Lui, prima o poi, ascolterà.",
       "effects": {
         "track_kind": -3,
         "samu_chapter": 1,
@@ -4280,13 +4369,13 @@
     {
       "id": "verse_credit",
       "label": "Verso: firmarlo a suo nome e pagarlo",
-      "description": "Il nome giusto sul pezzo e duecento euro, tutti o quelli che hai. La gente mormora, Samu ti guarda di nuovo in faccia.",
+      "description": "Il nome giusto accanto al verso e duecento euro, tutti o quelli che hai. La gente mormora, Samu ti guarda di nuovo in faccia.",
       "effects": {
         "street_cred": -5,
         "bars": 2,
         "money": -200,
         "suspicion": 4,
-        "samu": 2,
+        "samu": 1,
         "samu_chapter": 1,
         "stolen_verse": -1
       },
@@ -4302,7 +4391,7 @@
         },
         {
           "weight": 1,
-          "text": "Il pezzo risale, con il suo nome sopra. Gli scrivono in mille. Lui risponde a tutti.",
+          "text": "Il verso gira, con il suo nome sopra. Gli scrivono in mille. Lui risponde a tutti.",
           "effects": {
             "streams": 20
           }
@@ -4404,7 +4493,7 @@
     {
       "id": "feature_sell",
       "label": "Stesso tram: chiedergli di cedertelo",
-      "description": "Trecento euro, il pezzo diventa «di strada» e soltanto tuo. Li accetta: deve cambiare la frizione del furgone.",
+      "description": "Trecento euro, il pezzo diventa «di strada», soltanto tuo, e sostituisce quello in lavorazione. Lui accetta: deve cambiare la frizione del furgone.",
       "requires": [
         {
           "stat": "money",
@@ -4442,6 +4531,47 @@
           }
         }
       ]
+    },
+    {
+      "id": "cold_apologize",
+      "label": "Samu: attraversare anche tu e chiedere scusa",
+      "description": "Senza telefono, senza cappuccio, con il fiatone. Quattro minuti bastano, se non parli di te.",
+      "effects": {
+        "street_cred": -2,
+        "bars": 3,
+        "samu": 2,
+        "samu_chapter": 1
+      },
+      "tags": [
+        "honest",
+        "story"
+      ],
+      "card": "samu_cold",
+      "outcomes": [
+        {
+          "weight": 1,
+          "text": "«Le scuse le devi a mia madre», dice. Ci vai. La signora Delia te le fa ripetere con parole tue."
+        },
+        {
+          "weight": 1,
+          "text": "Il tram arriva e lui non sale. «Prendo il prossimo. Continua»."
+        }
+      ]
+    },
+    {
+      "id": "cold_wave",
+      "label": "Samu: salutare da lontano e tirare dritto",
+      "description": "Un cenno con il mento, come nei video. Lui sale sul tram.",
+      "effects": {
+        "street_cred": 2,
+        "hype": 2,
+        "samu_chapter": 1
+      },
+      "tags": [
+        "fake",
+        "story"
+      ],
+      "card": "samu_cold"
     },
     {
       "id": "knows_open",
@@ -4744,7 +4874,7 @@
     {
       "id": "exposed_silence",
       "label": "Foto: non rispondere",
-      "description": "Non è un tradimento. Non è neanche il contrario.",
+      "description": "Senza conferma il blog lascia perdere. Non è un tradimento. Non è neanche un favore, e lui lo sa.",
       "effects": {
         "rival": -1,
         "rival_chapter": 1
@@ -4870,6 +5000,7 @@
       "effects": {
         "street_cred": -4,
         "suspicion": -6,
+        "classmate": 1,
         "classmate_chapter": 1
       },
       "tags": [
@@ -4897,6 +5028,7 @@
       "effects": {
         "street_cred": 4,
         "suspicion": 8,
+        "classmate": -1,
         "classmate_chapter": 1
       },
       "tags": [
@@ -4912,6 +5044,7 @@
       "effects": {
         "suspicion": -14,
         "quality": -2,
+        "classmate": 1,
         "classmate_chapter": 1
       },
       "tags": [
@@ -4940,6 +5073,7 @@
       "effects": {
         "bars": 5,
         "suspicion": -6,
+        "classmate": 1,
         "classmate_chapter": 1
       },
       "tags": [
@@ -4951,10 +5085,11 @@
     {
       "id": "mc_block",
       "label": "MC Skipass: bloccare il numero",
-      "description": "Ha altri quattro numeri. E centonovantanove foto.",
+      "description": "Ha altri quattro numeri. E ha ancora tutte le foto.",
       "effects": {
         "street_cred": 2,
         "suspicion": 12,
+        "classmate": -1,
         "classmate_chapter": 1
       },
       "tags": [
@@ -4990,7 +5125,6 @@
       "description": "«Perché da quando sei famoso mi scrivi solo quando pubblico le foto». Ah.",
       "effects": {
         "bars": 5,
-        "suspicion": -8,
         "classmate_chapter": 1
       },
       "tags": [
@@ -5000,13 +5134,70 @@
       "card": "classmate_book",
       "outcomes": [
         {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "classmate",
+                  "op": ">=",
+                  "value": 1
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Ti saluta gentile e il giorno dopo firma con l'editore. In copertina ci sei tu, con l'apparecchio.",
+          "effects": {
+            "suspicion": 16
+          }
+        },
+        {
           "weight": 2,
-          "text": "Andate a mangiare un gelato, come in terza. Il libro resta a casa sua, sullo scaffale."
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "classmate",
+                  "op": "==",
+                  "value": 0
+                }
+              ],
+              "add": -2
+            }
+          ],
+          "text": "Andate a mangiare un gelato, come in terza. Il libro resta a casa sua, sullo scaffale.",
+          "effects": {
+            "suspicion": -8
+          }
         },
         {
           "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "classmate",
+                  "op": "==",
+                  "value": 0
+                }
+              ],
+              "add": -1
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "classmate",
+                  "op": ">=",
+                  "value": 3
+                }
+              ],
+              "add": 3
+            }
+          ],
           "text": "Ti regala la pagina 34: tu che dormi sullo zaino in gita. Ci scrivi mezza canzone.",
           "effects": {
+            "suspicion": -8,
             "quality": 2
           }
         }
@@ -5017,14 +5208,54 @@
       "label": "Libro: «Pubblicalo pure»",
       "description": "Un bluff. Lui non bluffa mai: non sa come si fa.",
       "effects": {
-        "hype": 10,
-        "suspicion": 18,
+        "hype": 4,
         "classmate_chapter": 1
       },
       "tags": [
         "story"
       ],
-      "card": "classmate_book"
+      "card": "classmate_book",
+      "outcomes": [
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "classmate",
+                  "op": ">=",
+                  "value": 2
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "Lo pubblica. Seconda ristampa in tre giorni. A pagina 12 sei su un pony.",
+          "effects": {
+            "hype": 6,
+            "suspicion": 18
+          }
+        },
+        {
+          "weight": 1,
+          "weight_modifiers": [
+            {
+              "conditions": [
+                {
+                  "stat": "classmate",
+                  "op": "<=",
+                  "value": 1
+                }
+              ],
+              "add": -1
+            }
+          ],
+          "text": "«Ma ti pare?», dice, offeso. «Volevo solo vedere se mi avresti chiamato». Lo rimette nello zaino.",
+          "effects": {
+            "suspicion": -2
+          }
+        }
+      ]
     },
     {
       "id": "daughter_sing",
@@ -5148,6 +5379,16 @@
                 }
               ],
               "add": 3
+            },
+            {
+              "conditions": [
+                {
+                  "stat": "doorman_loyalty",
+                  "op": ">=",
+                  "value": 3
+                }
+              ],
+              "add": -1
             }
           ],
           "text": "Ha preso i soldi e ha indicato il terzo piano. Yung Cadrega non capisce perché ha i fotografi sullo zerbino.",
@@ -5189,8 +5430,8 @@
     },
     {
       "id": "offer_match",
-      "label": "Guardiola: offrirgli tutto quello che hai",
-      "description": "Quattrocento euro stropicciati. Non sono tremila, ma ci sono anche le monete.",
+      "label": "Guardiola: offrirgli quattrocento euro",
+      "description": "Stropicciati, contati due volte. Non sono tremila, ma ci sono anche le monete.",
       "requires": [
         {
           "stat": "money",
@@ -5420,7 +5661,7 @@
                   "value": 3
                 }
               ],
-              "add": -1
+              "add": -2
             }
           ],
           "text": "«Ho un rogito», risponde. È domenica. Però chiede dov'è lo studio.",
@@ -6569,6 +6810,79 @@
           "text": "Cento euro di studio. Dentro ora c'è anche una pianta: «per l'acustica»."
         }
       ]
+    },
+    {
+      "id": "revenge_clock",
+      "label": "Un altro mercoledì",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "slot",
+          "op": "==",
+          "value": 2
+        },
+        {
+          "stat": "week",
+          "op": ">=",
+          "value": 19
+        },
+        {
+          "stat": "rival_chapter",
+          "op": "==",
+          "value": 3
+        },
+        {
+          "stat": "rival",
+          "op": "<=",
+          "value": 1
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        }
+      ],
+      "effects": {
+        "revenge_wait": 1
+      }
+    },
+    {
+      "id": "revenge_posted",
+      "label": "Mirtillo è in tendenza",
+      "text": "Yung Cadrega si è stancato di aspettare: ha pubblicato il video del concorso ippico. Il cavallo si chiamava Mirtillo. Il casco era il tuo, con le iniziali.",
+      "probability": 1,
+      "conditions": [
+        {
+          "stat": "revenge_wait",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "stat": "rival_chapter",
+          "op": "==",
+          "value": 3
+        },
+        {
+          "stat": "ending_code",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "turns",
+          "op": "<=",
+          "value": 119
+        }
+      ],
+      "effects": {
+        "hype": 5,
+        "suspicion": 20,
+        "rival_chapter": 1
+      }
     },
     {
       "id": "flat_lost",
